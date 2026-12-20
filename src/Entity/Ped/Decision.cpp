@@ -41,6 +41,9 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 
+// ---- decisions (see the loaders at 0x623cd0, 0x5dcab0)
+unsigned char gDecisionMakerTypes[20]; // 0xc97e28 type of each maker (name: Android CDecisionMakerTypes::m_types)
+
 // the scanner's 16 entities and its closest one released
 // 0x61c7d0
 void CTaskTimerData::Start(int a0) {
@@ -48,9 +51,6 @@ void CTaskTimerData::Start(int a0) {
     length = a0;
     set = 1;
 }
-
-// ---- decisions (see the loaders at 0x623cd0, 0x5dcab0)
-unsigned char gDecisionMakerTypes[20]; // 0xc97e28 type of each maker (name: Android CDecisionMakerTypes::m_types)
 
 
 // 0x61c830

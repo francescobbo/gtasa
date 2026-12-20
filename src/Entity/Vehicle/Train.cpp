@@ -41,6 +41,32 @@ int gNumTrackNodes[4]; // 0xcb91c8 name: Android Train.cpp NumTrackNodes
 CTrainNode* gTrackNodes[4]; // 0xcb91d8 name: Android Train.cpp pTrackNodes
 char gTrain; // 0xcb91b9
 
+extern CVector gTrainStations[6] = {CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f), CVector(1434.0f, 2632.0f, 13.0f), CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f)}; // 0x94b940 (initial values from the exe; filled from tracks.dat) name: Android CTrain::aStationCoors
+__declspec(noinline) void SetTrainSpeed(CTrain* p0, float a1); // 0x7060e0
+float gFloatTable[6]; // 0xcb91e8
+float gTrackLengths[4]; // 0xcb91a0
+extern char gTrain;                                               // 0xcb91b9
+int CTrain::GenTrain_Status; // 0xcb91c0 name: Android CTrain::GenTrain_Status
+extern float gTrackLengths[4];                                    // 0xcb91a0
+extern float gFloatTable[6];                              // 0xcb91e8
+// ---- train generation and removal (callees by address, layouts by offset)
+int CTrain::GenTrain_Track; // 0xcb91b0 name: Android CTrain::GenTrain_Track
+unsigned int CTrain::GenTrain_TrainConfig; // 0xcb91b4 name: Android CTrain::GenTrain_TrainConfig
+bool CTrain::GenTrain_Direction; // 0xcb91b8 name: Android CTrain::GenTrain_Direction
+int CTrain::GenTrain_GenerationNode; // 0xcb91bc name: Android CTrain::GenTrain_GenerationNode
+int gTrainConfigs[16][16] = {537, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 537, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538}; // 0x94b528 name: Android Train.cpp static TrainConfigs[16][16] (0-terminated model lists, one per config; 16 rows: row 16 (0x94b928) is float data)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gTractionBase_Trailer = 0.0004f; // 0x94b508 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c7f0 target: ??__EgTractionScale_Trailer@@YAXXZ
+float gTractionScale_Trailer = gTractionBase_Trailer * 10.0; // 0xcb919c (this unit's copy: base * 10, the trailer's traction scale)
+float gTractionBase_Train = 0.0004f; // 0x94b934 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c810 target: ??__EgTractionScale_Train@@YAXXZ
+float gTractionScale_Train = gTractionBase_Train * 10.0; // 0xcb9200 (this unit's copy: base * 10)
+float gDerailSpeedScale = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
+float gDerailBendLimit = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
+
 // 0x705740
 void CVehicle::ProcessControlInputs(int a0) {}
 
@@ -88,7 +114,6 @@ float CTrain::GetDooorAngleOpenRatioU32(int a0) {
     return r;
 }
 
-extern CVector gTrainStations[6] = {CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f), CVector(1434.0f, 2632.0f, 13.0f), CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f)}; // 0x94b940 (initial values from the exe; filled from tracks.dat) name: Android CTrain::aStationCoors
 // reads a track file ("processed" header optional, node count, then "x y z station" lines) once,
 // then sets every node's distance along the track and the track length
 // name: Android CTrain::ReadAndInterpretTrackFile (same args)
@@ -162,7 +187,6 @@ void UpdateTrains() {}
 // 0x706060
 void DisableRandomTrains(char a0) { gTrain = a0; }
 
-__declspec(noinline) void SetTrainSpeed(CTrain* p0, float a1); // 0x7060e0
 // name: Android CTrain::SetTrainSpeed(CTrain*, float)
 // 0x7060e0
 void SetTrainSpeed(CTrain* p0, float a1) {
@@ -184,7 +208,6 @@ void RemoveOneMissionTrain(CTrain* p) {
     }
 }
 
-float gFloatTable[6]; // 0xcb91e8
 // name: Android CTrain::FindNextStationPositionInDirection(bool, float, float*, int*)
 // 0x7061e0
 // flag: 0 steps the index back, else forward; outVal = table[idx]. Table entries are the
@@ -504,7 +527,6 @@ int FindClosestTrackNode(CVector p, int* track) {
     return node;
 }
 
-float gTrackLengths[4]; // 0xcb91a0
 // (behavioural) the train placed on its track (+0x5c0) from its position: on the first segment whose
 // projection falls inside it, within 3 of the line: the distance along the track (+0x5a8, less half the
 // col model length) and the signed speed (+0x5a4, negative against the travel direction bit 6 of
@@ -552,11 +574,6 @@ void CTrain::FindPositionOnTrackFromCoors() {
         i = next;
     }
 }
-
-extern char gTrain;                                               // 0xcb91b9
-int CTrain::GenTrain_Status; // 0xcb91c0 name: Android CTrain::GenTrain_Status
-extern float gTrackLengths[4];                                    // 0xcb91a0
-extern float gFloatTable[6];                              // 0xcb91e8
 
 // name: Android CTrain::SkipToNextAllowedStation(CTrain*)
 // 0x707630
@@ -606,13 +623,6 @@ void InitTrains() {
         gFloatTable[i] = d / 3.0;
     }
 }
-
-// ---- train generation and removal (callees by address, layouts by offset)
-int CTrain::GenTrain_Track; // 0xcb91b0 name: Android CTrain::GenTrain_Track
-unsigned int CTrain::GenTrain_TrainConfig; // 0xcb91b4 name: Android CTrain::GenTrain_TrainConfig
-bool CTrain::GenTrain_Direction; // 0xcb91b8 name: Android CTrain::GenTrain_Direction
-int CTrain::GenTrain_GenerationNode; // 0xcb91bc name: Android CTrain::GenTrain_GenerationNode
-int gTrainConfigs[16][16] = {537, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 537, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538}; // 0x94b528 name: Android Train.cpp static TrainConfigs[16][16] (0-terminated model lists, one per config; 16 rows: row 16 (0x94b928) is float data)
 
 // The usable speed decreases as the train approaches a station on track 0.
 // name: Android CTrain::FindMaximumSpeedToStopAtStations(float*)
@@ -906,16 +916,6 @@ void TrainGeneration() {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Trailer = 0.0004f; // 0x94b508 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c7f0 target: ??__EgTractionScale_Trailer@@YAXXZ
-float gTractionScale_Trailer = gTractionBase_Trailer * 10.0; // 0xcb919c (this unit's copy: base * 10, the trailer's traction scale)
-float gTractionBase_Train = 0.0004f; // 0x94b934 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c810 target: ??__EgTractionScale_Train@@YAXXZ
-float gTractionScale_Train = gTractionBase_Train * 10.0; // 0xcb9200 (this unit's copy: base * 10)
-
 // 0x705fa0
 void MarkEntitiesForPlayback(CPtrNodeDouble** list, CPhysical* vehicle) {
     for (CPtrNodeDouble* node = *list; node;) {
@@ -968,9 +968,6 @@ static __forceinline void UpdateTrainStationStop_708(CTrain* engine, unsigned ch
         car->m_nPassengersGenerationState = passengerStep;
     }
 }
-
-float gDerailSpeedScale = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
-float gDerailBendLimit = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
 
 static inline const CVector& TrainPos(CTrain* train) { return *PLACEABLE_POS(train); }
 static inline float TrainSquare(float a) { return a * a; }

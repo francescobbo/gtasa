@@ -38,6 +38,40 @@
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
 
+// Owner unknown: these accessors alone establish the two fields.
+struct Obj_5fab90 {
+    char pad_0[0xc];
+    unsigned field_c;
+    char pad_10[8];
+    char field_18;
+};
+void* GetAnimHierarchy(void* clump); // 0x4dbc50
+CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0); // 0x4e09e0
+void* GetFirstAtomic(void* clump);                                                // 0x761690
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
+void* GetFirstObject(void* frame);            // 0x761730
+void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
+unsigned short gFlashDuration = 10000; // 0x944198 flash duration
+int gFlashAlphaScale = 350; // 0x94507c flash alpha scale
+float GetStatValue(unsigned short a0); // 0x56f540
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+char g_945080 = 1; // 0x945080 (halves the first angle)
+void WorldAdd(class CEntity* e); // 0x57c410
+void WorldRemove(CEntity* entity); // 0x57c480
+void PedIntelligenceDelete(CPedIntelligence*);                // 0x623b00
+int GetAnimHierarchy(int);              // 0x4dbc50
+int GetNextAnim(int);              // 0x4e09e0
+// this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
+// and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
+extern unsigned short gFlashDuration;                                              // 0x944198
+extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
+float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
+float LimitAngle(float a);                               // 0x54ca40
+// The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
+// offset table through the attached matrix while the skin is not updated.
+extern CVector aStdBonePosisions[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
+void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
+
 // 0x5faa00
 CEventSoundQuiet::~CEventSoundQuiet() {
     if (m_entity)
@@ -72,14 +106,6 @@ float Func_5fab50() { return gCurColours.m_fIllumination * 255.0 * 0.00390625; }
 
 // 0x5fab70
 float Func_5fab70() { return (float)(gCurColours.m_fIllumination * 255.0 * 0.00390625); }
-
-// Owner unknown: these accessors alone establish the two fields.
-struct Obj_5fab90 {
-    char pad_0[0xc];
-    unsigned field_c;
-    char pad_10[8];
-    char field_18;
-};
 
 // 0x5fab90
 char __fastcall Func_5fab90(Obj_5fab90* self, int) { return self->field_18; }
@@ -130,8 +156,6 @@ void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* out) {
         out->speed = c + 1.2f - m_randomSeed * 0.4f / 32767.0;
 }
 
-void* GetAnimHierarchy(void* clump); // 0x4dbc50
-CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0); // 0x4e09e0
 // clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
 // 0x5fadb0
 void CPed::StopNonPartialAnims() {
@@ -223,8 +247,6 @@ return_true:
     return true;
 }
 
-void* GetFirstAtomic(void* clump);                                                // 0x761690
-RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb220
 bool CPed::CanBeDeleted() {
@@ -261,10 +283,6 @@ void CPed::RemoveHeadClump() {
 // 0x5fb2d0
 int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo(a0, 1)->slot; }
 
-void* GetFirstObject(void* frame);            // 0x761730
-void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
-unsigned short gFlashDuration = 10000; // 0x944198 flash duration
-int gFlashAlphaScale = 350; // 0x94507c flash alpha scale
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
@@ -309,7 +327,6 @@ void CPed::ResetGunFlashAlpha() {
 
 // CMaths::Min in the Android source (Peds/Ped.cpp GetBikeRidingSkill); the inline call gives the original's clamp blocks
 static inline float Min_5fb600(float a, float b) { return a < b ? a : b; }
-float GetStatValue(unsigned short a0); // 0x56f540
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
 float CPed::GetBikeRidingSkill() {
@@ -321,8 +338,6 @@ float CPed::GetBikeRidingSkill() {
     return skill;
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-char g_945080 = 1; // 0x945080 (halves the first angle)
 static inline RwMatrix* BoneMatrix_5fb(void* hier, int tag) {
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, tag);
     return RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + i;
@@ -386,7 +401,6 @@ void Func_5fba50(CAnimBlendAssociation* a0, void* p1) {
     ped->m_fHeadingChangeRate = ped->m_pedStats->m_fHeadingChangeRate;
 }
 
-void WorldAdd(class CEntity* e); // 0x57c410
 // re-sets the model (index -1 first, so it is set up again), state 1 unless 50, re-adds to the world
 // 0x5fbe50
 void CPed::ReloadModel() {
@@ -435,8 +449,6 @@ void CPed::ReleaseCoverPoint() {
         return;
     }
 }
-
-void WorldRemove(CEntity* entity); // 0x57c480
 
 // Releases the held entity, optionally removing it from the world.
 // 0x5fc090
@@ -533,8 +545,6 @@ RpAtomic* Func_5fb1a0(RpAtomic* param_1, int param_2) {
     return param_1;
 }
 
-void PedIntelligenceDelete(CPedIntelligence*);                // 0x623b00
-
 // 0x5fabb0
 void CPedIntelligence::Func_5fabb0(CTask* param_2) {
     (&this->m_TaskMgr)->SetTaskSecondary(param_2, 3);
@@ -622,9 +632,6 @@ void CPed::SetRadioStation() {
     return;
 }
 
-int GetAnimHierarchy(int);              // 0x4dbc50
-int GetNextAnim(int);              // 0x4e09e0
-
 // 0x5fb9c0
 void Func_5fb9c0(RwObject* param_1, const char* param_2) {
     int iVar1;
@@ -698,10 +705,6 @@ bool CPed::DoWeHaveWeaponAvailable(int param_2) {
 }
 
 // 0x5fb420 target: ?DoGunFlash@CPed@@QAE_NHD@Z
-// this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
-// and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
-extern unsigned short gFlashDuration;                                              // 0x944198
-extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
 bool CPed::DoGunFlash(int a0, char a1) {
     CPed* ped = this;
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
@@ -719,8 +722,6 @@ bool CPed::DoGunFlash(int a0, char a1) {
     return true;
 }
 
-float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
-float LimitAngle(float a);                               // 0x54ca40
 // 0x5fbad0
 // Draft, not matched yet. Stack slots and the x87 callee signatures are guesses from Ghidra. The ped's matrix follows
 // the attached entity (model 0x220 with a frame at +0x69c through its LTM), else the attached entity's own matrix.
@@ -818,10 +819,6 @@ void CPed::Undress(const char* param_2) {
 }
 
 // 0x5fbef0 target: ?GetTransformedBonePosition@CPed@@QAEXPAUCVector@@H_N@Z
-// The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
-// offset table through the attached matrix while the skin is not updated.
-extern CVector aStdBonePosisions[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
-void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
 void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     if (b) {
         if (!(m_nThirdPedFlags & 0x400)) {

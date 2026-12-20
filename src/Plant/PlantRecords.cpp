@@ -34,6 +34,17 @@ extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 extern CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
 extern CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
 
+struct CPlantSurfProp;
+// the plant colours from the time cycle's ambient colour (x 2.5 x 255 + 64, at most 255)
+// 0x89b910 target: ??__EgPlantColour@@YAXXZ
+// 0x89dab0 target: ??__FgPlantColour@@YAXXZ
+CRGBAGlobal gPlantColour(255, 255, 255, 255); // 0xc90990
+float Func_578d80();                         // 0x578d80
+float Func_578da0();                         // 0x578da0
+float Func_578dc0();                         // 0x578dc0
+extern float gWind;                 // 0xd0d040
+float gWindTable_93f6f8[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f}; // 0x93f6f8
+
 // 0x5f7270
 CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
     for (CPlantColEntEntry* record = gCloseColEntListHead; record; record = record->m_next) {
@@ -42,8 +53,6 @@ CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
     }
     return 0;
 }
-
-struct CPlantSurfProp;
 
 // unlink r from (head, prev/next) and put it at the front of to
 template <class T>
@@ -65,13 +74,6 @@ static __forceinline void MoveRec_5f7(T*& from, T*& to, T* r) {
         r->m_next->m_prev = r;
 }
 
-// the plant colours from the time cycle's ambient colour (x 2.5 x 255 + 64, at most 255)
-// 0x89b910 target: ??__EgPlantColour@@YAXXZ
-// 0x89dab0 target: ??__FgPlantColour@@YAXXZ
-CRGBAGlobal gPlantColour(255, 255, 255, 255); // 0xc90990
-float Func_578d80();                         // 0x578d80
-float Func_578da0();                         // 0x578da0
-float Func_578dc0();                         // 0x578dc0
 // 0x5f6fd0
 void Func_5f6fd0() {
     CVector c;
@@ -95,8 +97,6 @@ void Func_5f6fd0() {
     gPlantColour.b = (unsigned char)b;
 }
 
-extern float gWind;                 // 0xd0d040
-float gWindTable_93f6f8[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f}; // 0x93f6f8
 // the plants' wind bending: an interpolated table walk in strong wind, a slow sine otherwise
 // 0x5f70c0
 float Func_5f70c0() {

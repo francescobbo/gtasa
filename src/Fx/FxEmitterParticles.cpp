@@ -11,6 +11,9 @@
 #include "rw_api.h"
 #include "Camera.h"
 
+extern float gWind;    // 0xd0d040 wind strength
+extern float gRain; // 0xd0d074
+
 // 0x4aab10
 void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {
     CFxEmitterValues ev;
@@ -74,8 +77,6 @@ void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFx
     gFxManager.FxRwMatrixDestroy(m);
 }
 
-extern float gWind;    // 0xd0d040 wind strength
-extern float gRain; // 0xd0d074
 // this frame's share of the emission rate (faded out between the prim's near and far camera distance),
 // emitted while the weather is inside the infos' ranges
 // 0x4aae50

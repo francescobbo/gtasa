@@ -130,6 +130,10 @@ struct RwRect;
 
 
 
+// 0x89aba0 target: ??__Eg_bffc28@@YAXXZ
+// 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
+CLoadMonitor g_bffc28; // 0xbffc28
+
 // 0x54d100
 CLoadMonitor::CLoadMonitor() {
     m_bUseLoadMonitor = 1;
@@ -245,8 +249,4 @@ void CLoadMonitor::EndFrame() {
     if (m_bForceProcLevel)
         m_eProcLevel = m_eProcLevelToForce;
 }
-
-// 0x89aba0 target: ??__Eg_bffc28@@YAXXZ
-// 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
-CLoadMonitor g_bffc28; // 0xbffc28
 

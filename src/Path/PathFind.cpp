@@ -199,6 +199,22 @@ float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
 int g_9e6a84_450; // 0x9e6a84
 
 char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
+// to unit length; (1, y) when zero
+char gInteriorLinks_9e6520[64 * 6]; // 0x9e6520 (6 per interior id; 64 ids: the gap to gD44a_9e66a0[64], 0x180 bytes)
+char gPathAreaPriority_9e69e8[8][8];                 // 0x9e69e8
+// static initializers: arrays whose element ctor (inline) sets a short to -1
+// 0x899410 target: ??__Eg_9ea710@@YAXXZ
+CNodeAddress g_9ea710[5000]; // 0x9ea710
+// 0x899450 target: ??__EgS_9ef5bc@@YAXXZ
+CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc
+unsigned int g_9e69e4; // 0x9e69e4
+unsigned int gBranchDraft_9ef5dc; // 0x9ef5dc
+float gD44a_9e68e0[64];           // 0x9e68e0
+unsigned char gD44a_9e66a0[64];   // 0x9e66a0
+float gD44a_9e67e0[64];           // 0x9e67e0
+float gD44a_9e66e0[64];           // 0x9e66e0
+short gD44a_9e6a68;               // 0x9e6a68
+
 static int PathAreaD_4514(double v) {
     int a = (int)v;
     a = a > 0 ? a : 0;
@@ -232,31 +248,12 @@ static int ClampPathCoordinate_4511(float coordinate) {
     return index < 7 ? index : 7;
 }
 
-// to unit length; (1, y) when zero
-char gInteriorLinks_9e6520[64 * 6]; // 0x9e6520 (6 per interior id; 64 ids: the gap to gD44a_9e66a0[64], 0x180 bytes)
-
-char gPathAreaPriority_9e69e8[8][8];                 // 0x9e69e8
 static CNodeAddress AddrOf_44a(const CPathNode* n) { // the node's own address (+0x12 area, +0x14 index)
     CNodeAddress a;
     a.m_wAreaId = n->field_12;
     a.m_wNodeId = n->field_14;
     return a;
 }
-
-// static initializers: arrays whose element ctor (inline) sets a short to -1
-// 0x899410 target: ??__Eg_9ea710@@YAXXZ
-CNodeAddress g_9ea710[5000]; // 0x9ea710
-// 0x899450 target: ??__EgS_9ef5bc@@YAXXZ
-CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc
-
-unsigned int g_9e69e4; // 0x9e69e4
-
-unsigned int gBranchDraft_9ef5dc; // 0x9ef5dc
-float gD44a_9e68e0[64];           // 0x9e68e0
-unsigned char gD44a_9e66a0[64];   // 0x9e66a0
-float gD44a_9e67e0[64];           // 0x9e67e0
-float gD44a_9e66e0[64];           // 0x9e66e0
-short gD44a_9e6a68;               // 0x9e6a68
 
 // 0x4507d0
 void CPathNode::Func_4507d0(float a0, float a1, float a2) {

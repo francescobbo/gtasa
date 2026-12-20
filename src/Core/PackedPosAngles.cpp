@@ -23,6 +23,14 @@
 
 CIm3DVertex gLineVerts_cd41f0[2]; // 0xcd41f0
 void LittleTest();                                                  // 0x551d80
+short gLineIndices_94d11c[38] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, -10486, 14755, 0, 1, 2, 0, 2, 3, 1, 0, -32640, -128, 1, 0, -10486, 14755}; // 0x94d11c
+// one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
+CIm2DVertex gLine2D_cd41b8[2]; // 0xcd41b8 two 2d vertices
+struct RwIm2DVertex;
+int RwIm2DRenderLine(RwIm2DVertex* vertices, int numVertices, int vert1, int vert2); // 0x761d30 Im2D line (rw_api.h's SDK prototype)
+extern float gTimeScale; // 0xc0fd58
+extern int gScreenH;        // 0xca3db4
+
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280
 void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {
@@ -41,7 +49,6 @@ void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, uns
     }
 }
 
-short gLineIndices_94d11c[38] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, -10486, 14755, 0, 1, 2, 0, 2, 3, 1, 0, -32640, -128, 1, 0, -10486, 14755}; // 0x94d11c
 // the same in up to 7 segments (one per 2.5 units) with the colour blended along it
 // 0x73b300
 void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {
@@ -80,10 +87,6 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
     }
 }
 
-// one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
-CIm2DVertex gLine2D_cd41b8[2]; // 0xcd41b8 two 2d vertices
-struct RwIm2DVertex;
-int RwIm2DRenderLine(RwIm2DVertex* vertices, int numVertices, int vert1, int vert2); // 0x761d30 Im2D line (rw_api.h's SDK prototype)
 // a 2d line (x1, y1)-(x2, y2) with two colours
 // 0x73b640
 void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1,
@@ -116,7 +119,6 @@ void MotionBlurRender(void* rwCam, int a, int b, int c, int d, int e, int f) {}
 // 0x73b7c0
 int MotionBlurOpen(RwCamera* cam) { return 1; }
 
-extern float gTimeScale; // 0xc0fd58
 // name: Android CMBlur::MotionBlurClose returns TRUE; next to SetDrunkBlur clamp; same slot in CGame::Shutdown
 // 0x73b7d0
 int MotionBlurClose() { return 1; }
@@ -137,7 +139,6 @@ void Func_73b830() {
     gShakeStrength = 0.0f;
 }
 
-extern int gScreenH;        // 0xca3db4
 // p in screen pixels (out.x, out.y; out.z the depth) and the pixel size of one unit at that depth scaled
 // for the field of view (70 / fov); false when not in front (depth up to 1)
 // 0x73b870

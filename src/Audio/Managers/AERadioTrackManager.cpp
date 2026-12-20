@@ -35,6 +35,26 @@ unsigned char gCodePause; // 0xc0fd39
 // Radio manager and inline emissions; original object boundaries remain provisional.
 // The pad query at 0x4f3260 is emitted here but belongs to CPad.
 
+float GetStatValue(unsigned short a0); // 0x56f540
+void FontSetFontStyle(unsigned char a);                  // 0x736d30
+void FontSetJustify(unsigned char a);            // 0x736ee0
+void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
+void FontSetScale(float x, float y);                // 0x736c00
+void FontSetProportional(unsigned char a);                  // 0x736e80
+void FontSetOrientation(unsigned char a);                  // 0x736ef0
+void FontSetRightJustifyWrap(float a);                          // 0x736d90
+void FontSetEdge(unsigned char a);                  // 0x736e60
+void FontSetDropColor(CRGBA c);                   // 0x736db0
+void FontSetColor(CRGBA c);                  // 0x736ca0
+void PrintString(float x, float y, const char* s);  // 0x738180
+void FontRender();                                  // 0x737b80
+bool ForecastWeather(int weather, int a); // 0x75cbf0 is weather type `weather` in the upcoming cycle window
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x89a130 target: ??__Eg_bf1364@@YAXXZ
+float g_bf1364 = g_938dd8 * 10.0; // 0xbf1364
+
 // name: Android CPad::RadioTrackSkipJustDown (m_bRadioTrackSkip new && !old)
 // 0x4f3260
 int CPad::RadioTrackSkipJustDown() {
@@ -221,7 +241,6 @@ char CAERadioTrackManager::GetCurrentRadioStationID() {
     return s;
 }
 
-float GetStatValue(unsigned short a0); // 0x56f540
 // the radio news: a story (0x93b9e0's +0x... byte at 0xbf226a) becomes due when its stat counter rises
 // (0xb5: mode 1 for 24 h, the others mode 2 for 168 h); mode 3 once the time has passed
 // 0x4f38f0
@@ -637,18 +656,6 @@ char* CAERadioTrackManager::GetRadioStationName(char station) {
     return 0;
 }
 
-void FontSetFontStyle(unsigned char a);                  // 0x736d30
-void FontSetJustify(unsigned char a);            // 0x736ee0
-void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
-void FontSetScale(float x, float y);                // 0x736c00
-void FontSetProportional(unsigned char a);                  // 0x736e80
-void FontSetOrientation(unsigned char a);                  // 0x736ef0
-void FontSetRightJustifyWrap(float a);                          // 0x736d90
-void FontSetEdge(unsigned char a);                  // 0x736e60
-void FontSetDropColor(CRGBA c);                   // 0x736db0
-void FontSetColor(CRGBA c);                  // 0x736ca0
-void PrintString(float x, float y, const char* s);  // 0x738180
-void FontRender();                                  // 0x737b80
 // the station name while retuning (for 2.5 s after the radio starts), centred at the top
 // 0x4f5510
 void CAERadioTrackManager::DisplayRadioStationName() {
@@ -772,8 +779,6 @@ char CAERadioTrackManager::ChooseMusicTrackIndex(char station) {
             return trackIndex;
     }
 }
-
-bool ForecastWeather(int weather, int a); // 0x75cbf0 is weather type `weather` in the upcoming cycle window
 
 // the news story, the station's mission / weather / time-of-day specials, else a random advert
 // 0x4f59f0
@@ -1548,11 +1553,6 @@ service:
 // 0x4f7890
 void CAESound::SetPlayTime(short value) { m_PlayTime = value; }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89a130 target: ??__Eg_bf1364@@YAXXZ
-float g_bf1364 = g_938dd8 * 10.0; // 0xbf1364
 // 0x89a150 target: ??__Eg_bf226c@@YAXXZ
 float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
 

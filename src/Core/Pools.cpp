@@ -28,6 +28,19 @@ extern ObjectPool<CNodeRoute>* gNodeRoutePool;                    // 0xc018d0
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern ObjectPool<CPedIntelligence>* gPedIntelPool;         // 0xc018d8
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstPools = 0.0004f; // 0x9400fc
+// 0x89acc0 target: ??__EgAccelConstX10Pools@@YAXXZ
+float gAccelConstX10Pools = gAccelConstPools * 10.0; // 0xc018e0
+// Drafts for 0x567a60 / 0x567bc0 (names are placeholders; the owning class is unknown).
+float g_c01900[7]; // 0xc01900
+float g_c01954[7]; // 0xc01954
+float g_c01970[7]; // 0xc01970
+float g_c018e4[7]; // 0xc018e4
+float g_c0198c[7]; // 0xc0198c
+
 // creates the entity / task / event pools (gta-reversed: CPools::Initialise): each pool constructor is
 // inlined after its `new` (PoolClasses.h), the element size is sizeof(slot type)
 // name: Android CPools::Initialise(): the same 17 pools
@@ -224,10 +237,6 @@ void CPtrListDouble::Flush() {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstPools = 0.0004f; // 0x9400fc
 // 0x567f90
 bool CRect::OverlapsWith(CRect* p0) {
     if (!(left > p0->right) && !(right < p0->left) && !(top > p0->bottom) && !(bottom < p0->top)) {
@@ -235,9 +244,6 @@ bool CRect::OverlapsWith(CRect* p0) {
     }
     return false;
 }
-
-// 0x89acc0 target: ??__EgAccelConstX10Pools@@YAXXZ
-float gAccelConstX10Pools = gAccelConstPools * 10.0; // 0xc018e0
 
 // 0x567c30
 void CPtrNode::UnlinkFromList(CPtrNode** head) {
@@ -275,13 +281,6 @@ void CUntypedPool::Func_567e00(void* param_2) {
         firstFree = iVar1;
     }
 }
-
-// Drafts for 0x567a60 / 0x567bc0 (names are placeholders; the owning class is unknown).
-float g_c01900[7]; // 0xc01900
-float g_c01954[7]; // 0xc01954
-float g_c01970[7]; // 0xc01970
-float g_c018e4[7]; // 0xc018e4
-float g_c0198c[7]; // 0xc0198c
 
 // 0x567a60
 void Func_567a60() {

@@ -56,6 +56,68 @@ extern float g_91414c; // 0x91414c
 void RequestModel(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
 bool ColAccelIsCached(); // 0x5cd100
+CColPool* gColPool; // 0x9e055c
+void RequestModel(int id, int flags);                                  // 0x408b00
+void LoadAllRequestedModels(bool onlyPriority);                        // 0x40fc00
+void StreamingRemoveModel(int id);                                              // 0x408cd0
+bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
+bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
+int gColEntityAreaCode; // 0x9e0550 name: Android ColStore.cpp static entityAreaCode
+void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
+void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
+void RequestModel(int id, int flags); // 0x408b00
+extern char gIplLoadingDisabled;       // 0x95c796
+CVector gCollisionPosn; // 0x9e0568 name: Android ColStore.cpp static gCollisionPosn
+void StreamingRemoveModel(int id); // 0x408cd0
+void SuspendCounter();                               // 0x57a7e0
+void ResumeCounter();                                // 0x57a810
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void StoreColBounds(CColDef d);         // 0x5cd400
+void LoadColBounds(CColDef* d);         // 0x5cd490
+bool ColAccelIsCached();                     // 0x5cd100
+void ColAccelLoad_5cd300();                  // 0x5cd300
+// 0x899020 target: ??__Eg_9e054c@@YAXXZ
+float g_9e054c = g_91414c * 10.0; // 0x9e054c
+float g_914160 = 0.0004f; // 0x914160
+// 0x899040 target: ??__Eg_9e0564@@YAXXZ
+float g_9e0564 = g_914160 * 10.0; // 0x9e0564
+float g_914170 = 0.0004f; // 0x914170
+// 0x899060 target: ??__Eg_9e0578@@YAXXZ
+float g_9e0578 = g_914170 * 10.0; // 0x9e0578
+float g_914188 = 0.0004f; // 0x914188
+// 0x899230 target: ??__Eg_9e0ba8@@YAXXZ
+float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
+// names of gColModelBBox..gColModelWeapon: Android CTempColModels::ms_colModel<Name> (same order and setup)
+CColModel gColModelBBox; // 0x9e057c: clump (hier) models' col model (0x5ce6c0)
+// 0x89d190 target: ??__FgCutColModels@@YAXXZ
+CColModel gCutColModels[20]; // 0x9e05b0
+// 0x89d1b0 target: ??__FgColModelPed1@@YAXXZ
+CColModel gColModelPed1; // 0x9e0970: ped models' col model (0x5d1e20)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_91414c = 0.0004f; // 0x91414c
+// 0x89d1c0 target: ??__FgColModelPed2@@YAXXZ
+CColModel gColModelPed2; // 0x9e09a0
+// 0x89d1d0 target: ??__FgColModelDoor1@@YAXXZ
+CColModel gColModelDoor1; // 0x9e09d0
+// 0x89d1e0 target: ??__FgColModelBumper1@@YAXXZ
+CColModel gColModelBumper1; // 0x9e0a00
+// 0x89d1f0 target: ??__FgColModelPanel1@@YAXXZ
+CColModel gColModelPanel1; // 0x9e0a30
+// 0x89d200 target: ??__FgColModelBonnet1@@YAXXZ
+CColModel gColModelBonnet1; // 0x9e0a60
+// 0x89d210 target: ??__FgColModelBoot1@@YAXXZ
+CColModel gColModelBoot1; // 0x9e0a90
+// 0x89d220 target: ??__FgColModelWheel1@@YAXXZ
+CColModel gColModelWheel1; // 0x9e0ac0
+// 0x89d230 target: ??__FgColModelBodyPart1@@YAXXZ
+CColModel gColModelBodyPart1; // 0x9e0af0
+// 0x89d240 target: ??__FgColModelBodyPart2@@YAXXZ
+CColModel gColModelBodyPart2; // 0x9e0b20
+// 0x89d250 target: ??__FgColModelWeapon@@YAXXZ
+CColModel gColModelWeapon; // 0x9e0b50: weapon models' col model (0x5ce640)
+
 // streaming ids 25000.. are the col files
 // 0x41b080
 void RequestCol_41b080(int slot, int flags) { RequestModel(slot + 25000, flags); }
@@ -69,14 +131,6 @@ int GetColFlags_41b0c0(int slot) { return gStreamingInfo[slot + 25000].flags; }
 // col slot by name: always -1 in this build (every .col in an image gets a new slot)
 // 0x41b0e0
 int FindColSlot_41b0e0(const char*) { return -1; }
-
-CColPool* gColPool; // 0x9e055c
-void RequestModel(int id, int flags);                                  // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority);                        // 0x40fc00
-void StreamingRemoveModel(int id);                                              // 0x408cd0
-bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
-bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
-int gColEntityAreaCode; // 0x9e0550 name: Android ColStore.cpp static entityAreaCode
 
 // copies the three floats of a position into gCollisionPosn
 // 0x41b0f0
@@ -190,8 +244,6 @@ bool Func_41b3e0(int slot) {
     return d != 0;
 }
 
-void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
-
 // 0x41b410
 // loads the collision file into the slot and marks the slot's field +0x28 loaded (a free slot writes
 // through NULL, sic)
@@ -261,12 +313,6 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
         d->maxId = (short)id;
 }
 
-void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
-void RequestModel(int id, int flags); // 0x408b00
-
-extern char gIplLoadingDisabled;       // 0x95c796
-CVector gCollisionPosn; // 0x9e0568 name: Android ColStore.cpp static gCollisionPosn
-void StreamingRemoveModel(int id); // 0x408cd0
 static CVector* PosOf_41b5(CPlaceable* pl) {
     return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();
 }
@@ -340,10 +386,6 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
     if (!noLookAhead)
         gCheckCollisionPosn = 0;
 }
-
-void SuspendCounter();                               // 0x57a7e0
-void ResumeCounter();                                // 0x57a810
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 
 // required collision slots around pos (110 m inside their bounds) that are not loaded are loaded now
 // 0x41b840
@@ -442,9 +484,6 @@ void LoadAllCollision_41bc10() {
     }
 }
 
-void StoreColBounds(CColDef d);         // 0x5cd400
-void LoadColBounds(CColDef* d);         // 0x5cd490
-
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
 void SetupColBounds() {
@@ -522,9 +561,6 @@ int AddColSlot_41bed0(const char* name) {
     return (int)(d - gColPool->objects);
 }
 
-bool ColAccelIsCached();                     // 0x5cd100
-void ColAccelLoad_5cd300();                  // 0x5cd300
-
 // 0x41c0c0
 // frees col slot `slot` (name from behaviour): unloads its models if it is loaded, drops it from the quad
 // tree, marks the pool slot free. sic: a free slot reads and writes through NULL (as in the original).
@@ -588,18 +624,6 @@ int Func_41c310(float x) { return (int)(x * 128.0); }
 // x * 4096 to an integer (tail-calls __ftol2_sse like 0x41c310); no caller in the exe
 int Func_41c330(float x) { return (int)(x * 4096.0); }
 
-// 0x899020 target: ??__Eg_9e054c@@YAXXZ
-float g_9e054c = g_91414c * 10.0; // 0x9e054c
-float g_914160 = 0.0004f; // 0x914160
-
-// 0x899040 target: ??__Eg_9e0564@@YAXXZ
-float g_9e0564 = g_914160 * 10.0; // 0x9e0564
-float g_914170 = 0.0004f; // 0x914170
-
-// 0x899060 target: ??__Eg_9e0578@@YAXXZ
-float g_9e0578 = g_914170 * 10.0; // 0x9e0578
-float g_914188 = 0.0004f; // 0x914188
-
 // 0x899080 target: ??__EgColModelBBox@@YAXXZ
 
 // 0x8990a0 target: ??__EgCutColModels@@YAXXZ
@@ -628,50 +652,4 @@ float g_914188 = 0.0004f; // 0x914188
 
 // 0x899210 target: ??__EgColModelWeapon@@YAXXZ
 
-// 0x899230 target: ??__Eg_9e0ba8@@YAXXZ
-float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
-
 // 0x89d180 target: ??__FgColModelBBox@@YAXXZ
-// names of gColModelBBox..gColModelWeapon: Android CTempColModels::ms_colModel<Name> (same order and setup)
-CColModel gColModelBBox; // 0x9e057c: clump (hier) models' col model (0x5ce6c0)
-
-// 0x89d190 target: ??__FgCutColModels@@YAXXZ
-CColModel gCutColModels[20]; // 0x9e05b0
-
-// 0x89d1b0 target: ??__FgColModelPed1@@YAXXZ
-CColModel gColModelPed1; // 0x9e0970: ped models' col model (0x5d1e20)
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_91414c = 0.0004f; // 0x91414c
-
-// 0x89d1c0 target: ??__FgColModelPed2@@YAXXZ
-CColModel gColModelPed2; // 0x9e09a0
-
-// 0x89d1d0 target: ??__FgColModelDoor1@@YAXXZ
-CColModel gColModelDoor1; // 0x9e09d0
-
-// 0x89d1e0 target: ??__FgColModelBumper1@@YAXXZ
-CColModel gColModelBumper1; // 0x9e0a00
-
-// 0x89d1f0 target: ??__FgColModelPanel1@@YAXXZ
-CColModel gColModelPanel1; // 0x9e0a30
-
-// 0x89d200 target: ??__FgColModelBonnet1@@YAXXZ
-CColModel gColModelBonnet1; // 0x9e0a60
-
-// 0x89d210 target: ??__FgColModelBoot1@@YAXXZ
-CColModel gColModelBoot1; // 0x9e0a90
-
-// 0x89d220 target: ??__FgColModelWheel1@@YAXXZ
-CColModel gColModelWheel1; // 0x9e0ac0
-
-// 0x89d230 target: ??__FgColModelBodyPart1@@YAXXZ
-CColModel gColModelBodyPart1; // 0x9e0af0
-
-// 0x89d240 target: ??__FgColModelBodyPart2@@YAXXZ
-CColModel gColModelBodyPart2; // 0x9e0b20
-
-// 0x89d250 target: ??__FgColModelWeapon@@YAXXZ
-CColModel gColModelWeapon; // 0x9e0b50: weapon models' col model (0x5ce640)

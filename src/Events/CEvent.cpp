@@ -66,6 +66,35 @@ extern CDelayedGroupEvent gDelayedGroupEvents[8]; // 0xb12788 scripted vehicle e
 
 typedef char CEventBuildingCollision_size_check[sizeof(CEventBuildingCollision) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
+int GetPedTypeBit(int type); // 0x6251d0
+int GetPedGroupIndex(void* g);  // 0x613a50
+float GetStatModifier(int which);                                                                                                            // 0x570260
+int RandomRange(int lo, int hi);                                                                                                             // 0x407320
+bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
+int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
+float RandomFloat(float lo, float hi); // 0x41cc40
+bool PoliceDontCareAboutCrimesAgainstPedType(int pedType); // 0x625400
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                     // 0x60fa40
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+// 0x899a70 target: ??__EgDelayedEvents@@YAXXZ
+// 0x89d3b0 target: ??__FgDelayedEvents@@YAXXZ
+CDelayedEvent gDelayedEvents[8]; // 0xb12728
+// 0x899aa0 target: ??__EgDelayedGroupEvents@@YAXXZ
+// 0x89d3d0 target: ??__FgDelayedGroupEvents@@YAXXZ
+CDelayedGroupEvent gDelayedGroupEvents[8]; // 0xb12788
+float gHearingRangeOverride = -1.0f; // 0x9158a4 a hearing range override (-1)
+CDecisionMakers* GetDecisionMakers();  // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9158bc = 0.0004f; // 0x9158bc
+// 0x899a50 target: ??__Eg_b12720@@YAXXZ
+float g_b12720 = g_9158bc * 10.0; // 0xb12720
+float g_915f00 = 0.0004f; // 0x915f00
+// 0x899ad0 target: ??__Eg_b12808@@YAXXZ
+float g_b12808 = g_915f00 * 10.0; // 0xb12808
+
 static __forceinline bool IsPreferredGroupEvent_4b59(int type) {
     return type == 0x36 || type == 0x37 || type == 0x39 || type == 0x47 ||
            type == 0x4c || type == 7 || type == 0x4d;
@@ -80,11 +109,7 @@ static __forceinline CTask* FindMatchingPedTask_4b67(void* ped) {
     return t;
 }
 
-int GetPedTypeBit(int type); // 0x6251d0
-
 template struct ObjectPool<CEventPoolSlot>;
-
-int GetPedGroupIndex(void* g);  // 0x613a50
 
 
 static inline void* Func_61d2d0_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskFighting(); }
@@ -108,10 +133,6 @@ static void PushAway_4bb(CPed* p, CEntity* by, float k) {
     ((CPhysical*)p)->ApplyMoveForce(f);
 }
 
-float GetStatModifier(int which);                                                                                                            // 0x570260
-
-int RandomRange(int lo, int hi);                                                                                                             // 0x407320
-
 static inline CTaskManager* TaskMgrOf_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskManager(); } // +0x4 of the intelligence
 
 static float* PosOf_4bc(CEntity* o) {
@@ -131,13 +152,6 @@ __declspec(noinline) int ComputeEventSourceType(CEvent* e, void* ped); // 0x4c0d
 
 static CDamageResponse* DamageResponse(CEventDamage* e) { return &e->response; }
 
-bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
-
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
-
-
-
-float RandomFloat(float lo, float hi); // 0x41cc40
 
 static void PushOffVehicle(CPed* ped, CVehicle* veh, double right, double at) {
     CMatrixLink* m = veh->m_matrix;
@@ -148,15 +162,7 @@ static void PushOffVehicle(CPed* ped, CVehicle* veh, double right, double at) {
     ped->ApplyMoveForce(f);
 }
 
-bool PoliceDontCareAboutCrimesAgainstPedType(int pedType); // 0x625400
-
 static inline CVector* EntityPos(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-
-int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                     // 0x60fa40
-
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
-
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 
 inline CEventGunShotWhizzedBy::CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c)
     : CEventGunShot(e, a, b, c) {}
@@ -256,9 +262,6 @@ CDelayedEvent::CDelayedEvent() {
     field_4 = 0;
     field_8 = -1;
 }
-// 0x899a70 target: ??__EgDelayedEvents@@YAXXZ
-// 0x89d3b0 target: ??__FgDelayedEvents@@YAXXZ
-CDelayedEvent gDelayedEvents[8]; // 0xb12728
 // 0x4b3870
 void CDelayedEvent::Flush() {
     if (field_0) {
@@ -346,9 +349,6 @@ CDelayedGroupEvent::CDelayedGroupEvent() {
     field_8 = 0;
     field_c = -1;
 }
-// 0x899aa0 target: ??__EgDelayedGroupEvents@@YAXXZ
-// 0x89d3d0 target: ??__FgDelayedGroupEvents@@YAXXZ
-CDelayedGroupEvent gDelayedGroupEvents[8]; // 0xb12788
 
 // 0x4b3b60
 void CDelayedGroupEvent::Flush() {
@@ -2653,8 +2653,6 @@ void CDelayedGroupEvent::Process() {
     field_c = -1;
 }
 
-float gHearingRangeOverride = -1.0f; // 0x9158a4 a hearing range override (-1)
-
 // 0x4ba560
 void Func_4ba560() { FlushInformGroupEvents(); }
 
@@ -3797,7 +3795,6 @@ void CEvent::operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p);
 
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 
-CDecisionMakers* GetDecisionMakers();  // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
 // name from gta-reversed (by behaviour): CEventEditableResponse::ComputeResponseTaskType(CPed*, bool bDecisionMakerTypeInGroup)
 // 0x4bd470
 void CEventEditableResponse::ComputeResponseTaskType(void* ped, int a) {
@@ -4238,16 +4235,6 @@ bool CEventDamage::Func_4c1050() { return m_bAnimAdded; }
 
 // 0x4c1080
 void CEventDamage::Func_4c1080() { m_bAnimAdded = true; }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9158bc = 0.0004f; // 0x9158bc
-// 0x899a50 target: ??__Eg_b12720@@YAXXZ
-float g_b12720 = g_9158bc * 10.0; // 0xb12720
-float g_915f00 = 0.0004f; // 0x915f00
-// 0x899ad0 target: ??__Eg_b12808@@YAXXZ
-float g_b12808 = g_915f00 * 10.0; // 0xb12808
 
 // Separate retail leaf entries return incoming ECX without accessing storage.
 // The fastcall adapters preserve observed ABI; original class ownership is unestablished.

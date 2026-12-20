@@ -38,6 +38,44 @@
 #include "PedPlacement.h"
 int GetPedTypeBit(int pedType);                   // 0x6251d0
 
+extern float g_947f40; // 0x947f40
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
+void RequestModel(int id, int flags);   // 0x408b00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+// Ownership inferred from monotone .bss order between surrounding globals.
+float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
+char gSeatOffsetsDone_ca6410; // 0xca6410
+extern float gSeatOffset_ca6418[3];             // 0xca6418
+float gSitOffset_ca6424[3]; // 0xca6424
+extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9479c0 = 0.0004f; // 0x9479c0
+float g_947f40 = 500.0f; // 0x947f40 (read from a writable global in the original, never written)
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
+                     bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
+RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                          // 0x81fdd0 (RenderWare)
+void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
+float LimitAngle(float a);                                                                    // 0x54ca40
+extern float gTimeStep;                                                                       // 0xc0fd50
+// 0x89c020 target: ??__Eg_ca640c@@YAXXZ
+float g_ca640c = g_9479c0 * 10.0; // 0xca640c
+float g_947f50 = 0.0004f; // 0x947f50
+// 0x89c040 target: ??__Eg_ca6414@@YAXXZ
+float g_ca6414 = g_947f50 * 10.0; // 0xca6414
+float g_9481c8 = 0.0004f; // 0x9481c8
+// 0x89c060 target: ??__Eg_ca6460@@YAXXZ
+float g_ca6460 = g_9481c8 * 10.0; // 0xca6460
+float g_9481dc = 0.0004f; // 0x9481dc
+// 0x89c080 target: ??__Eg_ca6464@@YAXXZ
+float g_ca6464 = g_9481dc * 10.0; // 0xca6464
+float g_948390 = 0.0004f; // 0x948390
+// 0x89c0a0 target: ??__Eg_ca6468@@YAXXZ
+float g_ca6468 = g_948390 * 10.0; // 0xca6468
+
 // 0x674a40
 CTask* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
     int r0 = m_pSubTask->GetTaskType();
@@ -63,7 +101,6 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
     return CreateSubTask_674(this, 0x387);
 }
 
-extern float g_947f40; // 0x947f40
 // 0x674b00
 CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
     if (p0->IsPlayer() && m_Vehicle != 0) {
@@ -122,8 +159,6 @@ int CCarEnterExit::ComputeDoorFlag(CVehicle* veh, int door, bool b) {
     }
     return 0;
 }
-
-bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 
 static inline CVector* PosOf_6749(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -388,14 +423,6 @@ CPed* CCarEnterExit::ComputeSlowJackedPed(CVehicle* veh, int door) {
     return 0;
 }
 
-void RequestModel(int id, int flags);   // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-// Ownership inferred from monotone .bss order between surrounding globals.
-float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
-char gSeatOffsetsDone_ca6410; // 0xca6410
-extern float gSeatOffset_ca6418[3];             // 0xca6418
-float gSitOffset_ca6424[3]; // 0xca6424
-extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
 // the door a ped of the vehicle uses: driver 10; handling +0xde 0xf / 0x10 always 8; front passenger
 // 8 (11 on bikes or handling flag bit 9); rear passengers 11 / 9; else -1
 // 0x675820
@@ -464,7 +491,6 @@ int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door) {
     return -1;
 }
 
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // the player gives up entering: always with the vehicle's +0x490 set; never while the pad's +0x10e is
 // set; else (after 0.5 s, or at once with 0x550db0 during subtask 0x2c0 / 0x322..0x324 / 0x331 / 0x334)
 // when the left stick (over 0.75 of full) points more than 45 degrees away from the
@@ -837,7 +863,6 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociati
     return out;
 }
 
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 // 0x6767e0
 // the anim flag set (associations with flag 0x10 get +0x2e |= 4 and +0x1c = 8a2478), then per door type
 // the vehicle's counter and its 0x70d1d0 call (types 8-11, or the ones for the bike/other handling)
@@ -881,11 +906,6 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
     ped->m_flags |= 1;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9479c0 = 0.0004f; // 0x9479c0
-float g_947f40 = 500.0f; // 0x947f40 (read from a writable global in the original, never written)
 // puts the ped straight into the vehicle (as driver, or into the door's seat), with its drive task
 // 0x676970
 bool PutPedIntoVehicle(CPed* ped, CVehicle* veh, int door, bool driver) {
@@ -928,8 +948,6 @@ bool PutPedIntoVehicle(CPed* ped, CVehicle* veh, int door, bool driver) {
     return true;
 }
 
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
-                     bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 // the door can be used: clear line from the seat to (just past) the door, no entity in a 0.35 m sphere at
 // the door (except the vehicle's +0xfc one, or model 0x260 for vehicle 0x241), and ground under the door;
 // offset (optional) is added to the door position (x mirrored for doors 8 / 9)
@@ -1125,10 +1143,6 @@ static inline bool Door_6749(CVehicle* veh, int door, CVector* pos, CVector* out
     return true;
 }
 
-RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                          // 0x81fdd0 (RenderWare)
-void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
-float LimitAngle(float a);                                                                    // 0x54ca40
-extern float gTimeStep;                                                                       // 0xc0fd50
 // sin by its Taylor series, as RenderWare's slerp macro has it
 static float SlerpSin_6749(float x) {
     float x2 = x * x;
@@ -1538,21 +1552,6 @@ bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDo
         return Door_6749(vehicle, 8, &p8, outPos, outDoor);
     return false;
 }
-
-// 0x89c020 target: ??__Eg_ca640c@@YAXXZ
-float g_ca640c = g_9479c0 * 10.0; // 0xca640c
-float g_947f50 = 0.0004f; // 0x947f50
-// 0x89c040 target: ??__Eg_ca6414@@YAXXZ
-float g_ca6414 = g_947f50 * 10.0; // 0xca6414
-float g_9481c8 = 0.0004f; // 0x9481c8
-// 0x89c060 target: ??__Eg_ca6460@@YAXXZ
-float g_ca6460 = g_9481c8 * 10.0; // 0xca6460
-float g_9481dc = 0.0004f; // 0x9481dc
-// 0x89c080 target: ??__Eg_ca6464@@YAXXZ
-float g_ca6464 = g_9481dc * 10.0; // 0xca6464
-float g_948390 = 0.0004f; // 0x948390
-// 0x89c0a0 target: ??__Eg_ca6468@@YAXXZ
-float g_ca6468 = g_948390 * 10.0; // 0xca6468
 
 // 0x674cf0 target: ?Set@CVector@@QAEXMMM@Z
 

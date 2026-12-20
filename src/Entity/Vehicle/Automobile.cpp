@@ -112,6 +112,37 @@ float FRONT_DAMAGE_MAG_MIN_WING = 0.35f; // 0x94a410 name: Android FRONT_DAMAGE_
 float gCopCarRoofHitMinImpulse = 0.1f; // 0x94a4f0 (name from use)
 float gCopCarRoofHitNormalLimit = 0.4f; // 0x94a4f4 (name from use)
 
+// --- 0x6d7f30 / 0x6d84f0: doors and wheels of PreRender (0x6d8e40) ---
+float gOpenDoorPosShift = 0.05f; // 0x94a4f8 (name from use: shift of an open front door's position)
+float gBigRearWheelSize = 1.7f; // 0x94a500 (name from use: model 0x214 rear wheel size)
+float gBigRearWheelPosScale = 0.45f; // 0x94a4fc (name from use: model 0x214 rear wheel height factor)
+// --- slot 17 (0x6d8e40): PreRender ---
+float TOWTRUCK_ROT_ANGLE = 0.4f; // 0x94a3fc name: Android TOWTRUCK_ROT_ANGLE (Automobile .data order)
+float gMoveSpeedPerKmh = 0.00555556f; // 0x94a43c (name from use: 1 / 180, move speed to km/h)
+float TOWTRUCK_WIRE_LENGTH = 1.0f; // 0x94a400 name: Android TOWTRUCK_WIRE_LENGTH (Automobile .data order)
+float gMiscTiltSmoothing = 0.95f; // 0x94a514 (name from use: per-step blend of m_fDoomVerticalRotation)
+float gMiscTiltLimit = 0.5235988f; // 0x94a518 (name from use: 30 degrees, cap of the tilt)
+int gSuspensionMiscNodes4[4] = {20, 22, 21, 23}; // 0x94a504 frame nodes (0x238 / 0x1b2) (name from use: frame nodes moved with the 4 suspension lines (models 0x238 / 0x1b2))
+int gSuspensionMiscNodes3[3] = {21, 0, 22}; // 0x94a51c frame nodes (0x1a8) (name from use: frame nodes moved with the suspension lines (model 0x1a8))
+float g_94a528 = 0.2f; // 0x94a528 (max suspension depth; read from a writable global in the original, never written)
+float g_94a52c = 0.1f; // 0x94a52c (the original reads this threshold from a writable global; never written)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gTractionBase_Automobile = 0.0004f; // 0x94a438 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c580 target: ??__EgTractionScale_Automobile@@YAXXZ
+float gTractionScale_Automobile = gTractionBase_Automobile * 10.0; // 0xca8084 (this unit's copy: base * 10, used as the traction scale)
+CVector vecTURRET_CENTRE = CVector(0.0f, -1.394f, 2.296f); // 0x94a458 name: Android vecTURRET_CENTRE (vecTURBAR = vecBARREL_END - vecTURRET_CENTRE)
+CVector vecBARREL_END = CVector(0.0f, 2.95f, 2.97f); // 0x94a464 name: Android vecBARREL_END
+float fBurstForceMult = 0.03f; // 0x94a420 name: Android fBurstForceMult (Automobile .data order)
+unsigned int TIGER_GUNFIRE_RATE = 60; // 0x94a424 name: Android TIGER_GUNFIRE_RATE (Automobile .data order)
+CVector PACKER_COL_PIVOT = CVector(0.0f, 0.0f, 2.0f); // 0x94a440 name: Android PACKER_COL_PIVOT (used for model 0x1bb; 0x6cfb88 copies the three dwords)
+CVector TIGER_GUN_POS = CVector(0.0f, 0.5f, 0.2f); // 0x94a470 name: Android TIGER_GUN_POS (gun offset, used with TIGER_GUNFIRE_RATE; 0x6dcf68 copies the three dwords)
+float gForkliftCollisionForceMult = 2.0f; // 0x94a4b8 (name from use: force scale of the moving collision of model 0x212)
+float gRearSteerReturnRate = 0.9f; // 0x94a530 (name from use: decay of m_f2ndSteerAngle)
+float gRearSteerSmoothing = 0.9f; // 0x94a534 (name from use: blend of m_f2ndSteerAngle toward the steer angle)
+float gSteerInputSquared; // 0xca82a8 (name from use: signed square of m_fRawSteerAngle)
+
 // 0x6cfd20
 float CAutomobile::GetMovingCollisionOffset() {
     if (m_wMiscComponentAngle) {
@@ -1964,9 +1995,6 @@ void CAutomobile::ProcessBuoyancy() {
     }
 }
 
-// --- 0x6d7f30 / 0x6d84f0: doors and wheels of PreRender (0x6d8e40) ---
-float gOpenDoorPosShift = 0.05f; // 0x94a4f8 (name from use: shift of an open front door's position)
-
 // a door (node a0, door a1): shut ones knocked open by a hard hit, open ones swung (the bonnet catches the
 // wind and may fly off: door 0 with +0x5c3 == 1 above 0.4 forward speed)
 // 0x6d7f30
@@ -2078,9 +2106,6 @@ CPhysical* CAutomobile::DetachBonnet() {
     }
     return 0;
 }
-
-float gBigRearWheelSize = 1.7f; // 0x94a500 (name from use: model 0x214 rear wheel size)
-float gBigRearWheelPosScale = 0.45f; // 0x94a4fc (name from use: model 0x214 rear wheel height factor)
 
 // a wheel frame (node a0: 2 / 5 the front, 3 / 4 / 6 / 7 the rear wheels, right / left): scaled to the wheel
 // size, spun (+0x828) and steered (+0x494, +0x498), placed at the suspension height (+0x838), cambered;
@@ -2282,17 +2307,6 @@ steered:
     m.UpdateRW();
     m.~CMatrix();
 }
-
-// --- slot 17 (0x6d8e40): PreRender ---
-float TOWTRUCK_ROT_ANGLE = 0.4f; // 0x94a3fc name: Android TOWTRUCK_ROT_ANGLE (Automobile .data order)
-float gMoveSpeedPerKmh = 0.00555556f; // 0x94a43c (name from use: 1 / 180, move speed to km/h)
-float TOWTRUCK_WIRE_LENGTH = 1.0f; // 0x94a400 name: Android TOWTRUCK_WIRE_LENGTH (Automobile .data order)
-float gMiscTiltSmoothing = 0.95f; // 0x94a514 (name from use: per-step blend of m_fDoomVerticalRotation)
-float gMiscTiltLimit = 0.5235988f; // 0x94a518 (name from use: 30 degrees, cap of the tilt)
-int gSuspensionMiscNodes4[4] = {20, 22, 21, 23}; // 0x94a504 frame nodes (0x238 / 0x1b2) (name from use: frame nodes moved with the 4 suspension lines (models 0x238 / 0x1b2))
-int gSuspensionMiscNodes3[3] = {21, 0, 22}; // 0x94a51c frame nodes (0x1a8) (name from use: frame nodes moved with the suspension lines (model 0x1a8))
-float g_94a528 = 0.2f; // 0x94a528 (max suspension depth; read from a writable global in the original, never written)
-float g_94a52c = 0.1f; // 0x94a52c (the original reads this threshold from a writable global; never written)
 
 // 0x6d8e40
 void CAutomobile::PreRender() {
@@ -4465,16 +4479,6 @@ flagsDone:
     return false;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Automobile = 0.0004f; // 0x94a438 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c580 target: ??__EgTractionScale_Automobile@@YAXXZ
-float gTractionScale_Automobile = gTractionBase_Automobile * 10.0; // 0xca8084 (this unit's copy: base * 10, used as the traction scale)
-
-CVector vecTURRET_CENTRE = CVector(0.0f, -1.394f, 2.296f); // 0x94a458 name: Android vecTURRET_CENTRE (vecTURBAR = vecBARREL_END - vecTURRET_CENTRE)
-CVector vecBARREL_END = CVector(0.0f, 2.95f, 2.97f); // 0x94a464 name: Android vecBARREL_END
-
 // 0x89c5a0
 void InitVehicleVector() {
     vecTURBAR.x = vecBARREL_END.x - vecTURRET_CENTRE.x;
@@ -4675,15 +4679,6 @@ bool CAutomobile::GetTowHitchPos(CVector* param_2, bool param_3, CVehicle*) {
 // ============================================================================
 // Rough first drafts of 31 unstarted CAutomobile functions
 // ============================================================================
-
-float fBurstForceMult = 0.03f; // 0x94a420 name: Android fBurstForceMult (Automobile .data order)
-unsigned int TIGER_GUNFIRE_RATE = 60; // 0x94a424 name: Android TIGER_GUNFIRE_RATE (Automobile .data order)
-CVector PACKER_COL_PIVOT = CVector(0.0f, 0.0f, 2.0f); // 0x94a440 name: Android PACKER_COL_PIVOT (used for model 0x1bb; 0x6cfb88 copies the three dwords)
-CVector TIGER_GUN_POS = CVector(0.0f, 0.5f, 0.2f); // 0x94a470 name: Android TIGER_GUN_POS (gun offset, used with TIGER_GUNFIRE_RATE; 0x6dcf68 copies the three dwords)
-float gForkliftCollisionForceMult = 2.0f; // 0x94a4b8 (name from use: force scale of the moving collision of model 0x212)
-float gRearSteerReturnRate = 0.9f; // 0x94a530 (name from use: decay of m_f2ndSteerAngle)
-float gRearSteerSmoothing = 0.9f; // 0x94a534 (name from use: blend of m_f2ndSteerAngle toward the steer angle)
-float gSteerInputSquared; // 0xca82a8 (name from use: signed square of m_fRawSteerAngle)
 
 // 0x6cfae0
 CVector* CAutomobile::AddMovingCollisionSpeed(CVector* out, CVector* point) {

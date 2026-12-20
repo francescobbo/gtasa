@@ -295,6 +295,18 @@ float g_cc60d4 = g_94bebc * 10.0; // 0xcc60d4
 float g_94c410 = 0.0004f; // 0x94c410
 tUserList gScriptedUserLists[64]; // 0xcc60d8
 
+extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
+int Get2dfxEntryCount(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
+extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
+extern int gScrIds[0x40];              // 0xcc5f10
+// birds (6 records of 0x44 at 0xcc9ee0; their count 0xcc9edc), layout from the code below
+extern unsigned char gClockHours;                                                          // 0xbfd4c7
+extern float gTimeStep;                                                                        // 0xc0fd50
+extern short gWeatherRegion;                                                                   // 0xd0d064
+int RandomRange(int lo, int hi);                                                               // 0x407320
+float RandomFloat(float lo, float hi);                                                         // 0x41cc40
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+
 // 0x7296c0
 CScriptedEffectPair::~CScriptedEffectPair() {}
 
@@ -555,7 +567,6 @@ RwStream* Func_729860(RwStream* stream, RwInt32, void* obj, RwInt32, RwInt32) {
     return stream;
 }
 
-extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // script-owned effects and decision tables reset
 // 0x729d60
 RwStream* ColPluginConstructCB_729d60(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32) { return stream; }
@@ -634,9 +645,6 @@ void InitScriptEffects() {
     }
 }
 
-int Get2dfxEntryCount(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
-extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
-extern int gScrIds[0x40];              // 0xcc5f10
 // 0x729f60
 CScriptedEffectPair::CScriptedEffectPair() {
     Effects[0].Effect = -1;
@@ -738,14 +746,6 @@ void Func_72a1c0() {
     gNumBirds = 0;
     g_cc9ed8_72a = 0;
 }
-
-// birds (6 records of 0x44 at 0xcc9ee0; their count 0xcc9edc), layout from the code below
-extern unsigned char gClockHours;                                                          // 0xbfd4c7
-extern float gTimeStep;                                                                        // 0xc0fd50
-extern short gWeatherRegion;                                                                   // 0xd0d064
-int RandomRange(int lo, int hi);                                                               // 0x407320
-float RandomFloat(float lo, float hi);                                                         // 0x41cc40
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 
 // 0x89c9b0 target: ??__Eg_cc60d4@@YAXXZ
 // 0x89c9d0 target: ??__EgScriptedUserLists@@YAXXZ

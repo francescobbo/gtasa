@@ -35,6 +35,30 @@ bool CWanted::bUseNewsHeliInAdditionToPolice; // 0xc0fee4 name: Android CWanted:
 
 
 
+void TransformEntryExitPosition(CVector* pos); // 0x441c00
+CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
+void SetZoneName(const char* a, int b);              // 0x594c80
+void SetVehicleName(const char* a0);                     // 0x595080
+extern CText gText; // 0x949960
+extern int gMaxChaos;                             // 0x940884
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+extern int gMaxChaos; // 0x940884
+extern short gWeatherRegion;                           // 0xd0d064 (placeholder meaning)
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+void CheckRestrictedAreas(char a);                     // 0x444410
+void SetStatValue(unsigned short stat, float v);       // 0x570900
+void Func_572f40(unsigned short stat, float v);        // 0x572f40
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_940878 = 0.0004f; // 0x940878
+// 0x89ae00 target: ??__Eg_c0fed4@@YAXXZ
+float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4
+CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
+void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
+bool MakeRoomForPursuitCop(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4); // 0x57c160 (defined in PursuitCopJoin.cpp)
+int GangWarFightingGoingOn();             // 0x446950
+
 // name: Android CUserDisplay::Init (place name, onscreen timer, current vehicle)
 // 0x57abf0
 void InitUserDisplay() {
@@ -44,11 +68,6 @@ void InitUserDisplay() {
     gCurrentVehicle.m_pVehicle = 0;
 }
 
-void TransformEntryExitPosition(CVector* pos); // 0x441c00
-CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-void SetZoneName(const char* a, int b);              // 0x594c80
-void SetVehicleName(const char* a0);                     // 0x595080
-extern CText gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
 void CPlaceName::Process() {
@@ -119,8 +138,6 @@ void InitialiseWantedStaticVariables() {
     CWanted::bUseNewsHeliInAdditionToPolice = 0;
 }
 
-extern int gMaxChaos;                             // 0x940884
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884);
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
 // 0x57adf0
@@ -183,7 +200,6 @@ void CWanted::UpdateWantedLevel() {
     }
 }
 
-extern int gMaxChaos; // 0x940884
 // 0x57afc0
 void SetMaxWantedLevel(int level) {
     // the original emits the case 0 body last, sharing the epilogue (case order in source sets the layout)
@@ -428,11 +444,6 @@ void CWanted::RemovePursuitCop(CPed* cop) {
         }
 }
 
-extern short gWeatherRegion;                           // 0xd0d064 (placeholder meaning)
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-void CheckRestrictedAreas(char a);                     // 0x444410
-void SetStatValue(unsigned short stat, float v);       // 0x570900
-void Func_572f40(unsigned short stat, float v);        // 0x572f40
 // per-frame update of the wanted state (behavioural)
 // 0x57beb0
 void CWanted::Func_57beb0() {
@@ -519,13 +530,6 @@ void CWanted::Func_57beb0() {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_940878 = 0.0004f; // 0x940878
-// 0x89ae00 target: ??__Eg_c0fed4@@YAXXZ
-float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4
-
 // 0x57b400
 void Func_57b400(CPed* param_1, CPed** param_2, char* param_3) {
     int iVar1;
@@ -541,10 +545,6 @@ void Func_57b400(CPed* param_1, CPed** param_2, char* param_3) {
     } while (iVar1 < 10);
     return;
 }
-
-CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
-void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
-bool MakeRoomForPursuitCop(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4); // 0x57c160 (defined in PursuitCopJoin.cpp)
 
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
@@ -678,8 +678,6 @@ void CWanted::SetWantedLevel(int param_2) {
     }
     return;
 }
-
-int GangWarFightingGoingOn();             // 0x446950
 
 // 0x57b160
 int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned char policeVictim) {

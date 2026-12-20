@@ -44,7 +44,6 @@ void ClearModelFlag4(int id);                            // 0x40a130
 extern CUpgradeLinks gUpgradeLinks;                      // 0xbc5e00
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void Func_45e380(CVehiclePoolSlot* vehicle, float dist);             // 0x45e380
-static int ScriptModel_lb7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 void RemoveMissionTrains();                                                                                                 // 0x706ce0 (over the vehicle pool)
 void DisableRandomTrains(char a0);                                                                                          // 0x706060
 void SetTrainSpeed(CTrain* p0, float a1);                                                                             // 0x7060e0
@@ -64,8 +63,6 @@ void MoveSearchLightToEntity(int handle, CPed* a1, float a2);                   
 bool IsPedWithinSearchLight(unsigned int param_1, CPed* param_2);                                                // 0x4993c0
 int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, float d, float e);               // 0x4989b0 script thing creation (handle)
 void FireOneInstantHitRound(CVector* a, CVector* b, unsigned c);                                               // 0x770fe0
-// --- commands 1700-1799, part 2 ---
-static float PF_1700(int i) { return gScriptParams[i].fParam; }
 int GetActualBlipArrayIndex(int handle);                                                                                                              // 0x59f940 blip index of a handle, -1 when stale
 int SetEntityBlip(int type, int handle, int colour, int display, const char* name);                                                         // 0x5a0b70 blip for an entity
 void ChangeBlipScale(int blip, int scale);                                                                                                    // 0x5a0ea0
@@ -88,6 +85,10 @@ extern char gLimitPlayerDistance;                                               
 extern float gTwoPlayerMaxDistance;                                              // 0x9146a4
 char g_9e2365 = 0;                                             // 0x9e2365
 extern char g_9e2366_562;                                           // 0x9e2366
+
+static int ScriptModel_lb7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
+// --- commands 1700-1799, part 2 ---
+static float PF_1700(int i) { return gScriptParams[i].fParam; }
 // 0x49ccb0
 char CRunningScript::ProcessCommands1700To1799(int command) {
     switch (command) {

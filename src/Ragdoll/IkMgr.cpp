@@ -21,10 +21,6 @@
 
 // Unit 0x6355d0-0x636ad0 (split from Entity/Ped/PlayerPedControl.cpp; start: high objmap boundary).
 
-// 0x6355d0
-IKChain_c::IKChain_c() {}
-// 0x6355e0 target: ??1IKChain_c@@QAE@XZ
-
 class CPed;
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
 extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's offset in a clump
@@ -34,6 +30,23 @@ void ClearScanCodes();                            // 0x57c660
 char g_ca21d4_636; // 0xca21d4
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 char gClampToJointLimits = 1; // 0x946362 clamp to the joint limits
+// 0x89bde0 target: ??__EgIkMgr@@YAXXZ
+// 0x89dcd0 target: ??__FgIkMgr@@YAXXZ
+CIkMgr gIkMgr; // 0xca21e0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_945e58 = 0.0004f; // 0x945e58
+// 0x89bd30 target: ??__Eg_c9d018@@YAXXZ
+float g_c9d018 = g_945e58 * 10.0; // 0xc9d018
+float g_946370 = 0.0004f; // 0x946370
+// 0x89bdc0 target: ??__Eg_ca21d8@@YAXXZ
+float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
+
+// 0x6355d0
+IKChain_c::IKChain_c() {}
+// 0x6355e0 target: ??1IKChain_c@@QAE@XZ
+
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
 // then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
 // (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
@@ -228,10 +241,6 @@ bool IKChain_c::Func_635c90(float range, float* out) {
     return false;
 }
 
-// 0x89bde0 target: ??__EgIkMgr@@YAXXZ
-// 0x89dcd0 target: ??__FgIkMgr@@YAXXZ
-CIkMgr gIkMgr; // 0xca21e0
-
 // 0x635d20
 CIkMgr::CIkMgr() {}
 
@@ -257,10 +266,6 @@ void CIkMgr::RemoveIKChain(IKChain_c* chain) {
     list_b0c.AddToFront((CListLink*)chain);
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_945e58 = 0.0004f; // 0x945e58
 // 0x635f30
 bool CIkMgr::IsLooking(CPed* ped) {
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
@@ -532,12 +537,6 @@ void CIkMgr::PointArm(const char* name, int chain, CPed* ped, CEntity* target, i
     CTaskSimpleIKPointArm* nt = new CTaskSimpleIKPointArm(name, chain, target, a5, v, a7, a8);
     t->AddIKChainTask(nt, i);
 }
-
-// 0x89bd30 target: ??__Eg_c9d018@@YAXXZ
-float g_c9d018 = g_945e58 * 10.0; // 0xc9d018
-float g_946370 = 0.0004f; // 0x946370
-// 0x89bdc0 target: ??__Eg_ca21d8@@YAXXZ
-float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
 
 // 0x6359e0
 CIKBone* IKChain_c::GetBoneNodeFromTag(int param_2) {

@@ -40,6 +40,76 @@ void AddUpgradeAtomicFlags(int, int);             // 0x766940
 void ClearAtomicFlags(RpAtomic* atomic, unsigned flags);        // 0x7669a0
 
 
+RpAtomic* Func_768720(RpAtomic* atomic);                            // 0x768720
+RpAtomic* Func_7687e0(RpAtomic* atomic);                            // 0x7687e0
+void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flag); // 0x766940
+RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic);                                                   // 0x766f30
+RpAtomic* RenderVehicleLoDetailAlpha_767980(RpAtomic* atomic);                                              // 0x767980
+RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic);                                                   // 0x7679e0
+RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic);                                              // 0x7685e0
+RpAtomic* Func_768720(RpAtomic* atomic);                                                      // 0x768720
+RpAtomic* Func_7687e0(RpAtomic* atomic);                                                      // 0x7687e0
+RpAtomic* RenderVehicleTrainHi_767c00(RpAtomic* atomic);                                                    // 0x767c00
+RpAtomic* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic);                                               // 0x7689f0
+RpAtomic* RenderVehicleBigHi_767af0(RpAtomic* atomic);                                                      // 0x767af0
+RpAtomic* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic);                                                 // 0x7688c0
+RpAtomic* RenderBoatLo(RpAtomic* atomic);                                                                   // 0x767ce0
+RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic);                                                       // 0x768b30
+RpAtomic* RenderBoatHi_767d40(RpAtomic* atomic);                                                            // 0x767d40
+short gWheelUpgradeCount_bc5bb0[4]; // 0xbc5bb0
+short gWheelUpgrades_bc5b38[4][15]; // 0xbc5b38
+RwFrame* GetFrameById(void* clump, int id);               // 0x4cf420
+int gComponentIds_917760[7] = {5, 7, 2, 4, 0x39a3d70a, 0x3ca3d70a, 0x41de38e4}; // 0x917760 frame ids by component
+int Func_4d22d0(unsigned rule, unsigned extras);          // 0x4d22d0
+int Func_4d2170(unsigned rules, int numExtras, int* out); // 0x4d2170
+int RandomRange(int lo, int hi);                          // 0x407320 random int
+tRestoreEntry gMaterialRestores_bc5328[256]; // 0xbc5328 256 entries: gap to next global 0xbc5b28 = 2048 = 256 * 8
+RwTexture* gCurrentVehicleTexture; // 0xbc5bb8
+extern RwTexture* gVehicleLightsTexture;                                                                       // 0xbc5dc8
+extern RwTexture* gVehicleLightsOnTexture;                                                                       // 0xbc5dcc
+RwSurfaceProperties gLitMaterialProperties_91644c = {16.0f, 0.0f, 0.0f}; // 0x91644c
+unsigned char gVehicleColour1_bc5b30; // 0xbc5b30
+unsigned char gVehicleColour2_bc5b31; // 0xbc5b31
+unsigned char gVehicleColour3_bc5b32; // 0xbc5b32
+unsigned char gVehicleColour4_bc5b33; // 0xbc5b33
+unsigned char gEditableMaterialLights_bc5b28[4]; // 0xbc5b28
+extern unsigned gCarColours[128];                                                                // 0xbc5bc0 (RGBA, one unsigned per colour)
+int FindTxdSlot(const char* name);                       // 0x765ea0
+void PushCurrentTxd();                                   // 0x765cd0
+void PopCurrentTxd();                                    // 0x765ce0
+void SetCurrentTxd(int slot);                            // 0x766020
+RwTexture* gWhiteTexture; // 0xbc5b2c the "white" texture; name: Android gpWhiteTexture
+float g_9177a4_4d2 = 0.25f; // 0x9177a4
+RpClump* SetVehicleAtomicRender(RpClump* clump);                                   // 0x5f18d0
+void Func_7786f0();                                                            // 0x7786f0
+void Func_7786d0();                                                            // 0x7786d0
+void Func_778700();                                                            // 0x778700
+DWORD TimerRead();                                                             // 0x57a890 (Timer.cpp)
+unsigned TimerFreq();                                                          // 0x57a840
+void ClearClumpAtomicFlag(void* clump, int flag);                              // 0x7669e0
+class CVehicle;
+// the vehicle structure pool (0xbc5bbc, 50 x 0x314). The four flag accessors below are dead code in
+// the original (no reference in the exe).
+ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc
+RwFrame* FindFrameByNameCB(RwFrame* frame, void* data);                                    // 0x4cf350
+RwFrame* FindFrameByIdCB(RwFrame* frame, void* data);                                      // 0x4cf3b0
+void* GetFirstObject(void* frame);                                                   // 0x761730
+void* GetFirstChild(void* frame);                                                    // 0x761770
+RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic);                                                 // 0x766a70
+float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
+CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId); // 0x4cfa80
+bool GeneratePlateText(char* s, int len);                                  // 0x7322a0
+void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
+unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_91777c = 0.0004f; // 0x91777c
+// 0x899d00 target: ??__Eg_bc5df8@@YAXXZ
+float g_bc5df8 = g_91777c * 10.0; // 0xbc5df8
+// ---- bulk pass (slice 3)
+extern short gOldWeather;                         // 0xd0d070
+
 // 0x4d1810
 CVehicleModelInfo::CVehicleModelInfo() {
     m_pVehicleStruct = 0;
@@ -93,9 +163,6 @@ RwObject* Func_4d1980(RwObject* a0, void* a1) {
     return a0;
 }
 
-RpAtomic* Func_768720(RpAtomic* atomic);                            // 0x768720
-RpAtomic* Func_7687e0(RpAtomic* atomic);                            // 0x7687e0
-void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flag); // 0x766940
 // "_dam" atomics start hidden (flag 2), "_ok" ones get flag 1
 // 0x4d19a0
 RpAtomic* SetDamageFlagsCB_4d19a0(RpAtomic* atomic, void*) {
@@ -118,19 +185,6 @@ RpMaterial* HasAlphaMaterialCB(RpMaterial* mat, void* found) {
     }
     return mat;
 }
-RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic);                                                   // 0x766f30
-RpAtomic* RenderVehicleLoDetailAlpha_767980(RpAtomic* atomic);                                              // 0x767980
-RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic);                                                   // 0x7679e0
-RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic);                                              // 0x7685e0
-RpAtomic* Func_768720(RpAtomic* atomic);                                                      // 0x768720
-RpAtomic* Func_7687e0(RpAtomic* atomic);                                                      // 0x7687e0
-RpAtomic* RenderVehicleTrainHi_767c00(RpAtomic* atomic);                                                    // 0x767c00
-RpAtomic* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic);                                               // 0x7689f0
-RpAtomic* RenderVehicleBigHi_767af0(RpAtomic* atomic);                                                      // 0x767af0
-RpAtomic* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic);                                                 // 0x7688c0
-RpAtomic* RenderBoatLo(RpAtomic* atomic);                                                                   // 0x767ce0
-RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic);                                                       // 0x768b30
-RpAtomic* RenderBoatHi_767d40(RpAtomic* atomic);                                                            // 0x767d40
 static bool HasAlpha_4d1(RpGeometry* geometry) {
     bool a = false;
     RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB, &a);
@@ -275,8 +329,6 @@ RwObject* Func_4d1ed0(RwObject* a0, void* p1) { // p1: the damage atomics, [0] t
     return a0;
 }
 
-short gWheelUpgradeCount_bc5bb0[4]; // 0xbc5bb0
-short gWheelUpgrades_bc5b38[4][15]; // 0xbc5b38
 // atomic flags of a vehicle component from its frame-table flags (and the handling model flags)
 // 0x4d1f10
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
@@ -305,8 +357,6 @@ void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
         RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x40);
 }
 
-RwFrame* GetFrameById(void* clump, int id);               // 0x4cf420
-int gComponentIds_917760[7] = {5, 7, 2, 4, 0x39a3d70a, 0x3ca3d70a, 0x41de38e4}; // 0x917760 frame ids by component
 // the position of component i's frame: its modelling translation, or (vehicle class 4 unless
 // local) the full transform up the frame hierarchy
 // 0x4d2040
@@ -326,10 +376,6 @@ void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
     out->y = frame->modelling.pos.y;
     out->z = frame->modelling.pos.z;
 }
-
-int Func_4d22d0(unsigned rule, unsigned extras);          // 0x4d22d0
-int Func_4d2170(unsigned rules, int numExtras, int* out); // 0x4d2170
-int RandomRange(int lo, int hi);                          // 0x407320 random int
 
 // 0x4d22a0
 int CountVehicleExtraSlots_4d22a0(int extras) {
@@ -443,18 +489,6 @@ int CVehicleModelInfo::ChooseSecondComponent() {
     }
     return r;
 }
-
-tRestoreEntry gMaterialRestores_bc5328[256]; // 0xbc5328 256 entries: gap to next global 0xbc5b28 = 2048 = 256 * 8
-RwTexture* gCurrentVehicleTexture; // 0xbc5bb8
-extern RwTexture* gVehicleLightsTexture;                                                                       // 0xbc5dc8
-extern RwTexture* gVehicleLightsOnTexture;                                                                       // 0xbc5dcc
-RwSurfaceProperties gLitMaterialProperties_91644c = {16.0f, 0.0f, 0.0f}; // 0x91644c
-unsigned char gVehicleColour1_bc5b30; // 0xbc5b30
-unsigned char gVehicleColour2_bc5b31; // 0xbc5b31
-unsigned char gVehicleColour3_bc5b32; // 0xbc5b32
-unsigned char gVehicleColour4_bc5b33; // 0xbc5b33
-unsigned char gEditableMaterialLights_bc5b28[4]; // 0xbc5b28
-extern unsigned gCarColours[128];                                                                // 0xbc5bc0 (RGBA, one unsigned per colour)
 
 static void RecordMaterialRestore_4d27(tRestoreEntry*& next, unsigned& field) {
     next->m_pAddress = &field;
@@ -638,11 +672,6 @@ int Func_4d2a30(int a0, int a1) { return gWheelUpgrades_bc5b38[a0][a1]; }
 // 0x4d2a50
 void DeleteVehicleColourTextures() {}
 
-int FindTxdSlot(const char* name);                       // 0x765ea0
-void PushCurrentTxd();                                   // 0x765cd0
-void PopCurrentTxd();                                    // 0x765ce0
-void SetCurrentTxd(int slot);                            // 0x766020
-RwTexture* gWhiteTexture; // 0xbc5b2c the "white" texture; name: Android gpWhiteTexture
 // the "white" texture from the particle txd (vehicle rendering)
 // 0x4d2a60
 void LoadVehicleExtras() {
@@ -678,7 +707,6 @@ RpMaterial* Func_4d2af0(RpMaterial* a0, int* p1) {
     return a0;
 }
 
-float g_9177a4_4d2 = 0.25f; // 0x9177a4
 // material callback (data 0xffff: 0x8464b0(mat, 0)); env-mapped materials (0x846970 == 2) get the
 // mirror frame 0xbc5df4, the "white" texture when untextured, and the coefficient 0x9177a4
 // 0x4d2b20
@@ -707,7 +735,6 @@ RpMaterial* Func_4d2b90(RpMaterial* mat, void* data) {
 // 0x4d2be0
 RpAtomic* VehicleAtomicNoOp(RpAtomic* a0, int) { return a0; }
 
-RpClump* SetVehicleAtomicRender(RpClump* clump);                                   // 0x5f18d0
 // vehicle pipeline atomics; the shared wheel-mirror frame (60 degrees about x) is made once
 // 0x4d2bf0
 void CVehicleModelInfo::SetupPipelinesAndMirror() {
@@ -802,12 +829,6 @@ RpAtomic* CollectMaterialsCB_4d2e50(RpAtomic* atomic, void* data) {
     return atomic;
 }
 
-void Func_7786f0();                                                            // 0x7786f0
-void Func_7786d0();                                                            // 0x7786d0
-void Func_778700();                                                            // 0x778700
-DWORD TimerRead();                                                             // 0x57a890 (Timer.cpp)
-unsigned TimerFreq();                                                          // 0x57a840
-void ClearClumpAtomicFlag(void* clump, int flag);                              // 0x7669e0
 // gathers the materials of the clump and of its extras into a temporary list (the original only
 // times it), then clears flag 0x2000 on the clump's atomics
 // 0x4d2ed0
@@ -840,8 +861,6 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     ClearClumpAtomicFlag(clump, 0x2000);
 }
 
-class CVehicle;
-
 // 0x4d2fe0
 void SetupEditableMaterials(CVehicle* vehicle) {
     CVehicle* bytes = vehicle;
@@ -868,9 +887,6 @@ CVehicleStructure::CVehicleStructure() {
     numExtras = 0;
     field_310 = 0;
 }
-// the vehicle structure pool (0xbc5bbc, 50 x 0x314). The four flag accessors below are dead code in
-// the original (no reference in the exe).
-ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc
 
 // 0x4d3030 target: ?IsFreeAt@?$ObjectPool@UCVehicleStructure@@@@QAE_NH@Z
 template bool ObjectPool<CVehicleStructure>::IsFreeAt(int i);
@@ -886,12 +902,6 @@ template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
 #include "VehicleModelInfoFrameIds.inc" // gVehicleFrameIds_917730 and the tables it points to (0x916458-0x917730)
 RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
-RwFrame* FindFrameByNameCB(RwFrame* frame, void* data);                                    // 0x4cf350
-RwFrame* FindFrameByIdCB(RwFrame* frame, void* data);                                      // 0x4cf3b0
-void* GetFirstObject(void* frame);                                                   // 0x761730
-void* GetFirstChild(void* frame);                                                    // 0x761770
-RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic);                                                 // 0x766a70
-float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
 // splits the clump by the frame table: extras taken out, upgrade and dummy positions recorded, doors
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
 // 0x4d31e0
@@ -1034,7 +1044,6 @@ RwFrame* Func_4d31a0(RwFrame* a0, void* a1) {
     return a0;
 }
 
-CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId); // 0x4cfa80
 // a vehicle remap txd ("<vehicle><digits>"): registered with the vehicle model of that name
 // 0x4d36b0
 void AddVehicleRemapTxd_4d36b0(const char* txdName, int slot) {
@@ -1074,8 +1083,6 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     }
 }
 
-bool GeneratePlateText(char* s, int len);                                  // 0x7322a0
-void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
 // vehicle SetClump: a vehicle structure, the clump, frame ids by type, pipelines, the component
 // hierarchy and materials, a random plate
 // 0x4d38f0
@@ -1105,7 +1112,6 @@ void CVehicleModelInfo::SetClump(RpClump* clump) {
     RemoveRef();
 }
 
-unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
 // one extra (component e, -1 for none) cloned into the clump under parent; inlined twice into CreateInstance
 static __forceinline void AddChosenExtra_4d39f0(RpClump* clump, RwFrame* parent, CVehicleStructure* st, int e) {
     void* src = e != -1 ? st->extras[e] : 0;
@@ -1147,13 +1153,6 @@ RwObject* CVehicleModelInfo::CreateInstance() {
     return (RwObject*)clump;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_91777c = 0.0004f; // 0x91777c
-// 0x899d00 target: ??__Eg_bc5df8@@YAXXZ
-float g_bc5df8 = g_91777c * 10.0; // 0xbc5df8
-
 // 0x4d3c30
 void CVehicleModelInfo::DeleteRwObject() {
     CVehicleStructure*& structure = m_pVehicleStruct;
@@ -1163,9 +1162,6 @@ void CVehicleModelInfo::DeleteRwObject() {
     }
     CClumpModelInfo::DeleteRwObject();
 }
-
-// ---- bulk pass (slice 3)
-extern short gOldWeather;                         // 0xd0d070
 
 // rw atomic callback: rendered (4) unless the atomic's flags have one of the mask bits
 // 0x4d1a10

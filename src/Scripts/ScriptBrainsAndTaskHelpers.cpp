@@ -62,6 +62,44 @@ int gVehicleModelsBlockedByScript[0x14]; // 0xabc260
 
 
 
+void RequestModel(int id, int flags); // 0x408b00
+static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
+extern int gOpenSequence;       // 0x946bb8
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0
+void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
+int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
+int FindIplSlot(const char* name);           // 0x404ba0
+void RequestIplAndIgnore(int slot);          // 0x405950
+int GetPedTypeBit(int a0); // 0x6251d0
+void StoreShopClothesState();                         // 0x4a1190
+void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
+void RequestCarRecording(int number);       // 0x45e650 car recording requested
+bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
+extern CAudioEngine AudioEngine;                  // 0x93c998
+int GetNavZoneIndexByName(const char* name, int type); // 0x586840 navigation zone index by name
+unsigned int GetShopExtraInfo(int a, int b);                   // 0x4a0d60
+unsigned char* GetShopNameTag(int key);                      // 0x4a0d20
+void BuyShopItem(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
+void RestoreShopClothesState();                                       // 0x4a11d0
+extern int gChainControl;         // 0xc09ad8
+extern int g_945740;              // 0x945740
+// declarations for commands 0x770-0x7a6 (part 1)
+void RemoveIplAndIgnore(int slot);   // 0x405990
+void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
+class CTrain* FindCarriage(class CTrain* veh, unsigned char b); // 0x706190
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
+int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
+class CEntity* GetNearestTag(float* pos);                  // 0x4a35e0
+// declarations for commands 0x7a7-0x7cd (part 2)
+char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
+void RemoveOneMissionTrain(class CTrain* p);                                                               // 0x706070
+void ReleaseOneMissionTrain(class CTrain* param_1);                                                         // 0x7060b0
+void SetTrainPosition(class CTrain* param_1, CVector pos);                                         // 0x707480
+void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
+// 0x899640 target: ??__EgBrains@@YAXXZ
+CBrains gBrains; // 0xb08648
+
 // 0x46f3a0
 CTaskSimpleSetCharDecisionMaker::CTaskSimpleSetCharDecisionMaker(int a0) { m_decisionMaker = a0; }
 
@@ -83,7 +121,6 @@ void CTaskComplexUseSequence::SetProgress(int progress1, int progress2) {
 // 0x46f490
 void CParamRecord_46f3a0::Func_46f490(char a0) { field_31 = a0; }
 
-void RequestModel(int id, int flags); // 0x408b00
 // streamed script index requested (model id index + 0x6676)
 // 0x46f4b0
 void RequestStreamedScript(int index, int flags) { RequestModel(index + 26230, flags); }
@@ -231,8 +268,6 @@ void RemoveFromVehicleModelsBlockedByScript(int a0) {
         }
     }
 }
-
-static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 
 // 0x46f930
 void CBrains::ResetScriptBrains() {
@@ -514,7 +549,6 @@ bool CPatrolRoute::Add(const CVector* pos, const PointInfo* namesIn) {
     return false;
 }
 
-extern int gOpenSequence;       // 0x946bb8
 // the hold / pick-up object task commands (0x70a, 0x9a0): ped (-1: the open sequence), object, offset, bone,
 // flags, anim / block ("NULL" either: a plain hold), animated pick-up when param 0 of the last read; 0x70a
 // as a secondary task (slot 4)
@@ -607,8 +641,6 @@ short CBrains::GetIndexOfScriptBrainWithThisName(const char* name, char type) {
     return -1;
 }
 
-extern CStreamedScripts gStreamedScripts; // 0xabf4d0
-
 // 0x46fae0
 void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
     short index = GetIndexOfScriptBrainWithThisName(name, 5);
@@ -633,8 +665,6 @@ char CBrains::HasAttractorScriptBrainWithThisNameLoaded(const char* name) {
     return 0;
 }
 
-extern CStreamedScripts gStreamedScripts; // 0xabf4d0
-void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
 // starts the brain's streamed script for the entity: the script gets the brain type (+0xc9) and the entity
 // handle (+0x3c; type 5 also b at +0x40); peds lose their pending brain, objects get mode 3 at +0x140
 // 0x4706b0
@@ -693,35 +723,6 @@ bool CBrains::IsObjectWithinBrainActivationRange(CObject* e, CVector* player) {
     return false;
 }
 
-int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
-int FindIplSlot(const char* name);           // 0x404ba0
-void RequestIplAndIgnore(int slot);          // 0x405950
-int GetPedTypeBit(int a0); // 0x6251d0
-void StoreShopClothesState();                         // 0x4a1190
-void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
-void RequestCarRecording(int number);       // 0x45e650 car recording requested
-bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
-extern CAudioEngine AudioEngine;                  // 0x93c998
-int GetNavZoneIndexByName(const char* name, int type); // 0x586840 navigation zone index by name
-unsigned int GetShopExtraInfo(int a, int b);                   // 0x4a0d60
-unsigned char* GetShopNameTag(int key);                      // 0x4a0d20
-void BuyShopItem(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
-void RestoreShopClothesState();                                       // 0x4a11d0
-extern int gChainControl;         // 0xc09ad8
-extern int g_945740;              // 0x945740
-// declarations for commands 0x770-0x7a6 (part 1)
-void RemoveIplAndIgnore(int slot);   // 0x405990
-void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
-class CTrain* FindCarriage(class CTrain* veh, unsigned char b); // 0x706190
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
-int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
-class CEntity* GetNearestTag(float* pos);                  // 0x4a35e0
-// declarations for commands 0x7a7-0x7cd (part 2)
-char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
-void RemoveOneMissionTrain(class CTrain* p);                                                               // 0x706070
-void ReleaseOneMissionTrain(class CTrain* param_1);                                                         // 0x7060b0
-void SetTrainPosition(class CTrain* param_1, CVector pos);                                         // 0x707480
-void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
 static __forceinline void SetEntityQuat_p2(CPhysical* e, const tScriptParam* p) { // the original inlines it at both commands
     CQuaternion q;
@@ -1367,9 +1368,6 @@ void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* p
             gStreamedScripts.entries[m_aScriptForBrains[index].m_StreamedScriptIndex].m_NumberOfUsers = users - 1;
     }
 }
-
-// 0x899640 target: ??__EgBrains@@YAXXZ
-CBrains gBrains; // 0xb08648
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning
 // types are unestablished; fastcall adapters preserve the observed x86 ABI.

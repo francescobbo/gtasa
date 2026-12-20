@@ -86,6 +86,84 @@ int gNumPlayBackFiles; // 0x9f7030
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
 int ms_PickUpsCollected[20]; // 0x9f0040
 char gPickupDisplayHelpMessage = 10; // 0x914870 name: Android CPickups::DisplayHelpMessage
+extern int ms_PickUpsCollected[20];             // 0x9f0040
+extern char gCutsceneRunning;                           // 0xbd6f3d
+char Func_54d7c0();                             // 0x54d7c0
+bool GermanGame();                             // 0x54d720
+char Func_76dd30(int a);                        // 0x76dd30
+unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
+extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
+void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
+void FontSetScale(float w, float h);                                                                          // 0x736c00
+void FontSetCentreSize(float a);                                                                                    // 0x736d80
+void FontSetColor(CRGBA c);                                                                            // 0x736ca0
+extern unsigned char gClockHours;              // 0xbfd4c7
+unsigned char gPickupColours_459[0x36][8] = {128, 128, 128, 0, 0, 0, 128, 63, 128, 128, 128, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 128, 255, 128, 0, 0, 0, 128, 63, 100, 100, 255, 0, 0, 0, 128, 63, 255, 255, 100, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63}; // 0x9148d8 54 rows: index 0x35 is used (line 391); row 54 at 0x914a88 is float data (0x39a3d70a), not a colour row (every row has 00 00 80 3f at +4)
+extern CText gText;                        // 0x949960
+bool PickupSpecialCoronaZone();                // 0x742760
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
+                     bool checkNear); // 0x7539f0
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g,
+                    unsigned char b, unsigned char a, CVector* pos, float size, float farClip, unsigned char texture,
+                    char flare, char reflection, char checkObstacles, char unk, float angle, char longDistance,
+                    float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
+CObject* CreateObject(int model, bool unused);          // 0x5b9160 (Object.cpp)
+int g_9f505c; // 0x9f505c
+int g_9f5058; // 0x9f5058
+extern unsigned char gPlayerIndex;              // 0xc100bc
+extern float gTimeStep;                               // 0xc0fd50
+extern unsigned short gDefaultAmmo_914878[48];                                                                // 0x914878: per weapon type
+extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
+extern int g_9f505c; // 0x9f505c
+extern int g_9f5058; // 0x9f5058
+char g_9f0038_45b; // 0x9f0038
+CVehicle* g_9f0034_45b; // 0x9f0034
+CVector g_9f5064_45b; // 0x9f5064
+unsigned g_9f0030_45b; // 0x9f0030
+CVector g2PlayerStartLocation; // 0x9e244c name: Android CGameLogic::vec2PlayerStartLocation
+float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartHeading
+char IsHelpMessageActive();                                                                                         // 0x594c10
+int Func_458cd0(int slot);                                                                                  // 0x458cd0
+char Func_54d7c0();                                                                                         // 0x54d7c0
+CVector* FindPlayerCoors(CVector* out, int player);                                                  // 0x560ce0
+void StreamingRemoveModel(int id);   // 0x408cd0
+void RequestModel(int id, int flags); // 0x408b00
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_914864 = 0.0004f; // 0x914864
+// car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
+extern unsigned gPPPPrevTimeInMs;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
+void StopPlaybackRecordedCarInSlot(int slot);                          // 0x45dd00
+void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
+void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
+void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
+void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
+// 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
+float g_9ef5f8 = g_914864 * 10.0; // 0x9ef5f8
+float g_914a94 = 0.0004f; // 0x914a94
+// 0x899500 target: ??__Eg_9f5060@@YAXXZ
+float g_9f5060 = g_914a94 * 10.0; // 0x9f5060
+float g_914aa8 = 0.0004f; // 0x914aa8
+// 0x899520 target: ??__Eg_9f7034@@YAXXZ
+float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
+// 0x8994d0 target: ??__Eg_9ef608@@YAXXZ
+// 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
+CPhoneBooth g_9ef608[50]; // 0x9ef608
+CMatrix AddMatrices_5b26e0(const CMatrix& left, const CMatrix& right); // 0x5b26e0
+bool Func_54d7d0();                                            // 0x54d7d0
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
+void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
+float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
+void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0 (RealTimeShadow.cpp)
+void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
+bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
+bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
+
 // 0x458e20
 void CPickups::Init() {
     ms_NumMessages = 0;
@@ -100,7 +178,6 @@ void CPickups::Init() {
     gPickupDisplayHelpMessage = 10;
 }
 
-extern int ms_PickUpsCollected[20];             // 0x9f0040
 // the weapon type of a pickup model: 0x30 for 0x93fe48 / 0x93fe44, 0x2f for 0x93fe50 / 0x172, a weapon
 // model's +0x24, else 0
 // 0x458ec0
@@ -137,11 +214,6 @@ bool CPickups::IsPickUpPickedUp(int v) {
     return false;
 }
 
-extern char gCutsceneRunning;                           // 0xbd6f3d
-char Func_54d7c0();                             // 0x54d7c0
-bool GermanGame();                             // 0x54d720
-char Func_76dd30(int a);                        // 0x76dd30
-unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
 // the first time, the default ammo) and a sound; the ammo is used up
 // 0x459000
@@ -206,11 +278,6 @@ bool CPickup::PickUpShouldBeInvisible() {
     return false;
 }
 
-extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
-void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-void FontSetScale(float w, float h);                                                                          // 0x736c00
-void FontSetCentreSize(float a);                                                                                    // 0x736d80
-void FontSetColor(CRGBA c);                                                                            // 0x736ca0
 // draws and clears the queued pickup texts ("$value" for money)
 // 0x4593a0
 void CPickups::RenderPickUpText() {
@@ -343,17 +410,6 @@ bool CPickup::IsVisible() {
     return sqrtf(d.x * d.x + y * y) < 100.0;
 }
 
-extern unsigned char gClockHours;              // 0xbfd4c7
-unsigned char gPickupColours_459[0x36][8] = {128, 128, 128, 0, 0, 0, 128, 63, 128, 128, 128, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 128, 255, 128, 0, 0, 0, 128, 63, 100, 100, 255, 0, 0, 0, 128, 63, 255, 255, 100, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63}; // 0x9148d8 54 rows: index 0x35 is used (line 391); row 54 at 0x914a88 is float data (0x39a3d70a), not a colour row (every row has 00 00 80 3f at +4)
-extern CText gText;                        // 0x949960
-bool PickupSpecialCoronaZone();                // 0x742760
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
-                     bool checkNear); // 0x7539f0
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g,
-                    unsigned char b, unsigned char a, CVector* pos, float size, float farClip, unsigned char texture,
-                    char flare, char reflection, char checkObstacles, char unk, float angle, char longDistance,
-                    float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-
 // CPlaceable::GetPosition (0x404b30) as the original inlines it (too many uses for the inliner's budget in DoPickUpEffects)
 // CPlaceable::GetMatrix (0x410120) inline: the matrix, allocated from the placement on first use
 static __forceinline CMatrixLink* PickupMatrix_459(CEntity* o) {
@@ -476,8 +532,6 @@ void CPickups::DoPickUpEffects(CEntity* object) {
     PickupMatrix_459(object)->at.z = scale;
 }
 
-extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
-CObject* CreateObject(int model, bool unused);          // 0x5b9160 (Object.cpp)
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
 void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
@@ -691,24 +745,6 @@ void CPickups::RemovePickUp(int handle) {
         gPickups[idx].Remove();
 }
 
-int g_9f505c; // 0x9f505c
-int g_9f5058; // 0x9f5058
-extern unsigned char gPlayerIndex;              // 0xc100bc
-extern float gTimeStep;                               // 0xc0fd50
-extern unsigned short gDefaultAmmo_914878[48];                                                                // 0x914878: per weapon type
-extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
-extern int g_9f505c; // 0x9f505c
-extern int g_9f5058; // 0x9f5058
-char g_9f0038_45b; // 0x9f0038
-CVehicle* g_9f0034_45b; // 0x9f0034
-CVector g_9f5064_45b; // 0x9f5064
-unsigned g_9f0030_45b; // 0x9f0030
-CVector g2PlayerStartLocation; // 0x9e244c name: Android CGameLogic::vec2PlayerStartLocation
-float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartHeading
-char IsHelpMessageActive();                                                                                         // 0x594c10
-int Func_458cd0(int slot);                                                                                  // 0x458cd0
-char Func_54d7c0();                                                                                         // 0x54d7c0
-CVector* FindPlayerCoors(CVector* out, int player);                                                  // 0x560ce0
 static inline CVector* PosOf_45b(CPlayerPed* e) {
     CEntity* p = (CEntity*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -1205,7 +1241,6 @@ void InitVehicleRecording() {
     }
 }
 
-void StreamingRemoveModel(int id);   // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
 // user count drops, at 0 its data is freed and its streaming entry (index + 25755) removed
 // 0x45dd00
@@ -1279,7 +1314,6 @@ int RegisterCarRecording_45e5b0(const char* name) {
     return gNumPlayBackFiles - 1;
 }
 
-void RequestModel(int id, int flags); // 0x408b00
 // index of car recording number n (0 when not registered)
 // 0x45e620
 int FindCarRecording_45e(int n) {
@@ -1371,17 +1405,6 @@ stop:
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914864 = 0.0004f; // 0x914864
-// car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
-extern unsigned gPPPPrevTimeInMs;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
-void StopPlaybackRecordedCarInSlot(int slot);                          // 0x45dd00
-void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
-void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
-void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
-void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
 // 0x45ec20
 void UpdateCarRecordings() {
     if (gReplayMode == 1)
@@ -1494,20 +1517,8 @@ found_rec:
     (*slot)->m_autoPilot.m_vehicleRecordingId = (char)s;
 }
 
-// 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
-float g_9ef5f8 = g_914864 * 10.0; // 0x9ef5f8
-float g_914a94 = 0.0004f; // 0x914a94
-// 0x899500 target: ??__Eg_9f5060@@YAXXZ
-float g_9f5060 = g_914a94 * 10.0; // 0x9f5060
-float g_914aa8 = 0.0004f; // 0x914aa8
-// 0x899520 target: ??__Eg_9f7034@@YAXXZ
-float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
-
 // 0x4582c0
 CPhoneBooth::CPhoneBooth() {}
-// 0x8994d0 target: ??__Eg_9ef608@@YAXXZ
-// 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
-CPhoneBooth g_9ef608[50]; // 0x9ef608
 
 
 
@@ -1588,8 +1599,6 @@ void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop) 
         ((CBike*)v)->m_bikeFlags &= ~0x18;
 }
 
-CMatrix AddMatrices_5b26e0(const CMatrix& left, const CMatrix& right); // 0x5b26e0
-
 // 0x45e1b0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t) {
     const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
@@ -1627,8 +1636,6 @@ void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t
     for (int i = 0; i < 3; ++i)
         velocity[i] = t * ((double)frame->velocity[i] / 16383.5) + velocity[i] * complement;
 }
-
-bool Func_54d7d0();                                            // 0x54d7d0
 
 // 0x45d8f0
 void CPed::CreateDeadPedMoney() {
@@ -1727,8 +1734,6 @@ void Func_45df80(CVehiclePoolSlot* param_1) {
     gPlaybackPaused[iVar1] = 0;
     return;
 }
-
-bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 
 // 0x458f90
 void ModifyStringLabelForControlSetting(char* param_1) {
@@ -1918,16 +1923,6 @@ void Func_45e6d0(int param_1) {
 
 // ---- Drafted unstarted functions (22) ----
 
-
-void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
-float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
-void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0 (RealTimeShadow.cpp)
-void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
-bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
-bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
 void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0
 
 // The matrix is re-checked before every store (the original inlines the lazy allocation each time).

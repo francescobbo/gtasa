@@ -80,52 +80,11 @@ bool ColAccelIsCached();                  // (ColAccel.cpp)
 
 extern char gStatNameBuf[356];                                        // 0xbfe9b0
 void LoadingScreen(const char* title, const char* text, const char*); // 0x54e240
-// "Loading <file name>" on the loading screen
-// 0x5cddb0
-void LoadingScreenFile_5cddb0(const char* path) {
-    const char* base = strrchr(path, '\\');
-    sprintf(gStatNameBuf, "Loading %s", base ? base + 1 : path);
-    LoadingScreen("Loading the Game", gStatNameBuf, 0);
-}
-
-// 0x5cdf50
-RwTexture* Func_5cdf50(RwTexture* a0, void* a1) {
-    RwTexDictionaryAddTexture((RwTexDictionary*)a1, a0);
-    return a0;
-}
-
-// 0x5cdf70
-const RwTexDictionary* Func_5cdf70(void* a0, const RwTexDictionary* a1) { return RwTexDictionaryForAllTextures(a1, Func_5cdf50, a0); }
-
 const char* GetFrameNodeName(void* frame);                                 // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);       // 0x766fb0
 void SetAtomicModelId(RpAtomic* atomic, short id);                         // 0x7668b0
-
-// clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
-// 0x5cdf90
-RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
-    char name[24];
-    int id;
-    bool damaged;
-    GetNameAndDamage_547130(GetFrameNodeName(atomic->parent), name, &damaged);
-    CBaseModelInfo* mi = GetModelInfoByName(name, &id);
-    if (mi) {
-        CAtomicModelInfo* obj = mi->AsAtomicModelInfoPtr();
-        SetAtomicRenderCB(atomic, 0);
-        if (damaged) {
-            CDamageAtomicModelInfo* dmg = obj->AsDamageAtomicModelInfoPtr();
-            dmg->SetDamagedAtomic(atomic);
-        } else {
-            obj->SetAtomic(atomic);
-        }
-        RpClumpRemoveAtomic((RpClump*)clump, atomic);
-        RpAtomicSetFrame(atomic, RwFrameCreate());
-        SetAtomicModelId(atomic, id);
-    }
-    return atomic;
-}
 void* ReadTxdFromStream(void* stream);                                 // 0x765230
 void LoadingScreen(const char* a, const char* b, const char* c);       // 0x54e240
 int AddImageToList(const char* name, bool notPlayer);                  // 0x4077f0
@@ -158,6 +117,193 @@ void LoadPedPathNode_5ce880(const char* l, int id, int i);             // 0x5ce8
 void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water); // 0x5cea20
 void Load2dEffect(const char* l);                               // 0x5d2050: 2dfx
 void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1fc0: txdp
+CAtomicModelInfo* AddAtomicModel_4d0810(int id);             // 0x4d0810
+CDamageAtomicModelInfo* AddDamageAtomicModel_4d0850(int id); // 0x4d0850
+unsigned HashKeyUpper(const char* s);                        // 0x54d090
+class CWeaponModelInfo;
+class CTimeModelInfo;
+CWeaponModelInfo* AddWeaponModel_4d0950(int id); // 0x4d0950
+CTimeModelInfo* AddTimeModel_4d08d0(int id);     // 0x4d08d0
+CClumpModelInfo* AddClumpModel_4d0990(int id); // 0x4d0990
+CVehicleModelInfo* AddVehicleModel_4d09d0(int id); // 0x4d09d0
+int FindTxdSlot(const char* name);                 // 0x765ea0
+char gColBuffer_c510f0[32768]; // 0xc510f0
+void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
+                       char level, char* text); // 0x5864d0
+unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
+                                char type, int, const char* name, unsigned char flags); // 0x44a0c0
+// stunt jump line: 15 floats then a flag (16 fields): the start box, the landing box and the camera position
+// of a CStuntJump (StuntJump.h; filled by 0x4a2f50)
+int AddStuntJump(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
+void AddMirrorZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
+                   unsigned char flags, float mirrorV, float nx, float ny, float nz); // 0x760730
+void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
+                 unsigned flags); // 0x760aa0
+void AddOccluder(float x, float y, float z, float w, float l, float h, float rz, float ry, float rx,
+                 int flags, bool interior); // 0x73be40
+CBaseModelInfo* GetModelId_4cfa50(const char* name, unsigned short* id); // 0x4cfa50 (out: a 16-bit model id)
+unsigned short gModelId_93fe88 = 65535;                       // 0x93fe88
+unsigned short gModelId_93fe8c = 65535;                       // 0x93fe8c
+unsigned short gModelId_93fe94 = 65535;                       // 0x93fe94
+extern unsigned short g_93ff44;                               // 0x93ff44
+extern unsigned short g_93ff48;                               // 0x93ff48
+extern unsigned short g_93ff4c;                               // 0x93ff4c
+unsigned short g_93ff68 = 65535;                              // 0x93ff68
+extern unsigned short MI_HARVESTERBODYPART1;                               // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
+extern unsigned short MI_HARVESTERBODYPART2;                        // 0x93ff70
+extern unsigned short MI_HARVESTERBODYPART3;                        // 0x93ff74
+extern unsigned short MI_HARVESTERBODYPART4;                        // 0x93ff78
+unsigned short gModelId_93ff98 = 65535;                       // 0x93ff98
+unsigned short g_93ffa0 = 65535;                              // 0x93ffa0
+unsigned short gModelId_93ffa8 = 0xffff;                      // 0x93ffa8
+unsigned short gModelId_93ffcc = 0xffff;                      // 0x93ffcc
+unsigned short gModelId_93ffd8 = 0xffff;                      // 0x93ffd8
+unsigned short g_93ffe8 = 65535;                              // 0x93ffe8
+// Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
+void SetWorkDir(const char* dir); // 0x548760
+extern CFxManager gFxManager;     // 0xb12650
+void IncludeModelIndex_41b5b0(int slot, int id);      // 0x41b5b0
+void ColAccelAdd_5cd260(int colSlot, CColModel* col); // 0x5cd260
+void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
+void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
+void WorldAdd(CEntity* e);                                     // 0x57c410
+int gNumInstances;                                             // 0xc590f0
+void* gInstances[4096];                                        // 0xc590f8
+bool FileReadLine(FILE* f, char* buf, int size);   // 0x548950
+extern unsigned gCarColours[128];                  // 0xbc5bc0: palette, one RGBA dword per colour (r in the low byte)
+extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
+void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
+extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0
+struct RwRaster;
+CPedModelInfo* AddPedModel_4d0a10(int id);           // 0x4d0a10
+extern int gNumAnimAssocDefinitions;                                 // 0xbc6120: anim groups in use
+int FindPedType(const char* name);                   // 0x6250f0
+unsigned short FindPedStat_625270(const char* name); // 0x625270
+char PedClassFromName_5d1360(const char* name);      // 0x5d1360
+int FindVoiceType_4eeb20(const char* name);          // 0x4eeb20
+int FindVoice_4eeb80(const char* name, short type);  // 0x4eeb80
+C2dEffectStore* Get2dEffectStore(); // 0x4cfac0
+void PushCurrentTxd();              // 0x765cd0
+void PopCurrentTxd();               // 0x765ce0
+void SetCurrentTxd(int slot);       // 0x766020
+extern CDirectory* gExtraObjectsDir;                               // 0x95c4c8 directory entries without a model
+extern CStreamedScripts gStreamedScripts;                  // 0xabf4d0
+extern unsigned gImgPositions[6];                   // 0x95c874: same declaration as Streaming.cpp
+extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
+extern int gImgLastPos;                                    // 0x95c84c
+extern int gMaxEntrySize;                                  // 0x95c88c largest entry (sectors)
+DWORD GetFileSizeSlot0();                                  // 0x4063e0
+void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
+int FindColSlot_41b0e0(const char*);                       // 0x41b0e0
+int AddColSlot_41bed0(const char* name);                   // 0x41bed0
+int FindIplSlot(const char* name);                         // 0x404ba0
+int AddIplSlot_405b90(const char* name);                   // 0x405b90
+int RegisterCarRecording_45e5b0(const char* name);         // 0x45e5b0
+void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
+                     float lodDistMult); // 0x578960
+void LoadCarColours_5d0f40();                             // 0x5d0f40: carcols.dat
+void LoadCarMods_5d0c70();                                // 0x5d0c70: carmods.dat
+void LoadVehicleExtras();                                 // 0x4d2a60
+void LoadingScreenStep();                                 // 0x59d660
+void Func_5f1950();                                       // 0x5f1950
+void* gVehicleTxd_bc5dc4;                                 // 0xbc5dc4
+extern RwTexture* gVehicleLightsTexture;                  // 0xbc5dc8
+extern RwTexture* gVehicleLightsOnTexture;                // 0xbc5dcc
+extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
+extern CStreamedScripts gStreamedScripts;                 // 0xabf4d0
+extern CIdList gLoadedVehicles;                           // 0x95c80c
+// the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
+extern CStreamingInfo* gLoadedList;                               // 0x95c848
+extern CStreamingInfo* gLoadedListTail;                                  // 0x95c844
+extern int gOldSectorY;                                          // 0x95c788
+extern int gOldSectorX;                                          // 0x95c784
+extern char gIplLoadingDisabled;                                  // 0x95c796
+extern int gChannelError;                                         // 0x95c780
+extern bool gLoadingBigModel;                                     // 0x95c4cc
+extern bool gHarvesterModelsRequested;                                        // 0x95c4cd
+extern bool gStreamHarvesterModelsThisFrame;                                             // 0x95c4ce
+extern bool gEnableRequestListPurge;                                             // 0x95c4cf
+extern int gNumPedModels;                                         // 0x95c79c
+extern int gPedModelSlots[8];                                     // 0x95c7e8
+extern int gGroupCursor[18];                                      // 0x95c7a0
+extern int gCurrentZoneType;                                              // 0x95c808
+extern short gGangPedsLoaded;                                     // 0x95c798
+extern int gLastCullZone;                                          // 0x95c790
+extern int gNumPriorityRequests;                                  // 0x95c78c
+extern int gDesiredNumVehiclesLoaded;                                              // 0x914078
+extern int gIsInitialised;                                          // 0x9dd094
+extern CLinkList<CEntity*> gRwObjectInstances;                         // 0x9dd0b8
+void LoadCdDirectory_5d2be0();                                    // 0x5d2be0
+CEntity* LoadObjectInstance(const char* line);                    // 0x548620: inst line -> entity
+void LoadZone_5cf110(const char* l);                              // 0x5cf110
+void LoadCullZone_5cf1a0(const char* l);                          // 0x5cf1a0
+void LoadOcclusionVolume_5cf2e0(const char* l, const char* file); // 0x5cf2e0
+void LoadGarage_5cebe0(const char* l);                            // 0x5cebe0
+void LoadEntryExit_5d2980(const char* l);                         // 0x5d2980
+void LoadPickup_5cee20(const char* l);                            // 0x5cee20
+void LoadCarGenerator_5cedc0(const char* l, int ipl);             // 0x5cedc0
+void LoadStuntJump_5cec80(const char* l);                         // 0x5cec80
+void LoadTimeCycleModifier_5d2b10(const char* l);                 // 0x5d2b10
+void LoadAudioZone_5cf3d0(const char* l);                         // 0x5cf3d0
+int NewLodArray_404810(int count);                                // 0x404810
+void** GetLodArray_404850(int slot);                              // 0x404850
+int SetupIplEntities(const char* file, int lod, void** end);      // 0x404f00
+void Func_5cf8a0(int extra);                                      // 0x5cf8a0
+void RemoveRelatedIpls(int lod);                                  // 0x405210
+extern int gNumInstances;                                         // 0xc590f0
+extern void* gInstances[4096];                                    // 0xc590f8
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstFileLoader = 0.0004f; // 0x943c1c
+// 0x89b7e0 target: ??__EgAccelConstX10FileLoader@@YAXXZ
+float gAccelConstX10FileLoader = gAccelConstFileLoader * 10.0; // 0xc510e8
+float g_943c30 = 0.0004f;         // 0x943c30
+// 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
+float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
+void SetBaseModelInfoFlags(CBaseModelInfo*, unsigned int); // 0x5ce130
+void AddCarGenerator_547920(CFileCarGenerator* c, int ipl); // 0x547920
+
+// "Loading <file name>" on the loading screen
+// 0x5cddb0
+void LoadingScreenFile_5cddb0(const char* path) {
+    const char* base = strrchr(path, '\\');
+    sprintf(gStatNameBuf, "Loading %s", base ? base + 1 : path);
+    LoadingScreen("Loading the Game", gStatNameBuf, 0);
+}
+
+// 0x5cdf50
+RwTexture* Func_5cdf50(RwTexture* a0, void* a1) {
+    RwTexDictionaryAddTexture((RwTexDictionary*)a1, a0);
+    return a0;
+}
+
+// 0x5cdf70
+const RwTexDictionary* Func_5cdf70(void* a0, const RwTexDictionary* a1) { return RwTexDictionaryForAllTextures(a1, Func_5cdf50, a0); }
+
+// clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
+// 0x5cdf90
+RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
+    char name[24];
+    int id;
+    bool damaged;
+    GetNameAndDamage_547130(GetFrameNodeName(atomic->parent), name, &damaged);
+    CBaseModelInfo* mi = GetModelInfoByName(name, &id);
+    if (mi) {
+        CAtomicModelInfo* obj = mi->AsAtomicModelInfoPtr();
+        SetAtomicRenderCB(atomic, 0);
+        if (damaged) {
+            CDamageAtomicModelInfo* dmg = obj->AsDamageAtomicModelInfoPtr();
+            dmg->SetDamagedAtomic(atomic);
+        } else {
+            obj->SetAtomic(atomic);
+        }
+        RpClumpRemoveAtomic((RpClump*)clump, atomic);
+        RpAtomicSetFrame(atomic, RwFrameCreate());
+        SetAtomicModelId(atomic, id);
+    }
+    return atomic;
+}
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
 void LoadAtomicFile(const char* name) {
@@ -228,9 +374,6 @@ void SetAtomicModelInfoFlags_5ce1b0(CBaseModelInfo* m, unsigned f) {
     if (f & 0x80000) *p = (*p & 0xd7ff) | 0x5000;
 }
 
-CAtomicModelInfo* AddAtomicModel_4d0810(int id);             // 0x4d0810
-CDamageAtomicModelInfo* AddDamageAtomicModel_4d0850(int id); // 0x4d0850
-unsigned HashKeyUpper(const char* s);                        // 0x54d090
 // objs line: "id model txd [count] dist.. flags"; 0x1000 = damage atomic
 // 0x5ce340
 int LoadObject_5ce340(const char* l) {
@@ -256,10 +399,6 @@ int LoadObject_5ce340(const char* l) {
     return id;
 }
 
-class CWeaponModelInfo;
-class CTimeModelInfo;
-CWeaponModelInfo* AddWeaponModel_4d0950(int id); // 0x4d0950
-CTimeModelInfo* AddTimeModel_4d08d0(int id);     // 0x4d08d0
 // tobj line: like objs plus the on / off hours; links the _nt / _dy twin
 // 0x5ce4a0
 int LoadTimeObject_5ce4a0(const char* l) {
@@ -308,7 +447,6 @@ int LoadWeaponObject_5ce640(const char* l) {
     return id;
 }
 
-CClumpModelInfo* AddClumpModel_4d0990(int id); // 0x4d0990
 // hier line: "id model txd"
 // 0x5ce6c0
 int LoadClumpObject_5ce6c0(const char* l) {
@@ -350,8 +488,6 @@ int LoadAnimatedClump_5ce740(const char* l) {
     return id;
 }
 
-CVehicleModelInfo* AddVehicleModel_4d09d0(int id); // 0x4d09d0
-int FindTxdSlot(const char* name);                 // 0x765ea0
 // string equality as a char loop (the original compares inline; no CRT call): the same result as strcmp(a, b) == 0
 static __forceinline bool StrEq_5d1(const char* a, const char* b) {
     while (*a && *a == *b) {
@@ -360,11 +496,6 @@ static __forceinline bool StrEq_5d1(const char* a, const char* b) {
     }
     return *a == *b;
 }
-char gColBuffer_c510f0[32768]; // 0xc510f0
-void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
-                       char level, char* text); // 0x5864d0
-unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
-                                char type, int, const char* name, unsigned char flags); // 0x44a0c0
 // grge line: "x1 y1 z1 x2 y2 x3 y3 ztop flags type name"
 // 0x450ba0..0x450bd0 are empty functions (`ret N`) of the object at 0x9e6a90: the path node storers of the
 // original's debug build; the loaders still compute and push their arguments (thiscall, ecx = 0x9e6a90).
@@ -417,9 +548,6 @@ void LoadGarage_5cebe0(const char* l) {
         AddGarage_44a0c0(x1, y1, z1, x2, y2, x3, y3, zt, (char)type, 0, name, (unsigned char)flags);
 }
 
-// stunt jump line: 15 floats then a flag (16 fields): the start box, the landing box and the camera position
-// of a CStuntJump (StuntJump.h; filled by 0x4a2f50)
-int AddStuntJump(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 // 0x5cec80
 void LoadStuntJump_5cec80(const char* l) {
     float v[15];
@@ -525,10 +653,6 @@ void LoadZone_5cf110(const char* l) {
         CreateZone_5864d0(data.name, data.type, data.x1, data.y1, data.z1, data.x2, data.y2, data.z2, (char)data.level, data.text);
 }
 
-void AddMirrorZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
-                   unsigned char flags, float mirrorV, float nx, float ny, float nz); // 0x760730
-void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
-                 unsigned flags); // 0x760aa0
 // cull line: "cx cy cz ax ay zb bx by zt flags [nx ny nz mirrorV]" (14 values: a mirror zone)
 // 0x5cf1a0
 void LoadCullZone_5cf1a0(const char* l) {
@@ -544,8 +668,6 @@ void LoadCullZone_5cf1a0(const char* l) {
     AddCullZone(&c, ax, ay, zb, bx, by, zt, flags);
 }
 
-void AddOccluder(float x, float y, float z, float w, float l, float h, float rz, float ry, float rx,
-                 int flags, bool interior); // 0x73be40
 // occl line: "x y z w l h rotZ [rotY rotX flags]" (z given at the bottom); interior IPLs ("...int?.ipl")
 // get interior occluders
 // 0x5cf2e0
@@ -615,27 +737,6 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
     FileClose(f);
 }
 
-CBaseModelInfo* GetModelId_4cfa50(const char* name, unsigned short* id); // 0x4cfa50 (out: a 16-bit model id)
-unsigned short gModelId_93fe88 = 65535;                       // 0x93fe88
-unsigned short gModelId_93fe8c = 65535;                       // 0x93fe8c
-unsigned short gModelId_93fe94 = 65535;                       // 0x93fe94
-extern unsigned short g_93ff44;                               // 0x93ff44
-extern unsigned short g_93ff48;                               // 0x93ff48
-extern unsigned short g_93ff4c;                               // 0x93ff4c
-unsigned short g_93ff68 = 65535;                              // 0x93ff68
-extern unsigned short MI_HARVESTERBODYPART1;                               // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
-extern unsigned short MI_HARVESTERBODYPART2;                        // 0x93ff70
-extern unsigned short MI_HARVESTERBODYPART3;                        // 0x93ff74
-extern unsigned short MI_HARVESTERBODYPART4;                        // 0x93ff78
-unsigned short gModelId_93ff98 = 65535;                       // 0x93ff98
-unsigned short g_93ffa0 = 65535;                              // 0x93ffa0
-unsigned short gModelId_93ffa8 = 0xffff;                      // 0x93ffa8
-unsigned short gModelId_93ffcc = 0xffff;                      // 0x93ffcc
-unsigned short gModelId_93ffd8 = 0xffff;                      // 0x93ffd8
-unsigned short g_93ffe8 = 65535;                              // 0x93ffe8
-// Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
-void SetWorkDir(const char* dir); // 0x548760
-extern CFxManager gFxManager;     // 0xb12650
 static __forceinline bool SameObjectData_5cf(const CObjectInfo& a, const CObjectInfo& b) {
     return a.mass == b.mass && a.turnMass == b.turnMass && a.airResistance == b.airResistance &&
            a.elasticity == b.elasticity && a.buoyancy == b.buoyancy && a.uprootLimit == b.uprootLimit &&
@@ -649,8 +750,6 @@ static __forceinline bool SameObjectData_5cf(const CObjectInfo& a, const CObject
            a.gunBreakMode == b.gunBreakMode &&
            (char)a.sparksOnImpact == (char)b.sparksOnImpact;
 }
-void IncludeModelIndex_41b5b0(int slot, int id);      // 0x41b5b0
-void ColAccelAdd_5cd260(int colSlot, CColModel* col); // 0x5cd260
 // first load of a streamed .col: every entry gets a new col model for its model (by id, else by
 // name) and the slot's id range grows; the col models are kept for the cache
 // 0x5cf6a0
@@ -694,11 +793,6 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
     return true;
 }
 
-void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
-void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
-void WorldAdd(CEntity* e);                                     // 0x57c410
-int gNumInstances;                                             // 0xc590f0
-void* gInstances[4096];                                        // 0xc590f8
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
 // 0x5cf8a0
@@ -1000,16 +1094,10 @@ void Func_5cfec0() {
     GetModelId_4cfa50("imy_bbox", &gModelD);
 }
 
-bool FileReadLine(FILE* f, char* buf, int size);   // 0x548950
-extern unsigned gCarColours[128];                  // 0xbc5bc0: palette, one RGBA dword per colour (r in the low byte)
-extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
-void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
-extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0
 static CBaseModelInfo* ModelByName_5d0(const char* name, int* id) {
     return GetModelInfoByName(name, id);
 }
 
-struct RwRaster;
 // 2x2 RGBA texture of one colour (alpha 255), 4 bytes per pixel
 // 0x5d0bb0
 void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
@@ -1325,13 +1413,6 @@ int LoadVehicleObject(const char* l) {
     return id;
 }
 
-CPedModelInfo* AddPedModel_4d0a10(int id);           // 0x4d0a10
-extern int gNumAnimAssocDefinitions;                                 // 0xbc6120: anim groups in use
-int FindPedType(const char* name);                   // 0x6250f0
-unsigned short FindPedStat_625270(const char* name); // 0x625270
-char PedClassFromName_5d1360(const char* name);      // 0x5d1360
-int FindVoiceType_4eeb20(const char* name);          // 0x4eeb20
-int FindVoice_4eeb80(const char* name, short type);  // 0x4eeb80
 // peds line: "id model txd pedtype stat animgroup cars1 cars2 anims radio1 radio2 voicetype voice1 voice2"
 // 0x5d1e20
 int LoadPedObject_5d1e20(const char* l) {
@@ -1367,10 +1448,6 @@ int LoadPedObject_5d1e20(const char* l) {
     return id;
 }
 
-C2dEffectStore* Get2dEffectStore(); // 0x4cfac0
-void PushCurrentTxd();              // 0x765cd0
-void PopCurrentTxd();               // 0x765ce0
-void SetCurrentTxd(int slot);       // 0x766020
 static __forceinline const char* CopyQuoted_5d2(const char* p, char* out) {
     while (*p++ != '"');
     while (*p != '"')
@@ -1544,19 +1621,6 @@ void Load2dEffect(const char* l) {
     PopCurrentTxd();
 }
 
-extern CDirectory* gExtraObjectsDir;                               // 0x95c4c8 directory entries without a model
-extern CStreamedScripts gStreamedScripts;                  // 0xabf4d0
-extern unsigned gImgPositions[6];                   // 0x95c874: same declaration as Streaming.cpp
-extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
-extern int gImgLastPos;                                    // 0x95c84c
-extern int gMaxEntrySize;                                  // 0x95c88c largest entry (sectors)
-DWORD GetFileSizeSlot0();                                  // 0x4063e0
-void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
-int FindColSlot_41b0e0(const char*);                       // 0x41b0e0
-int AddColSlot_41bed0(const char* name);                   // 0x41bed0
-int FindIplSlot(const char* name);                         // 0x404ba0
-int AddIplSlot_405b90(const char* name);                   // 0x405b90
-int RegisterCarRecording_45e5b0(const char* name);         // 0x45e5b0
 // enex line: "x y z angle w h unused ex ey ez eangle area flags "name" c1 c2 c3 c4"
 // 0x5d2980
 void LoadEntryExit_5d2980(const char* l) {
@@ -1580,8 +1644,6 @@ void LoadEntryExit_5d2980(const char* l) {
             e->m_Flags |= bit;
 }
 
-void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
-                     float lodDistMult); // 0x578960
 // tcyc line: "x1 y1 z1 x2 y2 z2 farclip extracolour strength falloff [unused lodmult]"
 // 0x5d2b10
 void LoadTimeCycleModifier_5d2b10(const char* l) {
@@ -1755,57 +1817,6 @@ void LoadObjectTypes_5d3070(const char* file) {
     FileClose(f);
 }
 
-void LoadCarColours_5d0f40();                             // 0x5d0f40: carcols.dat
-void LoadCarMods_5d0c70();                                // 0x5d0c70: carmods.dat
-void LoadVehicleExtras();                                 // 0x4d2a60
-void LoadingScreenStep();                                 // 0x59d660
-void Func_5f1950();                                       // 0x5f1950
-void* gVehicleTxd_bc5dc4;                                 // 0xbc5dc4
-extern RwTexture* gVehicleLightsTexture;                  // 0xbc5dc8
-extern RwTexture* gVehicleLightsOnTexture;                // 0xbc5dcc
-extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
-extern CStreamedScripts gStreamedScripts;                 // 0xabf4d0
-extern CIdList gLoadedVehicles;                           // 0x95c80c
-// the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
-extern CStreamingInfo* gLoadedList;                               // 0x95c848
-extern CStreamingInfo* gLoadedListTail;                                  // 0x95c844
-extern int gOldSectorY;                                          // 0x95c788
-extern int gOldSectorX;                                          // 0x95c784
-extern char gIplLoadingDisabled;                                  // 0x95c796
-extern int gChannelError;                                         // 0x95c780
-extern bool gLoadingBigModel;                                     // 0x95c4cc
-extern bool gHarvesterModelsRequested;                                        // 0x95c4cd
-extern bool gStreamHarvesterModelsThisFrame;                                             // 0x95c4ce
-extern bool gEnableRequestListPurge;                                             // 0x95c4cf
-extern int gNumPedModels;                                         // 0x95c79c
-extern int gPedModelSlots[8];                                     // 0x95c7e8
-extern int gGroupCursor[18];                                      // 0x95c7a0
-extern int gCurrentZoneType;                                              // 0x95c808
-extern short gGangPedsLoaded;                                     // 0x95c798
-extern int gLastCullZone;                                          // 0x95c790
-extern int gNumPriorityRequests;                                  // 0x95c78c
-extern int gDesiredNumVehiclesLoaded;                                              // 0x914078
-extern int gIsInitialised;                                          // 0x9dd094
-extern CLinkList<CEntity*> gRwObjectInstances;                         // 0x9dd0b8
-void LoadCdDirectory_5d2be0();                                    // 0x5d2be0
-CEntity* LoadObjectInstance(const char* line);                    // 0x548620: inst line -> entity
-void LoadZone_5cf110(const char* l);                              // 0x5cf110
-void LoadCullZone_5cf1a0(const char* l);                          // 0x5cf1a0
-void LoadOcclusionVolume_5cf2e0(const char* l, const char* file); // 0x5cf2e0
-void LoadGarage_5cebe0(const char* l);                            // 0x5cebe0
-void LoadEntryExit_5d2980(const char* l);                         // 0x5d2980
-void LoadPickup_5cee20(const char* l);                            // 0x5cee20
-void LoadCarGenerator_5cedc0(const char* l, int ipl);             // 0x5cedc0
-void LoadStuntJump_5cec80(const char* l);                         // 0x5cec80
-void LoadTimeCycleModifier_5d2b10(const char* l);                 // 0x5d2b10
-void LoadAudioZone_5cf3d0(const char* l);                         // 0x5cf3d0
-int NewLodArray_404810(int count);                                // 0x404810
-void** GetLodArray_404850(int slot);                              // 0x404850
-int SetupIplEntities(const char* file, int lod, void** end);      // 0x404f00
-void Func_5cf8a0(int extra);                                      // 0x5cf8a0
-void RemoveRelatedIpls(int lod);                                  // 0x405210
-extern int gNumInstances;                                         // 0xc590f0
-extern void* gInstances[4096];                                    // 0xc590f8
 // a text IPL: inst (entities), zone, cull, occl, path, grge, enex, pick, cars, jump, tcyc, auzo
 // sections; the entities are linked to their lods afterwards
 // 0x5d3370
@@ -2091,18 +2102,6 @@ void LoadLevel(const char* file) {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstFileLoader = 0.0004f; // 0x943c1c
-// 0x89b7e0 target: ??__EgAccelConstX10FileLoader@@YAXXZ
-float gAccelConstX10FileLoader = gAccelConstFileLoader * 10.0; // 0xc510e8
-float g_943c30 = 0.0004f;         // 0x943c30
-// 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
-float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
-
-void SetBaseModelInfoFlags(CBaseModelInfo*, unsigned int); // 0x5ce130
-
 // 0x5ce300
 void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
     SetBaseModelInfoFlags(param_1, param_2);
@@ -2152,8 +2151,6 @@ int LoadPathHeader_5ce850(const char* l, int* type) {
     sscanf(l, "%d %d %s", type, &id, name);
     return id;
 }
-
-void AddCarGenerator_547920(CFileCarGenerator* c, int ipl); // 0x547920
 
 // 0x5cedc0
 void LoadCarGenerator_5cedc0(const char* l, int ipl) {

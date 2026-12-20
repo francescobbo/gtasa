@@ -68,6 +68,16 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94576c = 0.0004f; // 0x94576c
+// 0x89bc00 target: ??__Eg_c97e84@@YAXXZ
+float g_c97e84 = g_94576c * 10.0; // 0xc97e84
+// 0x89dc20 target: ??__FgInterestingEvents@@YAXXZ
+CInterestingEvents gInterestingEvents; // 0xc97e88
+int GetPedTypeBit(int);  // 0x6251d0
+
 // the scanner's 16 entities and its closest one released
 // 0x621a80
 float CPedIntelligence::CanSeeEntityWithLights(CEntity* e, int a) {
@@ -152,18 +162,7 @@ void CPedIntelligence::ProcessStaticCounter() {
 // 0x622420 target: ?New@?$ObjectPool@VCPedIntelligence@@@@QAEPAVCPedIntelligence@@XZ
 template CPedIntelligence* ObjectPool<CPedIntelligence>::New();
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94576c = 0.0004f; // 0x94576c
-
-// 0x89bc00 target: ??__Eg_c97e84@@YAXXZ
-float g_c97e84 = g_94576c * 10.0; // 0xc97e84
-
 // 0x89bc20 target: ??__EgInterestingEvents@@YAXXZ
-
-// 0x89dc20 target: ??__FgInterestingEvents@@YAXXZ
-CInterestingEvents gInterestingEvents; // 0xc97e88
 
 
 
@@ -173,8 +172,6 @@ template CPedIntelligence* ObjectPool<CPedIntelligence>::NewAt(int handle);
 
 // 0x622480 target: ?Delete@?$ObjectPool@VCPedIntelligence@@@@QAEXPAVCPedIntelligence@@@Z
 template void ObjectPool<CPedIntelligence>::Delete(CPedIntelligence* p);
-
-int GetPedTypeBit(int);  // 0x6251d0
 
 
 // 0x621da0

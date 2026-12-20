@@ -96,9 +96,6 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
-static CVector* CameraPos_54b() {
-    return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-}
 unsigned char gDraft_940014 = 1; // 0x940014
 unsigned char gDraft_c007a3; // 0xc007a3
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
@@ -127,13 +124,8 @@ extern char gInvertControls;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
 bool IsVideoModeExclusive();                       // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/PlatformHelpers.cpp)
-
 void Func_552b60();             // 0x552b60
-
 struct RwRect;
-
-
-
 CKeyboardState gOldKeyState; // 0xc002c0
 CMouseControllerState gMouseNew; // 0xc007a4
 // 0x89ac20 target: ??__EgPads@@YAXXZ
@@ -142,16 +134,35 @@ CPad gPads[2]; // 0xc007e8
 CMouseSettings gMouseSettings; // 0xc33930
 RpWorld* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8
-
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 class CEntity;
+char gField_c007a1; // 0xc007a1
+HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
+CControllerState gReconState; // 0xc00a50 name: Android CPad::ReconcileTwoControllersInput static ReconState
+extern char gCutsceneRunning;               // 0xbd6f3d
+short g_c00a80; // 0xc00a80
+short g_c00a84; // 0xc00a84
+short g_c00a88; // 0xc00a88
+short g_c00a8c; // 0xc00a8c
+char gInvertControls; // 0xc007a2 (invert) name: behaviour: toggled by menu action 22 (Android enum MENUOPT_ONOFF_INVERT_CONTROLS), negates the look y axis
+// Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
+// +0x10e and +0x119..+0x11f (only with a); also the three keyboard states and 7-byte groups.
+// Behaviourally equal, not matched.
+int g_c00a98_551; // 0xc00a98 a counter
+HRESULT PollJoystick(int pad); // 0x77c950: poll joystick
+extern float gTimeStep; // 0xc0fd50
+
+static CVector* CameraPos_54b() {
+    return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+}
+
+
 class CPed;
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #define DIRECTINPUT_VERSION 0x0800
 
 // 0x134-byte records (CPad), two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
 char gDebugKeyboardPad; // 0xc007a0
-char gField_c007a1; // 0xc007a1
 // 0x54f8d0
 CPad::~CPad() {}
 
@@ -284,7 +295,6 @@ CMouseControllerState CMouseSettings::GetMouseSetUp() {
     return r;
 }
 
-HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
 void CPad::UpdateMouse() {
@@ -328,7 +338,6 @@ void CPad::UpdateMouse() {
         this->LastTimeTouched = gTimeMs;
 }
 
-CControllerState gReconState; // 0xc00a50 name: Android CPad::ReconcileTwoControllersInput static ReconState
 static short CombineAxis_550010(short a, short b) {
     short r = 0;
     if (a >= 0 && b >= 0)
@@ -372,7 +381,6 @@ CControllerState* CPad::ReconcileTwoControllersInput(CControllerState* out, CCon
 // 0x550470
 void CPad::SetDrunkInputDelay(int a) { DrunkDrivingBufferUsed = a; }
 
-extern char gCutsceneRunning;               // 0xbd6f3d
 // pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
@@ -454,10 +462,6 @@ short CPad::GetPedWalkLeftRight() {
     }
 }
 
-short g_c00a80; // 0xc00a80
-short g_c00a84; // 0xc00a84
-short g_c00a88; // 0xc00a88
-short g_c00a8c; // 0xc00a8c
 // pad state words: new state +0x0, old +0x30 (shorts), mode +0x10a, disabled +0x10e
 // name: Android CPad::GetPedWalkUpDown (the left stick y, Android's fallback GetLeftStickY; same callers)
 // 0x550700
@@ -969,7 +973,6 @@ bool CPad::GetForceCameraBehindPlayer() {
     return false;
 }
 
-char gInvertControls; // 0xc007a2 (invert) name: behaviour: toggled by menu action 22 (Android enum MENUOPT_ONOFF_INVERT_CONTROLS), negates the look y axis
 // a ped on foot or a vehicle passenger also steers with the left stick when it is deflected more
 static bool UsesBothSticks_551(CPed* ped) {
     if (gUseMouse3rdPerson || !ped)
@@ -1022,10 +1025,6 @@ bool CPad::GetGroupControlBack() {
     return this->NewState.DPadDown ? true : false;
 }
 
-// Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
-// +0x10e and +0x119..+0x11f (only with a); also the three keyboard states and 7-byte groups.
-// Behaviourally equal, not matched.
-int g_c00a98_551; // 0xc00a98 a counter
 // 0x551d80
 void LittleTest() { g_c00a98_551++; }
 
@@ -1185,7 +1184,6 @@ void Func_552b60() {
     gField_c007a1 = 0;
 }
 
-HRESULT PollJoystick(int pad); // 0x77c950: poll joystick
 // name: Android CPad::ConversationYesJustDown (DPadRight released; Android tests yes before no at the same place)
 // 0x551c30
 bool CPad::ConversationYesJustDown() {
@@ -1217,7 +1215,6 @@ void UpdatePads() {
     gNewKeyState = gTempKeyState;
 }
 
-extern float gTimeStep; // 0xc0fd50
 // 0x552df0
 void UpdatePads_552df0() { UpdatePads(); }
 

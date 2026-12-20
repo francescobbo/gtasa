@@ -159,6 +159,9 @@ extern CSprite2d gButtonSprites[15];
 
 
 void ClearSomething_73eab0();             // 0x73eab0
+extern float gTimeStep;                          // 0xc0fd50
+void WorldAdd(CEntity* e);                       // 0x57c410
+
 static inline float Dist_734(const CVector& a, const CVector& b) {
     float x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
     return sqrt(x * x + y * y + z * z);
@@ -229,8 +232,6 @@ void InitObjGroups() {
     for (int g = 0; g < 32; g++)
         gEscalators[g].SwitchOff();
 }
-extern float gTimeStep;                          // 0xc0fd50
-void WorldAdd(CEntity* e);                       // 0x57c410
 // CEntity::UpdateRW (0x449e50) as the original inlines it, then the frame and the sector lists
 static inline void UpdateStep_735(CObject* o) {
     if (o->m_rwObject) {

@@ -74,14 +74,14 @@ CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
 bool Func_4c5680(CPed* p, CEntity* other, CEvent* e);
 float g_9484d4 = 1.0f; // 0x9484d4
+float g_9484d0 = 60.0f; // 0x9484d0
+
 static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
 static void Look_4c1(CPed* me, CPed* other, int time) {
     gIkMgr.LookAt("CompPlayerCollPedResp", me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
 }
-
-float g_9484d0 = 60.0f; // 0x9484d0
 
 
 // a player bumping into a ped (CEventPedCollisionWithPlayer): looks / says, maybe the 0x654000 or

@@ -30,9 +30,6 @@
 #include "AnimBlendHierarchy.h"
 #include "GameLogic.h"
 #include "WeaponEffects.h"
-// This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
-inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
-inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 float g_945b18 = 5.0f; // 0x945b18
 void WorldRemove(CEntity* e); // 0x57c480
@@ -40,7 +37,6 @@ void WorldAdd(CEntity* e);    // 0x57c410
 class CCamera;
 extern float gTimeScale; // 0xc0fd58
 void RemoveGroup(int i); // 0x617430
-
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
 // Names and field order from Android PlayerPed.cpp. The four Steam rows agree.
@@ -62,6 +58,19 @@ SprintControlData PLAYER_SPRINT_SET[4] = { // 0x945b20 (8 floats, 0x20 bytes per
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
 void RequestModel(int id, int flags);   // 0x408b00
+unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_945aec = 0.0004f; // 0x945aec
+// 0x89bcd0 target: ??__Eg_c98f88@@YAXXZ
+float g_c98f88 = g_945aec * 10.0; // 0xc98f88
+float GetStatModifier(int); // 0x570260
+
+// This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
+inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
+inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
+
 // 0x626010
 void CPlayerPed::SetMoveAnim() {}
 
@@ -383,8 +392,6 @@ void CPlayerPed::ClearAdrenaline() {
     }
 }
 
-unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
-
 // 0x626d00
 void CPlayerPed::DisbandPlayerGroup() {
     int n = gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers();
@@ -567,15 +574,6 @@ float CPlayerPed::GetButtonSprintResults(int a0) {
     }
     return 0.0f;
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_945aec = 0.0004f; // 0x945aec
-// 0x89bcd0 target: ??__Eg_c98f88@@YAXXZ
-float g_c98f88 = g_945aec * 10.0; // 0xc98f88
-
-float GetStatModifier(int); // 0x570260
 
 // 0x626ca0
 void CPed::AnnoyPlayerPed(bool a0) {

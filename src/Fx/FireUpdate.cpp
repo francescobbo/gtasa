@@ -96,6 +96,20 @@ extern int gScreenH;             // 0xca3db4
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
+bool IsPlayerInSpecialArea();                                         // 0x4449a0
+float RandomFloat(float lo, float hi);                                // 0x41cc40
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
+                       float drawDist, char temporary, float upDist); // 0x74b1d0
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
+                    float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+unsigned char g_93f814_54a = 64; // 0x93f814
+unsigned char g_93f815_54a = 50; // 0x93f815
+unsigned char g_93f816_54a = 32; // 0x93f816
+
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 static __forceinline void SetOnFireFromPlayerNear_54a2(CFire* f) { // the original inlines it at both uses
@@ -265,19 +279,6 @@ void CFire::ProcessFire() {
     AddLight(0, pos, z, 8.0f, f, f, 0.0f, 0, 0, 0);
 }
 
-bool IsPlayerInSpecialArea();                                         // 0x4449a0
-float RandomFloat(float lo, float hi);                                // 0x41cc40
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
-                       float drawDist, char temporary, float upDist); // 0x74b1d0
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
-                    float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-unsigned char g_93f814_54a = 64; // 0x93f814
-unsigned char g_93f815_54a = 50; // 0x93f815
-unsigned char g_93f816_54a = 32; // 0x93f816
 static inline float RandRange_54a(float lo, float hi) {
     float r = (float)(rand() / 32767.0);
     return (hi - lo) * r + lo;

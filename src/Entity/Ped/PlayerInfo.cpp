@@ -94,6 +94,68 @@ void TakeRemoteControlledCarFromPlayer(unsigned char a);                       /
 class CObject;
 
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
+float GetATanOfXY(float x, float y); // 0x54cbd0
+extern unsigned short gScanCode;                 // 0xc100c0
+void ClearScanCodes();                           // 0x57c660
+extern unsigned char gPlayerIndex; // 0xc100bc
+extern char gNumMenusInUse;                                 // 0xc3647b
+extern char gCutsceneRunning;                                 // 0xbd6f3d
+extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
+char g_c017fc; // 0xc017fc
+unsigned char g_c017fd; // 0xc017fd
+extern CText gText;                                   // 0x949960
+float GetStatValue(unsigned short a0);                // 0x56f540
+void DecrementStat(unsigned short stat, float v);                // 0x570810
+extern CFireMgr gFireManager;                              // 0xbff250
+void Func_57fea0();                                        // 0x57fea0
+void StopPadsShaking();                                        // 0x552b40
+void Func_57fb50(bool on);                                 // 0x57fb50
+void Func_57fba0(CVector pos, float radius); // 0x57fba0
+void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
+void RemoveAllProjectiles();                                        // 0x76cc60
+void Func_45f6b0();                                        // 0x45f6b0
+void Func_45f6c0();                                        // 0x45f6c0
+extern float gTimeStep;                  // 0xc0fd50
+extern char gInvertControls;                    // 0xc007a2
+// a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
+// camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
+unsigned GetTimeElapsedInMilliseconds();               // 0x41cbe0
+void RequestModel(int id, int flags); // 0x408b00
+// model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
+// with a 5 s hold in +0x18c; removed again otherwise
+void RwTextureDestroy(void* tex); // 0x828060
+extern unsigned short gScanCode;                                           // 0xc100c0
+void IncrementScanCode();                                                  // 0x4074a0
+bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
+bool LiesInsideBoundingBox(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
+bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
+void RwTextureDestroy(void* t);               // 0x828060
+struct RwTexture* GetPlayerSkinTexture(const char* name); // 0x73e970
+// player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
+// clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
+char g_9400d8 = 1; // 0x9400d8
+char g_9400d9 = 1; // 0x9400d9
+CVector gLastPos_c0188c; // 0xc0188c
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+unsigned char NoPolice();                           // 0x760870
+bool PoliceAbandonCars();                                    // 0x760880
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+void Func_572f40(unsigned short stat, float value);    // 0x572f40
+CVehicle* Func_560e30(int player);                         // 0x560e30
+void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
+void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
+void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
+bool Func_41cb00(int model);                           // 0x41cb00 (always false)
+extern char g_9e2366_562; // 0x9e2366
+// Per-frame player update.
+void Renderer_RequestObjectsInFrustum(RwMatrix* m, int flags); // 0x56bb20
+void StreamingDisableTimer();             // 0x57a8b0
+void StreamingEnableTimer();              // 0x57a920
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void EndGangWar(char);                           // 0x4493d0
+// Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.
+class CVehicle;
+
 static inline CVector* PosOf_560a(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
@@ -124,7 +186,6 @@ char CPlayerInfo::IsPlayerInRemoteMode() {
     return m_bAfterRemoteVehicleExplosion != 0;
 }
 
-float GetATanOfXY(float x, float y); // 0x54cbd0
 // keeps the vehicle with the best score: facing it (ped heading vs direction to it) times
 // closeness (10 - dist); ties go to the later one
 // 0x5607a0
@@ -145,8 +206,6 @@ void CPlayerInfo::EvaluateCarPosition(CVehicle* veh, CPed* ped, float dist, floa
     }
 }
 
-extern unsigned short gScanCode;                 // 0xc100c0
-void ClearScanCodes();                           // 0x57c660
 // an object (flag 0x2000 at +0x140, scan code not current) within 4.5 m (squared) of a point 1.5 m in
 // front of the ped, scored by its sideways and forward offsets: the last one scoring under 1000
 // (the scan code is bumped but not stored on the objects)
@@ -211,7 +270,6 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     return found;
 }
 
-extern unsigned char gPlayerIndex; // 0xc100bc
 // the player's position (its vehicle's when in one)
 // 0x5606d0
 void CPed::DeadCode_5606d0(unsigned char param_2) {
@@ -264,14 +322,6 @@ char CPlayerInfo::IsWasted() { return m_nPlayerState == 1; }
 // 0x561260
 char CPlayerInfo::IsBusted() { return m_nPlayerState == 2; }
 
-extern char gNumMenusInUse;                                 // 0xc3647b
-extern char gCutsceneRunning;                                 // 0xbd6f3d
-extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
-char g_c017fc; // 0xc017fc
-unsigned char g_c017fd; // 0xc017fd
-extern CText gText;                                   // 0x949960
-float GetStatValue(unsigned short a0);                // 0x56f540
-void DecrementStat(unsigned short stat, float v);                // 0x570810
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310
@@ -325,15 +375,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
 // 0x561580
 void CPlayerInfo::Func_561580(CEntity* v) {}
 
-extern CFireMgr gFireManager;                              // 0xbff250
-void Func_57fea0();                                        // 0x57fea0
-void StopPadsShaking();                                        // 0x552b40
-void Func_57fb50(bool on);                                 // 0x57fb50
-void Func_57fba0(CVector pos, float radius); // 0x57fba0
-void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
-void RemoveAllProjectiles();                                        // 0x76cc60
-void Func_45f6b0();                                        // 0x45f6b0
-void Func_45f6c0();                                        // 0x45f6c0
 // the player's (vehicle's) position
 static inline CVector* PlayerPos_561(CPed* p) {
     CEntity* e = p;
@@ -388,16 +429,6 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
     Func_57fb50(1);
     Func_45f6c0();
 }
-
-extern float gTimeStep;                  // 0xc0fd50
-extern char gInvertControls;                    // 0xc007a2
-// a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
-// camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
-unsigned GetTimeElapsedInMilliseconds();               // 0x41cbe0
-void RequestModel(int id, int flags); // 0x408b00
-// model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
-// with a 5 s hold in +0x18c; removed again otherwise
-void RwTextureDestroy(void* tex); // 0x828060
 
 // 0x561830
 void CPlayerInfo::DestroyTexture() {
@@ -561,11 +592,6 @@ void CPlayerInfo::Clear() {
     }
 }
 
-extern unsigned short gScanCode;                                           // 0xc100c0
-void IncrementScanCode();                                                  // 0x4074a0
-bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
-bool LiesInsideBoundingBox(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
-bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
 // the vehicles of one sector list the ped could enter: upright (or bikes), at the ped's height
 // (planes 0x241 by their door, boats from above or the ped's +0x584 one), with a reachable door
 // within 10 m; each one is scored by 0x5607a0. x0..y1 are unused.
@@ -644,8 +670,6 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
     }
 }
 
-void RwTextureDestroy(void* t);               // 0x828060
-struct RwTexture* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
 void CPlayerInfo::LoadPlayerSkin() {
@@ -657,29 +681,8 @@ void CPlayerInfo::LoadPlayerSkin() {
     t = GetPlayerSkinTexture(m_skinName);
 }
 
-// player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
-// clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
-char g_9400d8 = 1; // 0x9400d8
-char g_9400d9 = 1; // 0x9400d9
-CVector gLastPos_c0188c; // 0xc0188c
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-unsigned char NoPolice();                           // 0x760870
-bool PoliceAbandonCars();                                    // 0x760880
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-void Func_572f40(unsigned short stat, float value);    // 0x572f40
-CVehicle* Func_560e30(int player);                         // 0x560e30
-void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
-void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
-void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
-bool Func_41cb00(int model);                           // 0x41cb00 (always false)
-extern char g_9e2366_562; // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligence; }
-// Per-frame player update.
-void Renderer_RequestObjectsInFrustum(RwMatrix* m, int flags); // 0x56bb20
-void StreamingDisableTimer();             // 0x57a8b0
-void StreamingEnableTimer();              // 0x57a920
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 
 // name: Android CPlayerInfo::Process(int)
 // 0x5626e0
@@ -1193,8 +1196,6 @@ void CPlayerInfo::SetPlayerSkin(char* name) {
     m_pSkinTexture = GetPlayerSkinTexture(m_skinName);
 }
 
-void EndGangWar(char);                           // 0x4493d0
-
 // 0x5612d0
 void CPlayerInfo::ArrestPlayer() {
     if (m_nPlayerState == 0) {
@@ -1234,6 +1235,3 @@ void CPlayerInfo::BlowUpRCBuggy(int a) {
     if ((char)a)
         m_pRemoteVehicle->BlowUpCar(FindPlayerPedInl_5617d0(-1), false);
 }
-
-// Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.
-class CVehicle;

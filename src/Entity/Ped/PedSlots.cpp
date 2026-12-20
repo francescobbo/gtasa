@@ -40,6 +40,8 @@ CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 char* ClearTaskFlags(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
+CPedSlots* gPedSlots_ca48f8; // 0xca48f8
+
 // name: Android CCover::Init (count 0, list flushed, 100 points cleared)
 // 0x638000
 void InitCover() {
@@ -470,8 +472,6 @@ void Func_6391f0() {
         }
     }
 }
-
-CPedSlots* gPedSlots_ca48f8; // 0xca48f8
 
 // 0x6397c0
 void CPedSlots::Remove(CPed* ped) {

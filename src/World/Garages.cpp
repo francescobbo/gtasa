@@ -386,6 +386,15 @@ int g_9e3a78_44a;             // 0x9e3a78
 int gLastResprayGarage;       // 0x9e3a6c
 char gNoResprays;                // 0x9e3a75
 
+char gMsg[8]; // 0x9e3aa4
+int gMsgNum1; // 0x9e3aa0
+int gMsgNum2; // 0x9e3a9c
+CStoredCar gStoredCars[20][4]; // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
+unsigned gGarageCheckedThisFrame; // 0x9e64f0 garage checked this frame
+// 0x8993a0 target: ??__EgGarages@@YAXXZ
+// 0x89d280 target: ??__FgGarages@@YAXXZ
+CGarage gGarages[50]; // 0x9e3ac0
+
 // Garages (0xd8 each at 0x9e3ac0, count 0x9e3ab4): base corner, two edge directions (normalised)
 // and lengths, top z, xy bounds, name, type, flags. Fields by offset.
 // The path finder at 0x9e6a90 (fields by offset, per area 0..63: nodes +0x804, +0x924, +0xa44, +0xb64,
@@ -404,10 +413,6 @@ static float Max4_44a(float a, float b, float c, float d) {
     return m > d ? m : d;
 }
 
-char gMsg[8]; // 0x9e3aa4
-int gMsgNum1; // 0x9e3aa0
-int gMsgNum2; // 0x9e3a9c
-
 static CMatrix* MatrixOf_44a(CPlaceable* p) {
     if (!p->m_matrix) {
         p->AllocateMatrix();
@@ -415,8 +420,6 @@ static CMatrix* MatrixOf_44a(CPlaceable* p) {
     }
     return (CMatrix*)p->m_matrix;
 }
-
-CStoredCar gStoredCars[20][4]; // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
 
 static __forceinline float DistFromCentreSq_44d(CGarage* g) {
     CVector p;
@@ -442,10 +445,6 @@ static __forceinline void TakeMoney_44d(int amount) {
         m = v < 0 ? 0 : v;
     }
 }
-unsigned gGarageCheckedThisFrame; // 0x9e64f0 garage checked this frame
-// 0x8993a0 target: ??__EgGarages@@YAXXZ
-// 0x89d280 target: ??__FgGarages@@YAXXZ
-CGarage gGarages[50]; // 0x9e3ac0
 
 // the rw frame matrix from the entity's matrix (or placement)
 // 0x449e50

@@ -51,6 +51,13 @@ extern __int64 gCounterStart;         // 0xc0fd30
 __int64 GetPerformanceCounter();      // 0x57a570
 __int64 GetMillisecondTime();                // 0x57a590: fallback counter (no performance counter)
 
+float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
+extern char gSnapShotActive;          // 0xce94eb
+extern unsigned char gPlayerIndex;                    // 0xc100bc
+CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
+void SetZoneName(const char*, int); // 0x594c80
+DWORD RsTimer(); // 0x637260: time in ms
+
 // 0x57a570
 __int64 GetPerformanceCounter() {
     LARGE_INTEGER li;
@@ -99,8 +106,6 @@ void InitialiseTimer() {
 // 0x57a690
 void ShutdownTimer() { g_counterSuspendEnabled = 0; }
 
-float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
-extern char gSnapShotActive;          // 0xce94eb
 // advances the game clock by `ticks` counter ticks; time step clamped to [0.01, 3] (1e-5 floor on the copy)
 // name: Android CTimer::UpdateVariables
 // 0x57a6a0
@@ -192,9 +197,6 @@ void StreamingEnableTimer() {
     CTimer::m_FrameCounter++;
 }
 
-extern unsigned char gPlayerIndex;                    // 0xc100bc
-CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-
 // 0x57aaa0
 const char* CPlaceName::GetForMap(float x, float y) {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
@@ -209,8 +211,6 @@ const char* CPlaceName::GetForMap(float x, float y) {
     return zone->Func_585a00();
 }
 
-void SetZoneName(const char*, int); // 0x594c80
-
 // 0x57ab70
 void CPlaceName::Func_57ab70() {
     const char* name; // sic: read uninitialised when there is no zone
@@ -218,8 +218,6 @@ void CPlaceName::Func_57ab70() {
         name = m_pZone->Func_585a00();
     SetZoneName(name, 0);
 }
-
-DWORD RsTimer(); // 0x637260: time in ms
 
 // 0x57aba0
 void CPlaceName::ClearZone() { m_pZone = 0; }

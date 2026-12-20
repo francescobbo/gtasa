@@ -61,6 +61,17 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
 
 bool CHeli::bPoliceHelisAllowed = 1; // 0x94b360 name: Android CHeli::bPoliceHelisAllowed
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x89c710 target: ??__EgTractionScale_Door@@YAXXZ
+float gTractionScale_Door = gTractionBase_Door * 10.0; // 0xcaca0c (copy: base * 10)
+float gTractionBase_Heli = 0.0004f; // 0x94b374 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c770 target: ??__EgTractionScale_Heli@@YAXXZ
+float gTractionScale_Heli = gTractionBase_Heli * 10.0; // 0xcb904c (this unit's copy: base * 10)
+float gHeliRotorSpinRate = 1.66f; // 0x94b39c (name from use: rotor speed to rotor angle step)
+float gHeliFirePauseChance = 0.15f; // 0x94b3a0
+
 // 0x6f8bd0
 bool CHeli::SetUpWheelColModel(CColModel* colModel) { return false; }
 
@@ -186,15 +197,6 @@ CVector CHeli::FindSwatPositionRelativeToHeli(int slot) {
 // name: Android CHeli::SwitchPoliceHelis(bool)
 // 0x6f9120
 void SwitchPoliceHelis(bool a0) { CHeli::bPoliceHelisAllowed = a0; }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89c710 target: ??__EgTractionScale_Door@@YAXXZ
-float gTractionScale_Door = gTractionBase_Door * 10.0; // 0xcaca0c (copy: base * 10)
-float gTractionBase_Heli = 0.0004f; // 0x94b374 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c770 target: ??__EgTractionScale_Heli@@YAXXZ
-float gTractionScale_Heli = gTractionBase_Heli * 10.0; // 0xcb904c (this unit's copy: base * 10)
 
 // name: Android CHeli::AddHeliSearchLight
 // 0x6f8e90
@@ -522,8 +524,6 @@ LAB_6f9b1d:
         }
     }
 }
-
-float gHeliRotorSpinRate = 1.66f; // 0x94b39c (name from use: rotor speed to rotor angle step)
 
 // 0x6f9d40
 // shortcut: draft, not matched (18% by bytes). Calls equal the original's (the four hardpoint blocks are unrolled).
@@ -1087,8 +1087,6 @@ static inline float RandomFloat_6fc(float lo, float hi) {
     float r = rand() / 32767.0;
     return (hi - lo) * r + lo;
 }
-
-float gHeliFirePauseChance = 0.15f; // 0x94b3a0
 
 // Both calls inline the wanted lookup. The original assumes the player has data.
 static inline int HeliWantedLevel(CPlayerPed* player) {

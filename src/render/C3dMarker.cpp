@@ -229,6 +229,25 @@ float g_ce688c = g_94d3d0 * 10.0; // 0xce688c
 float g_ce9508 = g_94d49c * 10.0; // 0xce9508
 C3dMarker gMarkerArray[32]; // 0xceab20
 
+extern int gMirrorFlags;                                                                  // 0xce9400
+extern int gMirrorsOn;                                                                    // 0xce9500
+extern char gLiftCam;                                                                     // 0xce94ea
+extern char gSnapShotActive;                                                                     // 0xce94eb
+extern void* gFinishFlagTex;                                                       // 0xce94f4
+extern RwRaster* gMirrorRaster;                                                               // 0xce94f8
+extern RwRaster* gMirrorZRaster;                                                              // 0xce94fc
+void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz); // 0x74f530
+extern int gNumTempVerts;                                            // 0xced22c
+extern int gNumTempIndices;                                          // 0xced2a0
+void LittleTest();                                                  // 0x551d80
+void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                     const CRGBA& c);          // 0x758150
+void LittleTest();                                                  // 0x551d80
+void LittleTest();                                                  // 0x551d80
+void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
+CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);       // 0x766fb0
+
 // 0x74d320
 C3dMarker::C3dMarker() {
     mat.m_attached = 0;
@@ -387,14 +406,6 @@ void DirectionArrowsDraw_74d5a0() {
     }
 }
 
-extern int gMirrorFlags;                                                                  // 0xce9400
-extern int gMirrorsOn;                                                                    // 0xce9500
-extern char gLiftCam;                                                                     // 0xce94ea
-extern char gSnapShotActive;                                                                     // 0xce94eb
-extern void* gFinishFlagTex;                                                       // 0xce94f4
-extern RwRaster* gMirrorRaster;                                                               // 0xce94f8
-extern RwRaster* gMirrorZRaster;                                                              // 0xce94fc
-void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz); // 0x74f530
 // the night vision (green scan lines, frame number) and infrared (grey scan lines, noise) screen
 // overlays, and the white camera flash after a photo
 // 0x74d9f0
@@ -453,11 +464,6 @@ void RenderScreenEffects() {
     }
 }
 
-extern int gNumTempVerts;                                            // 0xced22c
-extern int gNumTempIndices;                                          // 0xced2a0
-void LittleTest();                                                  // 0x551d80
-void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA& c);          // 0x758150
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
 static __forceinline void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
     for (int i = 3; i - 3 < gScreenH; i += 4) {
@@ -536,7 +542,6 @@ void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char
     }
 }
 
-void LittleTest();                                                  // 0x551d80
 // the trail between this, last and previous frame's pairs as two quads fading out (alpha 2/3, 1/3)
 // 0x74e3a0
 void CRegisteredMotionBlurStreak::Render() {
@@ -563,7 +568,6 @@ void CRegisteredMotionBlurStreak::Render() {
     }
 }
 
-void LittleTest();                                                  // 0x551d80
 // renders the buffered marker triangles, then empties the buffer
 // 0x74e580
 void Func_74e580() {
@@ -636,7 +640,6 @@ bool C3dMarker::Init(intptr_t id, unsigned short type, float size, unsigned char
     roofTestTime = gTimeMs;
     return atomic != 0;
 }
-void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
 // the marker's atomic and its frame released; the slot free (type 0x101)
 // 0x74e7a0
 void C3dMarker::DeleteMarkerObject() {
@@ -720,7 +723,6 @@ bool C3dMarker::IsZCoordinateUpToDate() {
     return false;
 }
 
-CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info
 // RpClumpForAllAtomics callback: drops the model info reference of the atomic
 // 0x74ead0
 RpAtomic* Func_74ead0(RpAtomic* atomic, void* data) {
@@ -754,7 +756,6 @@ void ShutdownMarkers3d() {
     }
 }
 
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);       // 0x766fb0
 // 0x89cdb0 target: ??__Eg_ce688c@@YAXXZ
 // 0x89cdd0 target: ??__Eg_ce9508@@YAXXZ
 

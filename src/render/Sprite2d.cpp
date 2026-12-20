@@ -51,6 +51,21 @@ float gSpriteRecipZ; // 0xd0babc
 int gSprite2dNextBufferIndex; // 0xd0bab0 name: Android CSprite2d::nextBufferIndex
 int gSprite2dNextBufferVertex; // 0xd0bab4 name: Android CSprite2d::nextBufferVertex
 
+static const float kTexelBias = 0.0009765625f; // 1/1024
+int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
+void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
+void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
+                 float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x756e80
+// quad vertices from four corners (colours per corner)
+void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                            const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
+                            const CRGBA& c4); // 0x756d00
+// circle as a triangle fan around the centre (sin/cos from the 256-entry table)
+// draft: constants read from the exe (pi, 180, 256, 2*pi, 64, 0.5); ROUND approximated
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)
+extern int gNumTempVerts;            // 0xced22c
+
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0
 void Sprite2dInitPerFrame() {
@@ -62,7 +77,6 @@ void Sprite2dInitPerFrame() {
 
 static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] << 16) | (c[1] << 8) | c[2]; } // SetQuadVertices_757520 takes bytes (its mangled name)
 static unsigned PackColor(const CRGBA& c) { return (c.a << 24) | (c.r << 16) | (c.g << 8) | c.b; }
-static const float kTexelBias = 0.0009765625f; // 1/1024
 
 // 0x757010
 void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv, CRGBA color) {
@@ -154,8 +168,6 @@ void SetSpriteVertices(const CRect& rc, const CRGBA& bl, const CRGBA& br,
     v[3].v = 1.0f + kTexelBias;
     v[3].color = PackColor(bl);
 }
-
-int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
 
 // quad vertices with explicit texture coordinates (corners tl, tr, br, bl)
 // 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect@@PBE222MMMMMMMM@Z
@@ -269,7 +281,6 @@ void SetSpriteVertices_757b50(const float* rc, const CRGBA& bl, const CRGBA& br,
     v[3].color = PackColor(bl);
 }
 
-void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
 // textured rectangle: texel scale from the raster size, the texture's raster as the render state
 // 0x757f40
 void CSprite2d::DrawWithBilinearOffset(const CRect& rc, const CRGBA& c) {
@@ -347,8 +358,6 @@ void CSprite2d::DrawTexturedRect(const CRect& rc, const CRGBA& c) {
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
-void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
-                 float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x756e80
 // 0x757fb0
 void CSprite2d::Func_757fb0(CRect* p0, CRGBA c, float x1, float y1, float x2, float y2,
                                  float x3, float y3, float x4, float y4) {
@@ -360,10 +369,6 @@ void CSprite2d::Func_757fb0(CRect* p0, CRGBA c, float x1, float y1, float x2, fl
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
-// quad vertices from four corners (colours per corner)
-void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                            const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
-                            const CRGBA& c4); // 0x756d00
 
 // 0x756d00
 void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
@@ -425,9 +430,6 @@ void Func_7577e0(float x1, float y1, float x2, float y2, float x3, float y3, flo
         SetRenderState(0xc, 1);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
-// circle as a triangle fan around the centre (sin/cos from the 256-entry table)
-// draft: constants read from the exe (pi, 180, 256, 2*pi, 64, 0.5); ROUND approximated
-extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // 0x757890
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, int segments) {
     const float kPi = PI, kDeg = 180.0f, kTable = 256.0f, kTwoPi = TWO_PI;
@@ -590,7 +592,6 @@ void CSprite2d::DrawTexturedRectCorners(const CRect& rc, const CRGBA& bl, const 
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)0);
 }
 
-extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)
 // 0x7586f0
 unsigned short* ReserveTempIndices(int* outStart, int count) {
     unsigned short* p = &gTempIndices[gNumTempIndices];
@@ -599,7 +600,6 @@ unsigned short* ReserveTempIndices(int* outStart, int count) {
     return p;
 }
 
-extern int gNumTempVerts;            // 0xced22c
 // 0x758710
 CIm3DVertex* Func_758710(int count) {
     CIm3DVertex* p = &gTempVerts[gNumTempVerts];

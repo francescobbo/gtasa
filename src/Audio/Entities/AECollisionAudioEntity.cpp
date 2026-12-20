@@ -79,6 +79,18 @@ float gCollisionUnitSecondHeaderScaleBase = 0.0004f; // 0x91e654
 float gCollisionUnitThirdHeaderScaleBase = 0.0004f; // 0x91e684
 unsigned short MI_GRASSHOUSE = 65535; // 0x93ff7c name: Android MI_GRASSHOUSE; FileLoader string "grasshouse"
 
+// These three initializer copies multiply their source by ten. Their header provenance is unknown.
+// 0x899e60 target: ??__EgCollisionUnitHeaderScale@@YAXXZ
+float gCollisionUnitHeaderScale = gCollisionUnitHeaderScaleBase * 10.0; // 0xbd8938
+// 0x899e80 target: ??__EgCollisionUnitSecondHeaderScale@@YAXXZ
+float gCollisionUnitSecondHeaderScale = gCollisionUnitSecondHeaderScaleBase * 10.0; // 0xbd893c
+// 0x899ea0 target: ??__EgCollisionUnitThirdHeaderScale@@YAXXZ
+float gCollisionUnitThirdHeaderScale = gCollisionUnitThirdHeaderScaleBase * 10.0; // 0xbd8940
+// The object's actual type is unknown; its destructor is empty.
+// 0x899ec0 target: ??__EgCollisionAudioLifetimeAnchor@@YAXXZ
+// 0x89d560 target: ??__FgCollisionAudioLifetimeAnchor@@YAXXZ
+CCollisionAudioLifetimeAnchor gCollisionAudioLifetimeAnchor;
+
 // a random sound of the range for kind k (0x91da18), not the one played last (+0x7c)
 // 0x4e51d0
 unsigned int CAECollisionAudioEntity::GetRandomCollisionSound(unsigned char k) {
@@ -529,19 +541,6 @@ speed_ready:
     if (r)
         AddCollisionSound(a, b, sA, sB, r, 2);
 }
-
-// These three initializer copies multiply their source by ten. Their header provenance is unknown.
-// 0x899e60 target: ??__EgCollisionUnitHeaderScale@@YAXXZ
-float gCollisionUnitHeaderScale = gCollisionUnitHeaderScaleBase * 10.0; // 0xbd8938
-// 0x899e80 target: ??__EgCollisionUnitSecondHeaderScale@@YAXXZ
-float gCollisionUnitSecondHeaderScale = gCollisionUnitSecondHeaderScaleBase * 10.0; // 0xbd893c
-// 0x899ea0 target: ??__EgCollisionUnitThirdHeaderScale@@YAXXZ
-float gCollisionUnitThirdHeaderScale = gCollisionUnitThirdHeaderScaleBase * 10.0; // 0xbd8940
-
-// The object's actual type is unknown; its destructor is empty.
-// 0x899ec0 target: ??__EgCollisionAudioLifetimeAnchor@@YAXXZ
-// 0x89d560 target: ??__FgCollisionAudioLifetimeAnchor@@YAXXZ
-CCollisionAudioLifetimeAnchor gCollisionAudioLifetimeAnchor;
 
 static inline CVector* EntityPos_4e5(CEntity* e) {
     CPlaceable* p = (CPlaceable*)e;

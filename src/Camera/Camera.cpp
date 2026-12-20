@@ -71,11 +71,6 @@
 #include "GameLogic.h"
 #include "Plane.h"
 
-// inline random-in-range as the DW cams use it (rand() / 32767.0 widened, then rounded to float)
-static inline float CamRandomInRange(float lo, float hi) {
-    return lo + (float)(rand() / 32767.0) * (hi - lo);
-}
-
 // Names and static storage follow Android Core/Camera.cpp where Steam agrees.
 // Steam uses integer timings at 0x51d90f (fidiv) and 0x51d9ad (add).
 int CCam::CAM_BUMPED_SWING_PERIOD = 800; // 0x93eb00
@@ -86,7 +81,6 @@ float CCamera::m_fMouseAccelHorzntl; // 0xbfc05c
 float CCamera::m_fMouseAccelVertical; // 0xbfc058
 float CCamera::m_f3rdPersonCHairMultX; // 0xbfc054
 float CCamera::m_f3rdPersonCHairMultY; // 0xbfc050
-
 CVector gTargetCoordsForLookingBehind; // 0xbfc438
 static float AvoidTheWallsFraction; // 0xbfc074
 int g2PlayerPedInFocus = 2; // 0x9146a8
@@ -267,46 +261,30 @@ CVector gCamSourceCopy; // 0xbfd208 (copy of the camera source, 0x51a0c0)
 CVector gCamUpCopy; // 0xbfd214 (copy of the up vector)
 CVector gCamRight; // 0xbfd220 (front x up)
 CVector gCamFrontCopy; // 0xbfd22c (copy of the front vector)
-
-// 0x89a8e0 target: ??__EgCamera@@YAXXZ
-// 0x89d670 target: ??__FgCamera@@YAXXZ
-// 0x520e20 target: ??_GCCamera@@UAEPAXI@Z
-CCamera gCamera; // 0xbfc448
-
 // 0x89a870 target: ??__EgAccelConstX10Camera1@@YAXXZ
 float gAccelConstX10Camera1 = gAccelConstCamera1 * 10.0; // 0xbfc044
-
 // 0x89a890 target: ??__EgAccelConstX10Camera2@@YAXXZ
 float gAccelConstX10Camera2 = gAccelConstCamera2 * 10.0; // 0xbfc0bc
-
 // 0x89a8b0 target: ??__EgHandShaker@@YAXXZ
 // 0x89d610 target: ??__FgHandShaker@@YAXXZ
 CHandShaker gHandShaker[6]; // 0xbfc0c0
-
 // 0x89a960 target: ??__EgSavedCameraMatrix@@YAXXZ
 // 0x89d640 target: ??__FgSavedCameraMatrix@@YAXXZ
 CMatrix gSavedCameraMatrix; // 0xbfd1c0 (a saved camera matrix: 0x527bf0 copies m_cameraMatrix into it, 0x527c30 sets it)
-
 // static initializer: pointer to element [gCurCamColVars] of a 0x18-byte table
 // 0x89a970 target: ??__EgpCamColVars@@YAXXZ
 SCamColVars* gpCamColVars = &gCamColVars[gCurCamColVars]; // 0xbfc444
-
 // 0x89a990 target: ??__EgHCM@@YAXXZ
 // 0x89d650 target: ??__FgHCM@@YAXXZ
 CHeliCamSettings gHCM[1]; // 0xbfd238 (0x527df0 indexes downwards from here)
-
 // 0x89a9c0 target: ??__EgAccelConstX10Camera3@@YAXXZ
 float gAccelConstX10Camera3 = gAccelConstCamera3 * 10.0; // 0xbfd4d4
-
 // 0x89a9e0 target: ??__EgAccelConstX10Camera4@@YAXXZ
 float gAccelConstX10Camera4 = gAccelConstCamera4 * 10.0; // 0xbfd4dc
-
 // 0x89aa50 target: ??__EgAccelConstX10Camera5@@YAXXZ
 float gAccelConstX10Camera5 = gAccelConstCamera5 * 10.0; // 0xbfe840
-
 // 0x89aa70 target: ??__EgAccelConstX10Camera6@@YAXXZ
 float gAccelConstX10Camera6 = gAccelConstCamera6 * 10.0; // 0xbfeb14
-
 float CARCAM_SET[7][15] = { // 0x93ec88: camera tuning rows of 15 by vehicle kind (0..6) for 0x5321c0; 0x93ee2c follows
     {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
     {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},
@@ -316,26 +294,6 @@ float CARCAM_SET[7][15] = { // 0x93ec88: camera tuning rows of 15 by vehicle kin
     {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.7853982f, 1.553343f},
     {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.34906587f, 1.2217306f},
 };
-
-// keeps row (x, y, z) at last when it moved less than r, then stores it as last
-static void SnapCameraRow(float* row, float* last, float r2) {
-    float dx = last[0] - row[0], dy = last[1] - row[1], dz = last[2] - row[2];
-    float d2 = dz * dz + dy * dy + dx * dx;
-    if (d2 < r2) {
-        row[0] = last[0];
-        row[1] = last[1];
-        row[2] = last[2];
-    }
-}
-
-// reference helpers: drop the old reference in *ref, store e and register it
-static __forceinline void SetCameraReference(CEntity** ref, CEntity* e) {
-    if (*ref)
-        (*ref)->CleanUpOldReference(ref);
-    *ref = e;
-    (*ref)->RegisterReference(ref);
-}
-
 SCamColVars gCamColVars[28] = { // 0x93ef60 (28 entries: the next object starts at 0x93f200)
     {1.0f, 3.0f, 0.1f, 0.75f, 0.04f, 0.2f},
     {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
@@ -366,6 +324,82 @@ SCamColVars gCamColVars[28] = { // 0x93ef60 (28 entries: the next object starts 
     {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
     {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
 };
+CCamAimRecord gCamAimRecords[4] = { // 0x93eb48 indexed by nAimType in CCam::Process_AimWeapon
+    {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
+    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, 0.6108653f, 1.2217306f},
+    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, 0.6108653f, 1.2217306f},
+    {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
+};
+// 0x89a900 target: ??__EgIdleCam@@YAXXZ
+// 0x89d630 target: ??__FgIdleCam@@YAXXZ
+CIdleCam gIdleCam = { // 0x93f2d0 (.data holds the constants: Init 0x51b090's defaults, Reset's -1s)
+    0,                                  // m_Target
+    IdleCamVector(0.0f, 0.0f, 0.0f),    // m_PositionToSlerpFrom
+    -1.0f,                              // m_TimeSlerpStarted
+    2000.0f,                            // m_SlerpDuration
+    IdleCamVector(0.0f, 0.0f, 0.0f),    // m_LastIdlePos
+    1.0f,                               // m_SlerpTime
+    90000.0f,                           // m_TimeControlsIdleForIdleToKickIn
+    -1.0f,                              // m_TimeIdleCamStarted
+    0,                                  // m_LastFrameProcessed
+    -1.0f,                              // m_TimeLastTargetSelected
+    5000.0f,                            // m_TimeMinimumToLookAtSomething
+    -1.0f,                              // m_TimeTargetEntityWasLastVisible
+    3000.0f,                            // m_TimeToConsiderNonVisibleEntityAsOccluded
+    4.0f,                               // m_DistTooClose
+    15.0f,                              // m_DistStartFOVZoom
+    80.0f,                              // m_DistTooFar
+    14,                                 // m_TargetLOSFramesToReject
+    0,                                  // m_TargetLOSCounter
+    3,                                  // m_ZoomState
+    -1.0f,                              // m_ZoomFrom
+    -1.0f,                              // m_ZoomTo
+    -1.0f,                              // m_TimeZoomStarted
+    15.0f,                              // m_ZoomNearest
+    70.0f,                              // m_ZoomFarthest
+    70.0f,                              // m_CurFOV
+    1000.0f,                            // m_DurationFOVZoom
+    0,                                  // m_bForceAZoomOut
+    false,                              // m_bHasZoomedIn
+    {0, 0},                             // pad_7a
+    12000.0f,                           // m_TimeBeforeNewZoomIn
+    -1.0f,                              // m_TimeLastZoomIn
+    2.0f,                               // m_IncreaseMinimumTimeFactorForZoomedIn
+    1.0f,                               // m_DegreeShakeIdleCam
+    3000.0f,                            // m_ShakeBuildUpTime
+    0,                                  // m_LastTimePadTouched
+    0,                                  // m_IdleTickerFrames
+    0,                                  // m_Cam
+};
+
+// inline random-in-range as the DW cams use it (rand() / 32767.0 widened, then rounded to float)
+static inline float CamRandomInRange(float lo, float hi) {
+    return lo + (float)(rand() / 32767.0) * (hi - lo);
+}
+
+// 0x89a8e0 target: ??__EgCamera@@YAXXZ
+// 0x89d670 target: ??__FgCamera@@YAXXZ
+// 0x520e20 target: ??_GCCamera@@UAEPAXI@Z
+CCamera gCamera; // 0xbfc448
+
+// keeps row (x, y, z) at last when it moved less than r, then stores it as last
+static void SnapCameraRow(float* row, float* last, float r2) {
+    float dx = last[0] - row[0], dy = last[1] - row[1], dz = last[2] - row[2];
+    float d2 = dz * dz + dy * dy + dx * dx;
+    if (d2 < r2) {
+        row[0] = last[0];
+        row[1] = last[1];
+        row[2] = last[2];
+    }
+}
+
+// reference helpers: drop the old reference in *ref, store e and register it
+static __forceinline void SetCameraReference(CEntity** ref, CEntity* e) {
+    if (*ref)
+        (*ref)->CleanUpOldReference(ref);
+    *ref = e;
+    (*ref)->RegisterReference(ref);
+}
 
 // the height offset (+0xc54) for a ped in the 0x19f task (flag 0x4000000): moving or still
 static float DuckHeightOffset(CEntity* ped, bool moving) {
@@ -409,13 +443,6 @@ static __forceinline void SetShakePreset(int i, float c14, int n, float kick) {
     this_->twitchFreq = n;
     this_->twitchVel = kick;
 }
-
-CCamAimRecord gCamAimRecords[4] = { // 0x93eb48 indexed by nAimType in CCam::Process_AimWeapon
-    {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
-    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, 0.6108653f, 1.2217306f},
-    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, 0.6108653f, 1.2217306f},
-    {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
-};
 
 // the CCam mode functions (target, heading, +0xd4, speed[, flag])
 // the matrix of a placeable, allocated from its placement on first use
@@ -14856,45 +14883,3 @@ void CCamera::Process() {
     } else
         gUnderWaterness = 0.0f;
 }
-
-// 0x89a900 target: ??__EgIdleCam@@YAXXZ
-// 0x89d630 target: ??__FgIdleCam@@YAXXZ
-CIdleCam gIdleCam = { // 0x93f2d0 (.data holds the constants: Init 0x51b090's defaults, Reset's -1s)
-    0,                                  // m_Target
-    IdleCamVector(0.0f, 0.0f, 0.0f),    // m_PositionToSlerpFrom
-    -1.0f,                              // m_TimeSlerpStarted
-    2000.0f,                            // m_SlerpDuration
-    IdleCamVector(0.0f, 0.0f, 0.0f),    // m_LastIdlePos
-    1.0f,                               // m_SlerpTime
-    90000.0f,                           // m_TimeControlsIdleForIdleToKickIn
-    -1.0f,                              // m_TimeIdleCamStarted
-    0,                                  // m_LastFrameProcessed
-    -1.0f,                              // m_TimeLastTargetSelected
-    5000.0f,                            // m_TimeMinimumToLookAtSomething
-    -1.0f,                              // m_TimeTargetEntityWasLastVisible
-    3000.0f,                            // m_TimeToConsiderNonVisibleEntityAsOccluded
-    4.0f,                               // m_DistTooClose
-    15.0f,                              // m_DistStartFOVZoom
-    80.0f,                              // m_DistTooFar
-    14,                                 // m_TargetLOSFramesToReject
-    0,                                  // m_TargetLOSCounter
-    3,                                  // m_ZoomState
-    -1.0f,                              // m_ZoomFrom
-    -1.0f,                              // m_ZoomTo
-    -1.0f,                              // m_TimeZoomStarted
-    15.0f,                              // m_ZoomNearest
-    70.0f,                              // m_ZoomFarthest
-    70.0f,                              // m_CurFOV
-    1000.0f,                            // m_DurationFOVZoom
-    0,                                  // m_bForceAZoomOut
-    false,                              // m_bHasZoomedIn
-    {0, 0},                             // pad_7a
-    12000.0f,                           // m_TimeBeforeNewZoomIn
-    -1.0f,                              // m_TimeLastZoomIn
-    2.0f,                               // m_IncreaseMinimumTimeFactorForZoomedIn
-    1.0f,                               // m_DegreeShakeIdleCam
-    3000.0f,                            // m_ShakeBuildUpTime
-    0,                                  // m_LastTimePadTouched
-    0,                                  // m_IdleTickerFrames
-    0,                                  // m_Cam
-};

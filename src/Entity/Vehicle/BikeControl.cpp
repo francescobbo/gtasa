@@ -39,6 +39,30 @@
 #include "events/EventGlobalGroup.h"
 #include "HandlingMgr.h"
 
+float GetPercentageProgress();                                         // 0x56f8c0
+extern char bForceProcessControl;            // 0xc100b6
+CVector gBikeAngularDamping_94a578 = CVector(0.9995f, 0.9f, 0.95f); // 0x94a578
+float GetStatModifier(int kind);             // 0x570260
+bool MapCouldMoveInThisArea(float x, float y);          // 0x4258f0
+extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
+extern float gWetRoads;                      // 0xd0d058
+extern float gBikeGripScale;       // 0xca8898
+int gBikeWheelStates_6e[2]; // 0xca82fc
+static float gBikeWheelDrive_6e;   // 0xca830c
+float gBikeStoppieDamping_94a5d4 = 0.05f; // 0x94a5d4
+float gBikeWheelieLean_94a5d8 = -0.1f; // 0x94a5d8
+float gBikeWheelieMoveScale_94a5dc = 0.01f; // 0x94a5dc
+void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
+extern CVector gAxisX;                                                                  // 0x9456dc
+extern CVector gAxisY;                                                                // 0x9456e8
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+CVector gBmxGripRight_94a590 = CVector(0.25f, 0.29f, 0.525f);  // 0x94a590 (model 510)
+CVector gMtbGripRight_94a59c = CVector(0.25f, 0.21f, 0.69f);   // 0x94a59c (model 509)
+CVector gBikeGripRight_94a584 = CVector(0.25f, 0.29f, 0.525f); // 0x94a584
+CVector gBikeGripBone_94a5b4 = CVector(-0.075f, -0.03f, 0.0f); // 0x94a5b4 (in bone 0x18's space)
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
+
 // 0x6e3e90
 tBikeHandlingData* CHandlingMgr::Func_6e3e90(unsigned char a0) { return &m_aBikeHandling[a0 - 162]; }
 
@@ -493,8 +517,6 @@ void CBike::SetupSuspensionLines() {
     }
 }
 
-float GetPercentageProgress();                                         // 0x56f8c0
-
 // a collision's impulse (by its direction against the bike's axes) knocks the rider (and passenger) off:
 // CEventKnockOffBike (weapon 0x31) to each; false when nobody fell
 // 0x6e4170
@@ -660,13 +682,6 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     }
 }
 
-extern char bForceProcessControl;            // 0xc100b6
-CVector gBikeAngularDamping_94a578 = CVector(0.9995f, 0.9f, 0.95f); // 0x94a578
-float GetStatModifier(int kind);             // 0x570260
-bool MapCouldMoveInThisArea(float x, float y);          // 0x4258f0
-extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
-extern float gWetRoads;                      // 0xd0d058
-
 // 0x6e5090
 void CBike::DoBurstAndSoftGroundRatios() {
     CBaseModelInfo* model = gModelInfos[m_modelIndex];
@@ -738,14 +753,6 @@ void CBike::DoBurstAndSoftGroundRatios() {
             ratio[i] = 1.0f;
     }
 }
-
-extern float gBikeGripScale;       // 0xca8898
-int gBikeWheelStates_6e[2]; // 0xca82fc
-static float gBikeWheelDrive_6e;   // 0xca830c
-float gBikeStoppieDamping_94a5d4 = 0.05f; // 0x94a5d4
-float gBikeWheelieLean_94a5d8 = -0.1f; // 0x94a5d8
-float gBikeWheelieMoveScale_94a5dc = 0.01f; // 0x94a5dc
-void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
 
 
 static inline float Square(float x) { return x * x; }
@@ -1714,10 +1721,6 @@ void CBike::DoSoftGroundResistance(int* flags) {
     }
 }
 
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
-extern CVector gAxisX;                                                                  // 0x9456dc
-extern CVector gAxisY;                                                                // 0x9456e8
-
 static void FallOffBike_6e5(CPed* rider, CVehicle* vehicle, bool driver) {
     CVector dir = CVector(0.0f, 0.0f, 1.0f);
     CEventKnockOffBike ev(vehicle, (CVector*)(&vehicle->m_vecMoveSpeed.x), &dir, 0.0f, 0.0f, 0x36, 2, 0, 0, driver ? true : false, false);
@@ -1967,12 +1970,6 @@ void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBike
     }
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-CVector gBmxGripRight_94a590 = CVector(0.25f, 0.29f, 0.525f);  // 0x94a590 (model 510)
-CVector gMtbGripRight_94a59c = CVector(0.25f, 0.21f, 0.69f);   // 0x94a59c (model 509)
-CVector gBikeGripRight_94a584 = CVector(0.25f, 0.29f, 0.525f); // 0x94a584
-CVector gBikeGripBone_94a5b4 = CVector(-0.075f, -0.03f, 0.0f); // 0x94a5b4 (in bone 0x18's space)
-
 
 // the rider's arm bones moved so the hands meet the handlebar grips (+0x7b5 right: bones 0x18..0x1a, 0x17
 // two thirds, 0x16 and, for the player, 0x12d one third; +0x7b4 left, mirrored grip: 0x22..0x24, 0x21 3/4,
@@ -2055,8 +2052,6 @@ void CBike::FixHandsToBars(CPed* ped) {
     handlebar.~CMatrix();
     frame.~CMatrix();
 }
-
-RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 
 // Field offsets follow the original object layout.
 

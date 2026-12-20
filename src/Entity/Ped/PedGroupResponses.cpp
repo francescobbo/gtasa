@@ -17,14 +17,16 @@
 #include "TaskAllocator.h"
 #include "events/EventClasses.h"
 
-static const CVector& GroupPedPosition_6159(CPed* ped) {
-    return ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
-}
-
 int RandomRange(int lo, int hi); // 0x407320
 extern const int g_8ba7a4;             // 0x8ba7a4
 extern const int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
+CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0
+
+static const CVector& GroupPedPosition_6159(CPed* ped) {
+    return ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
+}
+
 // the members leave their vehicles (the leader's, or the one of their enter task): bikes and the
 // like (handling class 0xf / 0x10) by waiting as passenger, others by leaving with a delay of
 // 500 ms per member; with the vehicle's fx still playing they then flee from it
@@ -266,7 +268,6 @@ CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
     return 0;
 }
 
-CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0
 // each living member responds to a copy of the event on its own
 // 0x616720
 CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {

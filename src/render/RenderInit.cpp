@@ -158,6 +158,35 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); //
 
 
 
+// Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
+// (library code): 0x784590, 0x7fb030, 0x8014b0, 0x7f8e00, 0x8452d0, 0x800150, 0x77d760.
+int Func_763b80();  // 0x763b80
+int Func_7675a0();  // 0x7675a0
+int RpAnimBlendPluginAttach(); // 0x4e0310
+bool Func_765c70(); // 0x765c70
+int Func_5f39c0();  // 0x5f39c0
+int Func_5f1880();  // 0x5f1880
+int Func_5b3be0();  // 0x5b3be0
+bool Func_419d00(); // 0x419d00
+bool Func_72a160(); // 0x72a160
+int Func_763ca0();  // 0x763ca0
+void FontSetAlphaFade(float a);                             // 0x736da0
+void Func_766fe0(RwCamera* cam);                           // 0x766fe0
+int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
+void DefinedState();         // 0x7612a0
+void RenderSkyBackdrop();   // 0x72c930
+void Sprite2dInitPerFrame(); // 0x756aa0
+extern CAudioEngine AudioEngine;               // 0x93c998
+void Func_766fe0(RwCamera* cam);                           // 0x766fe0
+int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
+void DefinedState();                                    // 0x7612a0
+void FontRender();                                     // 0x737b80
+void Func_541b70();                                    // 0x541b70
+void Func_761290();                                    // 0x761290
+void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
+extern int gScreenH;                                             // 0xca3db4
+extern CAudioEngine AudioEngine;                          // 0x93c998
+
 // name: Android Terminate3D (ShutdownRenderWare + RsRwTerminate)
 // 0x54dc90
 void Terminate3D() {
@@ -171,22 +200,6 @@ void Terminate3D() {
     RsRwTerminate();
 }
 
-// Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
-// (library code): 0x784590, 0x7fb030, 0x8014b0, 0x7f8e00, 0x8452d0, 0x800150, 0x77d760.
-int Func_763b80();  // 0x763b80
-int Func_7675a0();  // 0x7675a0
-int RpAnimBlendPluginAttach(); // 0x4e0310
-bool Func_765c70(); // 0x765c70
-int Func_5f39c0();  // 0x5f39c0
-int Func_5f1880();  // 0x5f1880
-int Func_5b3be0();  // 0x5b3be0
-bool Func_419d00(); // 0x419d00
-bool Func_72a160(); // 0x72a160
-int Func_763ca0();  // 0x763ca0
-
-void FontSetAlphaFade(float a);                             // 0x736da0
-void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54da10
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a) {
     CDraw::CalculateAspectRatio();
@@ -212,8 +225,6 @@ bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short 
     return true;
 }
 
-void DefinedState();         // 0x7612a0
-void RenderSkyBackdrop();   // 0x72c930
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
@@ -274,18 +285,6 @@ int AttachPlugins() {
     return Func_763ca0() != 0;
 }
 
-void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
-void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
 // loading screen: texts (when given) and one step
 // 0x54d990
 // Keep the full-EAX 0/1 result; the native null-image path returns 0.

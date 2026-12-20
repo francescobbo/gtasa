@@ -58,12 +58,12 @@ class CObject;
 
 extern char g_9e0c01; // 0x9e0c01
 
+extern CVector gMapFallbackPosition; // 0xc0187c
+
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;
     return matrix ? &matrix->pos : entity->m_placement.GetPos();
 }
-
-extern CVector gMapFallbackPosition; // 0xc0187c
 
 
 // 0x564830

@@ -36,6 +36,78 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
+CVehicle* gNearBoats[4]; // 0xca8944
+// Draft (haiku workflow): not matched yet.
+extern unsigned int gTimeMs;                              // 0x00c0fd74
+float gD_00ca88a8; // 0xca88a8
+float gD_00ca88ac; // 0xca88ac
+float gD_00ca88b0; // 0xca88b0
+unsigned int gD_00ca88c0; // 0xca88c0
+unsigned int gD_00ca88c4; // 0xca88c4
+unsigned int gD_00ca88c8; // 0xca88c8
+float gD_00ca88cc; // 0xca88cc
+float gD_00ca88d0; // 0xca88d0
+float gD_00ca88d4; // 0xca88d4
+unsigned int gD_00ca88e4; // 0xca88e4
+float gD_00ca88e8; // 0xca88e8
+unsigned int gD_00ca88ec; // 0xca88ec
+float gD_00ca88f0; // 0xca88f0
+float gD_00ca88f4; // 0xca88f4
+float gD_00ca88f8; // 0xca88f8
+unsigned int gD_00ca8908; // 0xca8908
+unsigned int gD_00ca890c; // 0xca890c
+float gD_00ca8910; // 0xca8910
+float gD_00ca8914; // 0xca8914
+float gD_00ca8918; // 0xca8918
+float gD_00ca891c; // 0xca891c
+unsigned int gD_00ca892c; // 0xca892c
+float gD_00ca8930; // 0xca8930
+float gD_00ca8934; // 0xca8934
+unsigned int gD_00ca8938; // 0xca8938
+unsigned int gD_00ca893c; // 0xca893c
+unsigned int gD_00ca8940; // 0xca8940
+struct RwRaster;
+extern RwRaster* gWaterRaster; // 0xcbef38
+extern float gTimeStep;                                      // 0x00c0fd50
+float gWakeLifetime = 150.0f; // 0x94a624
+float g_94a628 = 0.4f; // 0x94a628
+float g_94a62c = 0.05f; // 0x94a62c
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94a600 = 0.0004f; // 0x94a600
+// 0x89c600 target: ??__Eg_ca88a0@@YAXXZ
+float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
+extern float gTimeStep; // 0xc0fd50
+// Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
+short g_ca8954[4]; // 0xca8954
+short g_ca895c[4]; // 0xca895c
+extern float gWakeLifetime;           // 0x94a624
+extern float g_94a628;           // 0x94a628
+extern float g_94a62c;           // 0x94a62c
+float g_94a630 = 0.6f; // 0x94a630
+extern float gWakeCounterScale;           // 0xca8968
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
+void WorldAdd(class CEntity* e);              // 0x57c410
+void WorldRemove(class CEntity* e);              // 0x57c480
+extern float gTimeStep;  // 0xc0fd50
+void* GetFirstObject(void* frame);                                   // 0x761730
+void SetAtomicAlpha(void* atomic, int alpha);                        // 0x70caf0
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
+void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
+void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
+const CVector* FindMapPlayerPosition(int player); // 0x560fe0
+float GetPercentageProgress();                        // 0x56f8c0
+unsigned GetTimeElapsedInMilliseconds();                     // 0x41cbe0
+class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
+float g_94a620 = 2.0f; // 0x94a620 (before gWakeLifetime 0x94a624, defined here)
+// Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
+void SetClumpForAllAtomicsFlag(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
+bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
+                  char invisible); // 0x769940
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                                                     // 0x766fb0
+RwObject* Func_6f0fa0(RwObject* param_1, void* param_2);                                                                   // 0x6f0fa0 (callback)
+
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
 
@@ -102,44 +174,7 @@ void CBoat::ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, float a4) {}
 // 0x6f1220
 bool CBoat::IsComponentPresent(int a0) { return true; }
 
-CVehicle* gNearBoats[4]; // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
-
-// Draft (haiku workflow): not matched yet.
-extern unsigned int gTimeMs;                              // 0x00c0fd74
-float gD_00ca88a8; // 0xca88a8
-float gD_00ca88ac; // 0xca88ac
-float gD_00ca88b0; // 0xca88b0
-unsigned int gD_00ca88c0; // 0xca88c0
-unsigned int gD_00ca88c4; // 0xca88c4
-unsigned int gD_00ca88c8; // 0xca88c8
-float gD_00ca88cc; // 0xca88cc
-float gD_00ca88d0; // 0xca88d0
-float gD_00ca88d4; // 0xca88d4
-unsigned int gD_00ca88e4; // 0xca88e4
-float gD_00ca88e8; // 0xca88e8
-unsigned int gD_00ca88ec; // 0xca88ec
-float gD_00ca88f0; // 0xca88f0
-float gD_00ca88f4; // 0xca88f4
-float gD_00ca88f8; // 0xca88f8
-unsigned int gD_00ca8908; // 0xca8908
-unsigned int gD_00ca890c; // 0xca890c
-float gD_00ca8910; // 0xca8910
-float gD_00ca8914; // 0xca8914
-float gD_00ca8918; // 0xca8918
-float gD_00ca891c; // 0xca891c
-unsigned int gD_00ca892c; // 0xca892c
-float gD_00ca8930; // 0xca8930
-float gD_00ca8934; // 0xca8934
-unsigned int gD_00ca8938; // 0xca8938
-unsigned int gD_00ca893c; // 0xca893c
-unsigned int gD_00ca8940; // 0xca8940
-struct RwRaster;
-extern RwRaster* gWaterRaster; // 0xcbef38
-extern float gTimeStep;                                      // 0x00c0fd50
-float gWakeLifetime = 150.0f; // 0x94a624
-float g_94a628 = 0.4f; // 0x94a628
-float g_94a62c = 0.05f; // 0x94a62c
 
 // 0x6f1230
 void CBoat::Render()
@@ -621,15 +656,6 @@ void FillBoatList() {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94a600 = 0.0004f; // 0x94a600
-// 0x89c600 target: ??__Eg_ca88a0@@YAXXZ
-float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
-
-extern float gTimeStep; // 0xc0fd50
-
 // 0x6f1e00
 void CBoat::PruneWakeTrail() {
     CBoat* param_1 = this;
@@ -654,16 +680,6 @@ void CBoat::PruneWakeTrail() {
     this->m_NumWakeCoords = uVar2;
     return;
 }
-
-
-// Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
-short g_ca8954[4]; // 0xca8954
-short g_ca895c[4]; // 0xca895c
-extern float gWakeLifetime;           // 0x94a624
-extern float g_94a628;           // 0x94a628
-extern float g_94a62c;           // 0x94a62c
-float g_94a630 = 0.6f; // 0x94a630
-extern float gWakeCounterScale;           // 0xca8968
 
 // 0x6f1f80
 long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoat* param_4, short param_5, char param_6) {
@@ -719,10 +735,6 @@ float CVehicle::GetHeightAboveRoad() {
     return (float)(gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.z * -1.0);
 }
 
-RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
-void WorldAdd(class CEntity* e);              // 0x57c410
-void WorldRemove(class CEntity* e);              // 0x57c480
-
 // 0x6f21f0 target: ??_GCBoat@@UAEPAXI@Z
 
 // 0x6f2220
@@ -744,11 +756,6 @@ void CBoat::SetModelIndex(int param_2) {
     BikeClumpNodes(this->m_rwObject, param_1->m_BoatNodes);
     return;
 }
-
-extern float gTimeStep;  // 0xc0fd50
-void* GetFirstObject(void* frame);                                   // 0x761730
-void SetAtomicAlpha(void* atomic, int alpha);                        // 0x70caf0
-RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
 
 // a + b: inline in the original (CVector here is an aggregate)
 static inline CVector V3_6f2(const float& x, const float& y, const float& z) {
@@ -943,13 +950,6 @@ void CBoat::DisplayHandlingData() {
     sprintf((char*)local_44, (const char*)"Rudder Angle  %3.2f", (double)m_pHandling->m_fSteeringLock);
     return;
 }
-
-void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
-void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
-const CVector* FindMapPlayerPosition(int player); // 0x560fe0
-float GetPercentageProgress();                        // 0x56f8c0
-unsigned GetTimeElapsedInMilliseconds();                     // 0x41cbe0
-class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 static inline int BoatWantedLevel(CPlayerPed* player) {
     CWanted* wanted = player->m_playerData ? player->m_playerData->m_pWanted : 0;
@@ -1150,14 +1150,6 @@ void CBoat::ProcessControl() {
 // stores follow the original's order; the SEH frame, the x87 branch details and the pushed
 // argument blocks of the 0x769940 / 0x4408d0 calls are approximate.
 extern float gWakeLifetime;
-float g_94a620 = 2.0f; // 0x94a620 (before gWakeLifetime 0x94a624, defined here)
-
-// Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
-void SetClumpForAllAtomicsFlag(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
-bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
-                  char invisible); // 0x769940
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                                                     // 0x766fb0
-RwObject* Func_6f0fa0(RwObject* param_1, void* param_2);                                                                   // 0x6f0fa0 (callback)
 
 // the position block of a vehicle-like object: its frame's +0x30 when it has one, else own +4
 static CVector* Pos_6f3290(CPlaceable* p) {

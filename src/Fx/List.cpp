@@ -2,6 +2,11 @@
 // The effects' intrusive list (0x4b02c0-0x4b05a0): CFxListItem and CList. An object file of its own: the effects
 // manager (Fx/FxManager.cpp) calls these and never inlines them.
 
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gfLaRiotsLightMult; // 0x943ff0
+extern float gfLaRiotsLightMult; // 0x943ff0
+extern float gfLaRiotsLightMult; // 0x943ff0
+
 // 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
 CFxListItem::CFxListItem() {
     prev = 0;
@@ -153,16 +158,11 @@ CListLink* CList::GetAt(bool fromHead, int i) {
     return n;
 }
 
-
-// Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gfLaRiotsLightMult; // 0x943ff0
 // 0x4b0570
 float Func_4b0570() { return gfLaRiotsLightMult; }
 
-extern float gfLaRiotsLightMult; // 0x943ff0
 // 0x4b0580
 float Func_4b0580() { return gfLaRiotsLightMult; }
 
-extern float gfLaRiotsLightMult; // 0x943ff0
 // 0x4b0590
 float Func_4b0590() { return gfLaRiotsLightMult; }

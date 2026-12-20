@@ -32,6 +32,14 @@ IntArrayDraft gIntArr_d137a4; // 0xd137a4
 rwFrameList gStreamingFrameList; // 0xd13798 (the frame list of the clump being streamed)
 int gIndex_94d810 = -1; // 0x94d810
 
+unsigned gStreamHeader[3]; // 0xd1378c 12-byte header read by Func_761070
+unsigned gStreamValue; // 0xd137a0 set from the stream by Func_761070
+// Draft: the original takes the stream as its one stack argument and returns a bool in al.
+// Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
+IntArrayDraft* StreamReadGeometryArray(IntArrayDraft* arr, RwStream* stream); // 0x760be0 (written in Weather.cpp; the original takes arr in ebx, stream in edi)
+BoneTableEntry gRec_d137b0[64]; // 0xd137b0 per bone: parent index, position relative to the parent (built once by Func_761fd0); 64: the gap to gBuilt_d13bb0
+char gBuilt_d13bb0; // 0xd13bb0 set once by Func_761fd0
+
 // Draft: the original takes the stream in ebx and the array in edi, returns the array or 0.
 // 0x760c90
 static IntArrayDraft* Func_760c90(IntArrayDraft* arr, RwStream* stream) {
@@ -95,9 +103,6 @@ static IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     return arr;
 }
 
-unsigned gStreamHeader[3]; // 0xd1378c 12-byte header read by Func_761070
-unsigned gStreamValue; // 0xd137a0 set from the stream by Func_761070
-
 // Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
 // Internal helper: only called in this unit, with the original stream/frame register arguments.
 // 0x760db0
@@ -130,12 +135,6 @@ fail:
     RpAtomicDestroy(atomic);
     return nullptr;
 }
-
-// Draft: the original takes the stream as its one stack argument and returns a bool in al.
-// Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
-IntArrayDraft* StreamReadGeometryArray(IntArrayDraft* arr, RwStream* stream); // 0x760be0 (written in Weather.cpp; the original takes arr in ebx, stream in edi)
-BoneTableEntry gRec_d137b0[64]; // 0xd137b0 per bone: parent index, position relative to the parent (built once by Func_761fd0); 64: the gap to gBuilt_d13bb0
-char gBuilt_d13bb0; // 0xd13bb0 set once by Func_761fd0
 
 // 0x760ee0
 void* Func_760ee0(RwStream* stream) {

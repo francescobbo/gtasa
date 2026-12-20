@@ -39,6 +39,8 @@ extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
 void RequestModel(int id, int flags);  // 0x408b00
 
+void AddToWaitingForBrain(CEntity* e, short brain); // 0x46fbc0
+
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains
 static __forceinline void StartBrain_472(char type, CEntity* e, unsigned char brain, unsigned flags) {
@@ -50,7 +52,6 @@ static __forceinline void StartBrain_472(char type, CEntity* e, unsigned char br
     else
         RequestModel(script + 26230, 4);
 }
-void AddToWaitingForBrain(CEntity* e, short brain); // 0x46fbc0
 // starts (or, when its script is not loaded yet, requests and queues) brain `brain` for the entity; with
 // check, only active brains and entities without a running / pending brain (peds +0x474 bits 23-24,
 // objects +0x140 bits 20-21)

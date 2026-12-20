@@ -22,6 +22,8 @@ unsigned gNextHeliTime_cb9038; // 0xcb9038
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CHeli* GenerateHeli(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
 bool PlayerNoRain();                                   // 0x7608e0
+void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
+
 static inline bool HeliGone_6fc(CHeli* h) {
     return (h->m_physicalFlags & 0x20000000) || (h->m_vehicleFlagBytes[3] & 0x40);
 }
@@ -111,8 +113,6 @@ void UpdateHelis() {
         gHelis[1]->m_fMaxAltitude = 100.0f;
     }
 }
-
-void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // calls 0x6fa220 for each of the CHeli::NumberOfSearchLights entries (per-entry fields +0x00..+0x40)
 // 0x6fc590

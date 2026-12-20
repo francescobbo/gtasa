@@ -111,6 +111,28 @@ int gNumCarGenerators; // 0xca8974
 unsigned gStaticGuard_cac900; // 0xcac900
 CVector gStaticOffs_cac8f4; // 0xcac8f4
 
+extern unsigned char gPlayerIndex;             // 0xc100bc
+CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
+CVector* FindPlayerSpeed(int player);          // 0x560d60
+CVehicle* Func_560e30(int player);                 // 0x560e30
+bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
+void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
+// ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
+CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
+extern unsigned char gClockHours;                                                             // 0xbfd4c7
+extern CIdList gAppropriateCars;            // 0xc9bd50
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
+void RequestModel(int id, int flags);       // 0x408b00
+bool IsBoatModel(int model);                // 0x4cfad0
+float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
+void WorldAdd(class CEntity* e);                                               // 0x57c410
+void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
+CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
+int RandomRange(int lo, int hi);            // 0x407320
+void SetClumpPluginInt(void* clump, int a); // 0x767200
+extern char gCutsceneProcessing;                         // 0xbd6f3e
+
 // 0x6f3e60
 float CCarGenerator::Func_6f3e60() { return m_nAngle * 0.02454369328916073; }
 
@@ -175,12 +197,6 @@ void CCarGenerator::Func_6f40a0() { count = 0; }
 // Car generators (0x20 each at 0xca8a70, 500): model +0, colours +2/+3, position * 8 +4..+8, angle
 // byte +0xa, alarm +0xb, door lock +0xc, flags +0xd, delays +0xe/+0x10, timer +0x14, vehicle +0x18,
 // count +0x1a, ipl +0x1c, in use +0x1d. Fields by offset.
-
-extern unsigned char gPlayerIndex;             // 0xc100bc
-CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
-CVector* FindPlayerSpeed(int player);          // 0x560d60
-CVehicle* Func_560e30(int player);                 // 0x560e30
-bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
 
 // 0x6f40c0
 void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4, short a5, short a6, unsigned char a7, unsigned char a8, unsigned char a9, unsigned short a10, unsigned short a11, unsigned char a12, unsigned char a13) {
@@ -323,8 +339,6 @@ void CCarGenerator::SwitchOn() {
     m_nNextGenTime = gTimeMs + 4;
 }
 
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 static inline CVector* EntityPos_6f4(CEntity* e) {
     CPlaceable* pl = (CPlaceable*)e;
     return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();
@@ -363,20 +377,6 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
     }
     return false;
 }
-
-// ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
-CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
-extern unsigned char gClockHours;                                                             // 0xbfd4c7
-extern CIdList gAppropriateCars;            // 0xc9bd50
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-void RequestModel(int id, int flags);       // 0x408b00
-bool IsBoatModel(int model);                // 0x4cfad0
-float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-void WorldAdd(class CEntity* e);                                               // 0x57c410
-void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
-CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
-int RandomRange(int lo, int hi);            // 0x407320
-void SetClumpPluginInt(void* clump, int a); // 0x767200
 
 // 0x6f4810
 void CCarGenerator::DoInternalProcessing() {
@@ -578,7 +578,6 @@ void CCarGenerator::DoInternalProcessing() {
     m_nNextGenTime = gTimeMs + 4;
 }
 
-extern char gCutsceneProcessing;                         // 0xbd6f3e
 // creates the vehicle when due and allowed; once the player has taken it over (status 0), the next
 // attempt is a minute later
 // 0x6f51a0

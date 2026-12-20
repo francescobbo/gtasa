@@ -12,6 +12,12 @@
 #include "Vehicle.h"
 #include "World.h"
 
+float TRAILER_TOWED_MINRATIO = 0.9f; // 0x94b4f0 name: Android TRAILER_TOWED_MINRATIO (Trailer .data order)
+float CTrailer::m_fTrailerSuspensionForce = 1.5f; // 0x94b4e8 name: Android CTrailer::m_fTrailerSuspensionForce (Trailer .data order)
+float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f; // 0x94b4f4 name: Android RELINK_TRAILER_DIFF_LIMIT_XY (Trailer .data order)
+float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f; // 0x94b4f8 name: Android RELINK_TRAILER_DIFF_LIMIT_Z (Trailer .data order)
+float CTrailer::m_fTrailerDampingForce = 0.1f; // 0x94b4ec the support legs' spring damping (name from behaviour: 0x704800 passes it to ApplySpringDamping) name: Android CTrailer::m_fTrailerDampingForce (data layout order)
+
 // 0x703f50
 void CTrailer::ResetSuspension() {
     CAutomobile::ResetSuspension();
@@ -61,8 +67,6 @@ bool CTrailer::BreakTowLink() {
     m_typeStatus = (m_typeStatus & 7) | 0x20;
     return true;
 }
-
-float TRAILER_TOWED_MINRATIO = 0.9f; // 0x94b4f0 name: Android TRAILER_TOWED_MINRATIO (Trailer .data order)
 
 static inline float TrailerMax(float a, float b) { return b > a ? b : a; }
 static inline float TrailerMin(float a, float b) { return b < a ? b : a; }
@@ -400,10 +404,6 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
 
 // ---- Drafts (0x704110, 0x704290, 0x704800). Placeholders where names are unknown. ----
 
-float CTrailer::m_fTrailerSuspensionForce = 1.5f; // 0x94b4e8 name: Android CTrailer::m_fTrailerSuspensionForce (Trailer .data order)
-float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f; // 0x94b4f4 name: Android RELINK_TRAILER_DIFF_LIMIT_XY (Trailer .data order)
-float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f; // 0x94b4f8 name: Android RELINK_TRAILER_DIFF_LIMIT_Z (Trailer .data order)
-
 // 0x704110
 void CTrailer::ScanForTowLink() {
     CEntity* param_1 = this; // the object's address for the vtable calls below
@@ -542,8 +542,6 @@ void CTrailer::SetupSuspensionLines() {
         this->m_wheelPosition[i] = (t2 * (float)0.5 - this->m_fFrontHeightAboveRoad);
     }
 }
-
-float CTrailer::m_fTrailerDampingForce = 0.1f; // 0x94b4ec the support legs' spring damping (name from behaviour: 0x704800 passes it to ApplySpringDamping) name: Android CTrailer::m_fTrailerDampingForce (data layout order)
 
 // 0x704800
 // The two support legs (used while field_9ec != -1000): a spring at each leg's colpoint (field_988[i],

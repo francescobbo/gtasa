@@ -72,10 +72,6 @@ extern float gHeadLightsSpectrum; // 0xd0d020
 
 // Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
 
-static __forceinline CVector* CamPos_72b() {
-    return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-}
-
 // Ownership inferred from monotone .bss order between surrounding globals.
 bool CCoronas::SunBlockedByClouds; // 0xccdfc8
 unsigned CCredits::CreditsStartTime; // 0xcceedc
@@ -156,6 +152,10 @@ float g_94cbec = 0.0004f; // 0x94cbec
 float g_ccdfd4 = g_94cbec * 10.0; // 0xccdfd4
 CStaticLifetimeAnchor gStatic_89ca50;
 CStaticLifetimeAnchor gStatic_89ca60;
+
+static __forceinline CVector* CamPos_72b() {
+    return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+}
 
 // 0x72f340
 CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {

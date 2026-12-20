@@ -5,6 +5,9 @@
 #include <windows.h>
 #include "Vector2D.h"
 
+void RequestModel(int id, int flags);         // 0x408b00
+void StreamingRemoveModel(int id);                     // 0x408cd0
+
 // Unit 0x404350-0x4045f0 (no RTTI; end: low objmap boundary). The CRect methods (0x4041c0-0x4042e0) moved to src/Core/Rect.cpp.
 // 0x404350
 float Min(float a, float b) {
@@ -21,9 +24,6 @@ CVector2D::CVector2D(const CVector2D& v) {
     x = v.x;
     y = v.y;
 }
-
-void RequestModel(int id, int flags);         // 0x408b00
-void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning
 // types are unestablished; fastcall adapters preserve the observed x86 ABI.

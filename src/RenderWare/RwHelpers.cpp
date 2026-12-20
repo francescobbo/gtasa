@@ -27,6 +27,13 @@
 #include "BoneTableEntry.h"
 #include "RwHelpers.h"
 
+typedef void* (*FrameCB_761)(void* frame, void* data);
+char g_94d814_761 = 1; // 0x94d814
+unsigned HashKeyUpper(const char* name); // 0x54d090
+extern DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
+// Local declarations for callees of the drafts below (defined elsewhere).
+RpMaterial* Func_761bc0(RpMaterial* material, void* data);                             // 0x761bc0
+
 static void SetRenderState(int s, unsigned v) { gRwEngineInstance->dOpenDevice.fpRenderStateSet(s, (void*)(uintptr_t)v); }
 
 // 0x761260
@@ -78,8 +85,6 @@ void SetDefaultRenderStates() {
     SetRenderState(0x1d, 5);
     SetRenderState(0x1e, 2);
 }
-
-typedef void* (*FrameCB_761)(void* frame, void* data);
 
 // 0x761ac0
 RpAtomic* Func_761ac0(RpAtomic* atomic, void* data) {
@@ -218,7 +223,6 @@ void* GetFirstTexture(void* txd) {
     return t;
 }
 
-char g_94d814_761 = 1; // 0x94d814
 // atomic callback: adds the atomic's bounding-sphere centre (world: LTM or modelling matrix of the
 // clump's frame) to *sum
 // 0x7617e0
@@ -326,8 +330,6 @@ bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, voi
     return replaced;
 }
 
-unsigned HashKeyUpper(const char* name); // 0x54d090
-
 // 0x761cc0
 void* FindTextureByKey(void* dictionary, unsigned key) {
     RwLLLink* head = &((RwTexDictionary*)dictionary)->texturesInDict.link;
@@ -350,8 +352,6 @@ int Im2DRenderPrimitive(int type, void* verts, int n) {
 RwBool RwIm2DRenderLine(RwIm2DVertex* verts, RwInt32 n, RwInt32 v1, RwInt32 v2) {
     return gRwEngineInstance->dOpenDevice.fpIm2DRenderLine(verts, n, v1, v2);
 }
-
-extern DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 
 // RenderWare engine table +0x34: indexed 2D primitive
 // 0x761d10 target: ?Im2DRenderIndexed@@YAHHPAXH0H@Z
@@ -411,9 +411,6 @@ bool Func_761a30(RpAtomic* obj) {
     RpGeometryUnlock(geom);
     return true;
 }
-
-// Local declarations for callees of the drafts below (defined elsewhere).
-RpMaterial* Func_761bc0(RpMaterial* material, void* data);                             // 0x761bc0
 
 // Callback for RpClumpForAllAtomics: walks the atomic's geometry materials with 0x761bc0.
 // 0x761c00

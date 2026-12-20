@@ -51,6 +51,20 @@
 // Names: Android CPedGeometryAnalyser / PedFight.cpp where they match; Func_<addr> and field_<off> elsewhere.
 RpClump* pNastyClump; // 0xc96740 the clump the copied atomics go to (0x60bdd0)
 
+float gKnockBackMassCap = 1600.0f; // 0x945304 1600: mass cap of the knock-back impulse
+float gKnockBackOffsetShare = 0.25f; // 0x945308 0.25: share of the offset used as the impulse point
+float gCarImpulseScale = -0.5f; // 0x94530c -0.5: impulse scale (cars)
+float gBikeImpulseScale = -0.75f; // 0x945310 -0.75: impulse scale (vehicle type 9, bikes)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gHdrConst0004PedObstacle1 = 0.0004f; // 0x945240
+// 0x89bad0 target: ??__EgHdrConst0004x10PedObstacle1@@YAXXZ
+float gHdrConst0004x10PedObstacle1 = gHdrConst0004PedObstacle1 * 10.0; // 0xc9673c
+float gHdrConst0004PedObstacle2 = 0.0004f; // 0x9452fc
+// 0x89baf0 target: ??__EgHdrConst0004x10PedObstacle2@@YAXXZ
+float gHdrConst0004x10PedObstacle2 = gHdrConst0004PedObstacle2 * 10.0; // 0xc96748
+
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
 // 0x60ba50
@@ -217,10 +231,6 @@ char CPed::IsPedHeadAbovePos(float testHeight) {
     return v.z > pos->z + testHeight;
 }
 
-float gKnockBackMassCap = 1600.0f; // 0x945304 1600: mass cap of the knock-back impulse
-float gKnockBackOffsetShare = 0.25f; // 0x945308 0.25: share of the offset used as the impulse point
-float gCarImpulseScale = -0.5f; // 0x94530c -0.5: impulse scale (cars)
-float gBikeImpulseScale = -0.75f; // 0x945310 -0.75: impulse scale (vehicle type 9, bikes)
 static inline CVector* PlaceablePosition(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // hit by a vehicle (from the collision code); impulse: the collision's, blend: start the fall anim at once
@@ -1776,16 +1786,6 @@ void ComputeClearTarget(CPed* ped, CVector* target, CVector* clearTarget) {
         clearTarget->z = clearTarget->z + step.z;
     }
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004PedObstacle1 = 0.0004f; // 0x945240
-// 0x89bad0 target: ??__EgHdrConst0004x10PedObstacle1@@YAXXZ
-float gHdrConst0004x10PedObstacle1 = gHdrConst0004PedObstacle1 * 10.0; // 0xc9673c
-float gHdrConst0004PedObstacle2 = 0.0004f; // 0x9452fc
-// 0x89baf0 target: ??__EgHdrConst0004x10PedObstacle2@@YAXXZ
-float gHdrConst0004x10PedObstacle2 = gHdrConst0004PedObstacle2 * 10.0; // 0xc96748
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 // 0x60d0d0

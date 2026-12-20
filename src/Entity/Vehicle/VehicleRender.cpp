@@ -31,6 +31,12 @@ struct Obj_70a910 {
     short field_2fa[1]; // +0x2fa
 };
 
+extern float gfLaRiotsLightMult; // 0x943ff0
+void RestoreVehicleMaterials(RwObject*);  // 0x4d2780
+void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level); // 0x5f1b40
+extern unsigned char gChosenExtras[2]; // 0xbc5b34 (the two chosen extras, see VehicleModelInfo.cpp)
+void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
+
 // 0x70a910
 // A short table at +0x2fa of an object whose class is not identified: the function is not referenced anywhere in the
 // exe (no call, no stored address), and inside CVehicle +0x2fa is the middle of the audio entity's twin loop, so it is
@@ -63,7 +69,6 @@ void CVehicle::UpdateLightingFromStoredPolys() {
     m_anCollisionLighting[3] = (unsigned char)m_RearCollPoly.lighting;
 }
 
-extern float gfLaRiotsLightMult; // 0x943ff0
 // 0x70ab50
 void CVehicle::UpdateFromWheels() {
     CPhysical* vehicle = this;
@@ -78,8 +83,6 @@ void CVehicle::UpdateFromWheels() {
     vehicle->m_fContactSurfaceBrightness = (float)(total * 0.25);
 }
 
-void RestoreVehicleMaterials(RwObject*);  // 0x4d2780
-
 // 0x70acd0
 void CVehicle::ResetAfterRender() {
     typedef int(__cdecl * RenderStateSet)(int, int);
@@ -90,8 +93,6 @@ void CVehicle::ResetAfterRender() {
         ((CAutomobile*)vehicle)->CustomCarPlate_AfterRenderingStop((CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex]);
 }
 
-void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level); // 0x5f1b40
-
 // 0x70ad10
 void CVehicle::Render() {
     CVehicle* vehicle = this;
@@ -100,16 +101,12 @@ void CVehicle::Render() {
     vehicle->CEntity::Render();
 }
 
-extern unsigned char gChosenExtras[2]; // 0xbc5b34 (the two chosen extras, see VehicleModelInfo.cpp)
-
 // 0x70a930
 void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
     *param_1 = gChosenExtras[0];
     *param_2 = gChosenExtras[1];
     return;
 }
-
-void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
 
 // 0x70aa10
 void CVehicle::SetRemapTexDictionary(int param_2) {

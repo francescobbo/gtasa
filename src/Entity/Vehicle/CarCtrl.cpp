@@ -84,6 +84,59 @@ extern CIdList gAppropriateCars;     // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 extern CIdList gSpecialCars;       // 0xc9bcf0
 
+extern short gPedGroupCounts[36];              // 0xc9bfd0 36 entries (see GameStartup.cpp)
+int gSeqCount_9e0bb8; // 0x9e0bb8
+int gSeqStart_9e0bb4; // 0x9e0bb4
+char gSeqBackwards_9e0bb0; // 0x9e0bb0
+bool IsModelOfType(int model);             // 0x4cfb10
+float GetATanOfXY(float, float); // 0x54cbd0
+CVector* FindPlayerSpeed(int player); // 0x560d60
+CPhysical* FindPlayerEntity(int player);       // 0x560df0
+CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
+float g_9142a8[6] = {0.10471976f, 0.05235988f, 0.0f, -0.34906587f, -0.69813174f, -1.0471976f}; // 0x9142a8
+// Constants read by 0x424610 and 0x425080 (types as the asm reads them; float unless noted)
+extern float gTimeStep;                                                                        // 0xc0fd50
+float g_9142d0 = 7.0f; // 0x9142d0
+float g_9142cc = 0.5f; // 0x9142cc
+float g_9142c8 = 30.0f; // 0x9142c8
+float g_9142c4 = -1.0f; // 0x9142c4
+float g_9142c0 = 0.23f; // 0x9142c0
+float __CIatan2();                                                                          // 0x8547ea (x87 result)
+bool HasCollisionLoaded(float* pos, int area); // 0x41baa0
+bool TestSegments2D(float px, float py, float dx, float dy,
+                    float qx, float qy, float ex, float ey);
+unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc (their start times: [0] at 0x9e0bbc, [1] at 0x9e0bc0)
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float gPopCycleNumCopsCars;                          // 0xc98fa4
+extern float gPopCycleNumGangsCars;                          // 0xc98fa8
+extern float gPopCycleNumDealersCars; // 0xc98fac
+extern char gDontCreateRandomGangMembers; // 0xc9d00a
+extern char gDontCreateRandomCops; // 0xc9d00c
+extern int gForcedCarModel;                                // 0xabbe10: a forced car model (-1 none)
+int GangWarFightingGoingOn();                                 // 0x446950
+int PickGangCar(int gang);                      // 0x632290
+int ChoosePoliceCarModel(int noFifth);          // 0x422b70
+extern char gPlayerNearBigRoad;                                                        // 0xc9d00d (the player is near a big road)
+extern char gStatNameBuf[356];                                                      // 0xbfe9b0
+extern unsigned char gPlayerIndex;      // 0xc100bc
+CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
+bool IsThisCarBeingTargettedByAnyCrane(CVehicle* v);                 // 0x6f5300
+int GetClumpPluginInt(void* rw);               // 0x767220
+bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
+char IsKeptCar(CVehicle* v);                // 0x425660
+char ShouldCarStopForLight(CVehicle* v, char a);             // 0x4a3b60
+char ShouldCarStopForBridge(CVehicle* v);                     // 0x4a38e0
+void WorldRemove(class CEntity* e);                     // 0x57c480
+extern unsigned short gScanCode;                                                   // 0xc100c0
+float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
+float DotProduct(const CVector& a, const CVector& b);                          // 0x410150
+// 0x899250 target: ??__Eg_9e0bac@@YAXXZ
+float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
+float GetATanOfXY(float, float); // 0x54cbd0
+
 // 0x4224e0
 void Func_4224e0() {
     gCarDensityMultiplier = 1.0f;
@@ -129,7 +182,6 @@ void InitCarCtrl() {
     gSpecialCars.Clear();
 }
 
-extern short gPedGroupCounts[36];              // 0xc9bfd0 36 entries (see GameStartup.cpp)
 // vehicle class ctors by model type (model info +0x3c); thiscall on the new memory
 // a new vehicle of the model's vehicle type (+0x3c), or 0 when the pool is full (types 9 and 10 get flag
 // 0x10 of +0x614, also through NULL then, sic)
@@ -164,9 +216,6 @@ CVehicle* CreateVehicleForModel(int model, int createdBy) {
     }
 }
 
-int gSeqCount_9e0bb8; // 0x9e0bb8
-int gSeqStart_9e0bb4; // 0x9e0bb4
-char gSeqBackwards_9e0bb0; // 0x9e0bb0
 // a random walk order over n items: start index and direction from rand()
 // 0x422900
 void InitRandomOrder(int n) {
@@ -183,7 +232,6 @@ int GetRandomOrderItem(int i) {
     return (gSeqCount_9e0bb8 - i + gSeqStart_9e0bb4) % gSeqCount_9e0bb8;
 }
 
-bool IsModelOfType(int model);             // 0x4cfb10
 // a random vehicle's occupants: the driver, then minPass..maxPass passengers (each extra one with chance
 // 1/8; at most the seats +0x488; one when the model of 0x4cfb10 uses the "van" anim block); peds of types 14..23 may hold the object
 // 0x422980
@@ -284,7 +332,6 @@ void FindIntersection2Lines(float a0, float a1, float a2, float a3, float a4, fl
     *p9 = a1 + a3 * ((a2 * a7 - a3 * a6) != 0.0f ? (a7 * (a4 - a0) - a6 * (a5 - a1)) / (a2 * a7 - a3 * a6) : 0.0f);
 }
 
-float GetATanOfXY(float, float); // 0x54cbd0
 // 0x423bf0
 // draft: turns the desired angle towards the lane point of a car path link (x, y offset by the link's
 // lane widths in +8/+9 and +0xa/+0xb), keeping the result in one turn of the angle period
@@ -359,8 +406,6 @@ void ClipTargetOrientationToLink(CBmx* vehicle, unsigned short link, char dir, f
     }
 }
 
-CVector* FindPlayerSpeed(int player); // 0x560d60
-CPhysical* FindPlayerEntity(int player);       // 0x560df0
 // 0x5b3380 CVector::Normalise on a vector held in three scalar locals
 static inline void Norm3(float& x, float& y, float& z) {
     CVector v = CVector(x, y, z);
@@ -369,8 +414,6 @@ static inline void Norm3(float& x, float& y, float& z) {
     y = v.y;
     z = v.z;
 }
-CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
-float g_9142a8[6] = {0.10471976f, 0.05235988f, 0.0f, -0.34906587f, -0.69813174f, -1.0471976f}; // 0x9142a8
 
 // 0x423fc0
 // draft: Ghidra's view of the object (raw offsets, +0x14 = matrix pointer, +0x44..+0x4c = velocity).
@@ -515,15 +558,6 @@ float Func_424450(CPhysical* p1, float ang) {
     } while (i < 6);
     return best;
 }
-
-// Constants read by 0x424610 and 0x425080 (types as the asm reads them; float unless noted)
-extern float gTimeStep;                                                                        // 0xc0fd50
-float g_9142d0 = 7.0f; // 0x9142d0
-float g_9142cc = 0.5f; // 0x9142cc
-float g_9142c8 = 30.0f; // 0x9142c8
-float g_9142c4 = -1.0f; // 0x9142c4
-float g_9142c0 = 0.23f; // 0x9142c0
-float __CIatan2();                                                                          // 0x8547ea (x87 result)
 
 // 0x424610
 // draft: transcribed from Ghidra's pseudo-C with its goto labels kept; x87 values are floats here.
@@ -909,8 +943,6 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
     return cross > 0.0f ? 4 : 2;
 }
 
-bool HasCollisionLoaded(float* pos, int area); // 0x41baa0
-
 // 0x423650
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
     CVehicle* v = vehicle;
@@ -943,9 +975,6 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
             ((CBike*)road)->PlaceOnRoadProperly();
     }
 }
-
-bool TestSegments2D(float px, float py, float dx, float dy,
-                    float qx, float qy, float ex, float ey);
 
 static bool IntersectsSteeringSweep_422(const CVector& originX, const CVector& axisX,
                                         const CVector& originY, const CVector& axisY,
@@ -1057,8 +1086,6 @@ void Func_424fb0(CPlane* p0) {
     }
 }
 
-unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc (their start times: [0] at 0x9e0bbc, [1] at 0x9e0bc0)
-
 // 0x4255a0
 void Func_4255a0(CVehicle* veh) {
     for (short i = 0; i < 2; ++i) {
@@ -1110,7 +1137,6 @@ void Func_4256c0() {
     gCarsToKeep[1] = 0;
 }
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
 // 0x4256d0
 void Update_4256d0() {
@@ -1229,21 +1255,7 @@ void CPlaceable::SetPosnV(CVector* v) {
 // 0x425a40
 CColModel* Func_425a40(int a0) { return gModelInfos[a0]->m_pColModel; }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float gPopCycleNumCopsCars;                          // 0xc98fa4
-extern float gPopCycleNumGangsCars;                          // 0xc98fa8
-extern float gPopCycleNumDealersCars; // 0xc98fac
-extern char gDontCreateRandomGangMembers; // 0xc9d00a
-extern char gDontCreateRandomCops; // 0xc9d00c
-extern int gForcedCarModel;                                // 0xabbe10: a forced car model (-1 none)
-int GangWarFightingGoingOn();                                 // 0x446950
-int PickGangCar(int gang);                      // 0x632290
-int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-extern char gPlayerNearBigRoad;                                                        // 0xc9d00d (the player is near a big road)
-extern char gStatNameBuf[356];                                                      // 0xbfe9b0
 static inline CPathNode* Node_425(CNodeAddress a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
 static inline bool Same_425(CNodeAddress a, CNodeAddress b) { return a.m_wAreaId == b.m_wAreaId && a.m_wNodeId == b.m_wNodeId; }
 static inline float Coord_425(short v) { return (float)(v * 0.125); }
@@ -1478,15 +1490,6 @@ int ChooseCarModelToLoad(int* type) {
     return -1;
 }
 
-extern unsigned char gPlayerIndex;      // 0xc100bc
-CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
-bool IsThisCarBeingTargettedByAnyCrane(CVehicle* v);                 // 0x6f5300
-int GetClumpPluginInt(void* rw);               // 0x767220
-bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
-char IsKeptCar(CVehicle* v);                // 0x425660
-char ShouldCarStopForLight(CVehicle* v, char a);             // 0x4a3b60
-char ShouldCarStopForBridge(CVehicle* v);                     // 0x4a38e0
-void WorldRemove(class CEntity* e);                     // 0x57c480
 static inline CVector* PosOf_4269(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos(); }
 // removes a random car when it is too far from the player (45 m, or the lod distance when visible / in
 // special camera modes, 70 with 0xbfcdd4 low; scaled by its size +0x4a6), upside down, stuck or long wrecked,
@@ -1567,10 +1570,6 @@ void RemoveDistantCar(CVehicle* v) {
         }
     }
 }
-
-extern unsigned short gScanCode;                                                   // 0xc100c0
-float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
-float DotProduct(const CVector& a, const CVector& b);                          // 0x410150
 
 // a car slows for the peds of one sector list in the box (x1, y1)-(x2, y2) in its way (same height,
 // within its width), sets the speed cap and the brake / horn temp action, and warns peds it may run over
@@ -1679,13 +1678,8 @@ void SlowCarDownForPeds(CPtrListDouble* list, CVehicle* vehicle, float x1, float
     }
 }
 
-// 0x899250 target: ??__Eg_9e0bac@@YAXXZ
-float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
-
 // 0x425970 target: ?GetRef@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHPAUCVehiclePoolSlot@@@Z
 template int ObjectPool<CVehiclePoolSlot>::GetRef(CVehiclePoolSlot*);
-
-float GetATanOfXY(float, float); // 0x54cbd0
 
 // 0x424ea0
 void SetPlaneHeadingToDestination(CVehicle* param_1) {

@@ -60,6 +60,9 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 #include "TheZones.h"
+void ClearModelFlag4(int id); // 0x40a130
+extern int gOpenSequence;     // 0x946bb8 (the sequence being built, -1 none)
+
 // the first record (type byte +2, model +0xc, chance in percent +0xe) of the entity's type and model wins a
 // percent roll and starts (0x4724f0); peds with flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000
 // of +0x140) are skipped
@@ -109,7 +112,6 @@ char* CStreamedScripts::Func_475840(int a0) { return entries[a0].m_StreamedScrip
 // 0x475850
 void CPed::SetBit22(unsigned char a0) { bKindaStayInSamePlace = a0; }
 
-void ClearModelFlag4(int id); // 0x40a130
 // 0x475880
 void CCameraFieldAccessors::Func_475880(int a0) { field_29c = a0; }
 
@@ -137,6 +139,5 @@ void CCameraFieldAccessors::Func_475910(CCameraFieldAccessors* p0) {
     field_1c = p0->field_8;
 }
 
-extern int gOpenSequence;     // 0x946bb8 (the sequence being built, -1 none)
 // the named-anim task commands (0x605, 0x812, 0x88a, 0xa1a): ped, anim, block, then blend, loop, lock x,
 // lock y, lock final frame, time (0x88a: two more flags); 0xa1a wraps it as a secondary task (slot 4)

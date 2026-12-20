@@ -66,6 +66,16 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 
+// every 500 ms (then 3 s after a hit): the nearest prostitute (ped type 5) more attractive than the
+// ped (stats +0x27), within 100, in front and in sight: a CEventSexyPed (not in a vehicle unless a
+// mission ped); players also note each one in range to 0xc97e88
+// whether the ped (a mission ped: unless +0xc; in a vehicle with +0xd, or in the 0xc9858c table
+// with +0xe) may react; when the current event is 0x24 it must also pass 0x4bd550 (response 0x6a4)
+// and 0x61d070
+int GetScriptedTaskStatusOfPed(CPed* ped); // 0x6250b0
+float gStealthKillRange = 2.5f; // 0x94575c
+void* EventNew(unsigned int size);                   // 0x4bd3d0
+
 // the scanner's 16 entities and its closest one released
 // 0x61fa00
 void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
@@ -168,14 +178,6 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     CEventPotentialWalkIntoVehicle ev(veh, mode);
     ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, 0);
 }
-
-// every 500 ms (then 3 s after a hit): the nearest prostitute (ped type 5) more attractive than the
-// ped (stats +0x27), within 100, in front and in sight: a CEventSexyPed (not in a vehicle unless a
-// mission ped); players also note each one in range to 0xc97e88
-// whether the ped (a mission ped: unless +0xc; in a vehicle with +0xd, or in the 0xc9858c table
-// with +0xe) may react; when the current event is 0x24 it must also pass 0x4bd550 (response 0x6a4)
-// and 0x61d070
-int GetScriptedTaskStatusOfPed(CPed* ped); // 0x6250b0
 
 // 0x61ff50
 bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
@@ -329,9 +331,6 @@ bool Func_620010(CPed* ped, CPed* other) {
 }
 
 // ---- Drafted functions (15)
-
-float gStealthKillRange = 2.5f; // 0x94575c
-void* EventNew(unsigned int size);                   // 0x4bd3d0
 
 
 // 0x61fac0

@@ -37,6 +37,27 @@ class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
 
 
+// Sound hardware start-up (DirectSound 8 through EAX.DLL).
+extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x8a0034: EAX.DLL #6 (thunk 0x852be0)
+// Provisional names: these unused per-unit products are 0.0004f * 10.0.
+// Their original purpose is unknown; keep both pinned constants and initializer emissions.
+// 0x899dd0 target: ??__EgAudioHardwareInitScale@@YAXXZ
+float gAudioHardwareInitScale = gAudioHardwareInitScaleBase * 10.0; // 0xbd6f54
+// 0x899e00 target: ??__EgCollisionAudioInitScale@@YAXXZ
+float gCollisionAudioInitScale = gCollisionAudioInitScaleBase * 10.0; // 0xbd6f5c
+// Provisional lifetime-anchor name: original object identity is unknown; its dtor is empty.
+// 0x899df0 target: ??__EgAudioHardwareLifetimeAnchor@@YAXXZ
+// 0x89d530 target: ??__FgAudioHardwareLifetimeAnchor@@YAXXZ
+CAudioHardwareLifetimeAnchor gAudioHardwareLifetimeAnchor;
+// the sound hardware object; its dtor (implicit) only destroys the stream thread (0x4fe400)
+// 0x899e20 target: ??__EAEAudioHardware@@YAXXZ
+// 0x89d540 target: ??__FAEAudioHardware@@YAXXZ
+CAEAudioHardware AEAudioHardware; // 0xbd6f60
+// the volume fader (its ctor and empty dtor are in Managers/AESoundManager.cpp)
+// 0x899e40 target: ??__EgVolumeFader@@YAXXZ
+// 0x89d550 target: ??__FgVolumeFader@@YAXXZ
+CAESmoothFadeThread gVolumeFader; // 0xbd7f78
+
 // 0x4e2710
 void CAEAudioChannel::SetFlags(int flags) { m_nFlags = flags; }
 
@@ -588,9 +609,6 @@ void CAEAudioHardware::ResumeAllSounds() {
     }
 }
 
-// Sound hardware start-up (DirectSound 8 through EAX.DLL).
-extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x8a0034: EAX.DLL #6 (thunk 0x852be0)
-
 // 0x4e3bb0
 bool CAEAudioHardware::InitDirectSoundListener(int channels, int rate, int bits) {
     IDirectSoundBuffer* primary = 0;
@@ -784,25 +802,3 @@ int CEntity::IsPhysical() {
     }
     return 0;
 }
-
-// Provisional names: these unused per-unit products are 0.0004f * 10.0.
-// Their original purpose is unknown; keep both pinned constants and initializer emissions.
-// 0x899dd0 target: ??__EgAudioHardwareInitScale@@YAXXZ
-float gAudioHardwareInitScale = gAudioHardwareInitScaleBase * 10.0; // 0xbd6f54
-// 0x899e00 target: ??__EgCollisionAudioInitScale@@YAXXZ
-float gCollisionAudioInitScale = gCollisionAudioInitScaleBase * 10.0; // 0xbd6f5c
-
-// Provisional lifetime-anchor name: original object identity is unknown; its dtor is empty.
-// 0x899df0 target: ??__EgAudioHardwareLifetimeAnchor@@YAXXZ
-// 0x89d530 target: ??__FgAudioHardwareLifetimeAnchor@@YAXXZ
-CAudioHardwareLifetimeAnchor gAudioHardwareLifetimeAnchor;
-
-// the sound hardware object; its dtor (implicit) only destroys the stream thread (0x4fe400)
-// 0x899e20 target: ??__EAEAudioHardware@@YAXXZ
-// 0x89d540 target: ??__FAEAudioHardware@@YAXXZ
-CAEAudioHardware AEAudioHardware; // 0xbd6f60
-
-// the volume fader (its ctor and empty dtor are in Managers/AESoundManager.cpp)
-// 0x899e40 target: ??__EgVolumeFader@@YAXXZ
-// 0x89d550 target: ??__FgVolumeFader@@YAXXZ
-CAESmoothFadeThread gVolumeFader; // 0xbd7f78

@@ -5,6 +5,16 @@
 #include <string.h>
 #include "Timer.h"
 
+tAudioZoneSphere gAudioSpheres_bfbfe0[3] = {}; // 0xbfbfe0
+tAudioZoneBox gAudioBoxes_bfb110[158];         // 0xbfb110 (zero-initialized storage)
+int gNumAudioSpheres = 0;                      // 0xbfb108
+int gNumAudioBoxes = 0;                        // 0xbfb104
+int gActiveAudioSphereIndices[10] = {};        // 0xbfb0d4
+int gNumActiveAudioSpheres = 0;                // 0xbfb100
+int gActiveAudioBoxIndices[10] = {};           // 0xbfb0ac
+int gNumActiveAudioBoxes = 0;                  // 0xbfb0fc
+float gAudioZonePos_bfc034[3] = {};            // 0xbfc034
+
 // 0x514370
 float tAudioZoneBox::GetMinX() { return m_Min[0] * 0.125; }
 
@@ -114,16 +124,6 @@ void CAudioZones::Update(bool force, CVector pos) {
             gActiveAudioBoxIndices[gNumActiveAudioBoxes++] = i;
     }
 }
-
-tAudioZoneSphere gAudioSpheres_bfbfe0[3] = {}; // 0xbfbfe0
-tAudioZoneBox gAudioBoxes_bfb110[158];         // 0xbfb110 (zero-initialized storage)
-int gNumAudioSpheres = 0;                      // 0xbfb108
-int gNumAudioBoxes = 0;                        // 0xbfb104
-int gActiveAudioSphereIndices[10] = {};        // 0xbfb0d4
-int gNumActiveAudioSpheres = 0;                // 0xbfb100
-int gActiveAudioBoxIndices[10] = {};           // 0xbfb0ac
-int gNumActiveAudioBoxes = 0;                  // 0xbfb0fc
-float gAudioZonePos_bfc034[3] = {};            // 0xbfc034
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning
 // types are unestablished; fastcall adapters preserve the observed x86 ABI.

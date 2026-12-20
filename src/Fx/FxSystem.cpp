@@ -13,6 +13,8 @@
 void* GetAnimHierarchyFromSkinClump(void* clump);  // 0x761890
 class CFxManager;
 
+unsigned HashKeyUpper(const char* s); // 0x54d090
+
 // 0x4b1560
 void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
 
@@ -311,7 +313,6 @@ void CFxSystem::Func_4b2360(char a0) { field_62_b2 = a0; }
 // 0x4b2380
 void CFxSystem::Func_4b2380(bool v) { field_62_b5 = v; }
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 // the audio event for the effects that make a sound, by blueprint name
 // 0x4b23a0
 void CFxSystem::DoFxAudio(CVector pos) {

@@ -8,6 +8,9 @@
 #include "rw_min.h"
 #include "UnidentifiedObjects.h"
 
+void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
+float RwV3dLength(const CVector* v);                                     // 0x8222d0
+
 // 0x4b25f0
 CFxSystem::CFxSystem() {
     field_62_b5 = 0;
@@ -23,8 +26,6 @@ bool CFxSystem::IsVisible() {
     return true;
 }
 
-void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
-float RwV3dLength(const CVector* v);                                     // 0x8222d0
 // per frame: kill states, distance culling (blueprint +0x1a nonzero), time and looping by play mode
 // (blueprint +0x1a: 0 once, 1 hold, 2 loop, 3 replay when the camera comes back), then the prims
 // 0x4b2660

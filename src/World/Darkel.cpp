@@ -33,14 +33,6 @@ extern int gScreenH; // 0xca3db4
 int gAllRandomPedsThisType = -1; // 0x945cb4 name: Android CPopulation::m_AllRandomPedsThisType
 
 
-// rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
-// 0x440ac0
-CVector2D Subtract2D(const CVector2D& a, const CVector2D& b) {
-    return CVector2D(a.x - b.x, a.y - b.y);
-}
-
-// 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
-extern unsigned char gPlayerIndex;          // 0xc100bc
 extern char gStatNameBuf[356];                     // 0xbfe9b0
 extern CText gText;                                          // 0x949960
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
@@ -50,6 +42,45 @@ void FontSetWrapx(float a);                                   // 0x736d70
 void FontSetDropColor(CRGBA c);                            // 0x736db0 drop colour
 void FontSetColor(CRGBA c);                           // 0x736ca0
 float GetYPosBasedOnHealth(unsigned char player, float y, char rows); // 0x594c20
+extern int gAllRandomPedsThisType;                              // 0x945cb4
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9145d8 = 0.0004f; // 0x9145d8
+// 0x8992b0 target: ??__Eg_9e152c@@YAXXZ
+float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
+extern int gStatsB[32];                                               // 0xc0c0b8
+void DecrementStat(unsigned short stat, float value);                       // 0x570810
+void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
+void ResetGameLogicState(char keep);                             // 0x4441f0
+void Func_4456e0(char a0);                                           // 0x4456e0
+void Func_4467b0(int a0);                                            // 0x4467b0
+void PlayerKilledADealer();                                                  // 0x62de70
+// CDarkel's statics (.bss)
+char CDarkel::bProperKillFrenzy;                     // 0x9e1538
+char CDarkel::bHeadShotRequired;                     // 0x9e1539
+char CDarkel::bStandardSoundAndMessages;             // 0x9e153a
+short CDarkel::RegisteredKills[800 * 2];             // 0x9e1540 (0xc80 bytes up to 0x9e21c0)
+char* CDarkel::pStartMessage;                        // 0x9e21c0
+unsigned int CDarkel::AmmoInterruptedWeapon;         // 0x9e21c4
+unsigned int CDarkel::InterruptedWeaponType;         // 0x9e21c8
+unsigned int CDarkel::InterruptedWeaponTypeSelected; // 0x9e21cc
+unsigned int CDarkel::TimeOfFrenzyStart;             // 0x9e21d0
+int CDarkel::PreviousTime;                           // 0x9e21d4
+int CDarkel::TimeLimit;                              // 0x9e21d8
+int CDarkel::KillsNeeded;                            // 0x9e21dc
+int CDarkel::ModelToKill[4];                         // 0x9e21e0
+unsigned int CDarkel::WeaponType;                    // 0x9e21f0
+
+// rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
+// 0x440ac0
+CVector2D Subtract2D(const CVector2D& a, const CVector2D& b) {
+    return CVector2D(a.x - b.x, a.y - b.y);
+}
+
+// 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
+extern unsigned char gPlayerIndex;          // 0xc100bc
 // the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
 // 0x43f700
 void CDarkel::DrawMessages() {
@@ -154,8 +185,6 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(CVehicle* p0) {
 // 0x43ff70
 short CDarkel::QueryModelsKilledByPlayer(int a0, int a1) { return CDarkel::RegisteredKills[a1 + a0 * 2]; }
 
-extern int gAllRandomPedsThisType;                              // 0x945cb4
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
 // 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
 // 0x440380
@@ -284,13 +313,6 @@ CVector2D* CVector2D::Func_440ae0(const CVector2D* p0) {
 // 0x440b20
 void CEntryExit::Func_440b20(char a0) { *((char*)&m_ExitAngle + 3) = a0; } // byte +0x2f, the top byte of m_ExitAngle (sic, as the original)
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9145d8 = 0.0004f; // 0x9145d8
-// 0x8992b0 target: ??__Eg_9e152c@@YAXXZ
-float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
-
 // 0x440b70: ~CPtrList (include/PtrList.h; annotated in World.cpp, where the lod lists are an array)
 
 // 0x440040
@@ -381,14 +403,6 @@ LAB_0044019f:
     }
     return;
 }
-
-extern int gStatsB[32];                                               // 0xc0c0b8
-void DecrementStat(unsigned short stat, float value);                       // 0x570810
-void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
-void ResetGameLogicState(char keep);                             // 0x4441f0
-void Func_4456e0(char a0);                                           // 0x4456e0
-void Func_4467b0(int a0);                                            // 0x4467b0
-void PlayerKilledADealer();                                                  // 0x62de70
 
 // 0x43fa80
 void CDarkel::RegisterKillNotByPlayer(CPed* ped, int weaponType) { // weaponType: its only caller (0x4c249d) pushes it, unused
@@ -857,21 +871,6 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle* vehicle, int playerIndex) {
     }
 }
 
-// CDarkel's statics (.bss)
-char CDarkel::bProperKillFrenzy;                     // 0x9e1538
-char CDarkel::bHeadShotRequired;                     // 0x9e1539
-char CDarkel::bStandardSoundAndMessages;             // 0x9e153a
-short CDarkel::RegisteredKills[800 * 2];             // 0x9e1540 (0xc80 bytes up to 0x9e21c0)
-char* CDarkel::pStartMessage;                        // 0x9e21c0
-unsigned int CDarkel::AmmoInterruptedWeapon;         // 0x9e21c4
-unsigned int CDarkel::InterruptedWeaponType;         // 0x9e21c8
-unsigned int CDarkel::InterruptedWeaponTypeSelected; // 0x9e21cc
-unsigned int CDarkel::TimeOfFrenzyStart;             // 0x9e21d0
-int CDarkel::PreviousTime;                           // 0x9e21d4
-int CDarkel::TimeLimit;                              // 0x9e21d8
-int CDarkel::KillsNeeded;                            // 0x9e21dc
-int CDarkel::ModelToKill[4];                         // 0x9e21e0
-unsigned int CDarkel::WeaponType;                    // 0x9e21f0
 // CDarkel::Status (0x9e21f4) is not defined here: a short defined in this unit makes Update (0x440380) load it
 // with `movzx ebx, word` where the original has `mov bx, word; movzx eax, bx` (40.6% instead of MATCH)
 

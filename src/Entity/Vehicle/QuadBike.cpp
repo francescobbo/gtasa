@@ -21,6 +21,14 @@
 bool bDoQuadDamping = 1; // 0x94b4a8 name: Android bDoQuadDamping
 CVector vecQuadResistance = CVector(0.995f, 0.995f, 1.0f); // 0x94b4c4 name: Android vecQuadResistance (0x702c12 copies the three dwords)
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gTractionBase_QuadBike = 0.0004f; // 0x94b4bc (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c7d0 target: ??__EgTractionScale_QuadBike@@YAXXZ
+float gTractionScale_QuadBike = gTractionBase_QuadBike * 10.0; // 0xcb9198 (this unit's copy: base * 10)
+float g_94b4ac = -0.4f; // 0x94b4ac (read from a writable global in the original, never written)
+
 // 0x702b60
 CQuadBike::~CQuadBike() {}
 
@@ -168,12 +176,6 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
 }
 
 // 0x7033b0 target: ??_GCQuadBike@@UAEPAXI@Z
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_QuadBike = 0.0004f; // 0x94b4bc (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c7d0 target: ??__EgTractionScale_QuadBike@@YAXXZ
-float gTractionScale_QuadBike = gTractionBase_QuadBike * 10.0; // 0xcb9198 (this unit's copy: base * 10)
 
 // Draft helpers for 0x703420 / 0x703b50 (thiscall callees are declared as free functions for now).
 
@@ -285,7 +287,6 @@ bool CQuadBike::ProcessAI(int* flags) {
     return false; // al is 0 here (the original returns ret with its low byte cleared)
 }
 
-float g_94b4ac = -0.4f; // 0x94b4ac (read from a writable global in the original, never written)
 // 0x703b50
 // The three frame blocks (m_aCarNodes[15], [14], [17]) share one shape: Attach the frame's modelling
 // matrix (temporary at ebp-0x74), turn it by an angle (SetRotateY or SetRotateZ clears the translation),

@@ -38,6 +38,36 @@ int gNumLodArrays; // 0x95bb10
 CVector gIplExtraPosV_95bbc8 = CVector(0.0f, 0.0f, 0.0f); // 0x95bbc8
 // file-static: the flag store does not alias the read through pos, so it is scheduled after the z load
 static bool gIplExtraPosPending_95bb14; // 0x95bb14
+// IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
+// deleted +0x30
+int gIplRequestArea_95bb08; // 0x95bb08
+CIplDef* GetIplDef_404d80(int slot); // 0x404d80
+__declspec(noinline) int FindIplSlot(const char* name); // 0x404ba0
+bool ColAccelIsCached();                        // 0x5cd100
+void RequestModel(int id, int flags);    // 0x408b00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
+void** gIplEntityEnd_95bb0c; // 0x95bb0c where the streamed IPLs append entities
+void WorldRemove(class CEntity* e);                         // 0x57c480
+void WorldAdd(class CEntity* e);                            // 0x57c410
+void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
+void StreamingRemoveModel(int id); // 0x408cd0
+extern char gIplLoadingDisabled;                         // 0x95c796
+void SuspendCounter();              // 0x57a7e0
+void ResumeCounter();               // 0x57a810
+extern int gNumLodArrays;                      // 0x95bb10
+CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
+CEntity* LoadObjectInstance(const char* line);                                     // 0x548620
+char* ReadLineFromBuffer(char** buf, int* size);                         // 0x547070
+void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
+void RequestModel(int id, int flags); // 0x408b00
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_914058 = 0.0004f; // 0x914058
+// 0x898fa0 target: ??__Eg_95bb00@@YAXXZ
+float g_95bb00 = g_914058 * 10.0; // 0x95bb00
+
 // an extra position whose IPLs are kept required (0x405270)
 // 0x4045f0
 void SetIplExtraPos(const CVector* pos) {
@@ -47,9 +77,6 @@ void SetIplExtraPos(const CVector* pos) {
 // 0x404620
 void ClearIplExtraPos() { gIplExtraPosPending_95bb14 = false; }
 
-// IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
-// deleted +0x30
-int gIplRequestArea_95bb08; // 0x95bb08
 // 0x404630
 void SetIfIplIsRequired_404630(float* pos, void* item) {
     CIplDef* d = (CIplDef*)item;
@@ -143,7 +170,6 @@ CRect* CRect::InitialiseEmpty() {
 
 // 0x404aa0 target: ?Flush@?$ObjectPool@VCIplDef@@@@QAEXXZ
 
-CIplDef* GetIplDef_404d80(int slot); // 0x404d80
 // 0x404b00
 bool IplSlotExists_404b00(int slot) { return GetIplDef_404d80(slot) != 0; }
 
@@ -156,7 +182,6 @@ void SetIplInterior_404b70(int slot, char interior) { GetIplDef_404d80(slot)->is
 // 0x404b30
 CVector* CPlaceable::GetPosition() { return m_matrix ? &m_matrix->pos : (CVector*)&m_placement; }
 
-__declspec(noinline) int FindIplSlot(const char* name); // 0x404ba0
 // IPL slot by name (-1 if none)
 // 0x404ba0
 int FindIplSlot(const char* name) {
@@ -168,14 +193,6 @@ int FindIplSlot(const char* name) {
     return -1;
 }
 
-bool ColAccelIsCached();                        // 0x5cd100
-void RequestModel(int id, int flags);    // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
-void** gIplEntityEnd_95bb0c; // 0x95bb0c where the streamed IPLs append entities
-void WorldRemove(class CEntity* e);                         // 0x57c480
-void WorldAdd(class CEntity* e);                            // 0x57c410
-void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
 // deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
 // 0x404c00
 void RemoveIpl(int slot) {
@@ -316,7 +333,6 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
     return added;
 }
 
-void StreamingRemoveModel(int id); // 0x408cd0
 // unloads the streamed IPLs that use this lod array (they are loaded again when needed)
 // 0x405210
 void RemoveRelatedIpls(int lodArray) {
@@ -327,7 +343,6 @@ void RemoveRelatedIpls(int lodArray) {
     }
 }
 
-extern char gIplLoadingDisabled;                         // 0x95c796
 // IPLs: those around pos (ahead of the player's vehicle), the pending extra position and every mission
 // entity are required; required ones are requested, unrequired loaded ones removed
 // 0x405270
@@ -400,8 +415,6 @@ void LoadIpls(CVector pos, char noLookAhead) {
         gIplExtraPosPending_95bb14 = 0;
 }
 
-void SuspendCounter();              // 0x57a7e0
-void ResumeCounter();               // 0x57a810
 // IPLs around pos (in the player's area) that are required and not loaded are loaded right away
 // 0x4054f0
 void LoadIplsNow(float* pos) {
@@ -577,10 +590,6 @@ int AddIplSlot_405b90(const char* name) {
     return (int)(d - gIplPool->objects);
 }
 
-extern int gNumLodArrays;                      // 0x95bb10
-CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
-CEntity* LoadObjectInstance(const char* line);                                     // 0x548620
-char* ReadLineFromBuffer(char** buf, int* size);                         // 0x547070
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
 static void LinkLod_405(CEntity* e, char** lods) {
     if (e->m_lodIndex == -1) // the file holds the lod's index in the pointer field
@@ -681,7 +690,6 @@ void Func_405f90() {
     gIplQuadTree = n;
 }
 
-void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
 // 0x406060
 void ShutdownIplStore() {
     RemoveUnneededIpls_405810();
@@ -771,11 +779,3 @@ bool LoadIpl(int slot, char* data, int size) {
     d->loaded = 1;
     return true;
 }
-void RequestModel(int id, int flags); // 0x408b00
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914058 = 0.0004f; // 0x914058
-// 0x898fa0 target: ??__Eg_95bb00@@YAXXZ
-float g_95bb00 = g_914058 * 10.0; // 0x95bb00

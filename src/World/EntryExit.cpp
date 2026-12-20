@@ -34,9 +34,6 @@
 #include "Shadows.h"
 #include "EntryExitManager.h"
 
-// This unit inlines the ctor (0x440cc0 is its out-of-line copy, in CEventLeaderEntryExit.cpp): it saw an inline definition.
-inline CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
-
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
 float g_914688 = 3.0f; // 0x914688
@@ -62,7 +59,6 @@ CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
 extern char gLoadingPriority;                                // 0xc07783
 extern CText gText;           // 0x949960
-
 void SetIplExtraPos(const CVector* pos); // 0x4045f0
 void SetPopulationEnabled(char on); // 0x407cd0
 void ClearStreamingFlags(unsigned char mask); // 0x407ce0
@@ -99,6 +95,9 @@ extern void CreatePopulationAround();                                           
 extern void FindNearestWaterAndItsFlow();                                                                                                                                 // 0x724300
 extern void RwCameraSetFarClipPlane(RwCamera* a, float b);                                                                                                                 // 0x822ab0
 extern void* operator_new_852ef2(unsigned int size);                                                                                                        // 0x852ef2
+
+// This unit inlines the ctor (0x440cc0 is its out-of-line copy, in CEventLeaderEntryExit.cpp): it saw an inline definition.
+inline CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
 
 // 0x440c00
 CEvent* CEventLeaderEntryExit::Clone() {

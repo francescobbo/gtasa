@@ -39,6 +39,18 @@ CVector gListBPos[10]; // 0xabad30
 float gListBRadius[10]; // 0xabac40 (declcheck-ok: InitRestart zeroes the floats as ints)
 extern int gListBValue[10];                          // 0xabac18
 
+CVector gPos; // 0xabadb4
+extern float gExtraHospitalRestartHeading;               // 0xabac04
+float GetStatValue(unsigned short stat); // 0x56f540
+CVector gExtraPoliceStationRestartCoors; // 0xabadc0
+extern float gExtraPoliceStationRestartHeading;   // 0xababfc
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_914ad4 = 0.0004f; // 0x914ad4
+// 0x899560 target: ??__Eg_abaa58@@YAXXZ
+float g_abaa58 = g_914ad4 * 10.0; // 0xabaa58
+
 // name: Android CRestart::Initialise
 // 0x464ef0
 void InitRestart() {
@@ -99,10 +111,6 @@ void Func_465120(CVector v) {
 // 0x465150
 void Func_465150() { gRespawnBasePointOverridden = 0; }
 
-CVector gPos; // 0xabadb4
-extern float gExtraHospitalRestartHeading;               // 0xabac04
-float GetStatValue(unsigned short stat); // 0x56f540
-
 // 0x465160
 void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     short bestIdx = -1;
@@ -150,9 +158,6 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     }
 }
 
-CVector gExtraPoliceStationRestartCoors; // 0xabadc0
-extern float gExtraPoliceStationRestartHeading;   // 0xababfc
-
 // 0x465390
 void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
     short bestIdx = -1;
@@ -199,13 +204,6 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
         *outHeading = gListBRadius[bestIdx];
     }
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914ad4 = 0.0004f; // 0x914ad4
-// 0x899560 target: ??__Eg_abaa58@@YAXXZ
-float g_abaa58 = g_914ad4 * 10.0; // 0xabaa58
 
 // 0x4655c0
 void CMatrix::SetTranslationFromVector(const CVector* pos) {

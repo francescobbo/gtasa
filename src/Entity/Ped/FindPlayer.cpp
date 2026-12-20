@@ -49,10 +49,6 @@
 #include "PedAttractor.h"
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
-static const CVector* MapEntityPosition(CPhysical* entity) {
-    CMatrixLink* matrix = entity->m_matrix;
-    return matrix ? &matrix->pos : entity->m_placement.GetPos();
-}
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
 int Func_56f630();                                            // 0x56f630
@@ -100,8 +96,19 @@ void StreamingDisableTimer();             // 0x57a8b0
 void StreamingEnableTimer();              // 0x57a920
 class CVehicle;
 class CObject;
-
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
+extern char g_9e0c01; // 0x9e0c01
+// the aiming overlay: for each of 5 trail levels (colour halved per level) 3 rings x 4 sprites around the
+// stored crosshair position; the trail arrays are [player][5] (time, y, x), shifted down each call
+extern int gScreenH;              // 0xca3db4
+void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
+
+static const CVector* MapEntityPosition(CPhysical* entity) {
+    CMatrixLink* matrix = entity->m_matrix;
+    return matrix ? &matrix->pos : entity->m_placement.GetPos();
+}
+
 static inline CVector* PosOf_560a(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
@@ -196,7 +203,6 @@ CWanted* FindPlayerWanted(int i) {
     return gPlayerInfos[i].m_PlayerData.m_pWanted;
 }
 
-extern char g_9e0c01; // 0x9e0c01
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline CVehicle* CurrentPlayerVehicle_560f() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
@@ -269,10 +275,3 @@ const CVector* FindMapPlayerPosition(int player) {
     ped = gPlayerInfos[player].m_ped;
     return ped ? MapEntityPosition((CPhysical*)ped) : &gMapFallbackPosition;
 }
-
-
-// the aiming overlay: for each of 5 trail levels (colour halved per level) 3 rings x 4 sprites around the
-// stored crosshair position; the trail arrays are [player][5] (time, y, x), shifted down each call
-extern int gScreenH;              // 0xca3db4
-void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260

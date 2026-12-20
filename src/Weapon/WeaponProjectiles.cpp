@@ -90,6 +90,142 @@ CShotInfo g_d150f8[100]; // 0xd150f8
 CObject* gProjectiles[32]; // 0xd14b98 name: Android CProjectileInfo::ms_apProjectile
 float gShotRandTab_d150a0[20]; // 0xd150a0
 
+extern float gTimeStep;           // 0xc0fd50
+extern char g_c100b7;              // 0xc100b7
+char g_c100b8; // 0xc100b8
+// Defined here, not in World.cpp (its users): a definition in World.cpp turns 0x57c580's `mov dx, [gScanCode]`
+// into movzx, so the original's World unit saw it extern. Owner by .bss position (g_c100b8 before it), not proven.
+unsigned short gScanCode; // 0xc100c0
+extern char g_c100b9;              // 0xc100b9
+void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir);                 // 0x76d6f0
+void ReportCrime(int type, CEntity* victim, CPed* by);                                                           // 0x541920
+bool BloodOn();                                                                                                // 0x54d750
+float BlendLightingNibbles(unsigned char packed, float scale);     // 0x5b5f80
+void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
+unsigned char TestSniperCollision(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)
+CVector gSniperFrom_d14254; // 0xd14254
+CVector gSniperTo_d143c0; // 0xd143c0
+// the explosion records (gta-reversed CExplosion), callees of AddExplosion
+extern CFxManager gFxManager;                                                           // 0xb12650 keep extern: the class has a constructor, its initializer is not written yet
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                         // 0x582a50
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
+                                 float f); // 0x5847d0
+void IncrementStat(unsigned short stat, float v);       // 0x572cd0
+extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
+extern CFxManager gFxManager;         // 0xb12650
+void ClearBlip(unsigned type, int entity); // 0x5a52d0
+void WorldRemove(CEntity* e);                // 0x57c480
+void RequestModel(int id, int flags);                                             // 0x408b00
+float LimitAngle(float a);                                                               // 0x54ca40
+void WorldAdd(CEntity* e);                                                               // 0x57c410
+int SetEntityBlip(int type, int handle, int colour, int display, const char* name);      // 0x5a0b70
+void ChangeBlipScale(int blip, int scale);                                               // 0x5a0ea0
+void ChangeBlipColour(unsigned handle, int colour);                                      // 0x5a0c80
+extern unsigned short g_93ffe8;                                                          // 0x93ffe8 the flare's model
+extern float gTimeStep;                              // 0xc0fd50
+int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade);              // 0x57ee60
+extern CAudioEngine AudioEngine;                                             // 0x93c998
+void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator);      // 0x57ecd0
+void Func_584990(float x, float y, float z, float radius);                        // 0x584990
+void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
+                                 float f);                                  // 0x5847d0
+void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator);   // 0x57e8f0
+float RandomFloat(float lo, float hi);                                      // 0x41cc40
+char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
+extern CFxManager gFxManager;                   // 0xb12650
+void Func_57eaf0(float x, float y, float z, float radius, CEntity* by); // 0x57eaf0
+float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector* dir, float a, char b, CEntity* c);
+float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
+void InitWeaponInfo();           // 0x5dcf10
+char gPhotographHasBeenTaken; // 0xd16228 name: Android CWeapon::ms_bPhotographHasBeenTaken
+extern char gTakePhoto;            // 0xd16229
+int gMoonSize = 3; // 0x94c71c (a 0..7 counter)
+void CamShakeNoPos(CCamera* a, float b);            // 0x517000
+float GetStatValue(unsigned short stat);                                      // 0x56f540
+void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
+bool PedsInSameGroup(CPed* a, CPed* b);                                      // 0x613ac0
+void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0x7531f0
+// draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
+void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+extern int gScreenH;                          // 0xca3db4
+float gPelletSpreadScale = 1.3f; // 0x94d9d4 scales the shotgun pellet spread radius (name from behaviour)
+void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
+void Func_57c3b0();                       // 0x57c3b0
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
+// ---- CWeapon::Update (callees by address; owner / info layouts by offset)
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+extern unsigned char gPlayerIndex;                             // 0xc100bc
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94d8e8 = 0.0004f; // 0x94d8e8
+// 0x89cf50 target: ??__Eg_d14250@@YAXXZ
+float g_d14250 = g_94d8e8 * 10.0; // 0xd14250
+float g_94d8fc = 0.0004f; // 0x94d8fc
+// 0x89cf70 target: ??__Eg_d143d0@@YAXXZ
+float g_d143d0 = g_94d8fc * 10.0; // 0xd143d0
+// 0x89cf90 target: ??__EgExplosionAudio_76a@@YAXXZ
+// 0x89e0f0 target: ??__FgExplosionAudio_76a@@YAXXZ
+CAEExplosionAudioEntity gExplosionAudio_76a; // 0x94d908
+float g_94d99c = 0.0004f; // 0x94d99c
+// 0x89cfa0 target: ??__Eg_d14c18@@YAXXZ
+float g_d14c18 = g_94d99c * 10.0; // 0xd14c18
+float g_94d9b0 = 0.0004f; // 0x94d9b0
+// 0x89cfc0 target: ??__Eg_d150f0@@YAXXZ
+float g_d150f0 = g_94d9b0 * 10.0; // 0xd150f0
+float g_94d9f8 = 0.0004f; // 0x94d9f8
+// 0x89cfe0 target: ??__Eg_d1622c@@YAXXZ
+float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
+// global collision models (static initializers)
+// 0x89d000 target: ??__EgPelletTestCol@@YAXXZ
+// 0x89e110 target: ??__FgPelletTestCol@@YAXXZ
+CColModel gPelletTestCol; // 0xd16230 name: Android CWeapon::ms_PelletTestCol
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
+                    float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
+extern int gScreenH;                                                          // 0xca3db4 (screen height)
+extern float gTimeStep;         // 0xc0fd50
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
+char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
+void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
+extern int gScreenW;                                                          // 0xca3db0 (screen width)
+// ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
+void* GetAnimHierarchyFromSkinClump(void* clump);                                                     // 0x761890
+// ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
+// fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
+float GetPercentageProgress();               // 0x56f8c0
+void* GetAnimHierarchyFromSkinClump(void* clump);                                      // 0x761890
+bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, float* minT); // 0x411500
+CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                                              // 0x5b1b70
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                      // 0x5b3320
+void ColModelGetTrianglePlanes(class CColModel* col);                                         // 0x417100
+bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_); // 0x412580
+extern CSurfaceInfos gSurfaceInfos;                                                           // 0xc0c750
+// ---- 0x772e30: callees and data, named by address (one name per address in this unit)
+bool TestLineAgainstWater(CVector from, CVector to, CVector* out);                                                     // 0x720900
+void Func_57c3b0();                                                                                           // 0x57c3b0
+extern float g_c100ac;                                                                                            // 0xc100ac
+float g_94d9c8 = 0.05f, g_94d9c0 = 5.0f, g_94d9bc = 0.75f, g_94d9c4 = 0.0062831854f;                                                              // 0x94d9c8 / c0 / bc / c4 (.data tunables)
+int g_94d9cc = 15, g_94d9d0 = 8;                                                                                    // 0x94d9cc / d0 (line counts)
+unsigned char gFlashToggle = 0;                                                                                    // 0xd16260 (flash toggle)
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
+                                bool objects, bool dummies, bool checkTime); // 0x5831a0
+unsigned char IsCrossHairLockedOn(int index); // 0x775f00
+// Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
+extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
+extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a2228; // qword reads
+extern float gTimeStep;                                                   // 0xc0fd50
+float Func_76de70(CEntity* hit, CEntity* owner);                                                                        // 0x76de70
+int _ftol2_sse();                                                                                               // 0x853e30
+void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
+extern char gCheatActive[0x5c]; // 0x9e0c58 (the byte at +0x48 is 0x9e0ca0)
+
 // clears an owner reference (ped, type 3) once that ped is no longer alive
 static inline void ForgetDeadOwner_76(CEntity*& owner) {
     if (owner && (owner->m_typeStatus & 7) == 3 && !((CPed*)owner)->IsPointerValid())
@@ -210,22 +346,6 @@ void InitFxRecords_768cb0() {
         gBulletInfos_d14260[i].field_d[2] = 0;
     }
 }
-extern float gTimeStep;           // 0xc0fd50
-extern char g_c100b7;              // 0xc100b7
-char g_c100b8; // 0xc100b8
-// Defined here, not in World.cpp (its users): a definition in World.cpp turns 0x57c580's `mov dx, [gScanCode]`
-// into movzx, so the original's World unit saw it extern. Owner by .bss position (g_c100b8 before it), not proven.
-unsigned short gScanCode; // 0xc100c0
-extern char g_c100b9;              // 0xc100b9
-void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir);                 // 0x76d6f0
-void ReportCrime(int type, CEntity* victim, CPed* by);                                                           // 0x541920
-bool BloodOn();                                                                                                // 0x54d750
-float BlendLightingNibbles(unsigned char packed, float scale);     // 0x5b5f80
-void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
-unsigned char TestSniperCollision(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)
-CVector gSniperFrom_d14254; // 0xd14254
-CVector gSniperTo_d143c0; // 0xd143c0
 // 0x768d80
 // adds a bullet to the first free slot (false when all 8 are in use); damage is the weapon's +0x22 short
 bool AddBullet_768d80(CEntity* owner, int weapon, CVector pos, CVector speed) {
@@ -449,15 +569,6 @@ void Func_7697b0(float x, float y, float z, float r) {
 // noinline: 0x76d610 calls this thunk, not 0x769590 (the thunk is probably in another object file)
 // 0x769930 target: ?InitFxRecordsThunk_769930@@YAXXZ
 __declspec(noinline) void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
-
-// the explosion records (gta-reversed CExplosion), callees of AddExplosion
-extern CFxManager gFxManager;                                                           // 0xb12650 keep extern: the class has a constructor, its initializer is not written yet
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                         // 0x582a50
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
-                                 float f); // 0x5847d0
-void IncrementStat(unsigned short stat, float v);       // 0x572cd0
-extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
 static CFxSystem* ExplosionFx_76a(const char* name, CEntity* victim, float x, float y, float z) {
@@ -734,9 +845,6 @@ void InitFxRecords_76acc0() {
     }
 }
 
-extern CFxManager gFxManager;         // 0xb12650
-void ClearBlip(unsigned type, int entity); // 0x5a52d0
-void WorldRemove(CEntity* e);                // 0x57c480
 // 0x76ad90
 void CProjectileInfo::Func_76ad90(bool destroy) {
     if (fx) {
@@ -762,13 +870,6 @@ void AddTypedExplosion_76ae20(CEntity* owner, int type, CVector pos) {
         AddExplosion(0, owner, 2, pos, 0, 1, -1.0f, 0);
 }
 
-void RequestModel(int id, int flags);                                             // 0x408b00
-float LimitAngle(float a);                                                               // 0x54ca40
-void WorldAdd(CEntity* e);                                                               // 0x57c410
-int SetEntityBlip(int type, int handle, int colour, int display, const char* name);      // 0x5a0b70
-void ChangeBlipScale(int blip, int scale);                                               // 0x5a0ea0
-void ChangeBlipColour(unsigned handle, int colour);                                      // 0x5a0c80
-extern unsigned short g_93ffe8;                                                          // 0x93ffe8 the flare's model
 static inline CVector V3_76aeb0(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -1091,18 +1192,7 @@ void InitFxRecords_76ce20() {
         v = (float)(v + 0.004999999888241291);
     }
 }
-extern float gTimeStep;                              // 0xc0fd50
-int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade);              // 0x57ee60
-extern CAudioEngine AudioEngine;                                             // 0x93c998
-void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator);      // 0x57ecd0
-void Func_584990(float x, float y, float z, float radius);                        // 0x584990
 static inline CVector* EntPos_76d(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
-void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
-                                 float f);                                  // 0x5847d0
-void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator);   // 0x57e8f0
-float RandomFloat(float lo, float hi);                                      // 0x41cc40
-char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
-extern CFxManager gFxManager;                   // 0xb12650
 // the explosions: delayed ones start (0x5847d0) when due; running ones grow, light up, set fires,
 // molotovs (type 7) chain, type 1 has its special effects; the fuel jets of types 4-7 for 200 ms
 // (re3 CExplosion::Update)
@@ -1256,9 +1346,6 @@ void RemoveProjectile_76ba80(CProjectileInfo* r, CPhysical* obj) {
         delete obj;
 }
 
-void Func_57eaf0(float x, float y, float z, float radius, CEntity* by); // 0x57eaf0
-float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector* dir, float a, char b, CEntity* c);
-float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
 // the projectiles: smoke trails, satchel / grenade settling, remote detonation, rocket thrust and line
 // of sight hits, heat-seeking steering towards the best target (flares count), molotov hits; and the
 // timer for the others (re3 CProjectileInfo::Update)
@@ -1604,9 +1691,6 @@ void Func_76d130() {
     }
 }
 
-void InitWeaponInfo();           // 0x5dcf10
-char gPhotographHasBeenTaken; // 0xd16228 name: Android CWeapon::ms_bPhotographHasBeenTaken
-extern char gTakePhoto;            // 0xd16229
 // name: Android CWeapon::InitialiseWeapons (same callees)
 // 0x76d610
 void InitialiseWeapons() {
@@ -1743,13 +1827,6 @@ void CWeapon::FireAreaEffect(CVehicle* ownerArg, void* origin, void* dirArg, flo
     gFx.prt_gunshell->AddParticle((CVector*)origin, (CVector*)v, 0.0f, &w, -1.0f, 1.2f, 0.6f, 0);
 }
 
-int gMoonSize = 3; // 0x94c71c (a 0..7 counter)
-void CamShakeNoPos(CCamera* a, float b);            // 0x517000
-
-float GetStatValue(unsigned short stat);                                      // 0x56f540
-void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
-bool PedsInSameGroup(CPed* a, CPed* b);                                      // 0x613ac0
-void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0x7531f0
 // one bullet hit: crime reports and the hit stats, the trace (0x7531f0); a ped: the damage event, its sound and
 // blood; a vehicle: a tyre burst (the occupants told) or damage, impact effect and a push; an object: damage,
 // effect and a push; a building: the impact effect; then the hit sound and the shooting player's pad shake
@@ -2042,11 +2119,6 @@ bool CWeapon::FireSniper(CPed* ped, CEntity* a2, CVector* a3) { // a2, a3: unuse
     return 1;
 }
 
-// draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
-void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-extern int gScreenH;                          // 0xca3db4
-
 // the camera position the 0x76f190 scans measure from (the player's position when no camera target is set)
 static CVector* CamPos_76f190() {
     CSimpleTransform* camPlacement = &gCamera.m_placement;
@@ -2141,7 +2213,6 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
     return 1;
 }
 
-float gPelletSpreadScale = 1.3f; // 0x94d9d4 scales the shotgun pellet spread radius (name from behaviour)
 // name from gta-reversed (by behaviour, signature): CWeapon::SetUpPelletCol(numPellets, owner, victim, point, colPoint, outMatrix)
 // 0x76f6f0
 // shotgun pellet spread: fills gPelletTestCol (a sphere of radius 2.5h and n lines on a ring of radius
@@ -2229,8 +2300,6 @@ void __stdcall SetUpPelletCol(int n, CEntity* owner, CEntity* hit, float* from, 
     }
 }
 
-void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
-void Func_57c3b0();                       // 0x57c3b0
 // 0x76fb50
 // the bullet's shot: the weapon's type decides the gunshot flag, the event and the light go to the owner (or the
 // vehicle), then the line from start to end is probed and the hit (a ped, a vehicle, ...) is handled by DoBulletImpact
@@ -2254,8 +2323,6 @@ void CWeapon::Func_76fb50(CVector start, CVector end, CVehicle* ped, CPed* owner
     self->DoBulletImpact(owner460, hitEnt, &start, &end, &hit, 0);
 }
 
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // the owner's and the candidate's matrix allocated on first use (CPlaceable::GetMatrix, inlined by the original)
 static inline CVector* EntPosAlloc_76fd20(CPlaceable* p) {
     if (!p->m_matrix) {
@@ -2521,9 +2588,6 @@ float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector*
     return score;
 }
 
-// ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-extern unsigned char gPlayerIndex;                             // 0xc100bc
 static inline void ReloadSound_770(CPed* owner, unsigned t, int ev) {
     if (t && gPrevTimeInMs < t && t <= gTimeMs)
         owner->m_weaponAudio.AddAudioEvent(ev);
@@ -2705,33 +2769,6 @@ void CVehicle::DoDriveByShootings() {
         anim->blendDelta = -8.0f;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d8e8 = 0.0004f; // 0x94d8e8
-// 0x89cf50 target: ??__Eg_d14250@@YAXXZ
-float g_d14250 = g_94d8e8 * 10.0; // 0xd14250
-float g_94d8fc = 0.0004f; // 0x94d8fc
-// 0x89cf70 target: ??__Eg_d143d0@@YAXXZ
-float g_d143d0 = g_94d8fc * 10.0; // 0xd143d0
-// 0x89cf90 target: ??__EgExplosionAudio_76a@@YAXXZ
-// 0x89e0f0 target: ??__FgExplosionAudio_76a@@YAXXZ
-CAEExplosionAudioEntity gExplosionAudio_76a; // 0x94d908
-float g_94d99c = 0.0004f; // 0x94d99c
-// 0x89cfa0 target: ??__Eg_d14c18@@YAXXZ
-float g_d14c18 = g_94d99c * 10.0; // 0xd14c18
-float g_94d9b0 = 0.0004f; // 0x94d9b0
-// 0x89cfc0 target: ??__Eg_d150f0@@YAXXZ
-float g_d150f0 = g_94d9b0 * 10.0; // 0xd150f0
-float g_94d9f8 = 0.0004f; // 0x94d9f8
-// 0x89cfe0 target: ??__Eg_d1622c@@YAXXZ
-float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
-
-// global collision models (static initializers)
-// 0x89d000 target: ??__EgPelletTestCol@@YAXXZ
-// 0x89e110 target: ??__FgPelletTestCol@@YAXXZ
-CColModel gPelletTestCol; // 0xd16230 name: Android CWeapon::ms_PelletTestCol
-
 
 // 0x76d0c0
 bool GetProjectilePos_48df(unsigned char i, CVector* out) {
@@ -2865,11 +2902,6 @@ END:
     return result;
 }
 
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
-                    float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-
 // thiscall, ret 8; draft
 // 0x76da70
 bool CWeapon::Func_76da70(CVector* out, float* outDist) {
@@ -3000,14 +3032,6 @@ bool CWeapon::Func_771290() {
 // ---- 0x770fe0 / 0x7715e0 (draft): callees and constants not yet resolved, names are placeholders.
 // 0x73f180 (args not checked; the original's constants are placeholders below)
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
-extern int gScreenH;                                                          // 0xca3db4 (screen height)
-extern float gTimeStep;         // 0xc0fd50
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
-char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
-void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
-
-extern int gScreenW;                                                          // 0xca3db0 (screen width)
 
 // name: Android FireOneInstantHitRound(CVector*, CVector*, int)
 // 0x770fe0
@@ -3160,9 +3184,6 @@ CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, C
     return found;
 }
 
-// ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
-void* GetAnimHierarchyFromSkinClump(void* clump);                                                     // 0x761890
-
 // 0x771a90
 // draft: keeps the flamethrower / spraycan / extinguisher effect of the weapon record alive. Starts it when the
 // handle at +0x18 is 0, else moves it. Other record types with a live handle kill it and clear the handle.
@@ -3281,9 +3302,6 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
     return true;
 }
 
-// ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
-// fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
-float GetPercentageProgress();               // 0x56f8c0
 // name: Android CWeapon::FireInstantHitFromCar: same (vehicle, left, right), bike driver's hand bone origin, range
 // 0x772010
 // Driver drive-by muzzle and destination, including vehicle motion and random dispersion.
@@ -3530,13 +3548,6 @@ void CVehicle::Func_772770() {
         this->m_nAmmoInClip = 0x14;
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump);                                      // 0x761890
-bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, float* minT); // 0x411500
-CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                                              // 0x5b1b70
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                      // 0x5b3320
-void ColModelGetTrianglePlanes(class CColModel* col);                                         // 0x417100
-bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_); // 0x412580
-extern CSurfaceInfos gSurfaceInfos;                                                           // 0xc0c750
 // 0x7727f0
 // draft: a shot that hit vehicle *hit. When the ray from->to meets the bone sphere of the driver or a passenger
 // (occupant +0x470 bit 26 set), *hit becomes that occupant. The automobile glass test runs when vehicle +0x590
@@ -3696,14 +3707,6 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
     }
     return true;
 }
-
-// ---- 0x772e30: callees and data, named by address (one name per address in this unit)
-bool TestLineAgainstWater(CVector from, CVector to, CVector* out);                                                     // 0x720900
-void Func_57c3b0();                                                                                           // 0x57c3b0
-extern float g_c100ac;                                                                                            // 0xc100ac
-float g_94d9c8 = 0.05f, g_94d9c0 = 5.0f, g_94d9bc = 0.75f, g_94d9c4 = 0.0062831854f;                                                              // 0x94d9c8 / c0 / bc / c4 (.data tunables)
-int g_94d9cc = 15, g_94d9d0 = 8;                                                                                    // 0x94d9cc / d0 (line counts)
-unsigned char gFlashToggle = 0;                                                                                    // 0xd16260 (flash toggle)
 
 // the original's inline vector helpers (the out-of-line operators of Vector.h are not what it calls)
 static inline CVector MakeV_e30(float x, float y, float z) {
@@ -4194,9 +4197,6 @@ afterFlash:
         (e)->AllocateMatrix(); \
         (e)->m_placement.UpdateMatrix((e)->m_matrix); \
     }
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
-                                bool objects, bool dummies, bool checkTime); // 0x5831a0
-unsigned char IsCrossHairLockedOn(int index); // 0x775f00
 
 // fires a projectile of this weapon (gta-reversed FireProjectile, by shape): types 0x23 / 0x24 (rockets) start at the
 // owner's camera / matrix offset, the rest from `pos` pulled in front of the owner; the line from `from` to `to` is
@@ -4371,15 +4371,6 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
     return 1;
 }
 
-// Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
-extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
-extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a2228; // qword reads
-extern float gTimeStep;                                                   // 0xc0fd50
-
-float Func_76de70(CEntity* hit, CEntity* owner);                                                                        // 0x76de70
-int _ftol2_sse();                                                                                               // 0x853e30
-void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
-
 // name from gta-reversed (by behaviour, signature): CWeapon::FireM16_1stPerson(owner)
 // 0x774e80
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
@@ -4463,8 +4454,6 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
     }
     return 1;
 }
-
-extern char gCheatActive[0x5c]; // 0x9e0c58 (the byte at +0x48 is 0x9e0ca0)
 
 // operator- inlined (0x410240 is the out-of-line one); the result temporary is the original's
 static __forceinline CVector Sub_775590(const CVector& a, const CVector& b) {

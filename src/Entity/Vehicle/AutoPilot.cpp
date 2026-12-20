@@ -52,6 +52,8 @@ float PathLengthEstimate(const float* p, const float* q, float ax, float ay, flo
 
 bool ColAccelIsCached(); // 0x5cd100
 
+extern float gTimeStep; // 0xc0fd50
+
 // 0x41c750
 bool CPathFind::Func_41c750(unsigned short link) {
     return m_pPathNodes[link >> 10] != 0;
@@ -145,8 +147,6 @@ CVector* CMatrix::Func_41cb90() { return &right; }
 // 0x41cba0
 // out-of-line copy of an inline accessor (used by unoptimised code): &up of a matrix
 CVector* CMatrix::Func_41cba0() { return &up; }
-
-extern float gTimeStep; // 0xc0fd50
 
 // 0x41cbb0
 void CEntity::Func_41cbb0(char status) { m_typeStatus = status * '\b' | m_typeStatus & 7; }

@@ -49,6 +49,54 @@ unsigned short g_93ff40 = 65535; // 0x93ff40
 unsigned short MI_GRASSPLANT = 65535; // 0x93ff80 name: Android MI_GRASSPLANT; FileLoader string "grassplant"
 extern CAudioEngine AudioEngine; // 0x93c998
 
+extern RwTexture* gCurrentVehicleTexture;                  // 0xbc5bb8
+void AddTxdRef(int slot); // 0x766060
+// the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
+int FindRecord(intptr_t key); // 0x56c110
+extern CChain gChains[8]; // 0xc09ae0
+void ClearModelFlag4(int id);                          // 0x40a130
+void RemoveFromWaitingForBrain(CEntity* o, short brain); // 0x46fc20
+void RemoveColRef(int slot);                           // 0x41b560
+void AddColRef(int slot);                              // 0x41b530
+void ReleaseTxdAndRemoveIfUnused(int slot);                    // 0x766090
+// list node {object, next, prev} of the object list headed at 0xc2e000
+extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
+void PtrNodeDoubleFree(CPtrNodeDouble* n);        // 0x567e80
+void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o
+bool IsModelGarageDoor(int model);                                                                              // 0x44bae0
+unsigned short g_93ff44 = 65535; // 0x93ff44
+unsigned short g_93ff48 = 65535; // 0x93ff48
+unsigned short g_93ff4c = 65535; // 0x93ff4c
+float Func_548aa0(float f); // 0x548aa0 (rounds up)
+extern float gTimeStep;     // 0xc0fd50
+float g_9435d8 = 0.5f; // 0x9435d8 0.5
+float BlendLightingNibbles(unsigned char packed, float scale);        // 0x5b5f80
+int GetClumpPluginInt(void* obj);                            // 0x767220 (the clump's alpha)
+void SetClumpPluginInt(void* obj, int v);                    // 0x767200
+void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
+void RwFrameUpdateObjects(void* f);                          // 0x825120 (RenderWare)
+float GetATanOfXY(float x, float y);                                                                   // 0x54cbd0
+CEntity* FindNearestTrain(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
+void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
+void WorldRemove(CEntity* e);                            // 0x57c480
+void WorldAdd(CEntity* e);                               // 0x57c410
+float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
+void* GetFirstAtomic(void* clump);  // 0x761690
+int IsBuildingAtomic(RpAtomic* atomic); // 0x5f3a10
+// the chain records at 0xc09ae0 (Stats.cpp): +0x308, +0x30c segment length, +0x31c
+int FindRecord(intptr_t key); // 0x56c110 index of the chain with this id, else -1
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag,
+               CEntity* attached, int timeOffset);        // 0x56d120 (pos by value: the callers copy a struct)
+bool Func_5b5f10(int model);                              // 0x5b5f10
+bool Func_56c090(CEntity* e);                             // 0x56c090 e is the held entity of a chain
+float g_9435e4 = 0.3f; // 0x9435e4 0.3 the largest heading step of a swinging object
+float g_9435e0 = 0.02f; // 0x9435e0 0.02 its largest turn speed
+float g_9435dc = 0.002f; // 0x9435dc 0.002 its turn rate
+// per frame: pushed off a carrying vehicle hook, resting detection (static after 10 still frames),
+// the physical slot 10, forces from 0xcac938, random breaking, model g_93febc's drag, and swinging
+// objects (flag 0x20) turning back towards field_158
+struct PhysFlags_5b9 { unsigned : 5; unsigned door : 1; unsigned hanging : 1; unsigned poolBall : 1; unsigned : 17; unsigned neverGoStatic : 1; unsigned : 6; };
+
 // 0x5b5ff0
 void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
 
@@ -73,7 +121,6 @@ void CObject::SetDummy(CEntity* e) {
     e->RegisterReference((&m_pDummyObject));
 }
 
-extern RwTexture* gCurrentVehicleTexture;                  // 0xbc5bb8
 // with the 0x2000000 flag clear: sets the colour of field_14a's model for type-3 objects with flag 0x80,
 // then the entity's slot 18
 // 0x5b6060
@@ -146,7 +193,6 @@ void CObject::RefModelInfo(int model) {
     gModelInfos[model]->AddRef();
 }
 
-void AddTxdRef(int slot); // 0x766060
 // 0x5b6230
 void CObject::SetRemapTexture(RwTexture* texture, int txd) {
     m_vehicleTexture = texture;
@@ -155,9 +201,6 @@ void CObject::SetRemapTexture(RwTexture* texture, int txd) {
         AddTxdRef(txd);
 }
 
-// the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
-int FindRecord(intptr_t key); // 0x56c110
-extern CChain gChains[8]; // 0xc09ae0
 // 0x5b6260
 float CObject::GetRopeHeight() { return gChains[FindRecord((intptr_t)this)].m_fWinchHeight; }
 
@@ -176,15 +219,6 @@ void CObject::LockDoor() {
     m_objectFlags &= 0xffff7fff;
     ResetDoorAngle();
 }
-
-void ClearModelFlag4(int id);                          // 0x40a130
-void RemoveFromWaitingForBrain(CEntity* o, short brain); // 0x46fc20
-void RemoveColRef(int slot);                           // 0x41b560
-void AddColRef(int slot);                              // 0x41b530
-void ReleaseTxdAndRemoveIfUnused(int slot);                    // 0x766090
-// list node {object, next, prev} of the object list headed at 0xc2e000
-extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
-void PtrNodeDoubleFree(CPtrNodeDouble* n);        // 0x567e80
 
 // 0x5b62e0
 void CObject::AddToControlCodeList() {
@@ -275,11 +309,6 @@ CObject::~CObject() {
         m_fire->Extinguish();
 }
 
-void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o
-bool IsModelGarageDoor(int model);                                                                              // 0x44bae0
-unsigned short g_93ff44 = 65535; // 0x93ff44
-unsigned short g_93ff48 = 65535; // 0x93ff48
-unsigned short g_93ff4c = 65535; // 0x93ff4c
 // 0x5b6740
 void CObject::Init() {
     m_typeStatus = (m_typeStatus & 0xfc) | 4;
@@ -356,14 +385,6 @@ void CObject::Init() {
     m_brainIndex = -1;
 }
 
-float Func_548aa0(float f); // 0x548aa0 (rounds up)
-extern float gTimeStep;     // 0xc0fd50
-float g_9435d8 = 0.5f; // 0x9435d8 0.5
-float BlendLightingNibbles(unsigned char packed, float scale);        // 0x5b5f80
-int GetClumpPluginInt(void* obj);                            // 0x767220 (the clump's alpha)
-void SetClumpPluginInt(void* obj, int v);                    // 0x767200
-void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
-void RwFrameUpdateObjects(void* f);                          // 0x825120 (RenderWare)
 // while field_174 is ahead of the time: particles at random points of the col model's box, as many as the
 // box volume * field_178 / 20
 // 0x5b6a70
@@ -660,7 +681,6 @@ void CObject::SetIsStatic(int a0) {
     m_physicalFlags &= ~0x40000000;
 }
 
-float GetATanOfXY(float x, float y);                                                                   // 0x54cbd0
 // turns towards the player's vehicle (not kinds 1 / 2) or the player with task 0x517, when not more than 2
 // below and y < 2100; idles round otherwise; fires a projectile (type 0x14) once a second when within
 // 120 and aimed to 0.1
@@ -748,8 +768,6 @@ void CObject::ProcessSamSite() {
     }
 }
 
-CEntity* FindNearestTrain(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
-void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
 // every 16 frames (by the random seed): closed (flag 0x800) while a train is within 120; model
 // g_93ff40 marks the road at its dummy (field_170) closed / open in 0x9e6a90 as that changes; the other
 // models tilt their barrier (acos of at.z) down while closed, up to 1.35 when open
@@ -961,8 +979,6 @@ void CObject::ObjectDamage(float damage, void* colPoint, void* normal, CEntity* 
         fx->PlayAndKill();
 }
 
-void WorldRemove(CEntity* e);                            // 0x57c480
-void WorldAdd(CEntity* e);                               // 0x57c410
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
 // 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24
 // 0x5b8490
@@ -1162,7 +1178,6 @@ static inline void SetPosnInline(CPlaceable* e, float x, float y, float z) {
     p[1] = y;
     p[2] = z;
 }
-float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
 void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     int i = FindRecord((intptr_t)this);
@@ -1226,8 +1241,6 @@ CObject::CObject(int model, bool create) {
     Init();
 }
 
-void* GetFirstAtomic(void* clump);  // 0x761690
-int IsBuildingAtomic(RpAtomic* atomic); // 0x5f3a10
 // takes over the dummy's rw object (or its matrix)
 // 0x5b8fb0 target: ??0CObject@@QAE@PAVCDummyObject@@@Z
 CObject::CObject(CDummyObject* d) {
@@ -1295,19 +1308,6 @@ CObject* Func_5b9260(CDummyObject* d) {
     return o;
 }
 
-// the chain records at 0xc09ae0 (Stats.cpp): +0x308, +0x30c segment length, +0x31c
-int FindRecord(intptr_t key); // 0x56c110 index of the chain with this id, else -1
-int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag,
-               CEntity* attached, int timeOffset);        // 0x56d120 (pos by value: the callers copy a struct)
-bool Func_5b5f10(int model);                              // 0x5b5f10
-bool Func_56c090(CEntity* e);                             // 0x56c090 e is the held entity of a chain
-float g_9435e4 = 0.3f; // 0x9435e4 0.3 the largest heading step of a swinging object
-float g_9435e0 = 0.02f; // 0x9435e0 0.02 its largest turn speed
-float g_9435dc = 0.002f; // 0x9435dc 0.002 its turn rate
-// per frame: pushed off a carrying vehicle hook, resting detection (static after 10 still frames),
-// the physical slot 10, forces from 0xcac938, random breaking, model g_93febc's drag, and swinging
-// objects (flag 0x20) turning back towards field_158
-struct PhysFlags_5b9 { unsigned : 5; unsigned door : 1; unsigned hanging : 1; unsigned poolBall : 1; unsigned : 17; unsigned neverGoStatic : 1; unsigned : 6; };
 static inline bool ObjIsStatic_5b9(const CEntity* e) { return e->m_flagBits.bit2 || e->m_flagBits.bit18; }
 static inline float ObjSqr_5b9(float x) { return x * x; }
 static inline float ObjPow_5b9(float x, float y) { return pow(x, y); }

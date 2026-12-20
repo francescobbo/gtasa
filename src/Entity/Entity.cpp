@@ -58,6 +58,73 @@ bool IsGlassModel(CEntity* e);                 // 0x46f6c0
 bool IsMITrafficLight(int model);                // 0x4a3ae0
 void AddTag(CEntity* e);       // 0x4a30d0
 
+void* GetFirstAtomic(void* clump);               // 0x761690
+void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
+extern float gTimeStep;                            // 0xc0fd50
+RpMaterial* Func_5426f0_545(RpMaterial* material, void* data); // 0x5426f0
+class CBuilding;
+bool IsBuildingPointerValid(CBuilding* p);      // 0x4040f0
+bool IsPedPointerValid(CPed* ped);              // 0x604f30
+bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
+bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
+// 30 x 30 lod lists of 200 units at 0xc2d1f0.
+CPtrNode* PtrNodeSingleAlloc(size_t);             // 0x567e30
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);             // 0x567e70
+void PtrNodeSingleFree(CPtrNode* n);              // 0x567e40
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
+void PtrNodeDoubleFree(CPtrNodeDouble* n); // 0x567e80
+RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
+extern unsigned char gClockHours;                                                          // 0xbfd4c7
+extern unsigned char gClockDay;                                                            // 0xbfd4c8
+void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
+void* GetFirstAtomic(void* clump);                                                // 0x761690
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic*, void*);                                         // 0x762330
+void RemoveEntity(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
+int gNumBuildingsWithRw; // 0xbfeb1c
+extern CPtrListDouble gListMovingEntityPtrs;                                      // 0xc100cc
+extern char gCreatingDamaged;                                                         // 0xb12810
+extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
+bool IsTag(CEntity* e);                                                   // 0x4a3130
+void ResetTagAlpha(CEntity* e);                                                    // 0x4a31c0
+void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
+void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
+CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
+int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
+int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
+void RemoveEntryExit(int i);                                 // 0x4428b0
+void* RenderRoadSign_734130(RpAtomic* fx, CVector* cam); // 0x734130 (2d effect type 7)
+void RenderTagForPC(RwObject* atomic); // 0x4a32c0
+void RenderEntity(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
+typedef int (*RwRenderStateFn_543)(int state, void* value);
+int gNumCulled_bfeb20; // 0xbfeb20
+float gWind; // 0xd0d040 wind strength
+void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
+void UpdateClumpAnim(RwObject* clump, float step, bool onScreen); // 0x4dd630
+RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
+void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
+float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
+void DisplayActualLight(CPlaceable* e);                                                                       // 0x4a4050
+void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
+void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
+void RegisterCoronaWithTexture(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
+void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_93f6ec = 0.0004f; // 0x93f6ec
+// 0x89aa90 target: ??__Eg_bfeb18@@YAXXZ
+float g_bfeb18 = g_93f6ec * 10.0; // 0xbfeb18
+float g_93f7c4 = 0.0004f; // 0x93f7c4
+// 0x89aab0 target: ??__Eg_bfeb24@@YAXXZ
+float g_bfeb24 = g_93f7c4 * 10.0; // 0xbfeb24
+
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
 // 0x541d60
 CDirEntry* CDirectory::Find(const char* name) {
@@ -107,8 +174,6 @@ void CEntity::UpdateRwFrame() {
     }
 }
 
-void* GetFirstAtomic(void* clump);               // 0x761690
-void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
 // the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
 static inline bool IsClumpSkinned_5424(RwObject* clump) {
     RpAtomic* a = (RpAtomic*)GetFirstAtomic(((void*)clump));
@@ -168,8 +233,6 @@ bool CEntity::DoesNotCollideWithFlyers() {
     return ((CBaseModelInfo::Flags12*)&mi->m_nFlags)->bit10; // bDontCollideWithFlyer in gta-reversed
 }
 
-extern float gTimeStep;                            // 0xc0fd50
-RpMaterial* Func_5426f0_545(RpMaterial* material, void* data); // 0x5426f0
 // material callback (0x780f80): steps the material by the frame time (seconds) if 0x800d40 says so
 // 0x5426f0
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data) {
@@ -296,12 +359,6 @@ void CEntity::SetRwObjectAlpha(int a) {
     }
 }
 
-class CBuilding;
-bool IsBuildingPointerValid(CBuilding* p);      // 0x4040f0
-bool IsPedPointerValid(CPed* ped);              // 0x604f30
-bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
-bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
-
 // 0x542c00
 bool IsEntityPointerValid(CEntity* entity) {
     if (entity) {
@@ -320,11 +377,6 @@ bool IsEntityPointerValid(CEntity* entity) {
 
 // World sectors: 120 x 120 of 50 units (buildings single list +0, dummies double list +4) at
 // 0xc103f0, 16 x 16 repeat sectors (vehicles, peds, objects double lists) at 0xc2c5f0, and
-// 30 x 30 lod lists of 200 units at 0xc2d1f0.
-CPtrNode* PtrNodeSingleAlloc(size_t);             // 0x567e30
-CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);             // 0x567e70
-void PtrNodeSingleFree(CPtrNode* n);              // 0x567e40
-CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
 // 0x542c80
@@ -419,7 +471,6 @@ void CPtrList::DeleteItem(void* item) {
         }
 }
 
-void PtrNodeDoubleFree(CPtrNodeDouble* n); // 0x567e80
 // 0x542f60
 void CPtrListDouble::AddItem(CEntity* item) {
     CPtrNodeDouble* p = PtrNodeDoubleAlloc(12);
@@ -467,10 +518,6 @@ void CEntity::SetModelIndexNoCreate(int id) {
         AddTag(this);
 }
 
-RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
-extern unsigned char gClockHours;                                                          // 0xbfd4c7
-extern unsigned char gClockDay;                                                            // 0xbfd4c8
-void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
 // Sets up the model's 2d effects. Types inferred from the handlers below (0x734fe0 adds an escalator).
 // 0x5430a0
 void CEntity::Process2dEffects() {
@@ -559,22 +606,6 @@ void CEntity::Process2dEffects() {
     }
 }
 
-void* GetFirstAtomic(void* clump);                                                // 0x761690
-RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic*, void*);                                         // 0x762330
-void RemoveEntity(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
-int gNumBuildingsWithRw; // 0xbfeb1c
-extern CPtrListDouble gListMovingEntityPtrs;                                      // 0xc100cc
-extern char gCreatingDamaged;                                                         // 0xb12810
-extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
-bool IsTag(CEntity* e);                                                   // 0x4a3130
-void ResetTagAlpha(CEntity* e);                                                    // 0x4a31c0
-void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
-CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
-void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
-CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
-int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
-int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
-void RemoveEntryExit(int i);                                 // 0x4428b0
 // undoes 0x5430a0 for the model's 2d effects: attractor scripts (3, kind 5), fx systems (1), road-sign
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
 // 0x5434c0
@@ -842,7 +873,6 @@ void CEntity::GetBoundCentreNoReturn(CVector* out) {
     GetOffset_542de0(out, &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center);
 }
 
-void* RenderRoadSign_734130(RpAtomic* fx, CVector* cam); // 0x734130 (2d effect type 7)
 // the model's 2d effects of type 7 (flag 0x1000000 set) against the camera position
 // 0x543dc0
 void CEntity::RenderRoadSigns() {
@@ -859,9 +889,6 @@ void CEntity::RenderRoadSigns() {
     }
 }
 
-void RenderTagForPC(RwObject* atomic); // 0x4a32c0
-void RenderEntity(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
-typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
 // render state 0x1e off; flag 0x2000 while drawing
 // 0x543e20
@@ -940,7 +967,6 @@ bool CEntity::IsOnScreen() {
     return false;
 }
 
-int gNumCulled_bfeb20; // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes
 // 0x544210
 bool CEntity::GetIsBoundingBoxOnScreen() {
@@ -1058,7 +1084,6 @@ void CEntity::Remove() {
         }
 }
 
-float gWind; // 0xd0d040 wind strength
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
 // 0x544b50
@@ -1235,8 +1260,6 @@ CEntity::~CEntity() {
     ResolveReferences();
 }
 
-void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
-void UpdateClumpAnim(RwObject* clump, float step, bool onScreen); // 0x4dd630
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
 // whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
 // 0x545cf0
@@ -1253,20 +1276,6 @@ void CEntity::UpdateAnim() {
     UpdateClumpAnim(m_rwObject, (float)(gTimeStep / 50.0), !m_flagBits.bit17);
 }
 
-RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
-void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
-float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
-void DisplayActualLight(CPlaceable* e);                                                                       // 0x4a4050
-void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
-void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
-void RegisterCoronaWithTexture(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                           CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
-                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
-void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // 0xbfcdbc: gCamera.m_cameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
@@ -1450,13 +1459,3 @@ float CEntity::GetDistanceFromCentreOfMassToBase() {
 }
 
 // 0x546c70 target: ??_GCEntity@@UAEPAXI@Z
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_93f6ec = 0.0004f; // 0x93f6ec
-// 0x89aa90 target: ??__Eg_bfeb18@@YAXXZ
-float g_bfeb18 = g_93f6ec * 10.0; // 0xbfeb18
-float g_93f7c4 = 0.0004f; // 0x93f7c4
-// 0x89aab0 target: ??__Eg_bfeb24@@YAXXZ
-float g_bfeb24 = g_93f7c4 * 10.0; // 0xbfeb24

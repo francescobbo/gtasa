@@ -18,6 +18,8 @@ int gEaxEnvironments[48] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 extern const GUID gIID_IKsPropertySet = {0x31efac30, 0x515c, 0x11d0, {0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93}}; // 0x8a27fc
 extern const GUID gEaxSourcePropertySet = {0x1b86b823, 0x22df, 0x4eae, {0x8b, 0x3c, 0x12, 0x78, 0xce, 0x54, 0x42, 0x27}}; // 0x8a8b44
 
+int gNumSoundChannelsUsed; // 0xbd6f58
+
 // 0x4e1ae0
 CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, int sampleRate, unsigned short bitsPerSample) {
     m_fVolume = -100.0f;
@@ -40,8 +42,6 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, in
     m_bLooped = 0;
     m_bShouldStop = 0;
 }
-
-int gNumSoundChannelsUsed; // 0xbd6f58
 
 // 0x4e1b60
 CAEAudioChannel::~CAEAudioChannel() {

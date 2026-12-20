@@ -124,11 +124,6 @@ short gOddJob2On; // 0xc36304 name: Android OddJob2On (hud.cpp)
 const char* CHud::m_pZoneName; // 0xc35a64 name: Android CHud::m_pZoneName (the zone name being shown)
 int CHud::m_ZoneFadeTimer; // 0xc35a5c name: Android CHud::m_ZoneFadeTimer (fade 0..1000)
 char gDisplayHud; // 0xabbe20 name: Android CTheScripts::bDisplayHud
-static CVector* PlaceablePosPtr(CPlaceable* e) {
-    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
-}
-#define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
-char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 float gBigMessageX0; // 0xc354f0 (slide position)
 float gBigMessageAlpha0; // 0xc354d4 (alpha)
 float gBigMessageAlpha2; // 0xc354dc (text alpha)
@@ -136,6 +131,13 @@ float gBigMessageX1; // 0xc354f4 (slide position)
 float gBigMessageAlpha1; // 0xc354d8 (alpha)
 char gStarsShown; // 0xc36338
 char CHud::bDrawingVitalStats; // 0xc36302 name: Android CHud::bDrawingVitalStats (the vital stats window replaces the radar)
+extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
+
+static CVector* PlaceablePosPtr(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
+}
+#define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
+char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     FontSetBackground(0, 0);
     FontSetJustify(0);
@@ -198,7 +200,6 @@ static inline int PlayerWeaponType(CPlayerPed* p) {
         alpha = 0.0f;        \
     if (alpha > 255.0)       \
         alpha = 255.0f;
-extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 
 // name: Android CHud::DrawRadar (entry/exit state check, radar flash)
 // 0x5966f0

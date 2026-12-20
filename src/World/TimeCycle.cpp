@@ -30,6 +30,70 @@ int gExtraColourOn; // 0xc0f694 name: Android CTimeCycle::m_bExtraColourOn
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
 CTimeCycleBox gTimeCycleBoxes_c0f758[32]; // 0xc0f758 32 boxes: the gap to the next global (0xc0fc58) is 32 x 0x28
 int gNumTimeCycleBoxes_c0f690; // 0xc0f690
+CColourSet gCurColours; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
+extern bool gNightVision;                     // 0xcdb1e6
+extern bool gInfraredVision;                     // 0xcdb1e7
+bool PickupSpecialCoronaZone();           // 0x742760
+extern unsigned char gClockHours; // 0xbfd4c7
+extern unsigned char gClockMinutes; // 0xbfd4c6
+extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
+unsigned char gTimeCycleHours_940840[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24}; // 0x940840 the hours of the 8 time-cycle entries + 24 at [8]: 9 entries, the while loop in the time-cycle update stops at [cur + 1] <= 8 (time is clamped to 23.999)
+unsigned char gTable_940860[8] = {30, 30, 30, 50, 60, 60, 50, 35}; // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
+int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
+extern short gOldWeather_c0fd18; // 0xc0fd18
+extern short gNewWeather_c0fd1c; // 0xc0fd1c
+extern float gInterp;                                                                                 // 0xd0d05c
+extern float gLightMult;                                                                              // 0x94c614
+int gFogReduction; // 0xc0d060 name: Android CTimeCycle::m_FogReduction
+extern int gTimeCycleIndex; // 0xc0d064
+extern float gSunDirs[16][3];                                                                         // 0xc0fc58
+extern float gShadowDisplacementY[16]; // 0xc0d068
+extern float gShadowDisplacementX[16]; // 0xc0d0a8
+extern float gShadowSideY[16]; // 0xc0d0e8
+extern float gShadowSideX[16]; // 0xc0d128
+extern float gShadowFrontY[16]; // 0xc0d168
+extern float gShadowFrontX[16]; // 0xc0d1a8
+extern float gTcAmbBase[3]; // 0xc0d048
+extern float gExtraColourInter; // 0xc0d054
+extern int gExtraColourWeatherType; // 0xc0d058
+extern int gExtraColour; // 0xc0d05c
+extern int gExtraColourOn; // 0xc0f694
+extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
+extern float gTimeStep;                                                                               // 0xc0fd50
+// GameStartup.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
+extern unsigned char gTimeCyc[8][23]; // 0xc0f188
+extern unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
+extern unsigned char gSkyTopBlue[8][23]; // 0xc0f018 name: Android CTimeCycle::m_nSkyTopBlue
+extern unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
+extern unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
+extern unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
+extern unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
+extern unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
+extern unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
+extern unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
+extern unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
+extern unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
+extern unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
+extern unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
+extern unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
+extern unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
+extern unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
+extern unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
+extern unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
+extern unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
+extern unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
+extern unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
+extern unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
+extern unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
+extern short gTimeCycFarClip[8][23]; // 0xc0e3e0
+extern short gTimeCycFogStart[8][23]; // 0xc0e270
+void CalcPedShadowValues(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
+bool PlayerNoRain();                                                                                           // 0x7608e0
+bool WheelEffectsInterior();                                                                                   // 0x7608d0
+void CalcColoursForPoint(CVector p, CColourSet* out); // 0x578e80
+extern float gExtraColourInter;                               // 0xc0d054
+extern int gExtraColourOn;                                 // 0xc0f694
+
 // 0x578960
 void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
                      float lodDistMult) {
@@ -83,10 +147,6 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
     }
 }
 
-CColourSet gCurColours; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
-extern bool gNightVision;                     // 0xcdb1e6
-extern bool gInfraredVision;                     // 0xcdb1e7
-bool PickupSpecialCoronaZone();           // 0x742760
 // fixed colour overrides (two debug switches) when 0x742760 allows them
 // 0x578ca0
 void Func_578ca0() {
@@ -163,63 +223,6 @@ float GetAmbientGreen_BeforeBrightness() { return gCurColours.field_18[1] * g_93
 
 // 0x578e50
 float GetAmbientBlue_BeforeBrightness() { return gCurColours.field_18[2] * g_93f8ac; }
-
-extern unsigned char gClockHours; // 0xbfd4c7
-extern unsigned char gClockMinutes; // 0xbfd4c6
-extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
-unsigned char gTimeCycleHours_940840[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24}; // 0x940840 the hours of the 8 time-cycle entries + 24 at [8]: 9 entries, the while loop in the time-cycle update stops at [cur + 1] <= 8 (time is clamped to 23.999)
-unsigned char gTable_940860[8] = {30, 30, 30, 50, 60, 60, 50, 35}; // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
-int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
-extern short gOldWeather_c0fd18; // 0xc0fd18
-extern short gNewWeather_c0fd1c; // 0xc0fd1c
-extern float gInterp;                                                                                 // 0xd0d05c
-extern float gLightMult;                                                                              // 0x94c614
-int gFogReduction; // 0xc0d060 name: Android CTimeCycle::m_FogReduction
-extern int gTimeCycleIndex; // 0xc0d064
-extern float gSunDirs[16][3];                                                                         // 0xc0fc58
-extern float gShadowDisplacementY[16]; // 0xc0d068
-extern float gShadowDisplacementX[16]; // 0xc0d0a8
-extern float gShadowSideY[16]; // 0xc0d0e8
-extern float gShadowSideX[16]; // 0xc0d128
-extern float gShadowFrontY[16]; // 0xc0d168
-extern float gShadowFrontX[16]; // 0xc0d1a8
-extern float gTcAmbBase[3]; // 0xc0d048
-extern float gExtraColourInter; // 0xc0d054
-extern int gExtraColourWeatherType; // 0xc0d058
-extern int gExtraColour; // 0xc0d05c
-extern int gExtraColourOn; // 0xc0f694
-extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
-extern float gTimeStep;                                                                               // 0xc0fd50
-// GameStartup.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
-extern unsigned char gTimeCyc[8][23]; // 0xc0f188
-extern unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
-extern unsigned char gSkyTopBlue[8][23]; // 0xc0f018 name: Android CTimeCycle::m_nSkyTopBlue
-extern unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
-extern unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
-extern unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
-extern unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
-extern unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
-extern unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
-extern unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
-extern unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
-extern unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
-extern unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
-extern unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
-extern unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
-extern unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
-extern unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
-extern unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
-extern unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
-extern unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
-extern unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
-extern unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
-extern unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
-extern unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
-extern short gTimeCycFarClip[8][23]; // 0xc0e3e0
-extern short gTimeCycFogStart[8][23]; // 0xc0e270
-void CalcPedShadowValues(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
-bool PlayerNoRain();                                                                                           // 0x7608e0
-bool WheelEffectsInterior();                                                                                   // 0x7608d0
 
 static inline CVector* PlaceablePos_578e(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -563,16 +566,12 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     Func_578ca0();
 }
 
-void CalcColoursForPoint(CVector p, CColourSet* out); // 0x578e80
 // the current colours at the camera
 // 0x57a530
 void Func_57a530() {
     CVector* p = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CalcColoursForPoint(*p, &gCurColours);
 }
-
-extern float gExtraColourInter;                               // 0xc0d054
-extern int gExtraColourOn;                                 // 0xc0f694
 
 // 0x57a4c0
 float Func_57a4c0(CVector pos) { // returns st0 (a float); the callers copy a CVector (0x57a4c0 copies it on to CalcColoursForPoint)

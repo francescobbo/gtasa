@@ -112,6 +112,8 @@ extern float gPanelDamping;
 float gStep0004_1 = 0.0004f; // 0x94a640
 CHandlingMgr gHandlingMgr; // 0xcaca10
 
+extern char gVehicleNames[2940]; // 0x94a7d0: 210 handling ids of 0xe chars ("LANDSTAL", ...)
+
 // index of `word` in a table of `count` fixed-width names (count if absent)
 // 0x6f8470
 int CHandlingMgr::FindHandlingNameIndex(const char* word, const char* names, int len, int count) {
@@ -129,7 +131,6 @@ int CHandlingMgr::FindHandlingNameIndex(const char* word, const char* names, int
     return count;
 }
 
-extern char gVehicleNames[2940]; // 0x94a7d0: 210 handling ids of 0xe chars ("LANDSTAL", ...)
 // 0x6f84d0
 tHandlingData::tHandlingData() {}
 

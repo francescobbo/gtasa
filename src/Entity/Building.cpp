@@ -5,6 +5,8 @@
 #include "BaseModelInfo.h"
 extern ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0
 
+void StreamingRemoveModel(int id);      // 0x408cd0
+
 // CBuilding: an entity of type 1 that uses collision
 // 0x403e00
 CBuilding::CBuilding() {
@@ -44,7 +46,6 @@ void CEntity::MarkForRemoval() {}
 // 0x403ec0
 void CEntity::Func_403ec0() { CEntity::~CEntity(); }
 
-void StreamingRemoveModel(int id);      // 0x408cd0
 // calls DeleteRwObject, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
 void CEntity::ReplaceModelIndex(int a0) {

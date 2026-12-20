@@ -22,6 +22,28 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
+CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
+class CAnimBlendAssociation;
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+float gBmxHopPhase_94a5e0 = 1.5707964f; // 0x94a5e0
+float gBmxHop_94a5e4 = 0.3f; // 0x94a5e4
+float gBmxLean_94a5e8 = 0.07f; // 0x94a5e8
+float gBmxHop510_94a5ec = 0.087f; // 0x94a5ec
+float gBmxLean510_94a5f0 = 0.02f; // 0x94a5f0
+float gBmxLeanPhase_ca889c; // 0xca889c
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
+extern float gTimeStep;                                                             // 0xc0fd50
+// the player's pad (0x6260e0); its stick / button readers (Pad.cpp)
+float GetStatModifier(int kind);      // 0x570260
+extern float gTimeStep;                  // 0xc0fd50
+float GetStatModifier(int kind);         // 0x570260
+void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
+void MoveSimpleBike(CVehicle* bike);     // 0x438c50
+void DriveBikeAI(CVehicle* bike);        // 0x43a050
+char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
+void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
+
 // 0x6ee6d0
 CBmx::~CBmx() {
     GetVehicleAudio().Terminate();
@@ -51,8 +73,6 @@ void CBmx::GetFrameOffset(float* a0, float* a1) {
     float angle = (float)atan2((double)diff, (double)this->m_fMidWheelDistY);
     *a1 = angle;
 }
-
-CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 
 // 0x6ee540
 CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
@@ -107,15 +127,6 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     m_fMidWheelFracY = posnF.y / m_fMidWheelDistY;
 }
 
-class CAnimBlendAssociation;
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-float gBmxHopPhase_94a5e0 = 1.5707964f; // 0x94a5e0
-float gBmxHop_94a5e4 = 0.3f; // 0x94a5e4
-float gBmxLean_94a5e8 = 0.07f; // 0x94a5e8
-float gBmxHop510_94a5ec = 0.087f; // 0x94a5ec
-float gBmxLean510_94a5f0 = 0.02f; // 0x94a5f0
-float gBmxLeanPhase_ca889c; // 0xca889c
-
 static __forceinline float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
     float time = animation->currentTime;
     float duration = animation->hier->totalTime;
@@ -149,9 +160,6 @@ void CBmx::ProcessControl() {
         }
     }
 }
-
-void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
-extern float gTimeStep;                                                             // 0xc0fd50
 
 static bool BmxAnimNeedsBlendIn_6ee(CAnimBlendAssociation* anim) {
     return !anim || (!(1.0f <= anim->blendAmount) && !(0.0f < anim->blendDelta));
@@ -324,9 +332,6 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
     this->m_fPedalAngleR = -crank;
 }
 
-// the player's pad (0x6260e0); its stick / button readers (Pad.cpp)
-float GetStatModifier(int kind);      // 0x570260
-
 // the bunny hop anim's (0xce) finish callback (set in 0x6ef340): with both wheels down, the bike
 // is pushed along its up axis by the charge (+0x814) and turned about it
 // 0x6ef0e0
@@ -419,14 +424,6 @@ void CBmx::Func_6ef340() {
         }
     }
 }
-
-extern float gTimeStep;                  // 0xc0fd50
-float GetStatModifier(int kind);         // 0x570260
-void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
-void MoveSimpleBike(CVehicle* bike);     // 0x438c50
-void DriveBikeAI(CVehicle* bike);        // 0x43a050
-char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
-void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 
 // 0x6ef610
 void CBmx::PreRender() {
@@ -609,8 +606,6 @@ void CBmx::PreRender() {
     }
     frame.~CMatrix();
 }
-
-void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
 
 // 0x6f0360
 bool CBmx::ProcessAI(int* flags) {

@@ -62,6 +62,12 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 
+class CEvent;
+// ---- the stuck check (0x61f030)
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                                                                  // 0x54cae0
+float LimitAngle(float a);                                                                                                                         // 0x54ca40
+extern float gTimeStep;                                                                                                                            // 0xc0fd50 time step
+
 // the scanner's 16 entities and its closest one released
 // 0x61e7b0
 CInterestingEvents::CInterestingEvents() {
@@ -241,11 +247,6 @@ void CDecisionMaker::AddDecisionResponse(int event, int task, const float* probs
     decisions[event].Func_61c8f0(task, probs, flags);
 }
 
-class CEvent;
-// ---- the stuck check (0x61f030)
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                                                                  // 0x54cae0
-float LimitAngle(float a);                                                                                                                         // 0x54ca40
-extern float gTimeStep;                                                                                                                            // 0xc0fd50 time step
 static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // a ped that has hardly moved for a while (on the ground: put back onto it; on a building: pushed
 // sideways towards the lower side): a CEventStuckInAir, unless one with +0xc over 1 is pending

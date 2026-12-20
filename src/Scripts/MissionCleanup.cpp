@@ -274,16 +274,6 @@ extern char gCanTriggerGangWarWhenOnAMission;
 extern char gGangWarsTrainingMission;
 extern unsigned char gGangWarsActive;
 extern char gEntryExitsDisabled;
-static CVector* EntityPos_46a(CEntity* e) {
-    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
-}
-template <class P>
-static CPhysical* PoolAt_46a3(P* p, int h) {
-    int i = h >> 8;
-    if ((char)((unsigned char*)p->flags)[i] != (char)h)
-        return 0;
-    return (CPhysical*)&p->objects[i];
-}
 CStuckCarCheck gStuckCars;  // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
 // names (gMessageWidth/Centre, gUseMessageFormatting, gEnableCraneRelease, gDraw*BeforeFade, gStoreVehicle*):
@@ -305,9 +295,20 @@ char gRadarZoomValue; // 0xabbe23 name: Android CTheScripts::RadarZoomValue (the
 char gPlayerIsOffTheMap; // 0xabbe24 name: Android CTheScripts::bPlayerIsOffTheMap (the six statics sit in reverse declaration order)
 char gRiotIntensity; // 0xabbe25 name: Android CTheScripts::RiotIntensity (the six statics sit in reverse declaration order)
 char gPlayerHasMetDebbieHarry; // 0xabbe26 name: Android CTheScripts::bPlayerHasMetDebbieHarry (the six statics sit in reverse declaration order)
+char gStoreVehicleWasRandom; // 0xabbe36
+
+static CVector* EntityPos_46a(CEntity* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
+}
+template <class P>
+static CPhysical* PoolAt_46a3(P* p, int h) {
+    int i = h >> 8;
+    if ((char)((unsigned char*)p->flags)[i] != (char)h)
+        return 0;
+    return (CPhysical*)&p->objects[i];
+}
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
 int gStoreVehicleIndex;  // 0xabbe44
-char gStoreVehicleWasRandom; // 0xabbe36
 
 // 0x468620
 void Func_468620(char a0) { gEntryExitsDisabled = a0; }

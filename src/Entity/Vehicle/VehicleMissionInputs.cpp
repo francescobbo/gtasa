@@ -63,11 +63,6 @@
 static inline CColModel* ColOf_439140(CEntity* e);
 static inline float* PosOf_439140(CPlaceable* e);
 
-static inline CColModel* ColOf_439140(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel; }
-static inline float* PosOf_439140(CPlaceable* e) {
-    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
-}
-
 void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y, float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 // declarations of the functions and externs of the original unit (one line each, no member functions)
 void BeachPartyCheat();
@@ -148,8 +143,6 @@ void ClearScriptTimers();
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief);
 void PrintMessageNow(const char* text, int time, short style, char brief);
 float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy);
-
-
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // resolved from the original unit (declarations of names used by this file)
 void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* veh, CEntity* target, float tx, float ty, float vx, float vy,
@@ -162,7 +155,6 @@ void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* g
 void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
-
 void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* veh_, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
 void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
@@ -171,10 +163,18 @@ void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* g
 void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
-
 void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
+extern void (*gCheatFunctions[0x5c])(); // 0x9142d8
+char gCheatActive[0x5c]; // 0x9e0c58
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gTimeScale; // 0xc0fd58
+
+static inline CColModel* ColOf_439140(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel; }
+static inline float* PosOf_439140(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
+}
 
 // 0x439140
 // name: Android CCarCtrl::SteerAICarWithPhysics_OnlyMission (the mission switch, same arguments)
@@ -727,10 +727,5 @@ void DriveBikeAI(CVehicle* vehicle) {
     }
 }
 
-extern void (*gCheatFunctions[0x5c])(); // 0x9142d8
-char gCheatActive[0x5c]; // 0x9e0c58
-
-// Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gTimeScale; // 0xc0fd58
 // 0x43a7e0
 float Func_43a7e0() { return gTimeScale; }

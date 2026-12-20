@@ -30,6 +30,22 @@ int gPlugin_94d868 = -1; // 0x94d868
 
 // The growable int array of 0x764510 / 0x7645b0 / 0x764db0 (see GrowableIntArray.h).
 
+extern int gScreenH;                                       // 0xca3db4: height
+// Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
+// square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
+// (D3DTextureBuffer.h; entry 0 of the table holds the textures of any format and size)
+D3DTextureBuffer gTexPools[17]; // 0xd13c78
+int gNumTexPools; // 0xd13c70
+extern IDirect3DDevice9* gDevice;   // 0xd23768
+// The index buffer lists (D3DIndexDataBuffer.h): 16 size classes of 100 indices and the one for the bigger ones;
+// each starts with room for 16.
+extern int gNumTexPools;                         // 0xd13c70
+char gD3DResourcePooling = 1; // 0x94d86c name: behaviour: set by SetD3DResourcePooling, tested before a released texture / index buffer goes to a pool
+D3DIndexDataBuffer gIndexBufferPools[17]; // 0xd13e58 name: behaviour: the index buffer pools by size class
+int gTexPoolCursor_d13ff0; // 0xd13ff0
+int gPoolCursor_d13ff4; // 0xd13ff4
+extern char gD3DResourcePooling; // 0x94d86c: texture pooling on
+
 // 0x763c20
 void* Func_763c20(void* obj, RwInt32, RwInt32) {
     if (gPlugin_94d868 > 0)
@@ -60,8 +76,6 @@ int Func_763ca0() {
         gPlugin_94d868 = -1;
     return gPlugin_94d868 != -1;
 }
-
-extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
 // 0x763d10
@@ -138,13 +152,6 @@ void DestroyCameraAndRasters(RwCamera* camera) {
         RwCameraDestroy(camera);
     }
 }
-
-// Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
-// square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
-// (D3DTextureBuffer.h; entry 0 of the table holds the textures of any format and size)
-D3DTextureBuffer gTexPools[17]; // 0xd13c78
-int gNumTexPools; // 0xd13c70
-extern IDirect3DDevice9* gDevice;   // 0xd23768
 
 // 0x763f40
 void D3DTextureBuffer::Setup(D3DFORMAT f, int sz, int lv, int cap) {
@@ -227,12 +234,6 @@ create:
     return gDevice->CreateTexture(w, h, levels, 0, fmt, D3DPOOL_MANAGED, (IDirect3DTexture9**)out, NULL);
 }
 
-// The index buffer lists (D3DIndexDataBuffer.h): 16 size classes of 100 indices and the one for the bigger ones;
-// each starts with room for 16.
-extern int gNumTexPools;                         // 0xd13c70
-char gD3DResourcePooling = 1; // 0x94d86c name: behaviour: set by SetD3DResourcePooling, tested before a released texture / index buffer goes to a pool
-D3DIndexDataBuffer gIndexBufferPools[17]; // 0xd13e58 name: behaviour: the index buffer pools by size class
-
 // 0x764420
 void D3DIndexDataBuffer::Resize(int capacity) {
     if (capacity == m_Capacity)
@@ -277,7 +278,6 @@ IDirect3DIndexBuffer9* D3DIndexDataBuffer::Pop(int n) {
     return r;
 }
 
-int gTexPoolCursor_d13ff0; // 0xd13ff0
 // releases up to n pooled textures, round robin over the pools
 // 0x7646e0
 void Func_7646e0(int n) {
@@ -391,7 +391,6 @@ HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out)
     return gDevice->CreateIndexBuffer(size * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, out, 0);
 }
 
-int gPoolCursor_d13ff4; // 0xd13ff4
 // releases up to n pooled resources: the last list first, then the 16 others round robin
 // 0x764920
 void Func_764920(int n) {
@@ -454,7 +453,6 @@ void Func_764a50() {
     gIndexBufferPools[16].m_Capacity = 0x10;
 }
 
-extern char gD3DResourcePooling; // 0x94d86c: texture pooling on
 // name: behaviour: sets the flag ReleasePooledTexture/ReleaseIndexBuffer test to pool
 // 0x764d40
 void SetD3DResourcePooling(char on) { gD3DResourcePooling = on; }

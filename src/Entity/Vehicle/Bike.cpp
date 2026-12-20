@@ -48,6 +48,44 @@
 #include "MouseState.h"
 
 class CEntity;
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94a570 = 0.0004f; // 0x94a570
+// 0x89c5e0 target: ??__EgBikeGripScale@@YAXXZ
+float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
+unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
+CColPoint gBikeRiderCollisionPoints_ca8310[32]; // 0xca8310
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
+void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
+void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
+extern char gUseCarAI[16];                   // 0x9f50c0
+extern float gTimeStep;                     // 0xc0fd50
+float GetStatModifier(int which);           // 0x570260
+// the rider's pad (0x550530, Pad.cpp): stick, pedal and button readers
+float gBikeSteerSquared_ca8894; // 0xca8894
+extern int gGameLogicState;            // 0x9e2358
+void WorldAdd(class CEntity* e); // 0x57c410
+void WorldRemove(class CEntity* e); // 0x57c480
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
+// Drafts: callee conventions not verified yet.
+float g_94a558 = 0.02f; // 0x94a558
+float g_94a55c = 0.3f; // 0x94a55c minimum speed for the wheel knock-off event
+float g_94a560 = 0.55f; // 0x94a560 stricter minimum for a bike with no type-status bits
+void SetClumpForAllAtomicsFlag(RwObject* clump, int flags); // 0x766980
+float __CIcos();                                                                                // 0x854350
+float Func_854480();                                                                                // 0x854480
+float __CIasin();                                                                                // 0x8545b0
+float RandomFloat(float lo, float hi);                                                              // 0x41cc40
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                     // 0x74b5d0 (RealTimeShadow.cpp)
+extern float gTimeStep;  // 0xc0fd50 (time step)
+float g_94a574 = 0.00555556f; // 0x94a574
+// thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its
 // +0x1c bits 30 / 31 copied) and heights; the matrix pitched to them, the position halfway plus the
@@ -166,13 +204,6 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     return out;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94a570 = 0.0004f; // 0x94a570
-// 0x89c5e0 target: ??__EgBikeGripScale@@YAXXZ
-float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
-
 // 0x6ee0a0 constructs a bike in a vehicle-pool slot.
 
 
@@ -190,9 +221,6 @@ void CBike::Render() {
     }
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)previous);
 }
-
-unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
-CColPoint gBikeRiderCollisionPoints_ca8310[32]; // 0xca8310
 
 // 0x6ecb00
 int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
@@ -283,7 +311,6 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     return count;
 }
 
-RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
 
 
@@ -384,11 +411,6 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
 #undef BIKE_AT
 
 void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
-void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
-void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
-extern char gUseCarAI[16];                   // 0x9f50c0
-extern float gTimeStep;                     // 0xc0fd50
-float GetStatModifier(int which);           // 0x570260
 
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
@@ -540,10 +562,6 @@ bool CBike::ProcessAI(int* flags) {
     return true;
 }
 
-// the rider's pad (0x550530, Pad.cpp): stick, pedal and button readers
-float gBikeSteerSquared_ca8894; // 0xca8894
-extern int gGameLogicState;            // 0x9e2358
-
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
 void CBike::ProcessControlInputs(int control) {
@@ -636,10 +654,6 @@ void CBike::ProcessControlInputs(int control) {
     }
 }
 
-
-void WorldAdd(class CEntity* e); // 0x57c410
-void WorldRemove(class CEntity* e); // 0x57c480
-
 // 0x6ebac0
 void CBike::Teleport(CVector pos, char param_5) {
     CBike* param_1 = this;
@@ -678,8 +692,6 @@ void CBike::Teleport(CVector pos, char param_5) {
     return;
 }
 
-void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
-
 // 0x6ee060
 void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
     if (((m_flags & 0x20000) == 0) || ((m_typeStatus & 0xf8) == 0)) {
@@ -687,17 +699,6 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
     }
     return;
 }
-
-// Drafts: callee conventions not verified yet.
-float g_94a558 = 0.02f; // 0x94a558
-float g_94a55c = 0.3f; // 0x94a55c minimum speed for the wheel knock-off event
-float g_94a560 = 0.55f; // 0x94a560 stricter minimum for a bike with no type-status bits
-void SetClumpForAllAtomicsFlag(RwObject* clump, int flags); // 0x766980
-float __CIcos();                                                                                // 0x854350
-float Func_854480();                                                                                // 0x854480
-float __CIasin();                                                                                // 0x8545b0
-float RandomFloat(float lo, float hi);                                                              // 0x41cc40
-void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                     // 0x74b5d0 (RealTimeShadow.cpp)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
 
@@ -789,14 +790,6 @@ bool CBike::BurstTyre(int a0, int a1) {
     }
     return result;
 }
-
-extern float gTimeStep;  // 0xc0fd50 (time step)
-float g_94a574 = 0.00555556f; // 0x94a574
-// thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 
 // the bike before drawing: suspension heights, wheel effects (0x718b30), lean matrix, exhaust (0x718490),
 // model 0x20b's siren coronas and light, lights and shadow, the wheel spins, then the frames: forks steered

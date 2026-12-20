@@ -112,6 +112,14 @@ float gPanelDamping = 0.95f; // 0x94a6b8
 float gDamageGroupFactor[7] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f}; // 0x94a684 (read by the damage routine below; moved here from Buoyancy.cpp)
 float gConstsAfterBoatDamping[3] = {0.0003125f, 0.02f, 27.777779f}; // 0x94a7ac (follows CBuoyancy::BOAT_BUOYANCY_DAMPING; owner unknown)
 
+extern float gTimeStep;              // 0xc0fd50
+// Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
+// Samples count points along the segment; each point is fed to the fx system and the audio object.
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
+float LimitAngleDegrees(float param_1);                              // 0x54c9d0
+// ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+
 // 0x6f5330
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2) {
     char c = (char)a0;
@@ -235,8 +243,6 @@ void CDamageManager::SetEngineStatus(int state) {
 
 // 0x6f55c0
 int CDamageManager::GetEngineStatus() { return m_nEngineStatus; }
-
-extern float gTimeStep;              // 0xc0fd50
 
 // 0x6f55d0
 void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
@@ -364,10 +370,6 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
     return 1;
 }
 
-// Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
-// Samples count points along the segment; each point is fed to the fx system and the audio object.
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
-float LimitAngleDegrees(float param_1);                              // 0x54c9d0
 // 0x6f5910
 void CDamageManager::FuckCarCompletely(bool skip) {
     if (!skip) {
@@ -401,9 +403,6 @@ void CDamageManager::FuckCarCompletely(bool skip) {
     this->m_nPanelsStatus = 0;
     this->m_nEngineStatus = 0xfa;
 }
-
-// ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 
 
 // 0x6f59e0

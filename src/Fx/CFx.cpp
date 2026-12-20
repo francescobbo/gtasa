@@ -111,6 +111,59 @@ char CStuntJumpManager::m_bActive; // 0xb120c0
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
 
+char CShopping::ms_clothesHaveBeenStored; // 0xb0eac1
+unsigned int CShopping::ms_keys[0x230]; // 0xb0f5d8
+bool CShopping::ms_bHasBought[0x230]; // 0xb0eae8 name: Android CShopping::ms_bHasBought
+short CShopping::ms_storedVehicleMods[15]; // 0xb0eac4 15 model slots (-1 = none)
+signed char CShopping::ms_componentDamageState[25]; // 0xb0eaa8 25 flags (> 0 = set)
+unsigned int CShopping::ms_numBuyableItems; // 0xb11b58 name: Android CShopping::ms_numBuyableItems
+signed char CShopping::ms_statModifiers[0x230][4]; // 0xb0ed18 stat, value, stat, value
+// forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
+char CShopping::ms_shopLoaded[24]; // 0xb12020 current shop name (24: the next global is CShopping::ms_numItemsInShop)
+int CShopping::ms_numItemsInShop; // 0xb12038 (name: Android CShopping::ms_numItemsInShop) count of entries written to CShopping::ms_shopContents
+unsigned int CShopping::ms_shopContents[300]; // 0xb11b60 result list
+int CShopping::ms_priceSectionLoaded; // 0xb12010 name: Android CShopping::ms_priceSectionLoaded
+ShopLayoutEntry CShopping::ms_prices[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
+int CShopping::ms_priceModifiers[20][2]; // 0xb0fe98 (name: Android CShopping::ms_priceModifiers) 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
+int gTagMaterialColour; // 0xb12590
+unsigned char aTrafficLightColoursR[4] = {0, 255, 255}; // 0x91526c by light state (green, amber, red)
+unsigned char aTrafficLightColoursG[16] = {255, 128, 0, 0, 10, 215, 163, 57, 10, 215, 163, 60, 228, 56, 222, 65}; // 0x915270
+unsigned char aTrafficLightColoursB[4]; // 0xb12598
+typedef int (*RwRenderStateGetFn)(int state, void* value);
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9151b0 = 0.0004f; // 0x9151b0
+// 0x899840 target: ??__Eg_b0d054@@YAXXZ
+float g_b0d054 = g_9151b0 * 10.0; // 0xb0d054
+float g_9151e8 = 0.0004f; // 0x9151e8
+// 0x899860 target: ??__Eg_b0d060@@YAXXZ
+float g_b0d060 = g_9151e8 * 10.0; // 0xb0d060
+float g_915238 = 0.0004f; // 0x915238
+// 0x8998a0 target: ??__Eg_b1203c@@YAXXZ
+float g_b1203c = g_915238 * 10.0; // 0xb1203c
+float g_91524c = 0.0004f; // 0x91524c
+// 0x8998d0 target: ??__Eg_b120d4@@YAXXZ
+float g_b120d4 = g_91524c * 10.0; // 0xb120d4
+float g_915264 = 0.0004f; // 0x915264
+// 0x8998f0 target: ??__Eg_b12594@@YAXXZ
+float g_b12594 = g_915264 * 10.0; // 0xb12594
+float g_915280 = 0.0004f; // 0x915280
+// 0x899910 target: ??__Eg_b1259c@@YAXXZ
+float g_b1259c = g_915280 * 10.0; // 0xb1259c
+float g_9152a8 = 0.0004f; // 0x9152a8
+// 0x899930 target: ??__Eg_b125d8@@YAXXZ
+float g_b125d8 = g_9152a8 * 10.0; // 0xb125d8
+float g_915838 = 0.0004f; // 0x915838
+// 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
+float g_b1270c = g_915838 * 10.0; // 0xb1270c
+// the implicit ctor/dtor: only m_entityFx (+0x44, 0xb12624) has them
+// 0x899950 target: ??__EgFx@@YAXXZ
+// 0x89d330 target: ??__FgFx@@YAXXZ
+CFx gFx; // 0xb125e0
+// 0x8998c0 target: ??__EgSavedClothes@@YAXXZ
+CClothes gSavedClothes; // 0xb12040
+
 // name: Android CSetPieces::Init, 210 = NUM_SETPIECES, ShutDownForRestart order
 // 0x49f480
 void InitSetPieces() {
@@ -549,9 +602,6 @@ void BuyCarMod() {
 // 0x4a1180
 void SetCurrentShopProperty(int property) { CShopping::ms_pCurrentProperty = property; }
 
-char CShopping::ms_clothesHaveBeenStored; // 0xb0eac1
-unsigned int CShopping::ms_keys[0x230]; // 0xb0f5d8
-bool CShopping::ms_bHasBought[0x230]; // 0xb0eae8 name: Android CShopping::ms_bHasBought
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
 void StoreShopClothesState() {
@@ -560,9 +610,6 @@ void StoreShopClothesState() {
     gSavedClothes = *p->m_pPedClothesDesc;
     CShopping::ms_clothesHaveBeenStored = 1;
 }
-
-short CShopping::ms_storedVehicleMods[15]; // 0xb0eac4 15 model slots (-1 = none)
-signed char CShopping::ms_componentDamageState[25]; // 0xb0eaa8 25 flags (> 0 = set)
 
 // 0x4a1350
 void RestoreShopVehicleMods() {
@@ -620,17 +667,6 @@ static inline int GetShopItemIndexInline(int id) {
 }
 // 0x4a15a0
 void SetShopItemBought(int id) { CShopping::ms_bHasBought[GetShopItemIndexInline(id)] = true; }
-
-unsigned int CShopping::ms_numBuyableItems; // 0xb11b58 name: Android CShopping::ms_numBuyableItems
-signed char CShopping::ms_statModifiers[0x230][4]; // 0xb0ed18 stat, value, stat, value
-
-// forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
-char CShopping::ms_shopLoaded[24]; // 0xb12020 current shop name (24: the next global is CShopping::ms_numItemsInShop)
-int CShopping::ms_numItemsInShop; // 0xb12038 (name: Android CShopping::ms_numItemsInShop) count of entries written to CShopping::ms_shopContents
-unsigned int CShopping::ms_shopContents[300]; // 0xb11b60 result list
-int CShopping::ms_priceSectionLoaded; // 0xb12010 name: Android CShopping::ms_priceSectionLoaded
-ShopLayoutEntry CShopping::ms_prices[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
-int CShopping::ms_priceModifiers[20][2]; // 0xb0fe98 (name: Android CShopping::ms_priceModifiers) 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
@@ -1068,7 +1104,6 @@ void ResetTagAlpha(CEntity* e) {
 // 0x4a3220
 int GetPercentageTagged() { return (int)((float)(unsigned)CTagManager::ms_numTagged / (float)CTagManager::ms_numTags * 100.0); }
 
-int gTagMaterialColour; // 0xb12590
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
 void SetupTagAtomic(RpAtomic* atomic) {
@@ -1267,10 +1302,6 @@ bool IsMITrafficLight(int modelIndex) {
     }
     return true;
 }
-
-unsigned char aTrafficLightColoursR[4] = {0, 255, 255}; // 0x91526c by light state (green, amber, red)
-unsigned char aTrafficLightColoursG[16] = {255, 128, 0, 0, 10, 215, 163, 57, 10, 215, 163, 60, 228, 56, 222, 65}; // 0x915270
-unsigned char aTrafficLightColoursB[4]; // 0xb12598
 
 static inline CVector MakeVec3(float x, float y, float z) {
     CVector v;
@@ -2205,7 +2236,6 @@ void CFx::Exit() {
 // 0x4a7be0
 float SqrtFloat(float x) { return sqrt(x); }
 
-typedef int (*RwRenderStateGetFn)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
 void FxRenderBegin(void* old, int ltm, int im3dFlags) {
@@ -2319,39 +2349,6 @@ void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle) {
 
 // 0x4a81c0 target: ??_UCFxParticle@@SAPAXI@Z
 void* CFxParticle::operator new[](size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9151b0 = 0.0004f; // 0x9151b0
-// 0x899840 target: ??__Eg_b0d054@@YAXXZ
-float g_b0d054 = g_9151b0 * 10.0; // 0xb0d054
-float g_9151e8 = 0.0004f; // 0x9151e8
-// 0x899860 target: ??__Eg_b0d060@@YAXXZ
-float g_b0d060 = g_9151e8 * 10.0; // 0xb0d060
-float g_915238 = 0.0004f; // 0x915238
-// 0x8998a0 target: ??__Eg_b1203c@@YAXXZ
-float g_b1203c = g_915238 * 10.0; // 0xb1203c
-float g_91524c = 0.0004f; // 0x91524c
-// 0x8998d0 target: ??__Eg_b120d4@@YAXXZ
-float g_b120d4 = g_91524c * 10.0; // 0xb120d4
-float g_915264 = 0.0004f; // 0x915264
-// 0x8998f0 target: ??__Eg_b12594@@YAXXZ
-float g_b12594 = g_915264 * 10.0; // 0xb12594
-float g_915280 = 0.0004f; // 0x915280
-// 0x899910 target: ??__Eg_b1259c@@YAXXZ
-float g_b1259c = g_915280 * 10.0; // 0xb1259c
-float g_9152a8 = 0.0004f; // 0x9152a8
-// 0x899930 target: ??__Eg_b125d8@@YAXXZ
-float g_b125d8 = g_9152a8 * 10.0; // 0xb125d8
-float g_915838 = 0.0004f; // 0x915838
-// 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
-float g_b1270c = g_915838 * 10.0; // 0xb1270c
-
-// the implicit ctor/dtor: only m_entityFx (+0x44, 0xb12624) has them
-// 0x899950 target: ??__EgFx@@YAXXZ
-// 0x89d330 target: ??__FgFx@@YAXXZ
-CFx gFx; // 0xb125e0
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
 // 0x899880 target: ??__E?aSetPieces@CSetPieces@@2PAVCSetPiece@@A@@YAXXZ
@@ -3230,6 +3227,3 @@ float LookupSine(float x) {
 float LookupCosine(float angle) {
     return gSinTable[(unsigned int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
 }
-
-// 0x8998c0 target: ??__EgSavedClothes@@YAXXZ
-CClothes gSavedClothes; // 0xb12040

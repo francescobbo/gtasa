@@ -17,6 +17,9 @@
 
 bool BloodOn();        // 0x54d750
 
+// keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
+int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
+
 // the scripted sound events (script commands' audio event ids): mission sounds in bank slots 0x1a.. (0x4f80c0)
 // or as this entity's own sound (0x4f7f30), front-end sounds, door / explosion / ambience sounds; +0x7d the
 // event 0x3fb loop (bank 0x2c in slot 0x28) is on, +0x80 a start time, +0x84 / +0x88 volume and speed of
@@ -664,8 +667,6 @@ void CAEScriptAudioEntity::Reset() {
     this->m_bInACrane = 0;
 }
 
-// keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
-int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 // 0x4f7b50
 void CAEScriptAudioEntity::PreloadMissionAudio(int slot, int id) {
     unsigned char i = (unsigned char)slot;

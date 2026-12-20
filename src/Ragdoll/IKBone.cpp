@@ -55,6 +55,10 @@ char g_946361_635 = 1; // 0x946361
 // 0x89bd50 target: ??__EgBonePool@@YAXXZ
 // 0x89dc70 target: ??__FgBonePool@@YAXXZ
 CIKBonePool gBonePool; // 0xc9d5c8
+void RwMatrixMultiply(void* dst, RwMatrix* a, void* b); // 0x8260d0
+void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
+unsigned char gLayoutDraft_946360 = 1; // 0x946360
+
 // 0x6347f0
 CIKBone::CIKBone() {}
 
@@ -97,7 +101,6 @@ void CIKBone::Func_634910(int a0, float a1, float a2) {
 // 0x634970
 float CIKBone::Func_634970() { return field_94; }
 
-void RwMatrixMultiply(void* dst, RwMatrix* a, void* b); // 0x8260d0
 // 0x634980
 void CIKBone::Func_634980(float a0) { field_94 = a0; }
 
@@ -135,7 +138,6 @@ void CIKBone::Func_634990(RwMatrix* parent) {
         c->Func_634990(&matrix);
 }
 
-void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
 // sin by its Taylor series, as RenderWare's slerp macro has it
 static __forceinline float SlerpSin_634(float x) {
     float x2 = x * x;
@@ -356,8 +358,6 @@ void CPedIntelligence::Func_6355b0(CTask* t) { m_TaskMgr.SetTaskSecondary(t, 5);
 
 // 0x634840
 CIKBone::~CIKBone() {}
-
-unsigned char gLayoutDraft_946360 = 1; // 0x946360
 
 // name: Android BoneNodeManager_c::Exit
 // 0x635030

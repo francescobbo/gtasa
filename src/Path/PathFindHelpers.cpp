@@ -58,6 +58,8 @@ bool ColAccelIsCached(); // 0x5cd100
 // resolved from the original unit (declarations of names used by this file)
 float Func_634b00(float a0, float a1); // 0x634b00
 
+void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
+
 // name: behaviour: an empty printf-style debug output; 31 callers pass "Running on a %s", "with MMX", "refresh %d"
 // 0x421900
 void DebugPrintf(const char* fmt, ...) {}
@@ -188,8 +190,6 @@ void CPlaceable::SetPosn(float x, float y, float z) {
         m_placement.z = z;
     }
 }
-
-void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
 
 // 0x421d50
 float Func_421d50() {

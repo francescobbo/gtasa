@@ -12,12 +12,6 @@
 #include "rw_api.h"
 #include "Camera.h"
 
-// 0x4a81e0
-FxEmitterBP_c::FxEmitterBP_c() { m_type = 0; }
-
-// 0x4a8210 target: ??2FxEmitterBP_c@@SAPAXI@Z
-void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
-
 int gFxBlendModes_9157dc[11] = { // 0x9157dc RwBlendFunction by the prim's src/dst blend index (11 entries: an RTTI type descriptor follows at 0x915808)
     rwBLENDZERO, rwBLENDONE, rwBLENDSRCCOLOR, rwBLENDINVSRCCOLOR, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA,
     rwBLENDDESTALPHA, rwBLENDINVDESTALPHA, rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
@@ -30,6 +24,16 @@ void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, 
                     float u1, float v1, float u2, float v2, float u3, float v3,
                     int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
 void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+extern float gSinTable[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
+void RotateIntoFrame(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
+
+// 0x4a81e0
+FxEmitterBP_c::FxEmitterBP_c() { m_type = 0; }
+
+// 0x4a8210 target: ??2FxEmitterBP_c@@SAPAXI@Z
+void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
+
 static inline CVector V3_4a9(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -170,7 +174,6 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     FxRenderEnd();
 }
 
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 // ages and moves a particle by the movement infos; true when it died (age, or the water rules)
 // 0x4a8a50
 bool FxEmitterBP_c::UpdateParticle(float dt, CFxParticle* p) {
@@ -251,8 +254,6 @@ bool FxEmitter_c::Init(FxPrimBP_c* bp, CFxSystem* sys) {
 // 0x4a8e50
 void FxEmitter_c::Reset() { m_emitted = 0.0f; }
 
-extern float gSinTable[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
-void RotateIntoFrame(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
 static inline float Rand01_4a8() { return (rand() % 10000) * 0.0001f + 0.0f; }
 static inline float RandPm1_4a8() { return (rand() % 10000) * 0.0002f - 1.0f; }
 // 0x4a8e60

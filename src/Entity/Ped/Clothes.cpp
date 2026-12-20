@@ -38,6 +38,70 @@ void RebuildPlayerClothes(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 // 0x89da30 target: ??__Fg_c4ece4@@YAXXZ
 COctTreeBase g_c4ece4; // 0xc4ece4
 
+unsigned HashKeyUpper(const char* s); // 0x54d090
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+char* LoadLine(FILE* f);                            // 0x547000
+int FileClose(FILE* f);                             // 0x548970
+unsigned HashKeyUpper(const char* s);               // 0x54d090
+int gClothesRules_c49940[600]; // 0xc49940 600 ints: gap to the next global of ours (0xc4a2a0)
+int gNumClothesRules; // 0xc4993c
+// noinline: 0x5bcc10 calls it at all three sites (0x5bc??? x3); MSVC inlines one copy otherwise
+__declspec(noinline) int Func_5bbdc0(int a0);
+float GetStatValue(unsigned short a0); // 0x56f540
+int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
+// 0x89b6c0 target: ??__EgClothesModels_c4a2a8@@YAXXZ
+CClothesPrev gClothesModels_c4a2a8; // 0xc4a2a8
+extern int gNumClothesRules;                             // 0xc4993c
+int gPlayerImg; // 0xc49938
+void SuspendCounter(); // 0x57a7e0
+void ResumeCounter();  // 0x57a810
+void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int a4); // 0x5bf730
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void* Func_4e0b10(RwObject* clump);                                  // 0x4e0b10 unlinks the clump's animation associations
+void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc); // 0x4e0e10 links them back
+void WorldRemove(class CEntity* e);              // 0x57c480
+int GetClothesTxdSlot(int i);                                       // 0x765d00
+unsigned AppendKey(unsigned key, const char* s);                    // 0x54d0d0 key of name + s
+extern CDirectory gPlayerImgDir;                                    // 0xc4ed14
+extern int gPlayerImg;                                              // 0xc49938
+int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
+void FlushChannels();                                                             // 0x40f660
+extern int gMaxEntrySize;                                                                     // 0x95c88c
+const char* GetFrameNodeName(void* frame); // 0x763c00
+unsigned short gBoneIds_c4a320[10][0x40]; // 0xc4a320
+void LoadAllRequestedModels(bool onlyPriority);                                                                   // 0x40fc00
+void LoadRequestedModels();                                                                                           // 0x40f5b0
+void StreamingRemoveModel(int id);                                                                                             // 0x408cd0
+void* GetFirstTexture(void* txd);                                                                                     // 0x7617b0
+RpGeometry* BlendGeometry3(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
+void Func_7814a0_5bd(void* geom);                                                                                    // 0x7814a0: RW internal (rpgeometry): increments the geometry's refCount (+0xe, inc word); RpGeometryAddRef is not in the 3.6 SDK headers
+// The first 1024 bytes hold the 256-colour palette. The tree uses the rest.
+void Func_5c01c0(char* p, int n); // 0x5c01c0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9435f8 = 0.0004f; // 0x9435f8
+// 0x89b600 target: ??__Eg_c44d18@@YAXXZ
+float g_c44d18 = g_9435f8 * 10.0; // 0xc44d18
+// RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
+CDirEntry gPlayerImgEntries_c4a820[550]; // 0xc4a820 550 entries: Init(0x226) at the use, gap to 0xc4ece0 = 550 * 0x20
+char* gDefaultClothes_943634[5] = {"torso", "head", "hands", "legs", "feet"}; // 0x943634 model names for empty slots 0-4
+char* gClothesTexNames_943678[10] = {"torso", "head", "torso", "legs", "feet", "necklace", "watch", "glasses", "hat", "extra1"}; // 0x943678 texture names of the 10 materials
+CClothesPrev* gOldDesc_c4ece0; // 0xc4ece0 (the previous description: gClothesModels_c4a2a8 or null)
+char gRebuildFatMuscle_9436a0 = 1; // 0x9436a0
+char gRebuildModels_9436a1 = 1; // 0x9436a1
+char gRebuildTextures_9436a2 = 1; // 0x9436a2
+void Func_5bcc10(CClothes* desc, int a1);                                                                                   // 0x5bcc10
+void ConstructTextures(void* txd, unsigned* texKeys, float wNormal, float wFat, float wMuscle);                                   // 0x5bebe0
+void* GetFirstAtomic(void* clump);                                                                                          // 0x761690
+void Func_5bf2c0(RpHAnimHierarchy* hier, RpGeometry** geomOut, RwMatrixWeights** weightsOut, RwUInt32** indicesOut, int n, void** geoms, RpMaterial** mats); // 0x5bf2c0
+RwTexture* Func_5bcbf0(RwTexture* a0, void* data);                                                                          // 0x5bcbf0
+char* gClothesNames_943648[12] = {"player_torso", "player_legs", "player_face", "player_feet", "torso", "torso_fat", "torso_ripped", "legs", "legs_fat", "legs_ripped", "face", "face_fat"}; // 0x943648 player_torso, player_legs, player_face, player_feet, then torso / legs / face texture names (normal, fat, ripped)
+void Func_7786f0();                           // 0x7786f0
+void Func_778700();                           // 0x778700
+void Func_5bfce0();                           // 0x5bfce0
+void Func_5c01c0(char* buf, int n);           // 0x5c01c0
+
 // 0x5bb5f0
 void CClothes::Init() {
     for (int i = 0; i < 28; i++)
@@ -52,7 +116,6 @@ int CClothes::Func_5bb650(int a0, int a1) {
     return a1;
 }
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 // clothes description fields (CClothes below): +0 the 10 model keys, +0x28 the 18 texture keys
 // 0x5bb660
 void CClothes::SetModelKey(const char* name, int i) {
@@ -103,12 +166,6 @@ int GetClothesComponent_5bb750(const char* name) {
     return 0;
 }
 
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-char* LoadLine(FILE* f);                            // 0x547000
-int FileClose(FILE* f);                             // 0x548970
-unsigned HashKeyUpper(const char* s);               // 0x54d090
-int gClothesRules_c49940[600]; // 0xc49940 600 ints: gap to the next global of ours (0xc4a2a0)
-int gNumClothesRules; // 0xc4993c
 static void Push_5bb(int v) { gClothesRules_c49940[gNumClothesRules++] = v; }
 // DATA\CLOTHES.DAT "rule" blocks: each rule (cuts, setc, tex, hide, ignore, exclusive, ...) as an
 // opcode followed by its hashed names / component numbers
@@ -193,8 +250,6 @@ int Func_5bbd20(int slot) {
     }
 }
 
-// noinline: 0x5bcc10 calls it at all three sites (0x5bc??? x3); MSVC inlines one copy otherwise
-__declspec(noinline) int Func_5bbdc0(int a0);
 // 0x5bbdc0
 int Func_5bbdc0(int a0) {
     switch (a0) {
@@ -222,7 +277,6 @@ int Func_5bbdc0(int a0) {
     }
 }
 
-float GetStatValue(unsigned short a0); // 0x56f540
 // 55 when fat (stat 21 over 500 and above muscle, stat 23), 56 when muscular (stat 23 over 500), else 54
 // 0x5bbe40
 int Func_5bbe40() {
@@ -237,11 +291,6 @@ int Func_5bbe40() {
 // 0x5bbeb0
 CClothes::CClothes() { Init(); }
 
-int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
-// 0x89b6c0 target: ??__EgClothesModels_c4a2a8@@YAXXZ
-CClothesPrev gClothesModels_c4a2a8; // 0xc4a2a8
-extern int gNumClothesRules;                             // 0xc4993c
-int gPlayerImg; // 0xc49938
 // texture key and model key of a texture slot
 // 0x5bbec0
 void CClothes::Func_5bbec0(int tex, int model, int slot) {
@@ -320,10 +369,6 @@ int CClothes::GetDefaultPlayerMotionGroup() {
     return t;
 }
 
-void SuspendCounter(); // 0x57a7e0
-void ResumeCounter();  // 0x57a810
-void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int a4); // 0x5bf730
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
 // 0x5bc0e0
 void Func_5bc0e0(int model, CClothes* desc, CClothesPrev* old, int a3) {
@@ -357,9 +402,6 @@ void RebuildClothesFromStats(CPed* p, int model) {
     Func_5bc0e0(model, p->m_playerData->m_pPedClothesDesc, 0, 1);
 }
 
-void* Func_4e0b10(RwObject* clump);                                  // 0x4e0b10 unlinks the clump's animation associations
-void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc); // 0x4e0e10 links them back
-void WorldRemove(class CEntity* e);              // 0x57c480
 // rebuilds the player ped's clump from its clothes description (with the current fat / muscle stats
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8
 // 0x5bc1d0
@@ -469,11 +511,6 @@ RwBool Func_5bc8b0(RwRaster* raster, const RwChar* name) {
     return RwImageDestroy(r0);
 }
 
-int GetClothesTxdSlot(int i);                                       // 0x765d00
-unsigned AppendKey(unsigned key, const char* s);                    // 0x54d0d0 key of name + s
-extern CDirectory gPlayerImgDir;                                    // 0xc4ed14
-extern int gPlayerImg;                                              // 0xc49938
-int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
 // requests the clothes model key.DFF of model id from the player image, with its flags 0x200 set
 // 0x5bc920
 void RequestClothingModel(int id, unsigned key) {
@@ -535,9 +572,6 @@ RpAtomic* Func_5bcae0(RpAtomic* a0, void* data) {
     return a0;
 }
 
-void FlushChannels();                                                             // 0x40f660
-extern int gMaxEntrySize;                                                                     // 0x95c88c
-
 // reloads a clump from the streaming buffer: the old clump's atomics are visited first, then it is destroyed
 // 0x5bcb00
 RpClump* Func_5bcb00(RpClump* clump) {
@@ -573,7 +607,6 @@ RwTexture* Func_5bcbf0(RwTexture* a0, void* data) {
     return a0;
 }
 
-const char* GetFrameNodeName(void* frame); // 0x763c00
 // applies the clothes rules (0xc49940, from 0x5bb9a0) to the description: per rule an opcode and its
 // operands; 4-7 add / remove exclusions (a key that must, or must not, be in the slot), 0-3 replace
 // models / textures in the slots holding a key (0 only when a1)
@@ -700,7 +733,6 @@ char* Func_5bcf80(void* clump, const char* name) {
     return data[1];
 }
 
-unsigned short gBoneIds_c4a320[10][0x40]; // 0xc4a320
 // the node ids of the "normal" atomic's hierarchy into row i of 0xc4a320 (0xffff-terminated when short)
 // 0x5bd020
 void Func_5bd020(void* clump, int i) {
@@ -719,12 +751,6 @@ void Func_5bd020(void* clump, int i) {
     gBoneIds_c4a320[i][n] = 0xffff;
 }
 
-void LoadAllRequestedModels(bool onlyPriority);                                                                   // 0x40fc00
-void LoadRequestedModels();                                                                                           // 0x40f5b0
-void StreamingRemoveModel(int id);                                                                                             // 0x408cd0
-void* GetFirstTexture(void* txd);                                                                                     // 0x7617b0
-RpGeometry* BlendGeometry3(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
-void Func_7814a0_5bd(void* geom);                                                                                    // 0x7814a0: RW internal (rpgeometry): increments the geometry's refCount (+0xe, inc word); RpGeometryAddRef is not in the 3.6 SDK headers
 // adds weight w of bone b to the up to 8 accumulated bones (past the 8th: into acc[8], sic)
 static inline void AddBoneWeight_5bd(unsigned char* idx, float* acc, unsigned char b, float w) {
     if (w == 0.0f)
@@ -992,8 +1018,6 @@ void Func_5be6f0(RwTexture* tex, RwTexture* fatTex, RwTexture* rippedTex, float 
     ResumeCounter();
 }
 
-// The first 1024 bytes hold the 256-colour palette. The tree uses the rest.
-void Func_5c01c0(char* p, int n); // 0x5c01c0
 // 0x5bea30
 void Func_5bea30(int a0) {
     Func_5c01c0(&gColPluginBuf.bytes[1024], 0x3c00);
@@ -1011,13 +1035,6 @@ void Func_5bea90(unsigned char* p) {
 
 // 0x5beac0
 void Func_5beac0(unsigned char* a0) { g_c4ece4.FillPalette(a0); }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9435f8 = 0.0004f; // 0x9435f8
-// 0x89b600 target: ??__Eg_c44d18@@YAXXZ
-float g_c44d18 = g_9435f8 * 10.0; // 0xc44d18
 
 // the texture of txd slot (merged onto tex by alpha, or copied when tex is 0), with the next clothes
 // txd for key requested into *nextSlot (-1 without a key); the slot is released afterwards
@@ -1048,20 +1065,6 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
     return tex;
 }
 
-// RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
-CDirEntry gPlayerImgEntries_c4a820[550]; // 0xc4a820 550 entries: Init(0x226) at the use, gap to 0xc4ece0 = 550 * 0x20
-char* gDefaultClothes_943634[5] = {"torso", "head", "hands", "legs", "feet"}; // 0x943634 model names for empty slots 0-4
-char* gClothesTexNames_943678[10] = {"torso", "head", "torso", "legs", "feet", "necklace", "watch", "glasses", "hat", "extra1"}; // 0x943678 texture names of the 10 materials
-CClothesPrev* gOldDesc_c4ece0; // 0xc4ece0 (the previous description: gClothesModels_c4a2a8 or null)
-char gRebuildFatMuscle_9436a0 = 1; // 0x9436a0
-char gRebuildModels_9436a1 = 1; // 0x9436a1
-char gRebuildTextures_9436a2 = 1; // 0x9436a2
-void Func_5bcc10(CClothes* desc, int a1);                                                                                   // 0x5bcc10
-void ConstructTextures(void* txd, unsigned* texKeys, float wNormal, float wFat, float wMuscle);                                   // 0x5bebe0
-void* GetFirstAtomic(void* clump);                                                                                          // 0x761690
-void Func_5bf2c0(RpHAnimHierarchy* hier, RpGeometry** geomOut, RwMatrixWeights** weightsOut, RwUInt32** indicesOut, int n, void** geoms, RpMaterial** mats); // 0x5bf2c0
-RwTexture* Func_5bcbf0(RwTexture* a0, void* data);                                                                          // 0x5bcbf0
-char* gClothesNames_943648[12] = {"player_torso", "player_legs", "player_face", "player_feet", "torso", "torso_fat", "torso_ripped", "legs", "legs_fat", "legs_ripped", "face", "face_fat"}; // 0x943648 player_torso, player_legs, player_face, player_feet, then torso / legs / face texture names (normal, fat, ripped)
 static void* Txd_5be(int slot) {
     CTxdDef* t = gTxdPool->GetAt(slot);
     return t->txd; // sic: no check of a free slot
@@ -1375,11 +1378,6 @@ void Func_5bf2c0(RpHAnimHierarchy* hier, RpGeometry** geomOut, RwMatrixWeights**
         }
     }
 }
-
-void Func_7786f0();                           // 0x7786f0
-void Func_778700();                           // 0x778700
-void Func_5bfce0();                           // 0x5bfce0
-void Func_5c01c0(char* buf, int n);           // 0x5c01c0
 
 // 0x5bf5e0
 // Draft (Ghidra-based): rebuilds the 256-entry palette at gColPluginBuf from raster data.

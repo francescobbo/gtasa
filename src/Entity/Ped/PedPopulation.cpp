@@ -138,10 +138,32 @@ int gMaxNumberOfPedsInUse = 25; // 0x945cb8 name: Android CPopulation::MaxNumber
 int gNumberOfPedsInUseInterior = 40; // 0x945cbc name: Android CPopulation::NumberOfPedsInUseInterior
 
 
+int gTranslationArray[54] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 10, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 39, 40, 40, 40, 41, 41, 41}; // 0x945cc0 three model groups per type, flat: [type * 3 + n]
+// ---- 0x62d4d0: which kind of ped to add next (the furthest below its quota)
+int gTranslationArrayDealerGroup = 52; // 0x945e10 the dealer model group
+float gPopCycleCurrentZoneDodgyness; // 0xc98fd0 android CPopCycle::m_fCurrentZoneDodgyness
+unsigned char gPopCyclePercCops[12][2][20]; // 0xc9b388 name: Android CPopCycle::m_nPercCops
+unsigned char gPopCyclePercGang[12][2][20]; // 0xc9b568 name: Android CPopCycle::m_nPercGang
+unsigned char gPopCyclePercDealers[12][2][20]; // 0xc9b748 name: Android CPopCycle::m_nPercDealers
+unsigned char gPopCycle[12][2][20]; // 0xc9b928
+unsigned char gPopCyc[12][2][20]; // 0xc9bb08
+float g_93f8ac = 1.0f; // 0x93f8ac
+class CEvent;
+void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float GAME_ACCELERATION_CONST_945bac = 0.0004f; // 0x945bac
+// 0x89bcf0 target: ??__EG_fGravity_c98f9c@@YAXXZ
+float G_fGravity_c98f9c = GAME_ACCELERATION_CONST_945bac * 10.0; // 0xc98f9c
+float GAME_ACCELERATION_CONST_945ca4 = 0.0004f; // 0x945ca4
+// 0x89bd10 target: ??__EG_fGravity_c9bcec@@YAXXZ
+float G_fGravity_c9bcec = GAME_ACCELERATION_CONST_945ca4 * 10.0; // 0xc9bcec
+
 // 0x62d150
 void DeadCode_62d150() {}
 
-int gTranslationArray[54] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 10, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 39, 40, 40, 40, 41, 41, 41}; // 0x945cc0 three model groups per type, flat: [type * 3 + n]
 // a gang ped type (7..16) for the zone: the gang furthest below its share of the zone's gang
 // densities (zone bytes 0..9), 0 when the zone has none; random with the gangs cheat
 // 0x62d160
@@ -174,8 +196,6 @@ int PickGangToCreateMembersOf() {
     return g + 7;
 }
 
-// ---- 0x62d4d0: which kind of ped to add next (the furthest below its quota)
-int gTranslationArrayDealerGroup = 52; // 0x945e10 the dealer model group
 static inline float Scaled_62d4(float v) {
     if (2.0f > v)
         v = ((float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f) * v;
@@ -392,7 +412,6 @@ void UpdateDealerStrengths() {
     }
 }
 
-float gPopCycleCurrentZoneDodgyness; // 0xc98fd0 android CPopCycle::m_fCurrentZoneDodgyness
 // the zone's ped density factor: its 10 type bytes at 0.01 each plus byte 10 at 0.07, up to 1
 // 0x62df60
 void UpdateAreaDodgyness() {
@@ -419,12 +438,6 @@ bool PedIsAcceptableInCurrentZone(int model) {
     return true;
 }
 
-unsigned char gPopCyclePercCops[12][2][20]; // 0xc9b388 name: Android CPopCycle::m_nPercCops
-unsigned char gPopCyclePercGang[12][2][20]; // 0xc9b568 name: Android CPopCycle::m_nPercGang
-unsigned char gPopCyclePercDealers[12][2][20]; // 0xc9b748 name: Android CPopCycle::m_nPercDealers
-unsigned char gPopCycle[12][2][20]; // 0xc9b928
-unsigned char gPopCyc[12][2][20]; // 0xc9bb08
-float g_93f8ac = 1.0f; // 0x93f8ac
 // the population quotas from the zone (shares of dealers, gangs, cops and civilians) and the
 // time-of-day tables
 // 0x62e150
@@ -1018,7 +1031,6 @@ remove:
     RemovePedFromWorld(ped);
 }
 
-class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
 // ---- 0x62fe50
 static inline int SectorIndex_62f(float v, float r, bool hi) {
@@ -1026,8 +1038,6 @@ static inline int SectorIndex_62f(float v, float r, bool hi) {
     f = floor(f);
     return (int)f;
 }
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 // whether no vehicle or ped is within the object's bounding radius of its dummy (+0x170)'s bound centre
 // 0x62fde0
 bool TestRoomForDummyObject(CEntity* obj) {
@@ -1280,10 +1290,6 @@ int ChooseCivilianModel(char mustBeMale, char mustBeFemale, int mustHaveAnimGrou
     return testForUsedOccupations ? -1 : 7;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float GAME_ACCELERATION_CONST_945bac = 0.0004f; // 0x945bac
 // a couple's two models (the second picked to go with the first); both -1 unless both or
 // neither are of kind 0x28
 // Declarations for the 0x630840 / 0x630f60 / 0x6319b0 drafts (ABIs guessed where marked).
@@ -2658,12 +2664,6 @@ void UpdatePopulation(char generate) {
                     PedCreationDistMultiplier() * 25.0 - 10.0, PedCreationDistMultiplier() * 25.0, (gCurrArea != 0) * 8 - 1, 1);
     }
 }
-
-// 0x89bcf0 target: ??__EG_fGravity_c98f9c@@YAXXZ
-float G_fGravity_c98f9c = GAME_ACCELERATION_CONST_945bac * 10.0; // 0xc98f9c
-float GAME_ACCELERATION_CONST_945ca4 = 0.0004f; // 0x945ca4
-// 0x89bd10 target: ??__EG_fGravity_c9bcec@@YAXXZ
-float G_fGravity_c9bcec = GAME_ACCELERATION_CONST_945ca4 * 10.0; // 0xc9bcec
 
 // 0x62f890
 void CIdList::SortByUsage() {

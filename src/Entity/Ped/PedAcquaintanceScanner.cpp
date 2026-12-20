@@ -38,9 +38,12 @@ CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
-static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
+// ---- decision makers: add (see 0x5dcab0)
+extern unsigned char gDecisionMakerTypes[20]; // 0xc97e28: type of each maker
+
+static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 // 0x623150
 bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
     bool added = false;
@@ -97,9 +100,6 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
     }
     return added;
 }
-
-// ---- decision makers: add (see 0x5dcab0)
-extern unsigned char gDecisionMakerTypes[20]; // 0xc97e28: type of each maker
 
 // a ped's response to an event type: from its decision maker (intelligence +0xb4, or +0xb8 when
 // a is set): -2 the third default, -1 the mission (createdBy 2) or random-ped default

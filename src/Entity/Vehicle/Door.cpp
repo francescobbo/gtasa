@@ -49,9 +49,6 @@
 #include "AudioEngine.h"
 #include "Placeable.h"
 #include "World.h"
-// Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
-float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); } // helper of CPanel::ProcessPanel (DamageMgr.cpp calls it too)
-
 extern int gCarCounts[7];
 extern unsigned char gPlayerIndex;
 CVector* FindPlayerCentreOfWorld(int player);
@@ -78,7 +75,6 @@ extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
 float LimitAngleDegrees(float param_1);
-
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
 void InitCarGenerators();
@@ -90,7 +86,6 @@ bool IsThisCarBeingTargettedByAnyCrane(CVehicle*);
 bool Func_6f89f0(short a0);
 void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-
 extern unsigned char gGeneratorsForced;
 extern unsigned char gCarGenProcessCounter;
 extern CSpecialPlateHandler gSpecialPlateHandler;
@@ -108,9 +103,13 @@ extern float g_94a6bc;
 extern float g_94a6c8;
 extern float gPanelDampingMode2;
 extern float gPanelDamping;
-
 float gTractionBase_Door = 0.0004f; // 0x94b354 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
 float g_94b358_6f3 = 0.00555556f; // 0x94b358
+// ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+
+// Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
+float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); } // helper of CPanel::ProcessPanel (DamageMgr.cpp calls it too)
 
 // 0x6f5ab0
 bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
@@ -292,8 +291,6 @@ bool CDoor::IsClosed() {
 // ---- Handling data set-up (called from the HANDLING.CFG reader 0x5daeb0). Layouts by offset.
 // (Entity/Vehicle/VehicleRender.cpp)
 
-// ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 // 0x6f6320
 bool CDoor::IsFullyOpen() { return fabs(m_angle) >= fabs(m_openAngle) - 0.5 ? true : false; }
 

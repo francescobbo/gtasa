@@ -105,6 +105,11 @@ void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSi
 float g_943408 = 0.0004f; // 0x943408
 float g_9434d0 = 0.0004f; // 0x9434d0
 
+// 0x89b510 target: ??__Eg_c40eec@@YAXXZ
+float g_c40eec = g_943408 * 10.0; // 0xc40eec
+// 0x89b530 target: ??__Eg_c412f0@@YAXXZ
+float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
+
 // 0x5b3470
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data) {} // an empty animation callback (entry 3 of 0x943410)
 
@@ -123,12 +128,6 @@ AnimBlendCallback Func_5b34b0(unsigned char a0) { return gAnimBlendCallbacks[a0]
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-
-// 0x89b510 target: ??__Eg_c40eec@@YAXXZ
-float g_c40eec = g_943408 * 10.0; // 0xc40eec
-
-// 0x89b530 target: ??__Eg_c412f0@@YAXXZ
-float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
 
 // 0x5b34c0
 void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_3) {

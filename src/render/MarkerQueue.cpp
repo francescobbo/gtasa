@@ -229,6 +229,36 @@ extern int gNumActiveMarkers; // 0xce94bc
 unsigned char gLastMarkerAlpha_94d4a4 = 255; // 0x94d4a4
 unsigned char gMarkerConeAlpha = 255; // 0x94d3db marker cone alpha
 
+extern CAudioEngine AudioEngine;       // 0x93c998
+extern float gMarkerPhase;                           // 0xce94e4
+void SetDir(const char* dir);                        // 0x5486c0
+void RequestModel(int id, int flags);         // 0x408b00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+CVector* FindPlayerCentreOfWorld(int player);                                                   // 0x560f20
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+// five bobbing user diamond markers (tUser3dMarker, include/C3dMarker.h)
+RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data); // 0x74d490
+bool HasCollisionLoaded(float* pos, int area);                        // 0x41baa0
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
+void Func_762a80(float brightness);           // 0x762a80 (marker light colours)
+extern float gfLaRiotsLightMult;                        // 0x943ff0
+void LittleTest();                           // 0x551d80
+void RenderFrameRecs(); // 0x750490
+void RenderTimedLines(); // 0x74fff0
+void RenderQueuedMarkers(); // 0x750700
+void RenderQueuedQuads(); // 0x750ec0
+void Render3dMarkers(); // 0x751780
+__declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+CVector* FindPlayerCoors(CVector* out, int player);                                                    // 0x560ce0
+extern int gMirrorsOn;                                   // 0xce9500
+extern RwRaster* gMirrorRaster;                              // 0xce94f8
+extern RwRaster* gMirrorZRaster;                             // 0xce94fc
+extern char gRenderingMirror;                            // 0xce9504
+bool CanUseStencilShadows();                                      // 0x7587a0
+void DefinedState();                                      // 0x7612a0
+void Func_54e2b0();                                      // 0x54e2b0
+void RenderPedWeapons();                                  // 0x7676a0
+
 // a bullet line (start, end, width, duration ms, alpha) in a free slot (the duration halved with more
 // than 4 active, quartered with 10 or more); a whoosh when it passes within 2 of the camera
 // 0x74fb10
@@ -441,7 +471,6 @@ void RenderFrameRecs() {
     }
 }
 
-extern CAudioEngine AudioEngine;       // 0x93c998
 // draws and clears the queued markers: types 1..3 as a 6-vertex arrow at half alpha, 0xd..0xf as an
 // 8-sided disc; flickering colours, fading out beyond 45
 // 0x750700
@@ -669,10 +698,6 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
     gNumShinyTexts = n + 1;
 }
 
-extern float gMarkerPhase;                           // 0xce94e4
-void SetDir(const char* dir);                        // 0x5486c0
-void RequestModel(int id, int flags);         // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // unless already done at this (short) x / y: the ground z (less 0.05 size) when within 100 of
 // (px, py) and the collision there is loaded
 // 0x751420
@@ -691,9 +716,6 @@ void C3dMarker::FixGroundZ(float px, float py, float pz, float size) {
         groundY = (short)mat.pos.y;
     }
 }
-
-CVector* FindPlayerCentreOfWorld(int player);                                                   // 0x560f20
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 
 // the stdSize from size by distance (types 0, 3, 5, 6: down to 70% within 25) and the alpha (not
 // type 3: fades from 12 beyond the size down to 65% at size + 1)
@@ -771,8 +793,6 @@ void InitMarkers3d_751540() {
     PopCurrentTxd();
 }
 
-// five bobbing user diamond markers (tUser3dMarker, include/C3dMarker.h)
-RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data); // 0x74d490
 // renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
 // the objects of unused ones, then the direction arrows
 // 0x751780
@@ -806,8 +826,6 @@ void Render3dMarkers() {
     DirectionArrowsDraw_74d5a0();
 }
 
-bool HasCollisionLoaded(float* pos, int area);                        // 0x41baa0
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 // places the marker `id` of `type` at pos this frame (the same one again, a free one, or for types
 // 0, 3, 5, 6 the farthest one beyond this distance); types 5 / 6 bob (pos is changed), types 0 / 5 shrink
 // under a roof; 0 for an unknown type or no marker
@@ -965,7 +983,6 @@ C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float siz
     return m;
 }
 
-void Func_762a80(float brightness);           // 0x762a80 (marker light colours)
 void Func_762ae0();                           // 0x762ae0 (lights back)
 // a marker with the alpha divided by 3, rotation rate 1 and no normal
 // fenv_access: the only setting that keeps `a / 3.0f` a float divide by the float literal (fdiv DWORD 0x8a1d44, 0x752277);
@@ -1143,8 +1160,6 @@ void DrawMirror() {
 #undef RS_752
 }
 
-extern float gfLaRiotsLightMult;                        // 0x943ff0
-void LittleTest();                           // 0x551d80
 // a scripted camera path by the second of a 32 s cycle: four moving shots, two fixed ones, else a turn
 // 0x752dd0
 void Func_752dd0(CMatrix* m) {
@@ -1252,14 +1267,6 @@ void Func_753180() {
     Func_74ebb0();
 }
 
-
-void RenderFrameRecs(); // 0x750490
-void RenderTimedLines(); // 0x74fff0
-void RenderQueuedMarkers(); // 0x750700
-void RenderQueuedQuads(); // 0x750ec0
-void Render3dMarkers(); // 0x751780
-__declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-CVector* FindPlayerCoors(CVector* out, int player);                                                    // 0x560ce0
 // marker rendering: the five passes, the visible moving markers, then render state 0x14 = 2
 // 0x7531a0
 void Func_7531a0() {
@@ -1274,14 +1281,6 @@ void Func_7531a0() {
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
 }
 
-extern int gMirrorsOn;                                   // 0xce9500
-extern RwRaster* gMirrorRaster;                              // 0xce94f8
-extern RwRaster* gMirrorZRaster;                             // 0xce94fc
-extern char gRenderingMirror;                            // 0xce9504
-bool CanUseStencilShadows();                                      // 0x7587a0
-void DefinedState();                                      // 0x7612a0
-void Func_54e2b0();                                      // 0x54e2b0
-void RenderPedWeapons();                                  // 0x7676a0
 // a random part of a shot from -> to as a bullet line (none from the player, nearly standing, in an
 // aiming / first person camera)
 // 0x7531f0

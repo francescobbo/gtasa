@@ -31,6 +31,32 @@ int gNumInteriorOccluders; // 0xcd42a4
 short gNearOccluders_94d16c = -1; // 0x94d16c
 short gFarCursor_94d170 = -1; // 0x94d170
 short gFarCursorPrev_94d174 = -1; // 0x94d174
+COccluder gOccluders_cd4580[1000]; // 0xcd4580
+extern int gNumOccluders;                           // 0xcd4578
+COccluder gInteriorOccluders_cd42a8[40]; // 0xcd42a8
+extern int gNumInteriorOccluders;                   // 0xcd42a4
+CActiveOccluder gActiveOccluders_cd8bd8[28]; // 0xcd8bd8
+int gNumActiveOccluders_cd42a0; // 0xcd42a0
+bool Func_73c210(CActiveOccluder* a, CActiveOccluder* b); // 0x73c210 (a hidden behind b)
+char gCornerOnScreen_cd4290[8]; // 0xcd4290
+CVector gCorners_cd9ea8[8]; // 0xcd9ea8 the occluder's corners (world)
+CVector gCornersScreen_cd9f18[8]; // 0xcd9f18 and on screen
+CVector gOccCentreScreen_cd9f08; // 0xcd9f08
+float gOccMinX_cd428c; // 0xcd428c
+float gOccMaxX_cd4288; // 0xcd4288
+float gOccMinY_cd4284; // 0xcd4284
+float gOccMaxY_cd4280; // 0xcd4280
+extern int gScreenH;                                                         // 0xca3db4
+bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
+bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 0x73bcb0
+__declspec(noinline) bool ToScreen_73bbd0(CVector* in, CVector* out);
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94d110 = 0.0004f; // 0x94d110
+// 0x89cbb0 target: ??__Eg_cd41b4@@YAXXZ
+float g_cd41b4 = g_94d110 * 10.0; // 0xcd41b4
+
 // 0x73be00
 void Func_73be00() {
     gNumOccluders = 0;
@@ -41,10 +67,6 @@ void Func_73be00() {
     gFarCursorPrev_94d174 = -1;
 }
 
-COccluder gOccluders_cd4580[1000]; // 0xcd4580
-extern int gNumOccluders;                           // 0xcd4578
-COccluder gInteriorOccluders_cd42a8[40]; // 0xcd42a8
-extern int gNumInteriorOccluders;                   // 0xcd42a4
 static float WrapAngle_73b(float a) {
     while (a < 0.0f)
         a += 360.0;
@@ -109,9 +131,6 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
     }
 }
 
-CActiveOccluder gActiveOccluders_cd8bd8[28]; // 0xcd8bd8
-int gNumActiveOccluders_cd42a0; // 0xcd42a0
-bool Func_73c210(CActiveOccluder* a, CActiveOccluder* b); // 0x73c210 (a hidden behind b)
 static inline short NextOccluder_73e(int i) { return (short)(gOccluders_cd4580[i].flagsAndNext << 1) >> 1; }
 static inline void SetNextOccluder_73e(int i, unsigned short n) {
     gOccluders_cd4580[i].flagsAndNext ^= (gOccluders_cd4580[i].flagsAndNext ^ n) & 0x7fff;
@@ -137,17 +156,6 @@ bool COccluder::IsNearCamera() {
     return sqrtf(distanceSquared) - r * 0.5 < 250.0;
 }
 
-char gCornerOnScreen_cd4290[8]; // 0xcd4290
-CVector gCorners_cd9ea8[8]; // 0xcd9ea8 the occluder's corners (world)
-CVector gCornersScreen_cd9f18[8]; // 0xcd9f18 and on screen
-CVector gOccCentreScreen_cd9f08; // 0xcd9f08
-float gOccMinX_cd428c; // 0xcd428c
-float gOccMaxX_cd4288; // 0xcd4288
-float gOccMinY_cd4284; // 0xcd4284
-float gOccMaxY_cd4280; // 0xcd4280
-extern int gScreenH;                                                         // 0xca3db4
-bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
-bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 0x73bcb0
 // the screen point of corner i, or (off screen) of the edge to corner j cut 1.1 in front of the camera
 static bool EdgeEnd_73c(int i, int j, CVector* out) {
     if (gCornerOnScreen_cd4290[i]) {
@@ -406,7 +414,6 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
     return true;
 }
 
-__declspec(noinline) bool ToScreen_73bbd0(CVector* in, CVector* out);
 // 0x73bbd0
 bool ToScreen_73bbd0(CVector* in, CVector* out) {
     CVector view;
@@ -619,10 +626,3 @@ void UpdateOccluders() {
             }
         }
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d110 = 0.0004f; // 0x94d110
-// 0x89cbb0 target: ??__Eg_cd41b4@@YAXXZ
-float g_cd41b4 = g_94d110 * 10.0; // 0xcd41b4

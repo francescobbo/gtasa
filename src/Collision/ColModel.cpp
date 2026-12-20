@@ -29,6 +29,12 @@
 
 // ---- written by the second bulk pass (address order) ----
 
+void RwFree(void* p); // 0x778680
+ObjectPool<CColModel>* gColModelPool; // 0xc018bc name: Android CPools::ms_pColModelPool
+bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
+void RequestModel(int id, int flags);         // 0x408b00
+void StreamingRemoveModel(int id);                     // 0x408cd0
+
 // n rounded up to a multiple of 4
 // 0x419d70
 int Align4_419d70(int n) { return (n + 3) & ~3; }
@@ -209,7 +215,6 @@ void CColData::GetShadowVertex(CVector* out, int i) {
     out->z = v->z * s;
 }
 
-void RwFree(void* p); // 0x778680
 // 0x41a420
 void CColData::RemoveTrianglePlanes() {
     if (m_pTrianglePlanes)
@@ -358,8 +363,6 @@ CColModel::CColModel() {
     m_flags = (m_flags & 0xfc) | 4;
 }
 
-ObjectPool<CColModel>* gColModelPool; // 0xc018bc name: Android CPools::ms_pColModelPool
-
 // col model pool New (see include/Pool.h)
 // 0x41a920 target: ?New@?$ObjectPool@VCColModel@@@@QAEPAVCColModel@@XZ
 template CColModel* ObjectPool<CColModel>::New();
@@ -404,8 +407,6 @@ void CColSphere::Set(float r, const CVector& c, unsigned char m, unsigned char f
     m_Surface.m_nLighting = l;
 }
 
-bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
-
 // 0x41aac0
 void CColDisk::Set(float startRadius, const CVector& start, const CVector& end, float endRadius,
                    unsigned char material, unsigned char flag, unsigned char light) {
@@ -423,9 +424,6 @@ void CColDisk::Set(float startRadius, const CVector& start, const CVector& end, 
 // 0x41ab40 target: ?Difference@CVector@@QAEXABU1@0@Z
 
 // 0x41ab70 target: ??XCVector@@QAEAAU0@M@Z
-
-void RequestModel(int id, int flags);         // 0x408b00
-void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // 0x41aba0
 bool CColSphere::IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out) {

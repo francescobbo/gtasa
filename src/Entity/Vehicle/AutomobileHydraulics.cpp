@@ -24,6 +24,16 @@
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 // a vehicle (CAutomobile 0x6d44c1 calls it): 25 dwords at +0x648 cleared, then filled from the clump (+0x18)
 
+// --- 0x6ce1a0: hydraulics ---
+                              // lowered) then four pump values (+0x18..+0x24, set by script 0x7f5)
+extern float gTimeStep; // 0xc0fd50
+float g_94a4a8 = 0.025f; // 0x94a4a8
+float g_94a4ac = 0.05f; // 0x94a4ac
+float g_94a4b0 = 0.05f; // 0x94a4b0
+short _ftol2_sse();                                         // 0x853e30 (pad value; ECX not recovered)
+void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
+void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
+
 // 0x6ce0b0
 float CVehicleModelInfo::GetWheelSize(bool front) { return front ? m_fWheelSizeFront : m_fWheelSizeRear; }
 
@@ -44,12 +54,6 @@ void CAutomobile::SetupModelNodes() {
     BikeClumpNodes(m_rwObject, m_aCarNodes);
 }
 
-// --- 0x6ce1a0: hydraulics ---
-                              // lowered) then four pump values (+0x18..+0x24, set by script 0x7f5)
-extern float gTimeStep; // 0xc0fd50
-float g_94a4a8 = 0.025f; // 0x94a4a8
-float g_94a4ac = 0.05f; // 0x94a4ac
-float g_94a4b0 = 0.05f; // 0x94a4b0
 float g_94a4b4 = -0.7853982f; // 0x94a4b4
 
 // hydraulics: the suspension lines of the slot's col data moved between the normal, raised and per-wheel pumped
@@ -357,9 +361,6 @@ void CAutomobile::HydraulicControl() {
 // --- 0x6cef60: wheel / suspension-point update of the vehicle's col data and hydraulic slot (draft) ---
 // Ghidra does not recover ECX for the thiscall callees here; they are declared by address and not yet matched.
 short DEFAULT_COLLISION_EXTENDLIMIT = 2500; // 0x94a404 (per-frame steer cap, as short) name: Android DEFAULT_COLLISION_EXTENDLIMIT (the cap of m_wMiscComponentAngle)
-short _ftol2_sse();                                         // 0x853e30 (pad value; ECX not recovered)
-void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
-void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
 
 // 0x6cef60
 bool CAutomobile::UpdateMovingCollision(float a0) {

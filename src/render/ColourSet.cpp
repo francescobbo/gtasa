@@ -122,7 +122,6 @@ void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, co
 void SpecialHeliPreRender();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel(int id, int flags);   // 0x408b00
-static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 extern char** gLodRenderList; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodDontRenderList;
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
@@ -150,29 +149,6 @@ extern float gEvictBigScale;
 extern float gCamHeading;
 extern CEntity* gEntity;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
-static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }
-static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
-static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
-static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline float CamDist_56a(CVector* p) {
-    CVector d = CVector(p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z);
-    return (&d)->Magnitude();
-}
-static inline void PushLodPair_56a(CEntity* e, float d) {
-    *(CEntity**)gLodRenderList = e;
-    *(float*)(gLodRenderList + 1) = d;
-    gLodRenderList += 2;
-}
-static inline bool ZoneHidden_56a(CEntity* e) {
-    unsigned f = e->m_flags;
-    if ((int)f < 0)
-        return false;
-    return (!gRenderTunnels && (f & 0x40000000)) || (!gRenderOutsideTunnels && !(f & 0x40000000));
-}
-static inline CVector* CamPos_56b1() {
-    CPlaceable* c = &gCamera;
-    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
-}
 void Func_768be0();                                                           // 0x768be0
 void ClearScanCodes();                                                        // 0x57c660
 void ScanSectorList(int x, int y);                                               // 0x56a9b0
@@ -197,10 +173,6 @@ extern int gNumLodList; // 0xc07798
 extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
 extern float gCamHeading;                                           // 0xc077a8 (the camera heading)
-static inline CVector* CamPos_56b8() {
-    CPlaceable* c = &gCamera;
-    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
-}
 extern CChain gChains [8];
 void WorldAdd(CEntity* e);      // 0x57c410
 extern unsigned short gLineIndices [70];
@@ -220,23 +192,6 @@ extern unsigned short gModel_93ffc4;
 extern unsigned short gModel_93ffbc; // 0x93ffbc
 extern unsigned short gModel_93ffc0; // 0x93ffc0
 extern unsigned short gModel_93ffc4; // 0x93ffc4
-static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
-static inline bool IsHookModel_56d(int m) {
-    return m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff60;
-}
-static inline void Grab_56d(CChain* c, CEntity* e) {
-    c->held = e;
-    e->RegisterReference((CEntity**)&c->held);
-    ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
-}
-static inline void Shorten_56d(CChain* c, float rise) {
-    if (rise > 0) {
-        float v = c->m_fWinchHeight - rise / c->m_RopeLength - c->segLength / c->m_RopeLength;
-        c->m_fWinchHeight = v;
-        c->m_fWinchHeight = v > 0.01f ? v : 0.01f;
-    }
-}
 extern int gRadioStats [14];
 char* LoadLine(FILE* f); // 0x547000
 extern float g_94083c;
@@ -320,9 +275,6 @@ void Func_573e70(int n);                // 0x573e70
 extern unsigned gLungStatTime_573;
 extern unsigned char gExerciseMessage_573;
 extern float gTimeStep;                    // 0xc0fd50
-static unsigned ExerciseFrameMilliseconds_573() {
-    return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
-}
 __declspec(noinline) void IncrementStat(unsigned short stat, float v);
 __declspec(noinline) void DisplayStatUpdate(int how, unsigned stat, float value);
 extern float gTimeStep;                         // 0xc0fd50
@@ -418,6 +370,75 @@ extern CStatLineEntry gStatCat7_940768[13]; // 0x940768 13 entries: first 0xff9d
 extern int gTerritoryCounts_446[3];    // 0x9e25cc the top 3 gangs' territory counts (stats 0x14b-0x14d)
 extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
 extern float g_9e263c;                  // 0x9e263c
+// 0x89ace0 target: ??__Eg_c019ac@@YAXXZ
+float g_c019ac = g_940114 * 10.0; // 0xc019ac
+// 0x89ad00 target: ??__Eg_c0777c@@YAXXZ
+float g_c0777c = g_940128 * 10.0; // 0xc0777c
+// 0x89ad20 target: ??__Eg_c09aa8@@YAXXZ
+float g_c09aa8 = g_940150 * 10.0; // 0xc09aa8
+// 0x89ad40 target: ??__Eg_c09adc@@YAXXZ
+float g_c09adc = g_9401ec * 10.0; // 0xc09adc
+// 0x89ad60 target: ??__Eg_c0c740@@YAXXZ
+float g_c0c740 = g_9407c4 * 10.0; // 0xc0c740
+// 0x89ad90 target: ??__Eg_c0f698@@YAXXZ
+float g_c0f698 = g_940858 * 10.0; // 0xc0f698
+// 0x89ade0 target: ??__EgOldWeather_c0fd18@@YAXXZ
+short gOldWeather_c0fd18 = gOldWeather; // 0xc0fd18
+// 0x89adf0 target: ??__EgNewWeather_c0fd1c@@YAXXZ
+short gNewWeather_c0fd1c = gNewWeather; // 0xc0fd1c
+// 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
+CStaticLifetimeAnchor gStatic_89ad80;
+// 0x89d720 target: ??__FgFogCol@@YAXXZ
+CRGBAGlobal gFogCol(70, 70, 70, 255); // 0xc0f69c
+
+static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
+static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }
+static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
+static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
+static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static inline float CamDist_56a(CVector* p) {
+    CVector d = CVector(p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z);
+    return (&d)->Magnitude();
+}
+static inline void PushLodPair_56a(CEntity* e, float d) {
+    *(CEntity**)gLodRenderList = e;
+    *(float*)(gLodRenderList + 1) = d;
+    gLodRenderList += 2;
+}
+static inline bool ZoneHidden_56a(CEntity* e) {
+    unsigned f = e->m_flags;
+    if ((int)f < 0)
+        return false;
+    return (!gRenderTunnels && (f & 0x40000000)) || (!gRenderOutsideTunnels && !(f & 0x40000000));
+}
+static inline CVector* CamPos_56b1() {
+    CPlaceable* c = &gCamera;
+    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
+}
+static inline CVector* CamPos_56b8() {
+    CPlaceable* c = &gCamera;
+    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
+}
+static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
+static inline bool IsHookModel_56d(int m) {
+    return m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff60;
+}
+static inline void Grab_56d(CChain* c, CEntity* e) {
+    c->held = e;
+    e->RegisterReference((CEntity**)&c->held);
+    ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
+}
+static inline void Shorten_56d(CChain* c, float rise) {
+    if (rise > 0) {
+        float v = c->m_fWinchHeight - rise / c->m_RopeLength - c->segLength / c->m_RopeLength;
+        c->m_fWinchHeight = v;
+        c->m_fWinchHeight = v > 0.01f ? v : 0.01f;
+    }
+}
+static unsigned ExerciseFrameMilliseconds_573() {
+    return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
+}
 
 // 0x577c00
 float Func_577c00() { return gClockMinutes + ((gClockHours << 4) - gClockHours) * 4 + gClockSeconds / 60.0; }
@@ -576,38 +597,8 @@ void Func_578940(char a0) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 
-// 0x89ace0 target: ??__Eg_c019ac@@YAXXZ
-float g_c019ac = g_940114 * 10.0; // 0xc019ac
-
-// 0x89ad00 target: ??__Eg_c0777c@@YAXXZ
-float g_c0777c = g_940128 * 10.0; // 0xc0777c
-
-// 0x89ad20 target: ??__Eg_c09aa8@@YAXXZ
-float g_c09aa8 = g_940150 * 10.0; // 0xc09aa8
-
-// 0x89ad40 target: ??__Eg_c09adc@@YAXXZ
-float g_c09adc = g_9401ec * 10.0; // 0xc09adc
-
-// 0x89ad60 target: ??__Eg_c0c740@@YAXXZ
-float g_c0c740 = g_9407c4 * 10.0; // 0xc0c740
-
-// 0x89ad90 target: ??__Eg_c0f698@@YAXXZ
-float g_c0f698 = g_940858 * 10.0; // 0xc0f698
-
-// 0x89ade0 target: ??__EgOldWeather_c0fd18@@YAXXZ
-short gOldWeather_c0fd18 = gOldWeather; // 0xc0fd18
-
-// 0x89adf0 target: ??__EgNewWeather_c0fd1c@@YAXXZ
-short gNewWeather_c0fd1c = gNewWeather; // 0xc0fd1c
-
 // the object is not identifiable: its dtor is empty
 
 // 0x89ad80 target: ??__EgStatic_89ad80@@YAXXZ
 
-// 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
-CStaticLifetimeAnchor gStatic_89ad80;
-
 // 0x89adb0 target: ??__EgFogCol@@YAXXZ
-
-// 0x89d720 target: ??__FgFogCol@@YAXXZ
-CRGBAGlobal gFogCol(70, 70, 70, 255); // 0xc0f69c

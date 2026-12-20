@@ -55,6 +55,22 @@ void* ReadTxdFromStream(void* stream);                                          
 void* ReadTxdFirstHalf_765410(char* stream);                                             // (TxdStreamRead.cpp)
 void* ReadTxdSecondHalf_765620(char* stream, void* txd);                                 // (TxdStreamRead.cpp)
 
+void* gSavedTxd; // 0xd1401c
+short gTxdSlots[4]; // 0xd14010 four slots named "*"
+unsigned HashKeyUpper(const char* s); // 0x54d090 (Pad.cpp)
+int gTxdLastSlotFound; // 0xd14020 name: Android CTxdStore::ms_lastSlotFound
+void StreamingRemoveModel(int id); // 0x408cd0
+unsigned HashKeyUpper(const char* s);          // 0x54d090 (Pad.cpp)
+RwTexture* FindTextureInTxdChain(const char* name); // 0x765d60
+RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName); // 0x765d50
+extern int gTxdPluginOffset; // 0xd14024: texture dictionary parent pointer plugin
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstTxdStore = 0.0004f; // 0x94d85c
+// 0x89cf10 target: ??__EgAccelConstX10TxdStore@@YAXXZ
+float gAccelConstX10TxdStore = gAccelConstTxdStore * 10.0; // 0xd13c64
+
 // Plugin 0x253f2f5 ctor: clears the parent pointer.
 // 0x765c20
 void* Func_765c20(void* obj, int, int) {
@@ -80,8 +96,6 @@ bool Func_765c70() {
     return gTxdPluginOffset != -1;
 }
 
-void* gSavedTxd; // 0xd1401c
-
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
 // name: Android RemoveIfRefCountIsGreaterThanOne (same body)
 // 0x765ca0
@@ -103,8 +117,6 @@ void PopCurrentTxd() {
     RwTexDictionarySetCurrent((RwTexDictionary *)gSavedTxd);
     gSavedTxd = 0;
 }
-
-short gTxdSlots[4]; // 0xd14010 four slots named "*"
 
 // 0x765d00
 int GetClothesTxdSlot(int i) { return gTxdSlots[i]; }
@@ -132,8 +144,6 @@ RwTexture* FindTextureInTxdChain(const char* name) {
     return 0;
 }
 
-unsigned HashKeyUpper(const char* s); // 0x54d090 (Pad.cpp)
-int gTxdLastSlotFound; // 0xd14020 name: Android CTxdStore::ms_lastSlotFound
 // slot of a named dictionary (searched outwards from the last hit), -1 if none
 // 0x765ea0
 int FindTxdSlot(const char* name) {
@@ -189,7 +199,6 @@ void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent((RwTexDictionary *)gTxd
 // 0x766060
 void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->refCount++; }
 
-void StreamingRemoveModel(int id); // 0x408cd0
 // one user less; the dictionary is removed when nobody uses it
 // 0x766090
 void ReleaseTxdAndRemoveIfUnused(int slot) {
@@ -219,10 +228,6 @@ CTxdPool::CTxdPool(int n, const char* name) {
 // 0x765da0
 unsigned CTxdDef::GetHash() { return hash; }
 
-unsigned HashKeyUpper(const char* s);          // 0x54d090 (Pad.cpp)
-RwTexture* FindTextureInTxdChain(const char* name); // 0x765d60
-RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName); // 0x765d50
-
 // Out-of-line ObjectPool<CTxdDef>::New (Pool.h) for the TexDictionary pool.
 // 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef@@@@QAEPAUCTxdDef@@XZ
 
@@ -245,8 +250,6 @@ void RemoveTxdSlot(int slot) {
         RwTexDictionaryDestroy((RwTexDictionary *)txd);
     gTxdPool->Delete(gTxdPool->GetAt(slot));
 }
-
-extern int gTxdPluginOffset; // 0xd14024: texture dictionary parent pointer plugin
 
 // Links the slot's dictionary to its parent slot's (plugin 0x253f2f5) and references the parent.
 // 0x766390
@@ -340,13 +343,6 @@ bool LoadTxd(int slot, const char* path) {
     GetLastError();
     return ok;
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstTxdStore = 0.0004f; // 0x94d85c
-// 0x89cf10 target: ??__EgAccelConstX10TxdStore@@YAXXZ
-float gAccelConstX10TxdStore = gAccelConstTxdStore * 10.0; // 0xd13c64
 
 // 0x766100
 int GetTxdNumRefs(int slot) {

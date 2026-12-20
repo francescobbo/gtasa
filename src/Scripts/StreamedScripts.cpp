@@ -71,6 +71,47 @@ char gSwitchFlag;   // 0xabb8ea
 int gSwitchDefault; // 0xabb8ec
 int gSwitchValue;   // 0xabb8f0
 
+int gPairs_abb690[75][2]; // 0xabb690 75 rows: gap to g_abb8e8 (0xabb8e8) = 600 bytes / 8
+extern int gSwitchValue;   // 0xabb8f0
+extern int gSwitchDefault; // 0xabb8ec
+extern char gSwitchFlag;   // 0xabb8ea
+// the streamed scripts (0xabf4d0, 0x20 each: code +0, users +4, size +0x1c)
+bool FindChunk(void* stream, const char* name);      // 0x46a070
+void* operator_new_852ef2(unsigned size);            // 0x852ef2
+int RwStreamRead(void* stream, void* buf, int size); // 0x8211e0
+CRunningScript* StartNewScript_469cb0(char* ip);     // 0x469cb0
+void ClearModelFlag4(int model);                     // 0x40a130
+void WorldRemove(class CEntity* e); // 0x57c480
+void WorldAdd(class CEntity* e);    // 0x57c410
+void Func_578940(char a0); // 0x578940
+extern CStreamedScripts gStreamedScripts;                           // 0xabf4d0
+extern int gZonesCurrLevel;                                                // 0xc3099c
+int GetNavZoneIndexByName(const char* name, int type);              // 0x586840 zone index by name
+unsigned HashKeyUpper(const char* s);                               // 0x54d090
+void SetShopItemBought(int id);                                           // 0x4a15a0
+void RemoveLoadedShopPrices();                                                 // 0x4a0db0
+void Func_53b1c0(int param_1);                                      // 0x53b1c0
+void Func_45e6d0(int param_1);                                      // 0x45e6d0 (unit_458e20.cpp)
+extern unsigned char gClockMonth;                                   // 0xbfd4c9
+extern unsigned char gClockDay;                                     // 0xbfd4c8
+int GetActualScriptThingIndex(int handle, unsigned char type);      // 0x488d00
+void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
+bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
+struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                  // 0x585d70
+bool ScriptGenerateOneEmergencyServicesCar(int modelIndex, CVector pos);                                                                // 0x431b00
+void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                          // 0x45ef80
+int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
+CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
+void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
+void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
+void Func_449450(unsigned char param_1);                                                                       // 0x449450
+int Func_446930();                                                                                             // 0x446930
+int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                      // 0x5a0b70
+void ChangeBlipScale(int handle, int scale);                                                                   // 0x5a0ea0
+int GetActualBlipArrayIndex(int handle);                                                                       // 0x59f940 blip index of a handle, -1 when stale
+void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                             // 0x4367a0
+float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
+
 // the first record (type byte +2, model +0xc, chance in percent +0xe) of the entity's type and model wins a
 // percent roll and starts (0x4724f0); peds with flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000
 // of +0x140) are skipped
@@ -131,7 +172,6 @@ void ResetCommandState() {
     g_abb8e8 = 0;
 }
 
-int gPairs_abb690[75][2]; // 0xabb690 75 rows: gap to g_abb8e8 (0xabb8e8) = 600 bytes / 8
 // 0x475b80
 void AddPair_475b80(int a, int b) {
     gPairs_abb690[g_abb8e8][0] = a;
@@ -139,9 +179,6 @@ void AddPair_475b80(int a, int b) {
     g_abb8e8++;
 }
 
-extern int gSwitchValue;   // 0xabb8f0
-extern int gSwitchDefault; // 0xabb8ec
-extern char gSwitchFlag;   // 0xabb8ea
 // the script switch: the target of the value among the sorted (key, target) pairs (binary search), else
 // the default; the switch state is reset
 // 0x475bb0
@@ -335,12 +372,6 @@ short CStreamedScripts::Find(short id) {
     return -1;
 }
 
-// the streamed scripts (0xabf4d0, 0x20 each: code +0, users +4, size +0x1c)
-bool FindChunk(void* stream, const char* name);      // 0x46a070
-void* operator_new_852ef2(unsigned size);            // 0x852ef2
-int RwStreamRead(void* stream, void* buf, int size); // 0x8211e0
-CRunningScript* StartNewScript_469cb0(char* ip);     // 0x469cb0
-void ClearModelFlag4(int model);                     // 0x40a130
 // 0x476040
 bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
     if (!FindChunk(stream, "UnKown"))
@@ -427,8 +458,6 @@ void AddObjectPair_4761a0(CObject* a, CObject* b) {
     }
 }
 
-void WorldRemove(class CEntity* e); // 0x57c480
-void WorldAdd(class CEntity* e);    // 0x57c410
 // object b becomes the lod (+0x30) of object a (by handles; stale handles read through NULL, sic), b
 // counts it (+0x34) and is re-added to the world
 // 0x476250
@@ -441,36 +470,6 @@ void SetObjectLod(int a, int b) {
     eb->MarkAsLodEntity();
     WorldAdd(eb);
 }
-
-void Func_578940(char a0); // 0x578940
-
-extern CStreamedScripts gStreamedScripts;                           // 0xabf4d0
-extern int gZonesCurrLevel;                                                // 0xc3099c
-int GetNavZoneIndexByName(const char* name, int type);              // 0x586840 zone index by name
-unsigned HashKeyUpper(const char* s);                               // 0x54d090
-void SetShopItemBought(int id);                                           // 0x4a15a0
-void RemoveLoadedShopPrices();                                                 // 0x4a0db0
-void Func_53b1c0(int param_1);                                      // 0x53b1c0
-void Func_45e6d0(int param_1);                                      // 0x45e6d0 (unit_458e20.cpp)
-extern unsigned char gClockMonth;                                   // 0xbfd4c9
-extern unsigned char gClockDay;                                     // 0xbfd4c8
-int GetActualScriptThingIndex(int handle, unsigned char type);      // 0x488d00
-void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
-bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
-struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                  // 0x585d70
-bool ScriptGenerateOneEmergencyServicesCar(int modelIndex, CVector pos);                                                                // 0x431b00
-void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                          // 0x45ef80
-int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
-CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
-void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
-void Func_449450(unsigned char param_1);                                                                       // 0x449450
-int Func_446930();                                                                                             // 0x446930
-int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                      // 0x5a0b70
-void ChangeBlipScale(int handle, int scale);                                                                   // 0x5a0ea0
-int GetActualBlipArrayIndex(int handle);                                                                       // 0x59f940 blip index of a handle, -1 when stale
-void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                             // 0x4367a0
-float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
 
 // The two searches consume the position during the call. A temporary keeps
 // their stack slots separate from the vectors used to measure distances.

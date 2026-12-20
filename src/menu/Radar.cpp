@@ -143,6 +143,106 @@ void PushCurrentTxd();                               // 0x765cd0
 void SetCurrentTxd(int slot);                        // 0x766020
 void PopCurrentTxd();                                // 0x765ce0
 
+extern int gScreenH;                                          // 0xca3db4
+void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
+static void RadarRenderState(int state, uintptr_t value);     // render state via ((char*)gRwEngineInstance) (+0x20)
+void StreamingRemoveModel(int id);       // 0x408cd0
+void RequestModel(int id, int flags);  // 0x408b00
+extern char gIplLoadingDisabled; // 0x95c796
+void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+                     unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
+void Func_5a0810();                            // 0x5a0810
+CVector* FindPlayerSpeed(int player);          // 0x560d60
+float gRadarCentreX; // 0xc383b0 radar centre x
+float gRadarCentreY; // 0xc383b4 radar centre y
+void Func_5a3cd0();                            // 0x5a3cd0
+float gRadarRange; // 0xc36494
+unsigned char gAirstripLocation; // 0xc36480 name: Android CRadar::airstrip_location (uint8)
+int gAirstripBlip; // 0xc36484 name: Android CRadar::airstrip_blip
+extern float gRadarRange;            // 0xc36494
+extern int gScreenH;                                                                              // 0xca3db4
+void Func_5a55a0();                                                                               // 0x5a55a0
+void RadarToScreen(float* screen, float* radar);                                                    // 0x5a0620: radar -> screen
+void Func_5a04b0(float* x, float* y);                                                             // 0x5a04b0
+void Func_5a32f0(int sprite, float x, float y, unsigned char alpha);                              // 0x5a32f0
+void DrawEntityBlip(int blip, char pass);                                                            // 0x5a44b0: entity blip
+void Func_5a4220(int blip, char pass);                                                            // 0x5a4220: coordinate blip
+char Func_5a0d20(int sprite, char layer);                                                         // 0x5a0d20
+void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
+void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
+float Func_561100(int player);                                                                    // 0x561100: heading
+float gRadarTransformCos; // 0xc36488 radar rotation cos (name: Android Radar.cpp gTransformCos; 1 when north-up, 0x5a0829)
+float gRadarTransformSin; // 0xc3648c radar rotation sin (name: Android Radar.cpp gTransformSin; 0 when north-up)
+float gRadarAngle; // 0xc36490 radar angle
+extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
+extern float gSpriteNearZ;                                                     // 0xd0bab8
+int Im2DRenderPrimitive(int type, void* verts, int count);                     // 0x761d00
+void SetSpriteMaskVertices_757430(int count, const float* positions, float z); // 0x757430
+void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv,
+                                      CRGBA color); // 0x757010
+void* GetFirstTexture(void* dictionary);                   // 0x7617b0
+float gRadarTileLeft_5a1 = 1000000.0f; // 0x94336c
+float gRadarTileTop_5a1 = -1000000.0f; // 0x943370
+float gRadarTileRight_5a1 = -1000000.0f; // 0x943374
+float gRadarTileBottom_5a1 = 1000000.0f; // 0x943378
+void SetSpriteVertices(const CRect& rect, const CRGBA& bl, const CRGBA& br,
+                       const CRGBA& tl, const CRGBA& tr); // 0x756b70
+extern CZone gNavigationZoneArray[380]; // 0xc309a0
+bool IsZoneInfoListed(CZoneInfo* info); // 0x446e80
+float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
+unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
+short gRadarLegendSprites_5a3[175]; // 0xc36498
+unsigned short gRadarLegendCount_5a3; // 0xc36838
+bool GetCurrentZoneLockedOrUnlocked(float x, float y); // 0x585a70
+extern const char gDbgScriptAreas;                                                     // 0x8a3648
+void ShowRadarMarker(CVector position, unsigned color, float scale); // 0x5a16b0
+void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                     const CRGBA& c); // 0x758150
+char gMapPlayerBlink_94337c = 1; // 0x94337c the player marker shown (blinks: 500 ms on, 200 ms off)
+unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
+extern CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840: legend colours of the blip markers (by -legend id)
+extern CText gText;                              // 0x949960
+void PrintString(float x, float y, const char* text); // 0x738180
+unsigned char gRadarLegendPhase; // 0xc384b8
+unsigned gRadarLegendPhaseTime; // 0xc384bc
+float gRadarRunways_5a5[4][4] = {1750.0f, -2494.0f, 180.0f, 1000.0f, -1373.0f, 120.0f, 315.0f, 1500.0f, 1478.0f, 1461.0f, 90.0f, 1200.0f, 175.0f, 2502.0f, 180.0f, 1000.0f}; // 0x943118 x, y, heading (degrees), approach length
+char gRunwayApproachHidden_5a4; // 0xc384d8
+unsigned gRunwayApproachLast_5a4; // 0xc384dc
+short gRunwayApproachMark_5a4; // 0xc384e0 (function static)
+short gRunwayApproachDist_5a4; // 0xc384e4 (function static)
+unsigned gRunwayApproachInit_5a4; // 0xc384e8 the two statics' guard bits
+int GetActualScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
+void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94310c = 0.0004f; // 0x94310c
+// 0x89b2b0 target: ??__Eg_c3647c@@YAXXZ
+float g_c3647c = g_94310c * 10.0; // 0xc3647c
+float g_943364 = 0.0004f; // 0x943364
+// 0x89b2d0 target: ??__Eg_c3683c@@YAXXZ
+float g_c3683c = g_943364 * 10.0; // 0xc3683c
+float g_94338c = 0.0004f; // 0x94338c
+// 0x89b430 target: ??__Eg_c3c770@@YAXXZ
+float g_c3c770 = g_94338c * 10.0; // 0xc3c770
+float g_9433a0 = 0.0004f; // 0x9433a0
+// 0x89b450 target: ??__Eg_c3c774@@YAXXZ
+float g_c3c774 = g_9433a0 * 10.0; // 0xc3c774
+float g_9433b4 = 0.0004f; // 0x9433b4
+// 0x89b470 target: ??__Eg_c3c778@@YAXXZ
+float g_c3c778 = g_9433b4 * 10.0; // 0xc3c778
+float g_9433c8 = 0.0004f; // 0x9433c8
+// 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
+float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
+// 0x89b320 target: ??__EgRadarSprites@@YAXXZ
+// 0x89d8b0 target: ??__FgRadarSprites@@YAXXZ
+CSprite2d gRadarSprites[64]; // 0xc383b8
+extern float gRadarTransformCos;  // 0xc36488
+extern float gRadarTransformSin;  // 0xc3648c
+extern float gRadarRange;  // 0xc36494
+extern float gRadarCentreX;  // 0xc383b0
+extern float gRadarCentreY;  // 0xc383b4
+
 // the radar blip sprites from the "hud" dictionary
 // 0x59f8b0
 void LoadRadarTextures() {
@@ -282,10 +382,6 @@ void Func_5a10a0(int handle, char on) {
         gRadarTraces[i].m_flags ^= (gRadarTraces[i].m_flags ^ on << 3) & 8;
 }
 
-extern int gScreenH;                                          // 0xca3db4
-void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
-static void RadarRenderState(int state, uintptr_t value);     // render state via ((char*)gRwEngineInstance) (+0x20)
-
 // draft: a two-rect square marker (black outline, then the coloured fill) around (x, y) at radius z
 // 0x5a1130
 void Func_5a1130(float x, float y, int z, int r, int g, int b, int a) {
@@ -341,9 +437,6 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
     return colour; // the original returns eax, still the colour
 }
 
-void StreamingRemoveModel(int id);       // 0x408cd0
-void RequestModel(int id, int flags);  // 0x408b00
-
 static inline bool ClipRadarTileCoords(int& x, int& y) {
     bool offMap = false;
     if (x < 0) {
@@ -393,7 +486,6 @@ void StreamRadarSections_5a1f10(int x, int y) {
                 RequestModel(id + 20000, 10);
         }
 }
-extern char gIplLoadingDisabled; // 0x95c796
 // 0x5a1ff0
 bool Func_5a1ff0(CVector2D* p0) {
     if (!(p0->x < -1.0f)) {
@@ -442,8 +534,6 @@ void Func_5a2e50() {
     gMenu.m_vMapOriginY = (float)(gMenu.m_fMapZoom * r[1] + 224.0);
 }
 
-void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
-                     unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 static CVector* EntPos_5a2(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -530,12 +620,6 @@ void DrawBlipMarkers() {
     }
 }
 
-void Func_5a0810();                            // 0x5a0810
-CVector* FindPlayerSpeed(int player);          // 0x560d60
-float gRadarCentreX; // 0xc383b0 radar centre x
-float gRadarCentreY; // 0xc383b4 radar centre y
-void Func_5a3cd0();                            // 0x5a3cd0
-float gRadarRange; // 0xc36494
 // the radar range (planes by height: 340..350 over 60..180 m; other vehicles by speed: 180..350; on foot
 // or with player flag 0x560780: 180, or 180 - 0xabbe23) and centre (the player, or in two-player mode a player or their midpoint),
 // then (outside, not in an interior, frame mode not 1) 0x5a3cd0
@@ -623,9 +707,6 @@ void ClearBlipByHandle(int handle) {
     gRadarTraces[i].m_flags = 1;
 }
 
-unsigned char gAirstripLocation; // 0xc36480 name: Android CRadar::airstrip_location (uint8)
-int gAirstripBlip; // 0xc36484 name: Android CRadar::airstrip_blip
-extern float gRadarRange;            // 0xc36494
 // ClearActualBlip in the Android radar code. The bounds check survives inlining here.
 static void ClearActualBlip(int i) {
     if (i < 0 || i >= 175)
@@ -654,29 +735,6 @@ void InitRadar() {
         gRadarTxds[i] = FindTxdSlot(name);
     }
 }
-
-extern int gScreenH;                                                                              // 0xca3db4
-void Func_5a55a0();                                                                               // 0x5a55a0
-void RadarToScreen(float* screen, float* radar);                                                    // 0x5a0620: radar -> screen
-void Func_5a04b0(float* x, float* y);                                                             // 0x5a04b0
-void Func_5a32f0(int sprite, float x, float y, unsigned char alpha);                              // 0x5a32f0
-void DrawEntityBlip(int blip, char pass);                                                            // 0x5a44b0: entity blip
-void Func_5a4220(int blip, char pass);                                                            // 0x5a4220: coordinate blip
-char Func_5a0d20(int sprite, char layer);                                                         // 0x5a0d20
-void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
-void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
-float Func_561100(int player);                                                                    // 0x561100: heading
-float gRadarTransformCos; // 0xc36488 radar rotation cos (name: Android Radar.cpp gTransformCos; 1 when north-up, 0x5a0829)
-float gRadarTransformSin; // 0xc3648c radar rotation sin (name: Android Radar.cpp gTransformSin; 0 when north-up)
-float gRadarAngle; // 0xc36490 radar angle
-
-extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
-extern float gSpriteNearZ;                                                     // 0xd0bab8
-int Im2DRenderPrimitive(int type, void* verts, int count);                     // 0x761d00
-void SetSpriteMaskVertices_757430(int count, const float* positions, float z); // 0x757430
-void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv,
-                                      CRGBA color); // 0x757010
-void* GetFirstTexture(void* dictionary);                   // 0x7617b0
 
 static void RadarRenderState(int state, uintptr_t value) {
     RwRenderStateSet(state, value);
@@ -775,11 +833,6 @@ void Func_5a0810() {
     gRadarTransformCos = cosf(angle);
     gRadarAngle = angle;
 }
-
-float gRadarTileLeft_5a1 = 1000000.0f; // 0x94336c
-float gRadarTileTop_5a1 = -1000000.0f; // 0x943370
-float gRadarTileRight_5a1 = -1000000.0f; // 0x943374
-float gRadarTileBottom_5a1 = 1000000.0f; // 0x943378
 
 // 0x5a1d60
 void UpdateRadarTileBounds_5a1d60(int x, int y) {
@@ -916,9 +969,6 @@ void DrawRadarMask_5a29a0() {
     RadarRenderState(29, 5);
 }
 
-void SetSpriteVertices(const CRect& rect, const CRGBA& bl, const CRGBA& br,
-                       const CRGBA& tl, const CRGBA& tr); // 0x756b70
-
 // 0x5a3950
 void DrawRadarMapTile(int x, int y, CRect rect) {
     if (x < 0 || x >= 12 || y < 0 || y >= 12)
@@ -979,11 +1029,6 @@ void DrawRadarTile_5a3570(int x, int y) {
     if (count > 2)
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
-
-extern CZone gNavigationZoneArray[380]; // 0xc309a0
-bool IsZoneInfoListed(CZoneInfo* info); // 0x446e80
-float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
-unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
 
 static __forceinline unsigned char TerritoryPulse(unsigned time, unsigned char alpha) {
     return (unsigned char)(int)((sinf((float)(time & 0x3ff) * 0.006135923322290182) * 0.5 + 0.5) * alpha);
@@ -1171,9 +1216,6 @@ char Func_5a0d20(int sprite, char layer) {
     return !spriteLayer || spriteLayer == layer || (layer < 0 && (spriteLayer == 1 ? gMenu.m_ShowLocationsBlips != 0 : spriteLayer == 3 ? gMenu.m_ShowContactsBlips != 0 : gMenu.m_ShowOtherBlips != 0));
 }
 
-short gRadarLegendSprites_5a3[175]; // 0xc36498
-unsigned short gRadarLegendCount_5a3; // 0xc36838
-
 // 0x5a32f0
 void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     if (gMenu.m_bDrawingMap) {
@@ -1205,8 +1247,6 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
             return;
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legendId;
 }
-
-bool GetCurrentZoneLockedOrUnlocked(float x, float y); // 0x585a70
 
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
@@ -1247,13 +1287,6 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
     return (unsigned char)(int)alpha;
 }
 
-extern const char gDbgScriptAreas;                                                     // 0x8a3648
-void ShowRadarMarker(CVector position, unsigned color, float scale); // 0x5a16b0
-void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA& c); // 0x758150
-
-char gMapPlayerBlink_94337c = 1; // 0x94337c the player marker shown (blinks: 500 ms on, 200 ms off)
-unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 // a blip's height marker at (x, y) (map page: 640x448 coordinates): a black outline (size + 1..3) under
 // the coloured shape (size .. size + 1): height 0 a triangle pointing down (the blip below the player),
 // 1 pointing up (above), 2 a square (level)
@@ -1318,12 +1351,6 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
         }
     }
 }
-extern CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840: legend colours of the blip markers (by -legend id)
-
-extern CText gText;                              // 0x949960
-void PrintString(float x, float y, const char* text); // 0x738180
-unsigned char gRadarLegendPhase; // 0xc384b8
-unsigned gRadarLegendPhaseTime; // 0xc384bc
 
 // 0x59f980
 void DrawRadarLegendEntry(int x, int y, int sprite) {
@@ -1575,15 +1602,6 @@ void Func_5a1bf0(float x, float y) {
 legend:
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = 3;
 }
-
-float gRadarRunways_5a5[4][4] = {1750.0f, -2494.0f, 180.0f, 1000.0f, -1373.0f, 120.0f, 315.0f, 1500.0f, 1478.0f, 1461.0f, 90.0f, 1200.0f, 175.0f, 2502.0f, 180.0f, 1000.0f}; // 0x943118 x, y, heading (degrees), approach length
-char gRunwayApproachHidden_5a4; // 0xc384d8
-unsigned gRunwayApproachLast_5a4; // 0xc384dc
-short gRunwayApproachMark_5a4; // 0xc384e0 (function static)
-short gRunwayApproachDist_5a4; // 0xc384e4 (function static)
-unsigned gRunwayApproachInit_5a4; // 0xc384e8 the two statics' guard bits
-int GetActualScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
-void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
 
 // an entity / pickup / script-thing / runway blip: its position (vehicle, ped or its vehicle, object,
 // script thing, pickup; the runway approach marker walks towards the runway), the 3d marker, then on the
@@ -2095,41 +2113,10 @@ void DrawBlips() {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94310c = 0.0004f; // 0x94310c
-// 0x89b2b0 target: ??__Eg_c3647c@@YAXXZ
-float g_c3647c = g_94310c * 10.0; // 0xc3647c
-float g_943364 = 0.0004f; // 0x943364
-// 0x89b2d0 target: ??__Eg_c3683c@@YAXXZ
-float g_c3683c = g_943364 * 10.0; // 0xc3683c
-float g_94338c = 0.0004f; // 0x94338c
-// 0x89b430 target: ??__Eg_c3c770@@YAXXZ
-float g_c3c770 = g_94338c * 10.0; // 0xc3c770
-float g_9433a0 = 0.0004f; // 0x9433a0
-// 0x89b450 target: ??__Eg_c3c774@@YAXXZ
-float g_c3c774 = g_9433a0 * 10.0; // 0xc3c774
-float g_9433b4 = 0.0004f; // 0x9433b4
-// 0x89b470 target: ??__Eg_c3c778@@YAXXZ
-float g_c3c778 = g_9433b4 * 10.0; // 0xc3c778
-float g_9433c8 = 0.0004f; // 0x9433c8
-// 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
-float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
-
 // 0x468200 target: ??0CRGBAOutOfLine@@QAE@XZ
 // 0x89b2f0 target: ??__EgBlipLegendColours@@YAXXZ
 // 0x89d890 target: ??__FgBlipLegendColours@@YAXXZ
 CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840
-// 0x89b320 target: ??__EgRadarSprites@@YAXXZ
-// 0x89d8b0 target: ??__FgRadarSprites@@YAXXZ
-CSprite2d gRadarSprites[64]; // 0xc383b8
-
-extern float gRadarTransformCos;  // 0xc36488
-extern float gRadarTransformSin;  // 0xc3648c
-extern float gRadarRange;  // 0xc36494
-extern float gRadarCentreX;  // 0xc383b0
-extern float gRadarCentreY;  // 0xc383b4
 
 // 0x5a0740
 void Func_5a0740(float* param_1, float* param_2) {

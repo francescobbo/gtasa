@@ -91,6 +91,48 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 
 #define RWALLOC(list) (gRwEngineInstance->memoryAlloc(list, 0x30411))
 
+RpAtomic* Fn_lit(RpAtomic* atomic, void* cb);                                // 0x4cf2e0
+RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
+void* GetFirstObject(void* frame);                                        // 0x761730 (RwHelpers.cpp)
+void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
+HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out); // 0x764880 (D3DResourceSystem.cpp)
+void ReleaseIndexBuffer(IDirect3DIndexBuffer9* ib);               // 0x764fd0 (D3DResourceSystem.cpp)
+// ---- raster-to-raster copies (the game's replacements called from RenderWare through 0x82bcbd).
+// The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
+// (0x4d4ee0); here they are static functions with ordinary arguments.
+RwRaster* gDestRaster_bc60f4; // 0xbc60f4 the destination raster (camera or texture)
+DWORD gStretchRectCaps; // 0xd284b4 StretchRect filter caps
+CQuadVertex gQuadVerts_bc5e80[4]; // 0xbc5e80 x, y, z, rhw, colour, u, v
+void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760: RW D3D9 driver internal, no SDK name: device SetRenderTarget(index, surface), cached at 0xd23bd0
+void SetDepthStencil_82a730(void* surface);                    // 0x82a730: RW D3D9 driver internal, no SDK name: device SetDepthStencilSurface, cached at 0xd23bcc
+int BeginScene_82cb50();                                       // 0x82cb50: RW D3D9 driver internal, no SDK name: TestCooperativeLevel, then the device-lost / Reset handling
+void GetSamplerState_832060(int state, void* v);                // 0x832060: RW D3D9 driver internal, no SDK name: the RW render-state get (states 1..30)
+void SetSamplerState_832c70(int state, int v);                 // 0x832c70: RW D3D9 driver internal, no SDK name: the RW render-state set
+void SetAlpha(int on);                                         // 0x8328f0: RW D3D9 driver internal, no SDK name: the cached alpha-blend enable render state
+void SetSrcBlend_832480(int v);                                // 0x832480: RW D3D9 driver internal, no SDK name: the cached source blend render state
+void SetDestBlend_8324d0(int v);                               // 0x8324d0: RW D3D9 driver internal, no SDK name: the cached destination blend render state
+void DrawPrimitiveUP_830350(int type, void* verts, int count); // 0x830350: RW D3D9 driver internal, no SDK name: Im2D-style DrawPrimitiveUP, switch on the primitive type
+int RwD3D9SetTexture_832520(void* raster, unsigned stage);     // 0x832520: RW D3D9 driver internal, no SDK name: binds a raster's texture to a stage through the raster plugin (0xbc60f0)
+D3DPRESENT_PARAMETERS gPresentParams; // 0xd28500
+UINT gRasterRefWidth; // 0xd283a4 reference width for camera rasters
+UINT gRasterRefHeight; // 0xd283a8 reference height
+void* RwD3D9GetStoredTexture_8326a0(unsigned stage);       // 0x8326a0: RW D3D9 driver internal, no SDK name: the texture stored for a stage (0xd26048 + 24 * stage)
+int RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520: RW D3D9 driver internal, no SDK name: binds a raster's texture to a stage through the raster plugin (0xbc60f0)
+void ReleasePooledTexture_764df0(IDirect3DTexture9* t);    // 0x764df0 (D3DResourceSystem.cpp)
+// ---- Native texture read (D3D9 platform id 9), like RenderWare's D3D9 driver.
+RwRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags);                       // 0x4d71b0: raster for a D3D format
+DWORD gCubeTextureCaps; // 0xd28404 & 0x30000 = mipmapped cube textures
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9177b8 = 0.0004f; // 0x9177b8
+// 0x899d20 target: ??__Eg_bc5e7c@@YAXXZ
+float g_bc5e7c = g_9177b8 * 10.0; // 0xbc5e7c
+void ConvertColourFromRGBA_8338c0(void* out, void* rgba, unsigned format); // 0x8338c0: RW D3D9 driver internal, no SDK name: RGBA to a pixel of the raster format
+void ConvertColourToRGBA_833670(void* out, void* in, unsigned format);     // 0x833670: RW D3D9 driver internal, no SDK name: a pixel of the raster format to RGBA
+void RwImageSetFromRaster_4d7(void* image, RwRaster* r, int a); // 0x833ac0: RW D3D9 driver internal (the raster-to-image path of RwImageSetFromRaster), no SDK name
+void RwRasterSetFromImage_4d7(RwRaster* r, void* image, int a); // 0x834a30: RW D3D9 driver internal (the image-to-raster path of RwRasterSetFromImage), no SDK name
+
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
 void CWeaponModelInfo::Init() {
@@ -98,10 +140,6 @@ void CWeaponModelInfo::Init() {
     m_weaponInfo = 0;
 }
 
-RpAtomic* Fn_lit(RpAtomic* atomic, void* cb);                                // 0x4cf2e0
-RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
-void* GetFirstObject(void* frame);                                        // 0x761730 (RwHelpers.cpp)
-void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
 void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
@@ -120,12 +158,10 @@ void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
     material->surfaceProps.ambient = 16.0f;
 }
 
-HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out); // 0x764880 (D3DResourceSystem.cpp)
 // a 16-bit index buffer for n indices (from the pool)
 // 0x4d3d10
 int Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, (IDirect3DIndexBuffer9**)out) >= 0; }
 
-void ReleaseIndexBuffer(IDirect3DIndexBuffer9* ib);               // 0x764fd0 (D3DResourceSystem.cpp)
 // resource entry destroy callback (instanced mesh): the owner (geometry, or an atomic's geometry)
 // told unless locked, then the index buffer, +0x4c and the two vertex streams (+0x28, 0x10 each:
 // buffer, offset, stride, managed +0xa, dynamic +0xb) released. The argument is the RW entry itself
@@ -440,22 +476,6 @@ static __forceinline IDirect3DSurface9* RasterSurface_4d4(RwRaster* top) { // th
         ((IDirect3DCubeTexture9*)ext->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &s);
     return s;
 }
-// ---- raster-to-raster copies (the game's replacements called from RenderWare through 0x82bcbd).
-// The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
-// (0x4d4ee0); here they are static functions with ordinary arguments.
-RwRaster* gDestRaster_bc60f4; // 0xbc60f4 the destination raster (camera or texture)
-DWORD gStretchRectCaps; // 0xd284b4 StretchRect filter caps
-CQuadVertex gQuadVerts_bc5e80[4]; // 0xbc5e80 x, y, z, rhw, colour, u, v
-void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760: RW D3D9 driver internal, no SDK name: device SetRenderTarget(index, surface), cached at 0xd23bd0
-void SetDepthStencil_82a730(void* surface);                    // 0x82a730: RW D3D9 driver internal, no SDK name: device SetDepthStencilSurface, cached at 0xd23bcc
-int BeginScene_82cb50();                                       // 0x82cb50: RW D3D9 driver internal, no SDK name: TestCooperativeLevel, then the device-lost / Reset handling
-void GetSamplerState_832060(int state, void* v);                // 0x832060: RW D3D9 driver internal, no SDK name: the RW render-state get (states 1..30)
-void SetSamplerState_832c70(int state, int v);                 // 0x832c70: RW D3D9 driver internal, no SDK name: the RW render-state set
-void SetAlpha(int on);                                         // 0x8328f0: RW D3D9 driver internal, no SDK name: the cached alpha-blend enable render state
-void SetSrcBlend_832480(int v);                                // 0x832480: RW D3D9 driver internal, no SDK name: the cached source blend render state
-void SetDestBlend_8324d0(int v);                               // 0x8324d0: RW D3D9 driver internal, no SDK name: the cached destination blend render state
-void DrawPrimitiveUP_830350(int type, void* verts, int count); // 0x830350: RW D3D9 driver internal, no SDK name: Im2D-style DrawPrimitiveUP, switch on the primitive type
-int RwD3D9SetTexture_832520(void* raster, unsigned stage);     // 0x832520: RW D3D9 driver internal, no SDK name: binds a raster's texture to a stage through the raster plugin (0xbc60f0)
 static RwRaster* TopRaster_4d4(RwRaster* r) {
     while (r->parent != r)
         r = r->parent;
@@ -763,10 +783,6 @@ void ReleaseDefaultPoolRasters() {
     }
 }
 
-D3DPRESENT_PARAMETERS gPresentParams; // 0xd28500
-UINT gRasterRefWidth; // 0xd283a4 reference width for camera rasters
-UINT gRasterRefHeight; // 0xd283a8 reference height
-
 // Returns a palette id to the free stack (grown by 0x200).
 // 0x4d5770
 void FreePaletteId(unsigned short id) {
@@ -868,9 +884,6 @@ int CreateCameraTextureRaster(RwRaster* r, CRasterExt* ext) {
     return 1;
 }
 
-void* RwD3D9GetStoredTexture_8326a0(unsigned stage);       // 0x8326a0: RW D3D9 driver internal, no SDK name: the texture stored for a stage (0xd26048 + 24 * stage)
-int RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520: RW D3D9 driver internal, no SDK name: binds a raster's texture to a stage through the raster plugin (0xbc60f0)
-void ReleasePooledTexture_764df0(IDirect3DTexture9* t);    // 0x764df0 (D3DResourceSystem.cpp)
 // Raster destroy: unbinds it, then frees its D3D resources by type (sub-rasters own nothing).
 // 0x4d5b90
 int DestroyRaster_4d5b90(void* unused, RwRaster* r) {
@@ -1348,10 +1361,6 @@ int RasterCreate(void* unused, RwRaster* r, unsigned flags) {
     return 1;
 }
 
-// ---- Native texture read (D3D9 platform id 9), like RenderWare's D3D9 driver.
-RwRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags);                       // 0x4d71b0: raster for a D3D format
-DWORD gCubeTextureCaps; // 0xd28404 & 0x30000 = mipmapped cube textures
-
 // Reads one native texture: headers, raster (compressed / cube / plain / by D3D format), palette,
 // every face and level, then the texture with its filter mode and names. 0 on any mismatch.
 // 0x4d7960
@@ -1502,13 +1511,6 @@ CBaseModelInfo* Func_4d8030(const char* name) {
     return GetModelInfoByName(name, 0);
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9177b8 = 0.0004f; // 0x9177b8
-// 0x899d20 target: ??__Eg_bc5e7c@@YAXXZ
-float g_bc5e7c = g_9177b8 * 10.0; // 0xbc5e7c
-
 // ---- bulk pass (slice 3): more of the D3D9 raster driver
 // 0x4d4090
 int GetRasterAlpha_4d4090(RwRaster* r) { return RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->alpha; }
@@ -1592,8 +1594,6 @@ int PaletteUnlock_4d4720(void* unused, RwRaster* r, int flags) {
     return 1;
 }
 
-void ConvertColourFromRGBA_8338c0(void* out, void* rgba, unsigned format); // 0x8338c0: RW D3D9 driver internal, no SDK name: RGBA to a pixel of the raster format
-void ConvertColourToRGBA_833670(void* out, void* in, unsigned format);     // 0x833670: RW D3D9 driver internal, no SDK name: a pixel of the raster format to RGBA
 // Clears the rect of the destination raster (0xbc60f4) to colour: z buffers and cameras through the
 // device's Clear, default-pool textures with ColorFill, others by writing the locked pixels (8-bit
 // ones with the nearest palette entry). The original takes the rect in esi.
@@ -2043,8 +2043,6 @@ fail:
     return 0;
 }
 
-void RwImageSetFromRaster_4d7(void* image, RwRaster* r, int a); // 0x833ac0: RW D3D9 driver internal (the raster-to-image path of RwImageSetFromRaster), no SDK name
-void RwRasterSetFromImage_4d7(RwRaster* r, void* image, int a); // 0x834a30: RW D3D9 driver internal (the image-to-raster path of RwRasterSetFromImage), no SDK name
 // Re-creates the raster as a mipmapped texture in a format the device supports, keeping its pixels
 // (through a 32-bit image).
 // 0x4d73b0

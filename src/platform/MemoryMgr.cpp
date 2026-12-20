@@ -29,6 +29,18 @@ extern CMemoryHeap gSmallBlockHeap; // 0xd189f0: small blocks (<= 0x800)
 extern CMemoryHeap gPool_d189a8; // 0xd189a8
 extern CMemoryHeap gPool_d18a38; // 0xd18a38
 
+// Empty.
+CScratchBuf_ColPlugin gColPluginBuf; // 0xd19c28 (.bss; the 0x4000 bytes 0x7786d0 hands to the pool at 0xd18a38)
+void Func_778970(char* p); // 0x778970
+int gLiveBlockCount; // 0xd189a0 live block count
+int gLiveBlockBytes; // 0xd189a4 live block bytes (including the block header)
+extern char gCutsceneProcessing;                     // 0xbd6f3e
+void MakeSpaceFor(unsigned bytes); // 0x40f2e0
+void Func_4dfc70();                       // 0x4dfc70
+int g_d1898c; // 0xd1898c
+int gPushedValues[16]; // 0xd18a80 pushed values
+int gPushedCount; // 0xd18ac0 pushed count
+
 // Small sizes from the first pool, falling back to the second.
 // 0x778630
 void* PoolAlloc(unsigned size) {
@@ -62,9 +74,6 @@ void Func_7786d0() { gPool_d18a38.Init(gColPluginBuf.bytes,0x4000, 0); }
 // Empty.
 // 0x7786f0
 void Func_7786f0() {}
-
-// Empty.
-CScratchBuf_ColPlugin gColPluginBuf; // 0xd19c28 (.bss; the 0x4000 bytes 0x7786d0 hands to the pool at 0xd18a38)
 
 // 0x778700
 void Func_778700() {}
@@ -127,8 +136,6 @@ int Func_7788d0(char* p) { return ((HeapBlockDesc*)p)[-1].m_nSize + sizeof(HeapB
 // 0x7788e0
 int Func_7788e0(char* p) { return ((HeapBlockDesc*)p)[-1].m_nMemId; }
 
-void Func_778970(char* p); // 0x778970
-
 // 0x778a50
 void* Func_778a50(void* p, unsigned size) {
     CMemoryHeap& r18a38 = gPool_d18a38;
@@ -183,12 +190,6 @@ bool CPad::GetTabJustDown() { // `this` unused
     return gNewKeyState.extended[31] && !gOldKeyState.extended[31];
 }
 
-int gLiveBlockCount; // 0xd189a0 live block count
-int gLiveBlockBytes; // 0xd189a4 live block bytes (including the block header)
-extern char gCutsceneProcessing;                     // 0xbd6f3e
-void MakeSpaceFor(unsigned bytes); // 0x40f2e0
-void Func_4dfc70();                       // 0x4dfc70
-
 // 0x7788f0
 void Func_7788f0(unsigned limit, int param) {
     int before = gMemoryUsed;
@@ -219,10 +220,6 @@ void Func_7789b0(char* p) {
         }
     }
 }
-
-int g_d1898c; // 0xd1898c
-int gPushedValues[16]; // 0xd18a80 pushed values
-int gPushedCount; // 0xd18ac0 pushed count
 
 // 0x7789f0
 void PushMemoryId(int a0) {

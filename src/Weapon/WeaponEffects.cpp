@@ -40,6 +40,39 @@ const char* gWeaponNames_94da20[0x31] = {"UNARMED", "BRASSKNUCKLE", "GOLFCLUB", 
 void* gCrossHairTex; // 0xd16270 name: Android gpCrossHairTex
 void* gCrossHairLockonTex; // 0xd16268 name: Android gpCrossHairTexFlight[0] ("lockon")
 void* gCrossHairLockonFireTex; // 0xd1626c name: Android gpCrossHairTexFlight[1] ("lockonFire")
+void RwTextureDestroy(void* texture); // 0x828060
+extern int gScreenH;                                                                                // 0xca3db4
+float gCrosshairExtra_d162e0[2]; // 0xd162e0 per record ring growth
+char gCrosshairPulse_94da04[2] = {1, 1}; // 0x94da04
+float gLockonOffX_d162dc; // 0xd162dc
+float gLockonOffY_d162d8; // 0xd162d8
+float gArrowSize_94da00 = 15.0f; // 0x94da00
+float gSpreadScale_94da08 = 30.0f; // 0x94da08
+void* gLockTarget_d162d4; // 0xd162d4
+unsigned gLockTime_d162d0; // 0xd162d0
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
+void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
+                      unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
+CWeaponInfo* GetWeaponInfo(int type, char skill);                                             // 0x7771e0
+CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94da18 = 0.0004f; // 0x94da18
+// 0x89d020 target: ??__Eg_d16274@@YAXXZ
+float g_d16274 = g_94da18 * 10.0; // 0xd16274
+float g_94daf0 = 0.0004f; // 0x94daf0
+// 0x89d070 target: ??__Eg_d164e0@@YAXXZ
+float g_d164e0 = g_94daf0 * 10.0; // 0xd164e0
+// 0x89d040 target: ??__EgCrossHair@@YAXXZ
+// 0x89e120 target: ??__FgCrossHair@@YAXXZ
+CWeaponEffects gCrossHair[2]; // 0xd16278
+// 0x89d090 target: ??__EgWeaponInfos@@YAXXZ
+// 0x89e140 target: ??__FgWeaponInfos@@YAXXZ
+CWeaponInfo gWeaponInfos[80]; // 0xd164e8
+
 // the two lock-on records reset (size 1, colour 0x7f0000ff), crosshair textures
 // 0x775da0
 void InitWeaponEffects() {
@@ -64,7 +97,6 @@ void InitWeaponEffects() {
     gCrossHairLockonFireTex = RwTextureRead("lockonFire", "lockonFireA");
     PopCurrentTxd();
 }
-void RwTextureDestroy(void* texture); // 0x828060
 
 // 0x775eb0
 void ShutdownWeaponEffects() {
@@ -81,22 +113,6 @@ void ShutdownWeaponEffects() {
 // 0x775fa0
 void CWeaponEffects::ClearCrossHair(int i) { gCrossHair[i].m_TimeWhenToDeactivate = gTimeMs + 400; }
 
-extern int gScreenH;                                                                                // 0xca3db4
-float gCrosshairExtra_d162e0[2]; // 0xd162e0 per record ring growth
-char gCrosshairPulse_94da04[2] = {1, 1}; // 0x94da04
-float gLockonOffX_d162dc; // 0xd162dc
-float gLockonOffY_d162d8; // 0xd162d8
-float gArrowSize_94da00 = 15.0f; // 0x94da00
-float gSpreadScale_94da08 = 30.0f; // 0x94da08
-void* gLockTarget_d162d4; // 0xd162d4
-unsigned gLockTime_d162d0; // 0xd162d0
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
-void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
-                      unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
-CWeaponInfo* GetWeaponInfo(int type, char skill);                                             // 0x7771e0
-CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // 0x775f00
 unsigned char IsCrossHairLockedOn(int index) {
     int v = (int)gCrossHair[index].m_IsLockedOn;
@@ -451,26 +467,10 @@ int CWeaponInfo::GetWeaponReloadTime() {
     return (t > lim) ? v + 100 : lim;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94da18 = 0.0004f; // 0x94da18
-// 0x89d020 target: ??__Eg_d16274@@YAXXZ
-float g_d16274 = g_94da18 * 10.0; // 0xd16274
-float g_94daf0 = 0.0004f; // 0x94daf0
-// 0x89d070 target: ??__Eg_d164e0@@YAXXZ
-float g_d164e0 = g_94daf0 * 10.0; // 0xd164e0
-
 // 0x775d80
 CWeaponEffects::CWeaponEffects() {}
-// 0x89d040 target: ??__EgCrossHair@@YAXXZ
-// 0x89e120 target: ??__FgCrossHair@@YAXXZ
-CWeaponEffects gCrossHair[2]; // 0xd16278
 // 0x7771b0
 CWeaponInfo::CWeaponInfo() {}
-// 0x89d090 target: ??__EgWeaponInfos@@YAXXZ
-// 0x89e140 target: ??__FgWeaponInfos@@YAXXZ
-CWeaponInfo gWeaponInfos[80]; // 0xd164e8
 
 // 0x775d90
 CWeaponEffects::~CWeaponEffects() {}

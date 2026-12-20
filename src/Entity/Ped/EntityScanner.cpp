@@ -42,6 +42,15 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 
+extern unsigned short gScanCode;         // 0xc100c0
+void ClearScanCodes();                   // 0x57c660 (when the scan code wraps)
+// per attractor type (fx +0x34; shelters (4) only in rain >= 0.2, the others only without) the
+// nearest effect (at e's place, or a script one) with space whose position the ped may use
+CPedAttractorManager* GetPedAttractorManager();                // 0x608cd0
+bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped); // 0x606ff0
+int GetEffectIndex(C2dEffectAttractor* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
+extern float gRain;                                         // 0xd0d074 rain
+
 // the scanner's 16 entities and its closest one released
 // 0x61bc00
 void CEntityScanner::Clear() {
@@ -58,8 +67,6 @@ void CEntityScanner::Clear() {
     }
 }
 
-extern unsigned short gScanCode;         // 0xc100c0
-void ClearScanCodes();                   // 0x57c660 (when the scan code wraps)
 // every `period` frames: the 16 nearest entities of list `list` (0..2) within the ped's range
 // (the larger of intelligence +0xbc / +0xc0), from the repeat sectors round the ped
 
@@ -218,13 +225,6 @@ void CAttractorScanner::Init() {
     field_68[7] = 15.0f * 15.0f;
     field_68[8] = field_68[9] = 25.0f;
 }
-
-// per attractor type (fx +0x34; shelters (4) only in rain >= 0.2, the others only without) the
-// nearest effect (at e's place, or a script one) with space whose position the ped may use
-CPedAttractorManager* GetPedAttractorManager();                // 0x608cd0
-bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped); // 0x606ff0
-int GetEffectIndex(C2dEffectAttractor* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
-extern float gRain;                                         // 0xd0d074 rain
 
 // 0x61c250
 void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* ped) {

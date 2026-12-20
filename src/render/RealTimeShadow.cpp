@@ -397,6 +397,23 @@ float g_cdb2b4 = g_94d374 * 10.0; // 0xcdb2b4
 float g_94d3ac = 0.0004f; // 0x94d3ac
 float g_cdb328 = g_94d3ac * 10.0; // 0xcdb328
 
+int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (RwHelpers.cpp)
+void* GetFirstAtomic(void* clump);                                             // 0x761690
+int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float uv); // below
+int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o); // 0x7450d0
+void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm); // 0x761e80 (RwHelpers.cpp)
+extern unsigned char gPlayerIndex;  // 0xc100bc
+void StoreRealTimeShadow(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
+// static shadows (48 of 0x40 at 0xce4f30, aStaticShadows's records)
+extern unsigned short gScanCode;                     // 0xc100c0
+void CastShadowEntityXY(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
+                               float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
+                               CPolyBunch** polys, char* light, int type);
+void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,
+                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk);
+extern short ShadowIndexList[24];    // 0xcdb2b8
+extern CPolyBunch* gShadowPolyFree;        // 0xcdb2e8
+
 // camera (its frame first), raster and texture released
 // 0x744ae0
 void CShadowCamera::Destroy() {
@@ -491,7 +508,6 @@ RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data) {
     return atomic;
 }
 
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (RwHelpers.cpp)
 // a white full-raster quad blended over the image (src 10, dest 1)
 // 0x744d40
 void CShadowCamera::DrawOutline() {
@@ -694,7 +710,6 @@ RwCamera* CShadowCamera::Create(int log2Size) {
     return 0;
 }
 
-void* GetFirstAtomic(void* clump);                                             // 0x761690
 // renders the clump white on a cleared camera (geometry lighting / texture flags off), then the outline
 // 0x745260
 RwCamera* CShadowCamera::RenderClump(RpClump* clump) {
@@ -787,7 +802,6 @@ void* CShadowCamera::MakeGradientRaster() {
     return raster;
 }
 
-int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float uv); // below
 // the raster round-tripped through a 32-bit image after drawing the outline
 // 0x745540
 void CShadowCamera::Func_745540() {
@@ -807,7 +821,6 @@ void CShadowCamera::Func_745540() {
     RwImageDestroy(img);
 }
 
-int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o); // 0x7450d0
 // debug: the raster drawn in the rect (fractions of the current camera's raster; default top right)
 // 0x7455a0
 void* CShadowCamera::DrawDebug(float* rect) {
@@ -946,7 +959,6 @@ bool CRealTimeShadow::Create(bool blur_, int blurPasses_, bool extraBlur_) {
     return false;
 }
 
-void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm); // 0x761e80 (RwHelpers.cpp)
 // the shadowed entity: bounding sphere of its atomic (1) or clump (2) in object and world space,
 // camera sized 1.1 x radius around it; other rw object types drop the shadow
 // 0x745c00
@@ -1041,7 +1053,6 @@ void CRealTimeShadowManager::Init() {
     initialised = 1;
 }
 
-extern unsigned char gPlayerIndex;  // 0xc100bc
 // a free shadow for the entity (the player's is always shadow 0); none while the player drives fast
 // 0x745f40
 CRealTimeShadow* CRealTimeShadow::Func_745f40(char a0) {
@@ -1095,7 +1106,6 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
     return sh;
 }
 
-void StoreRealTimeShadow(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
 // the 16 shadows deleted, the cameras released
 // 0x746170
 void CRealTimeShadowManager::Shutdown() {
@@ -1151,13 +1161,6 @@ void CRealTimeShadowManager::Update() {
         shadows[i]->field_4 = 0;
 }
 
-// static shadows (48 of 0x40 at 0xce4f30, aStaticShadows's records)
-extern unsigned short gScanCode;                     // 0xc100c0
-void CastShadowEntityXY(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
-                               float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
-                               CPolyBunch** polys, char* light, int type);
-void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,
-                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk);
 // the next not yet scanned entity of the list that is in the current area, collides, (+0x1e bit 0 off) and
 // whose bounds overlap the rectangle and the z range [pos.z - zDist, pos.z]; else 0
 CEntity* NextShadowEntity(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos,
@@ -1208,9 +1211,6 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
 }
 // 0x746350
 void Func_746350(int) {} // empty; its callers push one argument and pop it (0x443481, 0x489d20)
-
-extern short ShadowIndexList[24];    // 0xcdb2b8
-extern CPolyBunch* gShadowPolyFree;        // 0xcdb2e8
 
 // static shadow polygons on the upright entities of a sector list
 // 0x746380

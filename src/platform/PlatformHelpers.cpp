@@ -24,6 +24,53 @@ PsGlobal gPlatform; // 0xd18ae8
 PsGlobal* gRsGlobalPs; // 0xca3dc0 name: Android skeleton RsGlobal.ps (RsGlobal: appName 0xca3dac .. maxFPS 0xca3db8, quit, ps)
 IGraphBuilder* gGraphBuilder; // 0xd1dc34 name: DirectShow API (the filter graph CoCreateInstance makes; RenderFile, QueryInterface)
 
+static int gPadCount; // 0xd1dfb0
+void DebugPrintf(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
+void Func_548680();                                 // 0x548680 (Pad.cpp): current directory
+char* GetUserFilesDir();                            // 0x778fa0 (Entity/Vehicle/VehicleRender.cpp)
+void Func_636e30(const char* dir);                  // 0x636e30
+void DetectLanguage();                              // 0x77a670 (Entity/Vehicle/VehicleRender.cpp)
+void DetectCpu();                                   // 0x779800 (Entity/Vehicle/VehicleRender.cpp)
+unsigned GetDirectXVersion();                       // 0x779640 (Entity/Vehicle/VehicleRender.cpp): 0x900 = 9.0
+HRESULT GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (Entity/Vehicle/VehicleRender.cpp)
+int HaveSoundCard();                                // 0x7798b0 (Entity/Vehicle/VehicleRender.cpp): no sound card = WIN_NSC
+extern int gWinMainState;    // 0xd19020: WinMain state
+int gOsType; // 0xd18ac8 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
+unsigned gDxVersion; // 0xd18acc
+SIZE_T gTotalPhys; // 0xd18ad0
+SIZE_T gAvailPhys; // 0xd18ad4
+SIZE_T gTotalVirtual; // 0xd18ad8
+SIZE_T gAvailVirtual; // 0xd18adc
+DWORD gVideoMem; // 0xd18ae0
+DWORD gAvailVideoMem; // 0xd18ae4
+extern bool gGammaSaved;         // 0xd1dc29
+extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
+D3DGAMMARAMP gGammaRamp; // 0xd19628
+// Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
+// Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
+extern unsigned gXInputButtonMasks[14]; // 0x94db2c
+// CLSID_FilterGraph (from the error text)
+extern const GUID gClsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8bee9c
+// IID_IGraphBuilder
+extern const GUID gIidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8d2f2c
+// IID_IMediaControl
+extern const GUID gIidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be78c
+// IID_IMediaEventEx
+extern const GUID gIidMediaEventEx = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7ac
+// IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
+extern const GUID gIidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}}; // 0x8d2ffc
+// IID_IVideoWindow
+extern const GUID gIidVideoWindow = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7dc
+int SetVideoWindowPosition();               // 0x77a820
+int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
+extern int gOsType;                        // 0xd18ac8
+extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
+extern unsigned gXInputButtonMasks[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
+float gPadRX; // 0xd18b10
+float gPadRY; // 0xd18b14
+float gPadLX; // 0xd18b18
+float gPadLY; // 0xd18b1c
+
 // The COM out-parameter of CoCreateInstance / QueryInterface: the address of an interface pointer as void**.
 template <class T> static inline void** ComOut(T*& p) { return (void**)&p; }
 
@@ -85,8 +132,6 @@ int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
     }
     return 0;
 }
-
-static int gPadCount; // 0xd1dfb0
 
 // mouse state (DIMOUSESTATE2); reacquires while the device reports E_ACCESSDENIED... (0x8007001e)
 // 0x77ad30
@@ -184,31 +229,6 @@ int Func_77aff0(int* p0) { return *p0 & -0x20000001; } // a flags word without b
 extern CText gText; // 0x949960
 
 
-void DebugPrintf(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
-void Func_548680();                                 // 0x548680 (Pad.cpp): current directory
-char* GetUserFilesDir();                            // 0x778fa0 (Entity/Vehicle/VehicleRender.cpp)
-void Func_636e30(const char* dir);                  // 0x636e30
-void DetectLanguage();                              // 0x77a670 (Entity/Vehicle/VehicleRender.cpp)
-void DetectCpu();                                   // 0x779800 (Entity/Vehicle/VehicleRender.cpp)
-unsigned GetDirectXVersion();                       // 0x779640 (Entity/Vehicle/VehicleRender.cpp): 0x900 = 9.0
-HRESULT GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (Entity/Vehicle/VehicleRender.cpp)
-int HaveSoundCard();                                // 0x7798b0 (Entity/Vehicle/VehicleRender.cpp): no sound card = WIN_NSC
-
-extern int gWinMainState;    // 0xd19020: WinMain state
-int gOsType; // 0xd18ac8 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
-unsigned gDxVersion; // 0xd18acc
-SIZE_T gTotalPhys; // 0xd18ad0
-SIZE_T gAvailPhys; // 0xd18ad4
-SIZE_T gTotalVirtual; // 0xd18ad8
-SIZE_T gAvailVirtual; // 0xd18adc
-DWORD gVideoMem; // 0xd18ae0
-DWORD gAvailVideoMem; // 0xd18ae4
-
-extern bool gGammaSaved;         // 0xd1dc29
-extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
-D3DGAMMARAMP gGammaRamp; // 0xd19628
-
-
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
 // gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
 // 0x77b020
@@ -296,9 +316,6 @@ char* FindGameCdDrive() {
     return found;
 }
 
-// Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
-// Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
-extern unsigned gXInputButtonMasks[14]; // 0x94db2c
 // 0x77b300
 bool Func_77b300(unsigned short* p, int idx) {
     if (gXInputButtonMasks[idx] & p[2])
@@ -377,20 +394,6 @@ int Func_77b340() {
     gText.Unload(0);
     return 1;
 }
-
-// CLSID_FilterGraph (from the error text)
-extern const GUID gClsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8bee9c
-// IID_IGraphBuilder
-extern const GUID gIidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8d2f2c
-// IID_IMediaControl
-extern const GUID gIidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be78c
-// IID_IMediaEventEx
-extern const GUID gIidMediaEventEx = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7ac
-// IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
-extern const GUID gIidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}}; // 0x8d2ffc
-// IID_IVideoWindow
-extern const GUID gIidVideoWindow = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7dc
-int SetVideoWindowPosition();               // 0x77a820
 
 // Plays a movie full-window as a child of the game window: builds the DirectShow graph, puts it
 // in the window and runs it. Each failure prints its HRESULT and returns. The format texts are
@@ -480,9 +483,6 @@ HRESULT InitPads() {
     return 1;
 }
 
-int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
-extern int gOsType;                        // 0xd18ac8
-extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 // Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
 // name: behaviour: Windows virtual key (+ extended bit) to engine key code
 // 0x77b850
@@ -606,12 +606,6 @@ void Func_77be10(float v) {
     }
     dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp);
 }
-
-extern unsigned gXInputButtonMasks[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
-float gPadRX; // 0xd18b10
-float gPadRY; // 0xd18b14
-float gPadLX; // 0xd18b18
-float gPadLY; // 0xd18b1c
 
 static inline bool XInputButtonDown(const XINPUT_STATE* st, int button) {
     if (gXInputButtonMasks[button] & st->Gamepad.wButtons)

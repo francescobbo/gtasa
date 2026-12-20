@@ -239,6 +239,433 @@ rwD3D9DeviceRestoreCallBack gPrevResetCallback; // 0xc5d104: the device-restore 
 RwBool RsRwInitialize(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
 
+void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
+void LinkEntryExits();                                               // 0x441b50
+extern CPlayerInfo gPlayerInfos[2];          // 0xc100d0
+void Func_54f140();                             // 0x54f140
+void InitClothes();                             // 0x5bbf40
+void WaterLevelInitialise();                    // 0x7254a0
+bool InitPlateTextures();                       // 0x732200
+void LoadInitialVehicles();                             // 0x408200
+void LoadInitialPeds();                             // 0x40e580
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void LoadAnimFiles();                           // 0x4df6c0
+void LoadInitialWeapons();                             // 0x40a5b0
+void InitialisePed();                             // 0x5fac50
+void Func_5691f0();                             // 0x5691f0
+void InitRadar();                               // 0x5a5800
+void LoadRadarTextures();                       // 0x59f8b0
+void InitialiseWeapons();                             // 0x76d610
+void InitRoadBlocks();                          // 0x465b10
+void InitPopulation();                          // 0x62e7d0
+void InitCoronas();                             // 0x72f420
+void InitShadows();                             // 0x746420
+void InitWeaponEffects();                       // 0x775da0
+void InitSkidmarks();                           // 0x74c880
+void InitLights();                              // 0x738350
+void InitGarages();                             // 0x44bb60
+void InitScripts();                             // 0x46dbb0
+int InitialiseGangs();                              // 0x5fa680
+char InitialiseClock(int a0); // 0x53ae90
+int InitHelis();                              // 0x6f8e10
+void InitCranes();                             // 0x6f52c0
+void InitObjGroups();                           // 0x735310
+void InitDarkel();                             // 0x43f6f0
+void LoadGridRefs();                            // 0x73b050
+void InitStats();                               // 0x572b60
+void InitClouds();                              // 0x72bbe0
+void InitCheckpoints();                         // 0x752ff0
+void InitRopes();                             // 0x56bed0
+void InitScriptSounds();                        // 0x75b090
+void Func_41cac0();                             // 0x41cac0
+void InitScriptMarkers();                       // 0x6174c0
+void Func_4ba430();                             // 0x4ba430
+void Func_4ba560();                             // 0x4ba560
+void InitReplay();                             // 0x462c70
+void InitShopping();                          // 0x4a2350
+void SetD3DResourcePooling(char on); // 0x764d40
+// Ped stats (DATA\PEDSTATS.DAT): 43 entries of 0x34 bytes; pointer at 0xc98f84. Layout by offset.
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileClose(FILE* f);                             // 0x548970
+char* LoadLine(FILE* f);                            // 0x547000
+// ---- decision makers (see 0x5dcab0)
+extern unsigned char gDecisionMakerTypes[20];               // 0xc97e28: type of each maker
+bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
+void SetWorkDir(const char* dir);                // 0x548760
+// ---- 0x5d8f70: DATA\\TIMECYC.DAT, 23 weathers x 8 hours per field (arrays [hour][weather]).
+// names: Android CTimeCycle::m_n<X> / m_f<X> -> gTimeCyc<X>, matched by sscanf column (CTimeCycle::Initialise)
+unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
+unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
+unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
+unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
+unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
+unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
+unsigned char gTimeCyc[8][23]; // 0xc0f188
+unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
+unsigned char gSkyTopBlue[8][23]; // 0xc0f018 name: Android CTimeCycle::m_nSkyTopBlue
+unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
+unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
+unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
+unsigned char gTimeCycSunCoreRed[8][23]; // 0xc0ed38
+unsigned char gTimeCycSunCoreGreen[8][23]; // 0xc0ec80
+unsigned char gTimeCycSunCoreBlue[8][23]; // 0xc0ebc8
+unsigned char gTimeCycSunCoronaRed[8][23]; // 0xc0eb10
+unsigned char gTimeCycSunCoronaGreen[8][23]; // 0xc0ea58
+unsigned char gTimeCycSunCoronaBlue[8][23]; // 0xc0e9a0
+signed char gTimeCycSunSize[8][23]; // 0xc0e8e8
+signed char gTimeCycSpriteSize[8][23]; // 0xc0e830
+signed char gTimeCycSpriteBrightness[8][23]; // 0xc0e778
+unsigned char gTimeCycShadowStrength[8][23]; // 0xc0e6c0
+unsigned char gTimeCycLightShadowStrength[8][23]; // 0xc0e608
+unsigned char gTimeCycPoleShadowStrength[8][23]; // 0xc0e550
+short gTimeCycFarClip[8][23]; // 0xc0e3e0
+short gTimeCycFogStart[8][23]; // 0xc0e270
+unsigned char gTimeCycLightsOnGroundBrightness[8][23]; // 0xc0e1b8
+unsigned char gTimeCycLowCloudsRed[8][23]; // 0xc0e100
+unsigned char gTimeCycLowCloudsGreen[8][23]; // 0xc0e048
+unsigned char gTimeCycLowCloudsBlue[8][23]; // 0xc0df90
+unsigned char gTimeCycFluffyCloudsBottomRed[8][23]; // 0xc0ded8
+unsigned char gTimeCycFluffyCloudsBottomGreen[8][23]; // 0xc0de20
+unsigned char gTimeCycFluffyCloudsBottomBlue[8][23]; // 0xc0dd68
+unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
+unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
+unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
+unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
+unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
+unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
+unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
+unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
+unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
+unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
+unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
+unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
+unsigned char gTimeCycCloudAlpha[8][23]; // 0xc0d410
+unsigned char gTimeCycHighLightMinIntensity[8][23]; // 0xc0d358
+unsigned char gTimeCycWaterFogAlpha[8][23]; // 0xc0d2a0
+unsigned char gTimeCycDirectionalMult[8][23]; // 0xc0d1e8
+CVector gTimeCycVec; // 0xc0f74c direction from the two angles below, normalised
+extern int gFogReduction;                         // 0xc0d060
+extern int gExtraColourOn;                         // 0xc0f694
+// ---- 0x5d95f0: DATA\POPCYCLE.DAT: per zone type (20), day type (2) and time slot (12): six bytes
+// of settings and 18 ped group percentages (rescaled to sum to 100).
+extern unsigned char gPopCyc[12][2][20];              // 0xc9bb08
+extern unsigned char gPopCycle[12][2][20];       // 0xc9b928
+extern unsigned char gPopCyclePercDealers[12][2][20];       // 0xc9b748
+extern unsigned char gPopCyclePercGang[12][2][20];       // 0xc9b568
+extern unsigned char gPopCyclePercCops[12][2][20];       // 0xc9b388
+extern int gPopCycleCurrentTimeIndex;                                  // 0xc98fe4
+extern int gPopCycleCurrentZoneType;                                  // 0xc98fdc
+typedef unsigned char GroupChances[12][2][20][18];
+AnimAssocDefinition* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, unsigned count, void* defs); // 0x4ddd20
+void AddAnimToGroup_4dde00(AnimAssocDefinition* d, const char* anim); // 0x4dde00
+extern AnimDescriptor gStdAnimDescs[191];                                                                 // 0x917830 191 entries: gap to 0x917e28 (another table, string pointers) / sizeof 8
+char* gStdAnimations[191] = { // 0x943c38 name: Android aStdAnimations; animation names of the "default" (ped) group; owner: the .data after the cutscene unit's (0x9436e8) and before this unit's 0x943f40, provisional
+    "Walk_civi",
+    "run_civi",
+    "sprint_panic",
+    "idle_stance",
+    "roadcross",
+    "walk_start",
+    "run_stop",
+    "run_stopR",
+    "idle_hbhb",
+    "idle_hbhb",
+    "idle_tired",
+    "idle_armed",
+    "idle_chat",
+    "idle_taxi",
+    "Swim_Tread",
+    "KO_shot_front",
+    "KO_shot_front",
+    "KO_shot_front",
+    "KO_shot_front",
+    "KO_shot_face",
+    "KO_shot_stom",
+    "gas_cwr",
+    "KD_left",
+    "KD_right",
+    "KO_skid_front",
+    "KO_spin_R",
+    "KO_skid_back",
+    "KO_spin_L",
+    "SHOT_partial",
+    "SHOT_leftP",
+    "Shot_partial_B",
+    "SHOT_rightP",
+    "HIT_front",
+    "HIT_L",
+    "HIT_back",
+    "HIT_R",
+    "FLOOR_hit",
+    "HIT_walk",
+    "HIT_wall",
+    "FLOOR_hit_f",
+    "HIT_behind",
+    "FightSH_FWD",
+    "FightSH_Left",
+    "FightSH_BWD",
+    "FightSH_Right",
+    "FightShF",
+    "FightShB",
+    "FIGHT2IDLE",
+    "bomber",
+    "Gun_stand",
+    "GunMove_FWD",
+    "GunMove_L",
+    "GunMove_BWD",
+    "GunMove_R",
+    "Gun_2_Idle",
+    "WEAPON_crouch",
+    "GunCrouchFwd",
+    "Crouch_Roll_L",
+    "GunCrouchBwd",
+    "Crouch_Roll_R",
+    "CAR_sit",
+    "CAR_Lsit",
+    "CAR_sit_weak",
+    "CAR_sit_pro",
+    "CAR_sitp",
+    "CAR_sitpLO",
+    "DRIVE_L",
+    "Drive_R",
+    "Drive_LO_l",
+    "Drive_LO_R",
+    "Drive_L_weak",
+    "Drive_R_weak",
+    "Drive_L_pro",
+    "Drive_R_pro",
+    "Driveby_L",
+    "Driveby_R",
+    "DrivebyL_L",
+    "DrivebyL_R",
+    "CAR_LB",
+    "CAR_LB_weak",
+    "CAR_LB_pro",
+    "DRIVE_BOAT",
+    "DRIVE_BOAT_L",
+    "DRIVE_BOAT_R",
+    "DRIVE_BOAT_back",
+    "Drive_L_slow",
+    "Drive_R_slow",
+    "Drive_L_weak_slow",
+    "Drive_R_weak_slow",
+    "Drive_L_pro_slow",
+    "Drive_R_pro_slow",
+    "Drive_truck",
+    "Drive_truck_L",
+    "Drive_truck_R",
+    "Drive_truck_back",
+    "Kart_drive",
+    "Kart_L",
+    "Kart_R",
+    "Kart_LB",
+    "BIKE_pickupR",
+    "BIKE_pickupL",
+    "BIKE_pullupR",
+    "BIKE_pullupL",
+    "BIKE_elbowL",
+    "BIKE_elbowR",
+    "BIKE_fall_off",
+    "BIKE_fallR",
+    "car_hookertalk",
+    "CAR_crawloutRHS",
+    "CAR_crawloutRHS",
+    "CAR_rollout_LHS",
+    "CAR_rollout_RHS",
+    "Getup",
+    "Getup",
+    "Getup",
+    "Getup_front",
+    "JUMP_launch",
+    "JUMP_launch_R",
+    "JUMP_glide",
+    "JUMP_land",
+    "FALL_fall",
+    "FALL_glide",
+    "FALL_land",
+    "FALL_collapse",
+    "FALL_back",
+    "FALL_front",
+    "EV_step",
+    "EV_dive",
+    "CLIMB_jump",
+    "CLIMB_idle",
+    "CLIMB_Pull",
+    "CLIMB_Stand",
+    "CLIMB_Stand_finish",
+    "CLIMB_jump_B",
+    "CLIMB_jump2fall",
+    "XPRESSscratch",
+    "TURN_180",
+    "Turn_L",
+    "Turn_R",
+    "ARRESTgun",
+    "DROWN",
+    "DUCK_cower",
+    "handsup",
+    "handsCOWER",
+    "FUCKU",
+    "PHONE_in",
+    "PHONE_out",
+    "PHONE_talk",
+    "SEAT_down",
+    "SEAT_up",
+    "SEAT_idle",
+    "ATM",
+    "abseil",
+    "walk_doorpartial",
+    "facsurp",
+    "facsurpm",
+    "facurios",
+    "facanger",
+    "facanger",
+    "facanger",
+    "factalk",
+    "facgum",
+    "Tap_hand",
+    "tap_handP",
+    "Shove_Partial",
+    "flee_lkaround_01",
+    "endchat_01",
+    "endchat_02",
+    "endchat_03",
+    "Smoke_in_car",
+    "pass_Smoke_in_car",
+    "dam_arml_frmbk",
+    "dam_arml_frmft",
+    "dam_arml_frmlt",
+    "dam_armr_frmbk",
+    "dam_armr_frmft",
+    "dam_armr_frmrt",
+    "dam_legl_frmbk",
+    "dam_legl_frmft",
+    "dam_legl_frmlt",
+    "dam_legr_frmbk",
+    "dam_legr_frmft",
+    "dam_legr_frmrt",
+    "dam_stomach_frmbk",
+    "dam_stomach_frmft",
+    "dam_stomach_frmlt",
+    "dam_stomach_frmrt",
+    "CAR_Dead_LHS",
+    "CAR_Dead_RHS",
+    "Car_tune_radio",
+    "gang_gunstand",
+};
+// model ids reset to -1 (0x74 shorts, in the original store order)
+unsigned short g_93fe40_5d9 = 65535; // 0x93fe40
+extern int gDesiredNumVehiclesLoaded;      // 0x914078: streamed vehicles
+extern char gDontBuildPaths; // 0x9e6a6e don't build paths
+extern float g_94d290;    // 0x94d290
+extern float gPfxPedMax;  // 0x94d294
+extern float g_94d298;    // 0x94d298
+int g_94d278_5da = 8; // 0x94d278
+int g_94d27c_5da = 8; // 0x94d27c
+int g_94d280_5da = 8; // 0x94d280
+int g_94d284_5da = 8; // 0x94d284
+extern char g_cdb1f6;     // 0xcdb1f6
+void SetDir(const char* dir);                            // 0x5486c0
+bool FileReadLine(FILE* f, char* buf, int size);         // 0x548950
+CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
+extern short gGroupCounts[60];           // 0xc9c018
+extern short gPedGroupCounts[36];     // 0xc9bfd0 36 entries (see line 148)
+void StreamingLoadScene(float* pos); // 0x40fd60
+// HANDLING.CFG row markers: '!' bike, '$' flying, '%' boat, '^' animation group.
+char gVehicleNames[2940] = {76, 65, 78, 68, 83, 84, 65, 76, 0, 0, 0, 0, 0, 0, 66, 82, 65, 86, 85, 82, 65, 0, 0, 0, 0, 0, 0, 0, 66, 85, 70, 70, 65, 76, 79, 0, 0, 0, 0, 0, 0, 0, 76, 73, 78, 69, 82, 85, 78, 0, 0, 0, 0, 0, 0, 0, 80, 69, 82, 69, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 69, 78, 84, 73, 78, 69, 76, 0, 0, 0, 0, 0, 0, 68, 85, 77, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 70, 73, 82, 69, 84, 82, 85, 75, 0, 0, 0, 0, 0, 0, 84, 82, 65, 83, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 69, 84, 67, 72, 0, 0, 0, 0, 0, 0, 0, 77, 65, 78, 65, 78, 65, 0, 0, 0, 0, 0, 0, 0, 0, 73, 78, 70, 69, 82, 78, 85, 83, 0, 0, 0, 0, 0, 0, 86, 79, 79, 68, 79, 79, 0, 0, 0, 0, 0, 0, 0, 0, 80, 79, 78, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 85, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72, 69, 69, 84, 65, 72, 0, 0, 0, 0, 0, 0, 0, 65, 77, 66, 85, 76, 65, 78, 0, 0, 0, 0, 0, 0, 0, 77, 79, 79, 78, 66, 69, 65, 77, 0, 0, 0, 0, 0, 0, 69, 83, 80, 69, 82, 65, 78, 84, 0, 0, 0, 0, 0, 0, 84, 65, 88, 73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 83, 72, 73, 78, 71, 0, 0, 0, 0, 0, 0, 0, 66, 79, 66, 67, 65, 84, 0, 0, 0, 0, 0, 0, 0, 0, 77, 82, 87, 72, 79, 79, 80, 0, 0, 0, 0, 0, 0, 0, 66, 70, 73, 78, 74, 69, 67, 84, 0, 0, 0, 0, 0, 0, 80, 82, 69, 77, 73, 69, 82, 0, 0, 0, 0, 0, 0, 0, 69, 78, 70, 79, 82, 67, 69, 82, 0, 0, 0, 0, 0, 0, 83, 69, 67, 85, 82, 73, 67, 65, 0, 0, 0, 0, 0, 0, 66, 65, 78, 83, 72, 69, 69, 0, 0, 0, 0, 0, 0, 0, 66, 85, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 72, 73, 78, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 65, 82, 82, 65, 67, 75, 83, 0, 0, 0, 0, 0, 0, 72, 79, 84, 75, 78, 73, 70, 69, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 49, 0, 0, 0, 0, 0, 0, 0, 80, 82, 69, 86, 73, 79, 78, 0, 0, 0, 0, 0, 0, 0, 67, 79, 65, 67, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 65, 66, 66, 73, 69, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 76, 76, 73, 79, 78, 0, 0, 0, 0, 0, 0, 82, 85, 77, 80, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 67, 66, 65, 78, 68, 73, 84, 0, 0, 0, 0, 0, 0, 82, 79, 77, 69, 82, 79, 0, 0, 0, 0, 0, 0, 0, 0, 80, 65, 67, 75, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 78, 83, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 65, 68, 77, 73, 82, 65, 76, 0, 0, 0, 0, 0, 0, 0, 84, 82, 65, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 73, 82, 84, 82, 65, 73, 78, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 50, 0, 0, 0, 0, 0, 0, 0, 84, 85, 82, 73, 83, 77, 79, 0, 0, 0, 0, 0, 0, 0, 70, 76, 65, 84, 66, 69, 68, 0, 0, 0, 0, 0, 0, 0, 89, 65, 78, 75, 69, 69, 0, 0, 0, 0, 0, 0, 0, 0, 71, 79, 76, 70, 67, 65, 82, 84, 0, 0, 0, 0, 0, 0, 83, 79, 76, 65, 73, 82, 0, 0, 0, 0, 0, 0, 0, 0, 84, 79, 80, 70, 85, 78, 0, 0, 0, 0, 0, 0, 0, 0, 71, 76, 69, 78, 68, 65, 76, 69, 0, 0, 0, 0, 0, 0, 79, 67, 69, 65, 78, 73, 67, 0, 0, 0, 0, 0, 0, 0, 80, 65, 84, 82, 73, 79, 84, 0, 0, 0, 0, 0, 0, 0, 72, 69, 82, 77, 69, 83, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 66, 82, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 90, 82, 51, 53, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 76, 84, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 82, 69, 71, 73, 78, 65, 0, 0, 0, 0, 0, 0, 0, 0, 67, 79, 77, 69, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 85, 82, 82, 73, 84, 79, 0, 0, 0, 0, 0, 0, 0, 67, 65, 77, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 71, 65, 71, 69, 0, 0, 0, 0, 0, 0, 0, 68, 79, 90, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 65, 78, 67, 72, 69, 82, 0, 0, 0, 0, 0, 0, 0, 70, 66, 73, 82, 65, 78, 67, 72, 0, 0, 0, 0, 0, 0, 86, 73, 82, 71, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 82, 69, 69, 78, 87, 79, 79, 0, 0, 0, 0, 0, 0, 72, 79, 84, 82, 73, 78, 71, 0, 0, 0, 0, 0, 0, 0, 83, 65, 78, 68, 75, 73, 78, 71, 0, 0, 0, 0, 0, 0, 66, 76, 73, 83, 84, 65, 67, 0, 0, 0, 0, 0, 0, 0, 66, 79, 88, 86, 73, 76, 76, 69, 0, 0, 0, 0, 0, 0, 66, 69, 78, 83, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 77, 69, 83, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 76, 79, 79, 68, 82, 65, 0, 0, 0, 0, 0, 0, 0, 66, 76, 79, 79, 68, 82, 66, 0, 0, 0, 0, 0, 0, 0, 83, 85, 80, 69, 82, 71, 84, 0, 0, 0, 0, 0, 0, 0, 69, 76, 69, 71, 65, 78, 84, 0, 0, 0, 0, 0, 0, 0, 74, 79, 85, 82, 78, 69, 89, 0, 0, 0, 0, 0, 0, 0, 80, 69, 84, 82, 79, 76, 0, 0, 0, 0, 0, 0, 0, 0, 82, 68, 84, 82, 65, 73, 78, 0, 0, 0, 0, 0, 0, 0, 78, 69, 66, 85, 76, 65, 0, 0, 0, 0, 0, 0, 0, 0, 77, 65, 74, 69, 83, 84, 73, 67, 0, 0, 0, 0, 0, 0, 66, 85, 67, 67, 65, 78, 69, 69, 0, 0, 0, 0, 0, 0, 67, 69, 77, 69, 78, 84, 0, 0, 0, 0, 0, 0, 0, 0, 84, 79, 87, 84, 82, 85, 67, 75, 0, 0, 0, 0, 0, 0, 70, 79, 82, 84, 85, 78, 69, 0, 0, 0, 0, 0, 0, 0, 67, 65, 68, 82, 79, 78, 65, 0, 0, 0, 0, 0, 0, 0, 70, 66, 73, 84, 82, 85, 67, 75, 0, 0, 0, 0, 0, 0, 87, 73, 76, 76, 65, 82, 68, 0, 0, 0, 0, 0, 0, 0, 70, 79, 82, 75, 76, 73, 70, 84, 0, 0, 0, 0, 0, 0, 84, 82, 65, 67, 84, 79, 82, 0, 0, 0, 0, 0, 0, 0, 67, 79, 77, 66, 73, 78, 69, 0, 0, 0, 0, 0, 0, 0, 70, 69, 76, 84, 90, 69, 82, 0, 0, 0, 0, 0, 0, 0, 82, 69, 77, 73, 78, 71, 84, 78, 0, 0, 0, 0, 0, 0, 83, 76, 65, 77, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 66, 76, 65, 68, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 73, 71, 72, 84, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 69, 65, 75, 0, 0, 0, 0, 0, 0, 0, 0, 86, 73, 78, 67, 69, 78, 84, 0, 0, 0, 0, 0, 0, 0, 66, 85, 76, 76, 69, 84, 0, 0, 0, 0, 0, 0, 0, 0, 67, 76, 79, 86, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 68, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 82, 65, 78, 71, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 83, 84, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 73, 78, 84, 82, 85, 68, 69, 82, 0, 0, 0, 0, 0, 0, 80, 82, 73, 77, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 65, 77, 80, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 85, 78, 82, 73, 83, 69, 0, 0, 0, 0, 0, 0, 0, 77, 69, 82, 73, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 85, 84, 73, 76, 73, 84, 89, 0, 0, 0, 0, 0, 0, 0, 89, 79, 83, 69, 77, 73, 84, 69, 0, 0, 0, 0, 0, 0, 87, 73, 78, 68, 83, 79, 82, 0, 0, 0, 0, 0, 0, 0, 77, 84, 82, 85, 67, 75, 95, 65, 0, 0, 0, 0, 0, 0, 77, 84, 82, 85, 67, 75, 95, 66, 0, 0, 0, 0, 0, 0, 85, 82, 65, 78, 85, 83, 0, 0, 0, 0, 0, 0, 0, 0, 74, 69, 83, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 83, 85, 76, 84, 65, 78, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 65, 84, 85, 77, 0, 0, 0, 0, 0, 0, 0, 69, 76, 69, 71, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 67, 84, 73, 71, 69, 82, 0, 0, 0, 0, 0, 0, 0, 70, 76, 65, 83, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 65, 72, 79, 77, 65, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 86, 65, 78, 78, 65, 0, 0, 0, 0, 0, 0, 0, 66, 65, 78, 68, 73, 84, 79, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 73, 70, 76, 65, 84, 0, 0, 0, 0, 0, 0, 67, 83, 84, 82, 69, 65, 75, 0, 0, 0, 0, 0, 0, 0, 75, 65, 82, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 87, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 85, 78, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 87, 69, 69, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 66, 82, 79, 65, 68, 87, 65, 89, 0, 0, 0, 0, 0, 0, 84, 79, 82, 78, 65, 68, 79, 0, 0, 0, 0, 0, 0, 0, 68, 70, 84, 51, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 78, 84, 76, 69, 89, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 70, 70, 79, 82, 68, 0, 0, 0, 0, 0, 0, 78, 69, 87, 83, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 84, 85, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 69, 84, 82, 79, 84, 82, 0, 0, 0, 0, 0, 0, 0, 69, 77, 80, 69, 82, 79, 82, 0, 0, 0, 0, 0, 0, 0, 70, 76, 79, 65, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 85, 82, 79, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 79, 84, 68, 79, 71, 0, 0, 0, 0, 0, 0, 0, 0, 67, 76, 85, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 51, 0, 0, 0, 0, 0, 0, 0, 82, 67, 67, 65, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 76, 65, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 83, 70, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 86, 71, 0, 0, 0, 0, 0, 80, 79, 76, 82, 65, 78, 71, 69, 82, 0, 0, 0, 0, 0, 80, 73, 67, 65, 68, 79, 82, 0, 0, 0, 0, 0, 0, 0, 83, 87, 65, 84, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 65, 76, 80, 72, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 72, 79, 69, 78, 73, 88, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 66, 79, 88, 65, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 66, 79, 88, 66, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 73, 82, 83, 0, 0, 0, 0, 0, 0, 0, 0, 66, 79, 88, 66, 85, 82, 71, 0, 0, 0, 0, 0, 0, 0, 70, 65, 82, 77, 95, 84, 82, 49, 0, 0, 0, 0, 0, 0, 85, 84, 73, 76, 95, 84, 82, 49, 0, 0, 0, 0, 0, 0, 82, 79, 76, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 80, 69, 68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 73, 82, 84, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 70, 67, 82, 57, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 78, 82, 71, 53, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 72, 80, 86, 49, 48, 48, 48, 0, 0, 0, 0, 0, 0, 0, 66, 70, 52, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 89, 70, 65, 82, 69, 82, 0, 0, 0, 0, 0, 0, 81, 85, 65, 68, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 66, 77, 88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72, 79, 80, 80, 69, 82, 66, 0, 0, 0, 0, 0, 0, 77, 84, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 69, 87, 65, 89, 0, 0, 0, 0, 0, 0, 0, 80, 82, 69, 68, 65, 84, 79, 82, 0, 0, 0, 0, 0, 0, 83, 80, 69, 69, 68, 69, 82, 0, 0, 0, 0, 0, 0, 0, 82, 69, 69, 70, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 82, 73, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 81, 85, 65, 76, 79, 0, 0, 0, 0, 0, 0, 0, 0, 84, 82, 79, 80, 73, 67, 0, 0, 0, 0, 0, 0, 0, 0, 67, 79, 65, 83, 84, 71, 82, 68, 0, 0, 0, 0, 0, 0, 68, 73, 78, 71, 72, 89, 0, 0, 0, 0, 0, 0, 0, 0, 77, 65, 82, 81, 85, 73, 83, 0, 0, 0, 0, 0, 0, 0, 67, 85, 80, 66, 79, 65, 84, 0, 0, 0, 0, 0, 0, 0, 76, 65, 85, 78, 67, 72, 0, 0, 0, 0, 0, 0, 0, 0, 83, 69, 65, 80, 76, 65, 78, 69, 0, 0, 0, 0, 0, 0, 86, 79, 82, 84, 69, 88, 0, 0, 0, 0, 0, 0, 0, 0, 82, 85, 83, 84, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 66, 69, 65, 71, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 67, 82, 79, 80, 68, 85, 83, 84, 0, 0, 0, 0, 0, 0, 83, 84, 85, 78, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 72, 65, 77, 65, 76, 0, 0, 0, 0, 0, 0, 0, 0, 72, 89, 68, 82, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 78, 69, 86, 65, 68, 65, 0, 0, 0, 0, 0, 0, 0, 0, 65, 84, 52, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 78, 68, 82, 79, 77, 0, 0, 0, 0, 0, 0, 0, 0, 68, 79, 68, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 80, 65, 82, 82, 79, 87, 0, 0, 0, 0, 0, 0, 0, 83, 69, 65, 83, 80, 65, 82, 0, 0, 0, 0, 0, 0, 0, 77, 65, 86, 69, 82, 73, 67, 75, 0, 0, 0, 0, 0, 0, 67, 79, 65, 83, 84, 77, 65, 86, 0, 0, 0, 0, 0, 0, 80, 79, 76, 77, 65, 86, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 78, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 76, 69, 86, 73, 65, 84, 72, 78, 0, 0, 0, 0, 0, 0, 67, 65, 82, 71, 79, 66, 79, 66, 0, 0, 0, 0, 0, 0, 82, 65, 73, 78, 68, 65, 78, 67, 0, 0, 0, 0, 0, 0, 82, 67, 66, 65, 82, 79, 78, 0, 0, 0, 0, 0, 0, 0, 82, 67, 71, 79, 66, 76, 73, 78, 0, 0, 0, 0, 0, 0, 82, 67, 82, 65, 73, 68, 69, 82}; // 0x94a7d0 0xd2 names of 14 chars (loop bound 0xd2, stride 0xe)
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileClose(FILE* f);                             // 0x548970
+void SetWorkDir(const char* dir);                   // 0x548760
+char* LoadLine(FILE* f);                            // 0x547000
+CVector gFightHitOffsets[7]; // 0xca5008 Android CTaskSimpleFight::m_aHitOffset, stores through 0xca5058
+char MeleeHitLevel_5da970(const char* s);               // 0x5da970
+short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
+extern int gNumAnimAssocDefinitions;                                    // 0xbc6120: anim groups in use
+char* LoadLine(FILE* f);                                // 0x547000
+int FindWeaponType(const char* name);                   // 0x7772a0
+int GetMeleeSkill(const char* s);                       // 0x63d510
+extern int gNumAnimAssocDefinitions;                                    // 0xbc6120
+extern CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
+DWORD RsTimer(); // 0x637260
+void InitialiseTempColModels(); // 0x5d7d50 (above)
+void InitialisePedStats();      // 0x5dd1c0
+void InitialiseTimeCycle(int a); // 0x5d8f70
+void InitialisePopCycle();      // 0x5d95f0
+void InitVehicleRecordingAtStartOfGame();      // 0x45e7f0
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
+extern CAudioEngine AudioEngine;         // 0x93c998
+void LoadPedStats(); // 0x5d8d50
+// ---- 0x5dcab0: loads the default decision makers (*.ped / *.grp files, names from the strings).
+// The 0xf1c0-byte singleton at 0xc97e78 holds tables of 41 entries of 0x3c bytes.
+void RemoveDecisionMaker(int i);                                       // 0x624030
+bool LoadDecisionFile_623cd0(const char* name, CDecision* out); // 0x623cd0
+int Func_6243d0(const char* name, unsigned char type, bool group);     // 0x6243d0
+void Func_5b10e0(); // 0x5b10e0
+void InitialisePools(); // 0x566000
+void Func_5603b0(); // 0x5603b0
+void Func_54cf20(); // 0x54cf20
+void InitAtStartOfGame(); // 0x443e60
+void InitGangWarsAtStartOfGame(); // 0x446780
+void InitConversations(); // 0x43cd50
+void ClearPedToPlayerConversations(); // 0x43d0e0
+void Func_5687e0(); // 0x5687e0
+void Func_568ca0(); // 0x568ca0
+int Func_541b50();  // 0x541b50
+void InitTags(); // 0x4a3090
+void InitWeather(); // 0x75cad0
+void InitCover(); // 0x638000
+void InitCullZones(); // 0x75fe80
+void Func_73be00(); // 0x73be00
+void Func_414940(); // 0x414940
+void Func_72a1c0(); // 0x72a1c0
+void Func_4423b0(); // 0x4423b0
+void InitStuntJumps(); // 0x4a2d80
+void InitSetPieces(); // 0x49f480
+void Func_586200(); // 0x586200
+void InitUserDisplay(); // 0x57abf0
+void InitMessages(); // 0x6cc7e0
+void InitVehicleRecording(); // 0x45dbd0
+void InitRestart(); // 0x464ef0
+void Func_57c3d0(); // 0x57c3d0
+void Func_5d9dd0(); // 0x5d9dd0
+void Func_4dfba0(); // 0x4dfba0
+void Func_4224e0(); // 0x4224e0
+void Func_5d9f00(); // 0x5d9f00
+void Func_4d0a90(); // 0x4d0a90
+void InitCarGenerators(); // 0x6f45e0
+void Func_44a000(); // 0x44a000
+void InitImageList(); // 0x408720
+void Func_5da210(); // 0x5da210
+void Func_5dc450();             // 0x5dc450
+void ResetCheats();             // 0x43a850
+void SetD3DResourcePooling(char on); // 0x764d40
+bool Func_5f9900();                          // 0x5f9900
+bool InitRoadSignFont();                          // 0x732ea0
+void ClearPrintsAndBriefs(bool keep); // 0x6cc7a0
+void CreateEmptyTxd(int slot);               // 0x765fe0
+char gDatFile[32]; // 0xbffbbc name: Android CGame::aDatFile; level list file name (32 bytes: next global gCurrLevel at +0x20, original ref at +0x1c)
+extern int gCurrLevel;                     // 0xbffbdc
+int gGameTxdSlot; // 0xbffbb8 "generic" dictionary slot; name: Android gameTxdSlot
+extern int gNumAnimAssocDefinitions;                         // 0xbc6120
+extern int gNumAnimations;                   // 0xbc6124
+extern int gNumAnimBlocks;                         // 0xbc6128
+void LoadWeaponData();                // 0x5dbd50
+// ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
+// furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
+// (the manager class is FurnitureManager_c, FurnitureMgr.h)
+char* LoadLine(FILE* f);                                 // 0x547000
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstGameStartup = 0.0004f; // 0x943f40
+// 0x89b820 target: ??__EgAccelConstX10GameStartup@@YAXXZ
+float gAccelConstX10GameStartup = gAccelConstGameStartup * 10.0; // 0xc5d100
+float g_943f88 = 0.0004f; // 0x943f88
+// 0x89b840 target: ??__Eg_c5d108@@YAXXZ
+float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
+// 0x89ae60 target: ??__EgPlayerInfos@@YAXXZ
+// 0x89d770 target: ??__FgPlayerInfos@@YAXXZ
+CPlayerInfo gPlayerInfos[2]; // 0xc100d0
+
 // 0x5d7360
 void Func_5d7360(int a0, int a1, short a2) { gPedGroupModels[a0][a1] = a2; }
 
@@ -323,50 +750,6 @@ bool CGame::InitialiseEssentialsAfterRW() {
     return true;
 }
 
-void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
-void LinkEntryExits();                                               // 0x441b50
-extern CPlayerInfo gPlayerInfos[2];          // 0xc100d0
-void Func_54f140();                             // 0x54f140
-void InitClothes();                             // 0x5bbf40
-void WaterLevelInitialise();                    // 0x7254a0
-bool InitPlateTextures();                       // 0x732200
-void LoadInitialVehicles();                             // 0x408200
-void LoadInitialPeds();                             // 0x40e580
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-void LoadAnimFiles();                           // 0x4df6c0
-void LoadInitialWeapons();                             // 0x40a5b0
-void InitialisePed();                             // 0x5fac50
-void Func_5691f0();                             // 0x5691f0
-void InitRadar();                               // 0x5a5800
-void LoadRadarTextures();                       // 0x59f8b0
-void InitialiseWeapons();                             // 0x76d610
-void InitRoadBlocks();                          // 0x465b10
-void InitPopulation();                          // 0x62e7d0
-void InitCoronas();                             // 0x72f420
-void InitShadows();                             // 0x746420
-void InitWeaponEffects();                       // 0x775da0
-void InitSkidmarks();                           // 0x74c880
-void InitLights();                              // 0x738350
-void InitGarages();                             // 0x44bb60
-void InitScripts();                             // 0x46dbb0
-int InitialiseGangs();                              // 0x5fa680
-char InitialiseClock(int a0); // 0x53ae90
-int InitHelis();                              // 0x6f8e10
-void InitCranes();                             // 0x6f52c0
-void InitObjGroups();                           // 0x735310
-void InitDarkel();                             // 0x43f6f0
-void LoadGridRefs();                            // 0x73b050
-void InitStats();                               // 0x572b60
-void InitClouds();                              // 0x72bbe0
-void InitCheckpoints();                         // 0x752ff0
-void InitRopes();                             // 0x56bed0
-void InitScriptSounds();                        // 0x75b090
-void Func_41cac0();                             // 0x41cac0
-void InitScriptMarkers();                       // 0x6174c0
-void Func_4ba430();                             // 0x4ba430
-void Func_4ba560();                             // 0x4ba560
-void InitReplay();                             // 0x462c70
-void InitShopping();                          // 0x4a2350
 // game initialise, step 2: particles, paths, players, water, streaming, animations, peds, scripts and
 // the remaining subsystems (captions from the loading screen)
 // name: Android CGame::Init2 (same loading-screen texts and calls)
@@ -447,7 +830,6 @@ bool CGame::Init2(const char*) {
     return true;
 }
 
-void SetD3DResourcePooling(char on); // 0x764d40
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // name: Android CGame::Init3 (same loading-screen texts and calls)
 // 0x5d7830
@@ -695,10 +1077,6 @@ void InitialiseTempColModels() {
     gColModelWeapon.m_vecMax = CVector(0.25f, 0.25f, 0.25f);
 }
 
-// Ped stats (DATA\PEDSTATS.DAT): 43 entries of 0x34 bytes; pointer at 0xc98f84. Layout by offset.
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileClose(FILE* f);                             // 0x548970
-char* LoadLine(FILE* f);                            // 0x547000
 // reads DATA\PEDSTATS.DAT into the ped stats entries
 // name: Android CPedStats::LoadPedStats (PEDSTATS.DAT)
 // 0x5d8d50
@@ -729,10 +1107,6 @@ void LoadPedStats() {
     FileClose(f);
 }
 
-// ---- decision makers (see 0x5dcab0)
-extern unsigned char gDecisionMakerTypes[20];               // 0xc97e28: type of each maker
-bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
-void SetWorkDir(const char* dir);                // 0x548760
 // event name -> index map from data\\decision\\<name>
 // 0x5d8ea0
 void CDecisionMakers::LoadEventMap(int* map, const char* name) {
@@ -753,61 +1127,6 @@ void CDecisionMakers::LoadEventMap(int* map, const char* name) {
     }
     FileClose(f);
 }
-
-// ---- 0x5d8f70: DATA\\TIMECYC.DAT, 23 weathers x 8 hours per field (arrays [hour][weather]).
-// names: Android CTimeCycle::m_n<X> / m_f<X> -> gTimeCyc<X>, matched by sscanf column (CTimeCycle::Initialise)
-unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
-unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
-unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
-unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
-unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
-unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
-unsigned char gTimeCyc[8][23]; // 0xc0f188
-unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
-unsigned char gSkyTopBlue[8][23]; // 0xc0f018 name: Android CTimeCycle::m_nSkyTopBlue
-unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
-unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
-unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
-unsigned char gTimeCycSunCoreRed[8][23]; // 0xc0ed38
-unsigned char gTimeCycSunCoreGreen[8][23]; // 0xc0ec80
-unsigned char gTimeCycSunCoreBlue[8][23]; // 0xc0ebc8
-unsigned char gTimeCycSunCoronaRed[8][23]; // 0xc0eb10
-unsigned char gTimeCycSunCoronaGreen[8][23]; // 0xc0ea58
-unsigned char gTimeCycSunCoronaBlue[8][23]; // 0xc0e9a0
-signed char gTimeCycSunSize[8][23]; // 0xc0e8e8
-signed char gTimeCycSpriteSize[8][23]; // 0xc0e830
-signed char gTimeCycSpriteBrightness[8][23]; // 0xc0e778
-unsigned char gTimeCycShadowStrength[8][23]; // 0xc0e6c0
-unsigned char gTimeCycLightShadowStrength[8][23]; // 0xc0e608
-unsigned char gTimeCycPoleShadowStrength[8][23]; // 0xc0e550
-short gTimeCycFarClip[8][23]; // 0xc0e3e0
-short gTimeCycFogStart[8][23]; // 0xc0e270
-unsigned char gTimeCycLightsOnGroundBrightness[8][23]; // 0xc0e1b8
-unsigned char gTimeCycLowCloudsRed[8][23]; // 0xc0e100
-unsigned char gTimeCycLowCloudsGreen[8][23]; // 0xc0e048
-unsigned char gTimeCycLowCloudsBlue[8][23]; // 0xc0df90
-unsigned char gTimeCycFluffyCloudsBottomRed[8][23]; // 0xc0ded8
-unsigned char gTimeCycFluffyCloudsBottomGreen[8][23]; // 0xc0de20
-unsigned char gTimeCycFluffyCloudsBottomBlue[8][23]; // 0xc0dd68
-unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
-unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
-unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
-unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
-unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
-unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
-unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
-unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
-unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
-unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
-unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
-unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
-unsigned char gTimeCycCloudAlpha[8][23]; // 0xc0d410
-unsigned char gTimeCycHighLightMinIntensity[8][23]; // 0xc0d358
-unsigned char gTimeCycWaterFogAlpha[8][23]; // 0xc0d2a0
-unsigned char gTimeCycDirectionalMult[8][23]; // 0xc0d1e8
-CVector gTimeCycVec; // 0xc0f74c direction from the two angles below, normalised
-extern int gFogReduction;                         // 0xc0d060
-extern int gExtraColourOn;                         // 0xc0f694
 
 // name: Android CTimeCycle::Initialise (TIMECYC.DAT)
 // 0x5d8f70
@@ -902,17 +1221,6 @@ void InitialiseTimeCycle(int) {
     gExtraColourOn = 0;
 }
 
-// ---- 0x5d95f0: DATA\POPCYCLE.DAT: per zone type (20), day type (2) and time slot (12): six bytes
-// of settings and 18 ped group percentages (rescaled to sum to 100).
-extern unsigned char gPopCyc[12][2][20];              // 0xc9bb08
-extern unsigned char gPopCycle[12][2][20];       // 0xc9b928
-extern unsigned char gPopCyclePercDealers[12][2][20];       // 0xc9b748
-extern unsigned char gPopCyclePercGang[12][2][20];       // 0xc9b568
-extern unsigned char gPopCyclePercCops[12][2][20];       // 0xc9b388
-extern int gPopCycleCurrentTimeIndex;                                  // 0xc98fe4
-extern int gPopCycleCurrentZoneType;                                  // 0xc98fdc
-
-typedef unsigned char GroupChances[12][2][20][18];
 static inline GroupChances& PedGroupChances() {
     return (GroupChances&)gPedGroupChances;
 }
@@ -1147,202 +1455,6 @@ void CCamera::Init() {
     m_bResetOldMatrix = 0x1;
 }
 
-AnimAssocDefinition* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, unsigned count, void* defs); // 0x4ddd20
-void AddAnimToGroup_4dde00(AnimAssocDefinition* d, const char* anim); // 0x4dde00
-extern AnimDescriptor gStdAnimDescs[191];                                                                 // 0x917830 191 entries: gap to 0x917e28 (another table, string pointers) / sizeof 8
-char* gStdAnimations[191] = { // 0x943c38 name: Android aStdAnimations; animation names of the "default" (ped) group; owner: the .data after the cutscene unit's (0x9436e8) and before this unit's 0x943f40, provisional
-    "Walk_civi",
-    "run_civi",
-    "sprint_panic",
-    "idle_stance",
-    "roadcross",
-    "walk_start",
-    "run_stop",
-    "run_stopR",
-    "idle_hbhb",
-    "idle_hbhb",
-    "idle_tired",
-    "idle_armed",
-    "idle_chat",
-    "idle_taxi",
-    "Swim_Tread",
-    "KO_shot_front",
-    "KO_shot_front",
-    "KO_shot_front",
-    "KO_shot_front",
-    "KO_shot_face",
-    "KO_shot_stom",
-    "gas_cwr",
-    "KD_left",
-    "KD_right",
-    "KO_skid_front",
-    "KO_spin_R",
-    "KO_skid_back",
-    "KO_spin_L",
-    "SHOT_partial",
-    "SHOT_leftP",
-    "Shot_partial_B",
-    "SHOT_rightP",
-    "HIT_front",
-    "HIT_L",
-    "HIT_back",
-    "HIT_R",
-    "FLOOR_hit",
-    "HIT_walk",
-    "HIT_wall",
-    "FLOOR_hit_f",
-    "HIT_behind",
-    "FightSH_FWD",
-    "FightSH_Left",
-    "FightSH_BWD",
-    "FightSH_Right",
-    "FightShF",
-    "FightShB",
-    "FIGHT2IDLE",
-    "bomber",
-    "Gun_stand",
-    "GunMove_FWD",
-    "GunMove_L",
-    "GunMove_BWD",
-    "GunMove_R",
-    "Gun_2_Idle",
-    "WEAPON_crouch",
-    "GunCrouchFwd",
-    "Crouch_Roll_L",
-    "GunCrouchBwd",
-    "Crouch_Roll_R",
-    "CAR_sit",
-    "CAR_Lsit",
-    "CAR_sit_weak",
-    "CAR_sit_pro",
-    "CAR_sitp",
-    "CAR_sitpLO",
-    "DRIVE_L",
-    "Drive_R",
-    "Drive_LO_l",
-    "Drive_LO_R",
-    "Drive_L_weak",
-    "Drive_R_weak",
-    "Drive_L_pro",
-    "Drive_R_pro",
-    "Driveby_L",
-    "Driveby_R",
-    "DrivebyL_L",
-    "DrivebyL_R",
-    "CAR_LB",
-    "CAR_LB_weak",
-    "CAR_LB_pro",
-    "DRIVE_BOAT",
-    "DRIVE_BOAT_L",
-    "DRIVE_BOAT_R",
-    "DRIVE_BOAT_back",
-    "Drive_L_slow",
-    "Drive_R_slow",
-    "Drive_L_weak_slow",
-    "Drive_R_weak_slow",
-    "Drive_L_pro_slow",
-    "Drive_R_pro_slow",
-    "Drive_truck",
-    "Drive_truck_L",
-    "Drive_truck_R",
-    "Drive_truck_back",
-    "Kart_drive",
-    "Kart_L",
-    "Kart_R",
-    "Kart_LB",
-    "BIKE_pickupR",
-    "BIKE_pickupL",
-    "BIKE_pullupR",
-    "BIKE_pullupL",
-    "BIKE_elbowL",
-    "BIKE_elbowR",
-    "BIKE_fall_off",
-    "BIKE_fallR",
-    "car_hookertalk",
-    "CAR_crawloutRHS",
-    "CAR_crawloutRHS",
-    "CAR_rollout_LHS",
-    "CAR_rollout_RHS",
-    "Getup",
-    "Getup",
-    "Getup",
-    "Getup_front",
-    "JUMP_launch",
-    "JUMP_launch_R",
-    "JUMP_glide",
-    "JUMP_land",
-    "FALL_fall",
-    "FALL_glide",
-    "FALL_land",
-    "FALL_collapse",
-    "FALL_back",
-    "FALL_front",
-    "EV_step",
-    "EV_dive",
-    "CLIMB_jump",
-    "CLIMB_idle",
-    "CLIMB_Pull",
-    "CLIMB_Stand",
-    "CLIMB_Stand_finish",
-    "CLIMB_jump_B",
-    "CLIMB_jump2fall",
-    "XPRESSscratch",
-    "TURN_180",
-    "Turn_L",
-    "Turn_R",
-    "ARRESTgun",
-    "DROWN",
-    "DUCK_cower",
-    "handsup",
-    "handsCOWER",
-    "FUCKU",
-    "PHONE_in",
-    "PHONE_out",
-    "PHONE_talk",
-    "SEAT_down",
-    "SEAT_up",
-    "SEAT_idle",
-    "ATM",
-    "abseil",
-    "walk_doorpartial",
-    "facsurp",
-    "facsurpm",
-    "facurios",
-    "facanger",
-    "facanger",
-    "facanger",
-    "factalk",
-    "facgum",
-    "Tap_hand",
-    "tap_handP",
-    "Shove_Partial",
-    "flee_lkaround_01",
-    "endchat_01",
-    "endchat_02",
-    "endchat_03",
-    "Smoke_in_car",
-    "pass_Smoke_in_car",
-    "dam_arml_frmbk",
-    "dam_arml_frmft",
-    "dam_arml_frmlt",
-    "dam_armr_frmbk",
-    "dam_armr_frmft",
-    "dam_armr_frmrt",
-    "dam_legl_frmbk",
-    "dam_legl_frmft",
-    "dam_legl_frmlt",
-    "dam_legr_frmbk",
-    "dam_legr_frmft",
-    "dam_legr_frmrt",
-    "dam_stomach_frmbk",
-    "dam_stomach_frmft",
-    "dam_stomach_frmlt",
-    "dam_stomach_frmrt",
-    "CAR_Dead_LHS",
-    "CAR_Dead_RHS",
-    "Car_tune_radio",
-    "gang_gunstand",
-};
 // DATA\ANIMGRP.DAT: "group block type count" then the animation names until "end"
 // 0x5d9dd0
 void Func_5d9dd0() {
@@ -1369,8 +1481,6 @@ void Func_5d9dd0() {
     FileClose(f);
 }
 
-// model ids reset to -1 (0x74 shorts, in the original store order)
-unsigned short g_93fe40_5d9 = 65535; // 0x93fe40
 // 0x5d9f00
 void Func_5d9f00() {
     MI_TRAFFICLIGHTS = 0xffff;
@@ -1491,16 +1601,6 @@ void Func_5d9f00() {
     gModelD = 0xffff;
 }
 
-extern int gDesiredNumVehiclesLoaded;      // 0x914078: streamed vehicles
-extern char gDontBuildPaths; // 0x9e6a6e don't build paths
-extern float g_94d290;    // 0x94d290
-extern float gPfxPedMax;  // 0x94d294
-extern float g_94d298;    // 0x94d298
-int g_94d278_5da = 8; // 0x94d278
-int g_94d27c_5da = 8; // 0x94d27c
-int g_94d280_5da = 8; // 0x94d280
-int g_94d284_5da = 8; // 0x94d284
-extern char g_cdb1f6;     // 0xcdb1f6
 // stream.ini (game folder): memory, devkit_memory (wins over memory), vehicles and post effect values
 // 0x5da210
 void Func_5da210() {
@@ -1557,10 +1657,6 @@ int GetWeaponFireType_5da470(const char* s) {
     return 1;
 }
 
-void SetDir(const char* dir);                            // 0x5486c0
-bool FileReadLine(FILE* f, char* buf, int size);         // 0x548950
-CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-extern short gGroupCounts[60];           // 0xc9c018
 // DATA\PEDGRP.DAT: up to 21 ped models per line (one group per line with any token)
 // 0x5da5e0
 void LoadPedGroups() {
@@ -1608,7 +1704,6 @@ void LoadPedGroups() {
     FileClose(f);
 }
 
-extern short gPedGroupCounts[36];     // 0xc9bfd0 36 entries (see line 148)
 // DATA\CARGRP.DAT: up to 23 vehicle models per line (lines without a known model are skipped)
 // 0x5da7b0
 void LoadCarGroups() {
@@ -1764,8 +1859,6 @@ bool Func_5dac70() {
     return true;
 }
 
-void StreamingLoadScene(float* pos); // 0x40fd60
-
 // 0x5dae30
 // Reads the first line of playercoords.txt ("%f%f%f") and moves the player's ped there.
 void Func_5dae30() {
@@ -1783,13 +1876,6 @@ void Func_5dae30() {
         FileClose(f);
     }
 }
-
-// HANDLING.CFG row markers: '!' bike, '$' flying, '%' boat, '^' animation group.
-char gVehicleNames[2940] = {76, 65, 78, 68, 83, 84, 65, 76, 0, 0, 0, 0, 0, 0, 66, 82, 65, 86, 85, 82, 65, 0, 0, 0, 0, 0, 0, 0, 66, 85, 70, 70, 65, 76, 79, 0, 0, 0, 0, 0, 0, 0, 76, 73, 78, 69, 82, 85, 78, 0, 0, 0, 0, 0, 0, 0, 80, 69, 82, 69, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 69, 78, 84, 73, 78, 69, 76, 0, 0, 0, 0, 0, 0, 68, 85, 77, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 70, 73, 82, 69, 84, 82, 85, 75, 0, 0, 0, 0, 0, 0, 84, 82, 65, 83, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 69, 84, 67, 72, 0, 0, 0, 0, 0, 0, 0, 77, 65, 78, 65, 78, 65, 0, 0, 0, 0, 0, 0, 0, 0, 73, 78, 70, 69, 82, 78, 85, 83, 0, 0, 0, 0, 0, 0, 86, 79, 79, 68, 79, 79, 0, 0, 0, 0, 0, 0, 0, 0, 80, 79, 78, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 85, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72, 69, 69, 84, 65, 72, 0, 0, 0, 0, 0, 0, 0, 65, 77, 66, 85, 76, 65, 78, 0, 0, 0, 0, 0, 0, 0, 77, 79, 79, 78, 66, 69, 65, 77, 0, 0, 0, 0, 0, 0, 69, 83, 80, 69, 82, 65, 78, 84, 0, 0, 0, 0, 0, 0, 84, 65, 88, 73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 83, 72, 73, 78, 71, 0, 0, 0, 0, 0, 0, 0, 66, 79, 66, 67, 65, 84, 0, 0, 0, 0, 0, 0, 0, 0, 77, 82, 87, 72, 79, 79, 80, 0, 0, 0, 0, 0, 0, 0, 66, 70, 73, 78, 74, 69, 67, 84, 0, 0, 0, 0, 0, 0, 80, 82, 69, 77, 73, 69, 82, 0, 0, 0, 0, 0, 0, 0, 69, 78, 70, 79, 82, 67, 69, 82, 0, 0, 0, 0, 0, 0, 83, 69, 67, 85, 82, 73, 67, 65, 0, 0, 0, 0, 0, 0, 66, 65, 78, 83, 72, 69, 69, 0, 0, 0, 0, 0, 0, 0, 66, 85, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 72, 73, 78, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 65, 82, 82, 65, 67, 75, 83, 0, 0, 0, 0, 0, 0, 72, 79, 84, 75, 78, 73, 70, 69, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 49, 0, 0, 0, 0, 0, 0, 0, 80, 82, 69, 86, 73, 79, 78, 0, 0, 0, 0, 0, 0, 0, 67, 79, 65, 67, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 65, 66, 66, 73, 69, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 76, 76, 73, 79, 78, 0, 0, 0, 0, 0, 0, 82, 85, 77, 80, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 67, 66, 65, 78, 68, 73, 84, 0, 0, 0, 0, 0, 0, 82, 79, 77, 69, 82, 79, 0, 0, 0, 0, 0, 0, 0, 0, 80, 65, 67, 75, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 78, 83, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 65, 68, 77, 73, 82, 65, 76, 0, 0, 0, 0, 0, 0, 0, 84, 82, 65, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 73, 82, 84, 82, 65, 73, 78, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 50, 0, 0, 0, 0, 0, 0, 0, 84, 85, 82, 73, 83, 77, 79, 0, 0, 0, 0, 0, 0, 0, 70, 76, 65, 84, 66, 69, 68, 0, 0, 0, 0, 0, 0, 0, 89, 65, 78, 75, 69, 69, 0, 0, 0, 0, 0, 0, 0, 0, 71, 79, 76, 70, 67, 65, 82, 84, 0, 0, 0, 0, 0, 0, 83, 79, 76, 65, 73, 82, 0, 0, 0, 0, 0, 0, 0, 0, 84, 79, 80, 70, 85, 78, 0, 0, 0, 0, 0, 0, 0, 0, 71, 76, 69, 78, 68, 65, 76, 69, 0, 0, 0, 0, 0, 0, 79, 67, 69, 65, 78, 73, 67, 0, 0, 0, 0, 0, 0, 0, 80, 65, 84, 82, 73, 79, 84, 0, 0, 0, 0, 0, 0, 0, 72, 69, 82, 77, 69, 83, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 66, 82, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 90, 82, 51, 53, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 76, 84, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 82, 69, 71, 73, 78, 65, 0, 0, 0, 0, 0, 0, 0, 0, 67, 79, 77, 69, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 85, 82, 82, 73, 84, 79, 0, 0, 0, 0, 0, 0, 0, 67, 65, 77, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 71, 65, 71, 69, 0, 0, 0, 0, 0, 0, 0, 68, 79, 90, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 65, 78, 67, 72, 69, 82, 0, 0, 0, 0, 0, 0, 0, 70, 66, 73, 82, 65, 78, 67, 72, 0, 0, 0, 0, 0, 0, 86, 73, 82, 71, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 82, 69, 69, 78, 87, 79, 79, 0, 0, 0, 0, 0, 0, 72, 79, 84, 82, 73, 78, 71, 0, 0, 0, 0, 0, 0, 0, 83, 65, 78, 68, 75, 73, 78, 71, 0, 0, 0, 0, 0, 0, 66, 76, 73, 83, 84, 65, 67, 0, 0, 0, 0, 0, 0, 0, 66, 79, 88, 86, 73, 76, 76, 69, 0, 0, 0, 0, 0, 0, 66, 69, 78, 83, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 77, 69, 83, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 76, 79, 79, 68, 82, 65, 0, 0, 0, 0, 0, 0, 0, 66, 76, 79, 79, 68, 82, 66, 0, 0, 0, 0, 0, 0, 0, 83, 85, 80, 69, 82, 71, 84, 0, 0, 0, 0, 0, 0, 0, 69, 76, 69, 71, 65, 78, 84, 0, 0, 0, 0, 0, 0, 0, 74, 79, 85, 82, 78, 69, 89, 0, 0, 0, 0, 0, 0, 0, 80, 69, 84, 82, 79, 76, 0, 0, 0, 0, 0, 0, 0, 0, 82, 68, 84, 82, 65, 73, 78, 0, 0, 0, 0, 0, 0, 0, 78, 69, 66, 85, 76, 65, 0, 0, 0, 0, 0, 0, 0, 0, 77, 65, 74, 69, 83, 84, 73, 67, 0, 0, 0, 0, 0, 0, 66, 85, 67, 67, 65, 78, 69, 69, 0, 0, 0, 0, 0, 0, 67, 69, 77, 69, 78, 84, 0, 0, 0, 0, 0, 0, 0, 0, 84, 79, 87, 84, 82, 85, 67, 75, 0, 0, 0, 0, 0, 0, 70, 79, 82, 84, 85, 78, 69, 0, 0, 0, 0, 0, 0, 0, 67, 65, 68, 82, 79, 78, 65, 0, 0, 0, 0, 0, 0, 0, 70, 66, 73, 84, 82, 85, 67, 75, 0, 0, 0, 0, 0, 0, 87, 73, 76, 76, 65, 82, 68, 0, 0, 0, 0, 0, 0, 0, 70, 79, 82, 75, 76, 73, 70, 84, 0, 0, 0, 0, 0, 0, 84, 82, 65, 67, 84, 79, 82, 0, 0, 0, 0, 0, 0, 0, 67, 79, 77, 66, 73, 78, 69, 0, 0, 0, 0, 0, 0, 0, 70, 69, 76, 84, 90, 69, 82, 0, 0, 0, 0, 0, 0, 0, 82, 69, 77, 73, 78, 71, 84, 78, 0, 0, 0, 0, 0, 0, 83, 76, 65, 77, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 66, 76, 65, 68, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 73, 71, 72, 84, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 69, 65, 75, 0, 0, 0, 0, 0, 0, 0, 0, 86, 73, 78, 67, 69, 78, 84, 0, 0, 0, 0, 0, 0, 0, 66, 85, 76, 76, 69, 84, 0, 0, 0, 0, 0, 0, 0, 0, 67, 76, 79, 86, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 68, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 82, 65, 78, 71, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 83, 84, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 73, 78, 84, 82, 85, 68, 69, 82, 0, 0, 0, 0, 0, 0, 80, 82, 73, 77, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 65, 77, 80, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 85, 78, 82, 73, 83, 69, 0, 0, 0, 0, 0, 0, 0, 77, 69, 82, 73, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 85, 84, 73, 76, 73, 84, 89, 0, 0, 0, 0, 0, 0, 0, 89, 79, 83, 69, 77, 73, 84, 69, 0, 0, 0, 0, 0, 0, 87, 73, 78, 68, 83, 79, 82, 0, 0, 0, 0, 0, 0, 0, 77, 84, 82, 85, 67, 75, 95, 65, 0, 0, 0, 0, 0, 0, 77, 84, 82, 85, 67, 75, 95, 66, 0, 0, 0, 0, 0, 0, 85, 82, 65, 78, 85, 83, 0, 0, 0, 0, 0, 0, 0, 0, 74, 69, 83, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 83, 85, 76, 84, 65, 78, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 65, 84, 85, 77, 0, 0, 0, 0, 0, 0, 0, 69, 76, 69, 71, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 67, 84, 73, 71, 69, 82, 0, 0, 0, 0, 0, 0, 0, 70, 76, 65, 83, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 65, 72, 79, 77, 65, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 86, 65, 78, 78, 65, 0, 0, 0, 0, 0, 0, 0, 66, 65, 78, 68, 73, 84, 79, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 73, 70, 76, 65, 84, 0, 0, 0, 0, 0, 0, 67, 83, 84, 82, 69, 65, 75, 0, 0, 0, 0, 0, 0, 0, 75, 65, 82, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 87, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 85, 78, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 87, 69, 69, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 66, 82, 79, 65, 68, 87, 65, 89, 0, 0, 0, 0, 0, 0, 84, 79, 82, 78, 65, 68, 79, 0, 0, 0, 0, 0, 0, 0, 68, 70, 84, 51, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 78, 84, 76, 69, 89, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 70, 70, 79, 82, 68, 0, 0, 0, 0, 0, 0, 78, 69, 87, 83, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 84, 85, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 69, 84, 82, 79, 84, 82, 0, 0, 0, 0, 0, 0, 0, 69, 77, 80, 69, 82, 79, 82, 0, 0, 0, 0, 0, 0, 0, 70, 76, 79, 65, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 85, 82, 79, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 79, 84, 68, 79, 71, 0, 0, 0, 0, 0, 0, 0, 0, 67, 76, 85, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 51, 0, 0, 0, 0, 0, 0, 0, 82, 67, 67, 65, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 76, 65, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 83, 70, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 86, 71, 0, 0, 0, 0, 0, 80, 79, 76, 82, 65, 78, 71, 69, 82, 0, 0, 0, 0, 0, 80, 73, 67, 65, 68, 79, 82, 0, 0, 0, 0, 0, 0, 0, 83, 87, 65, 84, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 65, 76, 80, 72, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 72, 79, 69, 78, 73, 88, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 66, 79, 88, 65, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 66, 79, 88, 66, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 73, 82, 83, 0, 0, 0, 0, 0, 0, 0, 0, 66, 79, 88, 66, 85, 82, 71, 0, 0, 0, 0, 0, 0, 0, 70, 65, 82, 77, 95, 84, 82, 49, 0, 0, 0, 0, 0, 0, 85, 84, 73, 76, 95, 84, 82, 49, 0, 0, 0, 0, 0, 0, 82, 79, 76, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 80, 69, 68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 73, 82, 84, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 70, 67, 82, 57, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 78, 82, 71, 53, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 72, 80, 86, 49, 48, 48, 48, 0, 0, 0, 0, 0, 0, 0, 66, 70, 52, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 89, 70, 65, 82, 69, 82, 0, 0, 0, 0, 0, 0, 81, 85, 65, 68, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 66, 77, 88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72, 79, 80, 80, 69, 82, 66, 0, 0, 0, 0, 0, 0, 77, 84, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 69, 87, 65, 89, 0, 0, 0, 0, 0, 0, 0, 80, 82, 69, 68, 65, 84, 79, 82, 0, 0, 0, 0, 0, 0, 83, 80, 69, 69, 68, 69, 82, 0, 0, 0, 0, 0, 0, 0, 82, 69, 69, 70, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 82, 73, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 81, 85, 65, 76, 79, 0, 0, 0, 0, 0, 0, 0, 0, 84, 82, 79, 80, 73, 67, 0, 0, 0, 0, 0, 0, 0, 0, 67, 79, 65, 83, 84, 71, 82, 68, 0, 0, 0, 0, 0, 0, 68, 73, 78, 71, 72, 89, 0, 0, 0, 0, 0, 0, 0, 0, 77, 65, 82, 81, 85, 73, 83, 0, 0, 0, 0, 0, 0, 0, 67, 85, 80, 66, 79, 65, 84, 0, 0, 0, 0, 0, 0, 0, 76, 65, 85, 78, 67, 72, 0, 0, 0, 0, 0, 0, 0, 0, 83, 69, 65, 80, 76, 65, 78, 69, 0, 0, 0, 0, 0, 0, 86, 79, 82, 84, 69, 88, 0, 0, 0, 0, 0, 0, 0, 0, 82, 85, 83, 84, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 66, 69, 65, 71, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 67, 82, 79, 80, 68, 85, 83, 84, 0, 0, 0, 0, 0, 0, 83, 84, 85, 78, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 72, 65, 77, 65, 76, 0, 0, 0, 0, 0, 0, 0, 0, 72, 89, 68, 82, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 78, 69, 86, 65, 68, 65, 0, 0, 0, 0, 0, 0, 0, 0, 65, 84, 52, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 78, 68, 82, 79, 77, 0, 0, 0, 0, 0, 0, 0, 0, 68, 79, 68, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 80, 65, 82, 82, 79, 87, 0, 0, 0, 0, 0, 0, 0, 83, 69, 65, 83, 80, 65, 82, 0, 0, 0, 0, 0, 0, 0, 77, 65, 86, 69, 82, 73, 67, 75, 0, 0, 0, 0, 0, 0, 67, 79, 65, 83, 84, 77, 65, 86, 0, 0, 0, 0, 0, 0, 80, 79, 76, 77, 65, 86, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 78, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 76, 69, 86, 73, 65, 84, 72, 78, 0, 0, 0, 0, 0, 0, 67, 65, 82, 71, 79, 66, 79, 66, 0, 0, 0, 0, 0, 0, 82, 65, 73, 78, 68, 65, 78, 67, 0, 0, 0, 0, 0, 0, 82, 67, 66, 65, 82, 79, 78, 0, 0, 0, 0, 0, 0, 0, 82, 67, 71, 79, 66, 76, 73, 78, 0, 0, 0, 0, 0, 0, 82, 67, 82, 65, 73, 68, 69, 82}; // 0x94a7d0 0xd2 names of 14 chars (loop bound 0xd2, stride 0xe)
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileClose(FILE* f);                             // 0x548970
-void SetWorkDir(const char* dir);                   // 0x548760
-char* LoadLine(FILE* f);                            // 0x547000
 
 // name: Android cHandlingDataMgr::LoadHandlingData (HANDLING.CFG)
 // 0x5daeb0
@@ -2018,14 +2104,6 @@ void CHandlingMgr::LoadHandlingData() {
     FileClose(f);
 }
 
-CVector gFightHitOffsets[7]; // 0xca5008 Android CTaskSimpleFight::m_aHitOffset, stores through 0xca5058
-char MeleeHitLevel_5da970(const char* s);               // 0x5da970
-short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
-extern int gNumAnimAssocDefinitions;                                    // 0xbc6120: anim groups in use
-char* LoadLine(FILE* f);                                // 0x547000
-int FindWeaponType(const char* name);                   // 0x7772a0
-int GetMeleeSkill(const char* s);                       // 0x63d510
-extern int gNumAnimAssocDefinitions;                                    // 0xbc6120
 // DATA\WEAPON.DAT: "£" melee lines, "$" gun lines (per skill level for the pistol..sniper range),
 // "%" aim offsets per anim group, up to ENDWEAPONDATA. Weapon infos are 0x70 at 0xd164e8.
 // name: Android CWeaponInfo::LoadWeaponData
@@ -2356,7 +2434,6 @@ void Func_5dc450() {
 
 // 0x5dc9a0 target: ?Init@?$CLinkList@PAVCAnimBlendHierarchy@@@@QAEXH@Z
 template void CLinkList<CAnimBlendHierarchy*>::Init(int);
-extern CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
 // name: Android Initialise3D (RsRwInitialize then CGame::InitialiseRenderWare)
@@ -2367,30 +2444,12 @@ int Initialise3D(HWND hWnd) {
     return 0;
 }
 
-DWORD RsTimer(); // 0x637260
-
 // Android GameInit. The PC build inlines Initialise3D here.
 // 0x5dca50
 void GameInit() {
     Initialise3D(0);
     srand(RsTimer());
 }
-
-void InitialiseTempColModels(); // 0x5d7d50 (above)
-
-void InitialisePedStats();      // 0x5dd1c0
-void InitialiseTimeCycle(int a); // 0x5d8f70
-void InitialisePopCycle();      // 0x5d95f0
-void InitVehicleRecordingAtStartOfGame();      // 0x45e7f0
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-extern CAudioEngine AudioEngine;         // 0x93c998
-
-void LoadPedStats(); // 0x5d8d50
-// ---- 0x5dcab0: loads the default decision makers (*.ped / *.grp files, names from the strings).
-// The 0xf1c0-byte singleton at 0xc97e78 holds tables of 41 entries of 0x3c bytes.
-void RemoveDecisionMaker(int i);                                       // 0x624030
-bool LoadDecisionFile_623cd0(const char* name, CDecision* out); // 0x623cd0
-int Func_6243d0(const char* name, unsigned char type, bool group);     // 0x6243d0
 
 static CDecisionMakers* GetDecisionMakers_5dcab0() {
     if (!gDecisionMakers)
@@ -2436,56 +2495,6 @@ void Func_5dcab0() {
     Func_6243d0("RANDOM2.grp", 1, 0);
 }
 
-void Func_5b10e0(); // 0x5b10e0
-void InitialisePools(); // 0x566000
-void Func_5603b0(); // 0x5603b0
-void Func_54cf20(); // 0x54cf20
-void InitAtStartOfGame(); // 0x443e60
-void InitGangWarsAtStartOfGame(); // 0x446780
-void InitConversations(); // 0x43cd50
-void ClearPedToPlayerConversations(); // 0x43d0e0
-void Func_5687e0(); // 0x5687e0
-void Func_568ca0(); // 0x568ca0
-int Func_541b50();  // 0x541b50
-void InitTags(); // 0x4a3090
-void InitWeather(); // 0x75cad0
-void InitCover(); // 0x638000
-void InitCullZones(); // 0x75fe80
-void Func_73be00(); // 0x73be00
-void Func_414940(); // 0x414940
-void Func_72a1c0(); // 0x72a1c0
-void Func_4423b0(); // 0x4423b0
-void InitStuntJumps(); // 0x4a2d80
-void InitSetPieces(); // 0x49f480
-void Func_586200(); // 0x586200
-void InitUserDisplay(); // 0x57abf0
-void InitMessages(); // 0x6cc7e0
-void InitVehicleRecording(); // 0x45dbd0
-void InitRestart(); // 0x464ef0
-void Func_57c3d0(); // 0x57c3d0
-void Func_5d9dd0(); // 0x5d9dd0
-void Func_4dfba0(); // 0x4dfba0
-void Func_4224e0(); // 0x4224e0
-void Func_5d9f00(); // 0x5d9f00
-void Func_4d0a90(); // 0x4d0a90
-void InitCarGenerators(); // 0x6f45e0
-void Func_44a000(); // 0x44a000
-void InitImageList(); // 0x408720
-void Func_5da210(); // 0x5da210
-void Func_5dc450();             // 0x5dc450
-void ResetCheats();             // 0x43a850
-void SetD3DResourcePooling(char on); // 0x764d40
-bool Func_5f9900();                          // 0x5f9900
-bool InitRoadSignFont();                          // 0x732ea0
-void ClearPrintsAndBriefs(bool keep); // 0x6cc7a0
-void CreateEmptyTxd(int slot);               // 0x765fe0
-char gDatFile[32]; // 0xbffbbc name: Android CGame::aDatFile; level list file name (32 bytes: next global gCurrLevel at +0x20, original ref at +0x1c)
-extern int gCurrLevel;                     // 0xbffbdc
-int gGameTxdSlot; // 0xbffbb8 "generic" dictionary slot; name: Android gameTxdSlot
-extern int gNumAnimAssocDefinitions;                         // 0xbc6120
-extern int gNumAnimations;                   // 0xbc6124
-extern int gNumAnimBlocks;                         // 0xbc6128
-
 // 0x5dced0
 void CAnimManager::Initialise() {
     gNumAnimations = 0;
@@ -2496,7 +2505,6 @@ void CAnimManager::Initialise() {
     RegisterAnimBlock("ped");
 }
 
-void LoadWeaponData();                // 0x5dbd50
 // weapon info init: defaults, then DATA\WEAPON.DAT
 // 0x5dcf10
 void InitWeaponInfo() {
@@ -2659,22 +2667,6 @@ bool InitialiseCoreDataAfterRW() {
     return false;
 }
 
-// ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
-// furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
-// (the manager class is FurnitureManager_c, FurnitureMgr.h)
-char* LoadLine(FILE* f);                                 // 0x547000
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstGameStartup = 0.0004f; // 0x943f40
-
-// 0x89b820 target: ??__EgAccelConstX10GameStartup@@YAXXZ
-float gAccelConstX10GameStartup = gAccelConstGameStartup * 10.0; // 0xc5d100
-float g_943f88 = 0.0004f; // 0x943f88
-// 0x89b840 target: ??__Eg_c5d108@@YAXXZ
-float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
-
 // 0x5d7430 target: ??4CDecision@@QAEAAU0@ABU0@@Z
 CDecision& CDecision::operator=(const CDecision& src) {
     Set(&src);
@@ -2794,7 +2786,3 @@ void CHandlingMgr::Initialise() {
     m_aResistanceTable[1] = 0.8f;
     m_aResistanceTable[2] = 0.98f;
 }
-
-// 0x89ae60 target: ??__EgPlayerInfos@@YAXXZ
-// 0x89d770 target: ??__FgPlayerInfos@@YAXXZ
-CPlayerInfo gPlayerInfos[2]; // 0xc100d0

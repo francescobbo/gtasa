@@ -164,13 +164,6 @@ int RsInitialize();                                        // 0x637460 (Entity/P
 
 
 
-// 0x54e240
-void LoadingScreen(const char* title, const char* text, const char*) {
-    if (title)
-        SetLoadingText_59cb00(title, text);
-    LoadingScreenStep();
-}
-
 void Func_73f080();                                 // 0x73f080
 void Func_734b80();                                 // 0x734b80
 void RenderSky();                                   // 0x72bc60
@@ -193,6 +186,54 @@ extern int gMirrorsOn;                              // 0xce9500
 char gRenderingMirror; // 0xce9504
 float gSmallestZUnit = 5.9604645e-8f; // 0x93fd70
 float gDegreeShadowZBufferFix = 2.0f; // 0x93fd74
+void RenderBirds();            // 0x72ab60
+void RenderSkidmarks();        // 0x74c9f0
+void Func_56cdc0();            // 0x56cdc0
+void Func_73a930();            // 0x73a930
+void Func_7342d0();            // 0x7342d0
+void Func_768070();            // 0x768070
+void RenderCoronas();          // 0x72f8b0
+void WaterCannonsRender();            // 0x75bf50
+void RenderWaterFog();         // 0x721e00
+void RenderLowFog();           // 0x72ef20
+void RenderVolumetricClouds(); // 0x72e600
+void Pre_SearchLightCone();            // 0x6f8f40
+void Func_6fc590();            // 0x6fc590
+void Func_499910();            // 0x499910
+void Post_SearchLightCone();            // 0x6f8ff0
+void RenderWeaponEffects();    // 0x776040
+void Func_7531a0();            // 0x7531a0
+void Func_45e5a0();            // 0x45e5a0
+void RenderFogEffect(); // 0x73f370
+void Func_569dd0();            // 0x569dd0
+void RenderPostEffects();      // 0x743b00
+const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
+void DisplayReplayText();                    // 0x460870
+void DeadCode_62d150();                          // 0x62d150
+extern int gScreenH;                         // 0xca3db4
+void DrawHud();                          // 0x59c440
+void RenderScreenEffects();                  // 0x74d9f0
+void PrintGarageMessages();               // 0x44a660
+void FontRender();                        // 0x737b80
+unsigned gLastFrameTime; // 0xbfff48 last frame time
+unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
+extern int gNumPointLights;           // 0xcda008
+void ProcessGameStep();                   // 0x54bc50
+void RsMouseSetPos(CVector2D* v);          // 0x6372f0
+void ConstructRenderList();                      // 0x56b890 (the game-world update)
+void Func_569980();                      // 0x569980
+void Func_57c620();                      // 0x57c620
+void RenderMirror();                     // 0x7538c0
+void Func_54e510();                       // 0x54e510
+void Func_54e5d0();                       // 0x54e5d0
+
+// 0x54e240
+void LoadingScreen(const char* title, const char* text, const char*) {
+    if (title)
+        SetLoadingText_59cb00(title, text);
+    LoadingScreenStep();
+}
+
 // the 3d scene: the world, then (with the near plane pulled in) the effects drawn close up
 // 0x54e2b0
 void Func_54e2b0() {
@@ -258,28 +299,6 @@ void Func_54e2b0() {
     RenderStencilShadows();
 }
 
-void RenderBirds();            // 0x72ab60
-void RenderSkidmarks();        // 0x74c9f0
-void Func_56cdc0();            // 0x56cdc0
-void Func_73a930();            // 0x73a930
-void Func_7342d0();            // 0x7342d0
-void Func_768070();            // 0x768070
-void RenderCoronas();          // 0x72f8b0
-void WaterCannonsRender();            // 0x75bf50
-void RenderWaterFog();         // 0x721e00
-void RenderLowFog();           // 0x72ef20
-void RenderVolumetricClouds(); // 0x72e600
-void Pre_SearchLightCone();            // 0x6f8f40
-void Func_6fc590();            // 0x6fc590
-void Func_499910();            // 0x499910
-void Post_SearchLightCone();            // 0x6f8ff0
-void RenderWeaponEffects();    // 0x776040
-void Func_7531a0();            // 0x7531a0
-void Func_45e5a0();            // 0x45e5a0
-void RenderFogEffect(); // 0x73f370
-void Func_569dd0();            // 0x569dd0
-void RenderPostEffects();      // 0x743b00
-const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
 // 0x54e230
 const char* Func_54e230(int index) { return gSplashTextureNames[index]; }
 
@@ -314,13 +333,6 @@ void Func_54e510() {
     RenderPostEffects();
 }
 
-void DisplayReplayText();                    // 0x460870
-void DeadCode_62d150();                          // 0x62d150
-extern int gScreenH;                         // 0xca3db4
-void DrawHud();                          // 0x59c440
-void RenderScreenEffects();                  // 0x74d9f0
-void PrintGarageMessages();               // 0x44a660
-void FontRender();                        // 0x737b80
 // the 2d pass: render states, then the bars of the sniper / camera scope modes, the hud and menus
 // 0x54e5d0
 void Func_54e5d0() {
@@ -479,16 +491,6 @@ void FrontendIdle() {
     ShowFrame(gRwCamera);
 }
 
-unsigned gLastFrameTime; // 0xbfff48 last frame time
-unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
-extern int gNumPointLights;           // 0xcda008
-void ProcessGameStep();                   // 0x54bc50
-void RsMouseSetPos(CVector2D* v);          // 0x6372f0
-void ConstructRenderList();                      // 0x56b890 (the game-world update)
-void Func_569980();                      // 0x569980
-void Func_57c620();                      // 0x57c620
-void RenderMirror();                     // 0x7538c0
-
 // 0x54e960 target: ?InsertAfter@?$CLinkNode@PAVCPed@@@@QAEXPAU1@@Z
 template void CLinkNode<CPed*>::InsertAfter(CLinkNode<CPed*>*);
 
@@ -498,8 +500,6 @@ template void CLinkList<CPed*>::Remove(CLinkNode<CPed*>*);
 // every used link back to the free list (after the free head)
 // 0x54ec70 target: ?RemoveAll@?$CLinkList@PAVCPed@@@@QAEXXZ
 template void CLinkList<CPed*>::RemoveAll();
-void Func_54e510();                       // 0x54e510
-void Func_54e5d0();                       // 0x54e5d0
 // Game frame (dispatcher event 0x1a): frame limiter, timers and updates; with arg, the world update
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0

@@ -43,6 +43,86 @@ char gSaveFilePrefix[260]; // 0xca3c98 "<user files dir>\\GTASAsf" (save files G
 
 char gSaveSlotDates[8][0x46]; // 0xca2ed0
 
+C_PcSave gPcSave; // 0xca3da0
+DWORD GetTimeMsPrecise(); // 0x779260 (platform/unit_778fa0.cpp)
+FILE* FileOpen(const char* name, const char* mode);                                       // 0x5488a0
+int FileRead(FILE* f, void* buf, int size);                                               // 0x5488f0
+bool FileSeek(FILE* f, int off, int origin);                                           // 0x548930
+int FileClose(FILE* f);                                                                   // 0x548970
+bool Func_5ecb70(int slot, const char* path);                                             // 0x5ecb70: check a save file
+extern CText gText;                                                                       // 0x949960
+extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
+RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
+void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
+int CameraBeginUpdate_7791f0(RwCamera* cam); // 0x7791f0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstSaveFiles = 0.0004f; // 0x946394
+// 0x89be50 target: ??__EgAccelConstX10SaveFiles@@YAXXZ
+float gAccelConstX10SaveFiles = gAccelConstSaveFiles * 10.0; // 0xca3c94
+// ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
+extern char gJustLoadedDontFadeInYet;                           // 0xca3c74
+extern char gStillToFadeOut;                           // 0xca3c75
+extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
+extern char gGangWarsTrainingMission;                           // 0x9e2631
+void LoadCollisionAroundCamera();                             // 0x410790
+void LoadSceneCollision(CVector* pos);                   // 0x40ff50
+void StreamingLoadScene(float* pos);              // 0x40fd60
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void ProcessScripts();                          // 0x46ef30
+void UpdateNumTagged();                             // 0x4a3260
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);// 0x5bc1d0
+void UpdatePopCycle();                             // 0x62e5a0
+void ReleasePedSlots();                             // 0x40c220
+void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
+void ShutdownRopes();                             // 0x56d0b0
+void EndGangWar(char);                         // 0x4493d0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+void CGameLogic_PassTime(int a);                        // 0x444150
+// Byte-to-character maps from Steam. The second maps digits to shifted punctuation and letters to uppercase.
+unsigned char gKeyCharacters[256] = { // 0x9463d0
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  13,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  33,  34,  35,  36,  37,  38,  39,  40,  41,  42,  43,  44,  45,  46,  47,
+     48,  49,  50,  51,  52,  53,  54,  55,  56,  57,  58,  59,  60,  61,  62,  63,
+     64,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
+     80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90,  91,  92,  93,  94,  95,
+     96,  97,  98,  99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
+    112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
+     27, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 127, 247,
+    248, 249, 250, 251, 252, 253, 254, 245, 127, 247, 248, 249, 250, 251, 252, 253,
+    254,   9,  47,  42,  45,  43,  13,  32,   8,   9,  20,  13,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+};
+unsigned char gShiftedKeyCharacters[256] = { // 0x9464d0
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  13,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  33,  34,  35,  36,  37,  38,  34,  40,  41,  42,  43,  60,  95,  62,  63,
+     41,  33,  64,  35,  36,  37,  94,  38,  42,  40,  58,  58,  60,  43,  62,  63,
+     64,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
+     80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90, 123, 124, 125,  94,  95,
+    126,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
+     80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90, 123, 124, 125, 126, 127,
+     27, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 127, 247,
+    248, 249, 250, 251, 252, 253, 254, 245, 127, 247, 248, 249, 250, 251, 252, 253,
+    254,   9,  47,  42,  45,  43,  13,  32,   8,   9,  20,  13,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
+};
+char* SaveSlotName(int slot); // 0x5ec940
+// ---- drafts for 0x636e50, 0x636e90, 0x636ec0 (first draft, asm-faithful) ----
+void Func_636d30();         // 0x636d30
+void Func_5ec890(int slot); // 0x5ec890
+char* GetUserFilesDir();    // 0x778fa0
+
 // 0x636ae0
 char* SaveSlotDate(int slot) { return gSaveSlotDates[slot]; }
 
@@ -78,23 +158,11 @@ bool RestoreForStartLoad() { return false; }
 // 0x636df0
 C_PcSave::C_PcSave() : error(0) {}
 
-C_PcSave gPcSave; // 0xca3da0
-
 // 0x636e00
 int* Func_636e00(int a0) { return &gSaveSlotState[a0]; }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
-
-DWORD GetTimeMsPrecise(); // 0x779260 (platform/unit_778fa0.cpp)
-
-FILE* FileOpen(const char* name, const char* mode);                                       // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);                                               // 0x5488f0
-bool FileSeek(FILE* f, int off, int origin);                                           // 0x548930
-int FileClose(FILE* f);                                                                   // 0x548970
-bool Func_5ecb70(int slot, const char* path);                                             // 0x5ecb70: check a save file
-extern CText gText;                                                                       // 0x949960
-extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
 
 // scans the eight save files: name (+4) and SYSTEMTIME (+0x11e) of each
 // 0x636f30
@@ -142,17 +210,12 @@ void C_PcSave::PopulateSlotInfo() {
 // 0x637260
 DWORD RsTimer() { return GetTimeMsPrecise(); }
 
-RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
-
 // 0x637270
 void Func_637270(const char* a0) { SetMainWindowText(a0); }
 
 // 0x637290
 void ShowFrame(RwCamera* cam) { ShowCameraRaster(cam); }
 
-void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
-
-int CameraBeginUpdate_7791f0(RwCamera* cam); // 0x7791f0
 // 0x6372a0
 int RsCameraBeginUpdate(RwCamera* cam) { return CameraBeginUpdate_7791f0(cam); }
 
@@ -165,13 +228,6 @@ void Func_6372e0(BOOL a0) { ShowMouseCursor(a0); }
 // name: Android skeleton RsMouseSetPos
 // 0x6372f0
 void RsMouseSetPos(CVector2D* v) { SetMousePosition(v); }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstSaveFiles = 0.0004f; // 0x946394
-// 0x89be50 target: ??__EgAccelConstX10SaveFiles@@YAXXZ
-float gAccelConstX10SaveFiles = gAccelConstSaveFiles * 10.0; // 0xca3c94
 
 // 0x636b10
 bool CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
@@ -200,26 +256,6 @@ void CGameTimeStamp::Func_636c10(unsigned char* a0, unsigned char* a1, unsigned 
     field_10 = (unsigned int)*a4;
     field_14 = (int)a5;
 }
-
-// ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
-extern char gJustLoadedDontFadeInYet;                           // 0xca3c74
-extern char gStillToFadeOut;                           // 0xca3c75
-extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
-extern char gGangWarsTrainingMission;                           // 0x9e2631
-void LoadCollisionAroundCamera();                             // 0x410790
-void LoadSceneCollision(CVector* pos);                   // 0x40ff50
-void StreamingLoadScene(float* pos);              // 0x40fd60
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-void ProcessScripts();                          // 0x46ef30
-void UpdateNumTagged();                             // 0x4a3260
-void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);// 0x5bc1d0
-void UpdatePopCycle();                             // 0x62e5a0
-void ReleasePedSlots();                             // 0x40c220
-void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
-void ShutdownRopes();                             // 0x56d0b0
-void EndGangWar(char);                         // 0x4493d0
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void CGameLogic_PassTime(int a);                        // 0x444150
 
 // name: Android CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad (same callees)
 // 0x636c70
@@ -263,44 +299,6 @@ void Func_636d30() {
     Func_54c2f0(1, 0);
 }
 
-// Byte-to-character maps from Steam. The second maps digits to shifted punctuation and letters to uppercase.
-unsigned char gKeyCharacters[256] = { // 0x9463d0
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  13,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  33,  34,  35,  36,  37,  38,  39,  40,  41,  42,  43,  44,  45,  46,  47,
-     48,  49,  50,  51,  52,  53,  54,  55,  56,  57,  58,  59,  60,  61,  62,  63,
-     64,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
-     80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90,  91,  92,  93,  94,  95,
-     96,  97,  98,  99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
-    112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
-     27, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 127, 247,
-    248, 249, 250, 251, 252, 253, 254, 245, 127, 247, 248, 249, 250, 251, 252, 253,
-    254,   9,  47,  42,  45,  43,  13,  32,   8,   9,  20,  13,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-};
-unsigned char gShiftedKeyCharacters[256] = { // 0x9464d0
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  13,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  33,  34,  35,  36,  37,  38,  34,  40,  41,  42,  43,  60,  95,  62,  63,
-     41,  33,  64,  35,  36,  37,  94,  38,  42,  40,  58,  58,  60,  43,  62,  63,
-     64,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
-     80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90, 123, 124, 125,  94,  95,
-    126,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
-     80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90, 123, 124, 125, 126, 127,
-     27, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 127, 247,
-    248, 249, 250, 251, 252, 253, 254, 245, 127, 247, 248, 249, 250, 251, 252, 253,
-    254,   9,  47,  42,  45,  43,  13,  32,   8,   9,  20,  13,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
-};
-
 // 0x637230
 unsigned char Func_637230(unsigned char param_1, int param_2) {
     if (param_2 != 0) {
@@ -315,8 +313,6 @@ int Func_6372c0() { return 1; }
 // 0x6372d0
 int Func_6372d0() { return 1; }
 
-char* SaveSlotName(int slot); // 0x5ec940
-
 // 0x636ad0
 void* Func_636ad0(int arg0) {
     // The original has its own copy of 0x636ae0's body here (not a call to it).
@@ -327,11 +323,6 @@ void* Func_636ad0(int arg0) {
 char* Func_636e10(int arg0) {
     return gSaveSlotNames[arg0];
 }
-
-// ---- drafts for 0x636e50, 0x636e90, 0x636ec0 (first draft, asm-faithful) ----
-void Func_636d30();         // 0x636d30
-void Func_5ec890(int slot); // 0x5ec890
-char* GetUserFilesDir();    // 0x778fa0
 
 // 0x636e50
 // asm: pops 1 byte, runs the save, returns 0 when it succeeded, else 2 (matches menu caller, which treats it as bool)

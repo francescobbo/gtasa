@@ -73,17 +73,6 @@ static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v);
 static int NumLinks_42d(unsigned a);
 static CVector LinkNodePosition_42d(const CPathNode* node);
 
-static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes[l >> 10][l & 0x3ff]; }
-static float* EntityPos_427520(CPlaceable* e) {
-    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
-}
-static CPathNode* Node_42f(unsigned a) { return &gPaths.m_pPathNodes[a & 0xffff][a >> 16]; }
-static float WrapAngle_427520(float a) {
-    while (a > (float)3.1415927410125732) a -= (float)6.2831854820251465;
-    while (a < (float)-3.1415927410125732) a += (float)6.2831854820251465;
-    return a;
-}
-
 bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
                                         const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
                                         const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
@@ -125,6 +114,19 @@ void TestWhetherToFirePlaneGuns(CVehicle* veh, CEntity* target);                
 void PossiblyFireHSMissile(CVehicle* veh, CEntity* target);                // 0x42b1d0
 void FlyAIHeliInCertainDirection(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 void GetAIPlaneToAttackPlayer(CVehicle* veh);
+void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
+
+static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes[l >> 10][l & 0x3ff]; }
+static float* EntityPos_427520(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
+}
+static CPathNode* Node_42f(unsigned a) { return &gPaths.m_pPathNodes[a & 0xffff][a >> 16]; }
+static float WrapAngle_427520(float a) {
+    while (a > (float)3.1415927410125732) a -= (float)6.2831854820251465;
+    while (a < (float)-3.1415927410125732) a += (float)6.2831854820251465;
+    return a;
+}
 
 
 // 0x4288a0
@@ -362,8 +364,6 @@ bool PickNextNodeToFollowPath(CVehicle* vehicle_) {
     return false;
 }
 
-void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);
-
 // 0x429a70
 float FindMaxSteerAngle(CVehicle* v) {
     CVector* velocity = &v->m_vecMoveSpeed;
@@ -372,7 +372,6 @@ float FindMaxSteerAngle(CVehicle* v) {
     return 0.7f < angle ? 0.7f : angle;
 }
 
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return gPaths.m_pPathNodes[a & 0xffff][a >> 16].field_10; }
 static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.Raw(); }
 static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v) { a.m_wAreaId = (unsigned short)v; a.m_wNodeId = (unsigned short)(v >> 16); } // (SetRaw scores lower in 0x431b80)

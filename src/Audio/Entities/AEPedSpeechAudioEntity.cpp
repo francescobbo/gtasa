@@ -83,6 +83,93 @@ float gSpeechInitScaleBase2 = 0.0004f;       // 0x938318
 // 0x4ee310 target: ?GetAudioPedType@CPedModelInfo@@QAEFXZ
 // 0x4ee320 target: ?GetNextVoice@CPedModelInfo@@QAEFXZ
 
+unsigned HashKeyUpper(const char* s); // 0x54d090
+SpecialPedVoice gSpeechModelVoices_936b28[0x2d] = {
+    {5, 4, 1, 0},         {5, 4, 1, 0},  {5, 4, 1, 0},         {8, 4, 1, 0},         {8, 4, 1, 0},
+    {8, 4, 1, 0},         {6, 4, 1, 0},  {6, 4, 1, 0},         {6, 4, 1, 0},         {0, 4, 1, 0},
+    {0, 4, 1, 0},         {0, 4, 1, 0},  {7, 4, 1, 0},         {7, 4, 1, 0},         {7, 4, 1, 0},
+    {9, 4, 1, 0},         {9, 4, 1, 0},  {9, 4, 1, 0},         {65535, 65535, 0, 0}, {65535, 65535, 0, 0},
+    {65535, 65535, 0, 0}, {23, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 1, 0, 0},        {65535, 65535, 0, 0},
+    {32, 3, 0, 0},        {25, 3, 0, 0}, {26, 3, 0, 0},        {26, 3, 0, 0},        {6, 3, 0, 0},
+    {40, 3, 0, 0},        {38, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0},        {65535, 65535, 0, 0},
+    {65535, 65535, 0, 0}, {11, 3, 0, 0}, {65535, 65535, 0, 0}, {37, 3, 0, 0},        {4, 4, 1, 0},
+    {5, 3, 0, 0},         {5, 3, 0, 0},  {17, 3, 0, 0},        {39, 3, 0, 0},        {51, 3, 0, 0}}; // 0x936b28
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x899f30 target: ??__Eg_bf09e0@@YAXXZ
+float g_bf09e0 = gSpeechInitScaleBase1 * 10.0; // 0xbf09e0
+// 0x899f50 target: ??__Eg_bf09e4@@YAXXZ
+float g_bf09e4 = g_91e7c4 - g_91e7c0; // 0xbf09e4
+// 0x899f70 target: ??__Eg_bf09e8@@YAXXZ
+float g_bf09e8 = gJetPackSound1SpeedEnd - gJetPackSound1SpeedStart; // 0xbf09e8
+// 0x899f90 target: ??__Eg_bf09ec@@YAXXZ
+float g_bf09ec = g_91e7d4 - g_91e7d0; // 0xbf09ec
+// 0x899fb0 target: ??__Eg_bf09f0@@YAXXZ
+float g_bf09f0 = gJetPackSound0SpeedEnd - gJetPackSound0SpeedStart; // 0xbf09f0
+// 0x899fd0 target: ??__Eg_bf09f4@@YAXXZ
+float g_bf09f4 = g_91e7e4 - g_91e7e0; // 0xbf09f4
+// 0x89a000 target: ??__Eg_bf09f8@@YAXXZ
+float g_bf09f8 = g_91e7ec - g_91e7e8; // 0xbf09f8
+// 0x89a020 target: ??__Eg_bf09fc@@YAXXZ
+float g_bf09fc = gWindRushVehicleSpeedMax - gWindRushVehicleSpeedMin; // 0xbf09fc
+// 0x89a040 target: ??__Eg_bf0a00@@YAXXZ
+float g_bf0a00 = gWindRushOnFootSpeedMax - gWindRushOnFootSpeedMin; // 0xbf0a00
+// 0x89a060 target: ??__Eg_bf0a04@@YAXXZ
+float g_bf0a04 = gUnusedPedAudioRange1End - gUnusedPedAudioRange1Start; // 0xbf0a04
+// 0x89a080 target: ??__Eg_bf0a08@@YAXXZ
+float g_bf0a08 = gUnusedPedAudioRange2End - gUnusedPedAudioRange2Start; // 0xbf0a08
+// 0x89a0a0 target: ??__Eg_bf0a0c@@YAXXZ
+float g_bf0a0c = 1.0f - gWindRushOnFootSpeedThreshold; // 0xbf0a0c
+// 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
+float g_bf1254 = gSpeechInitScaleBase2 * 10.0; // 0xbf1254
+// 0x89a0e0 target: ??__EgSpeechSlots@@YAXXZ
+// 0x89d580 target: ??__FgSpeechSlots@@YAXXZ
+CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
+// ---- the speech functions written in the bulk pass (fields by offset as above: +0x4 the ped, +0x90
+// initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
+// +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
+// +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
+float GetStatValue(unsigned short a0); // 0x56f540
+int Func_4448b0(CVector v);           // 0x4448b0 (1: gang territory)
+// Shared audio state storage.
+// names (gCJ*, gAPlayerSpeaking, gAllSpeechDisabled, g*ConversationHappening, gPlayerConversationPed,
+// gConversationPed*/Slot*, gNextSpeechSlot, gPhraseMemory): Android CAEPedSpeechAudioEntity::s_* statics
+// (same users: SetCJMood, Request/ReleasePedConversation, ...); gGlobalSpeechContextNextPlayTime: Android, same name
+short gCJWellDressed = 0;                      // 0xbf0a10
+char gPedSpeechPlaying = 0;               // 0xbf0a12
+char gAPlayerSpeaking = 0;                        // 0xbf0a13
+short gCJFat = 0;                       // 0xbf0a14
+char gAllSpeechDisabled = 0;                        // 0xbf0a16
+char gPlayerConversationHappening = 0;                        // 0xbf0a17
+short gCJGangBanging = 0;                       // 0xbf0a18
+char gPedConversationHappening = 0;                        // 0xbf0a1a
+short gCJBasicMood = 0;                       // 0xbf0a1c
+int gCJMoodOverrideTime = 0;                         // 0xbf0a20
+short gConversationExchanges = 0;         // 0xbf0a24
+short gConversationLines[4][2] = {};      // 0xbf0a28
+CPed* gPlayerConversationPed = 0;                       // 0xbf0a38
+short gConversationPedSlot2 = 0; // 0xbf0a3c
+short gConversationPedSlot1 = 0;  // 0xbf0a40
+short gNextSpeechSlot = 0;                       // 0xbf0a4c
+short gPhraseMemory[0x96][2] = {}; // 0xbf0a50
+int gGlobalSpeechContextNextPlayTime[0x168] = {};                 // 0xbf0ca8
+int g_bf1248 = 0;                         // 0xbf1248
+// Owned settings / state (original initial image).
+CPed* gConversationPed1 = 0;              // 0xbf0a48
+CPed* gConversationPed2 = 0;              // 0xbf0a44
+float gSpeech_9382c8 = 650.0f;   // 0x9382c8
+float gSpeech_9382cc = 10000.0f; // 0x9382cc
+float gSpeech_9382d0 = 600.0f;   // 0x9382d0
+float gSpeech_9382d4 = 200.0f;   // 0x9382d4
+float gSpeech_9382f0 = -18.0f;   // 0x9382f0
+float gSpeech_9382f4 = -21.0f;   // 0x9382f4
+float gSpeech_9382f8 = -6.0f;    // 0x9382f8
+float gSpeech_9382fc = 3.0f;     // 0x9382fc
+float gSpeech_938300 = -12.0f;   // 0x938300
+float g_bf124c = 0;              // 0xbf124c
+float g_bf1250 = 0;              // 0xbf1250
+
 // Streaming request counter getter emitted in this range; original owner is unresolved.
 // 0x4ee330
 int GetStreamingRequestCount_4ee330() { return gNumRequests; }
@@ -245,17 +332,6 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
 // 0x4eefe0
 short CAEPedSpeechAudioEntity::GetAllocatedVoice() { return this->m_VoiceID; }
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
-SpecialPedVoice gSpeechModelVoices_936b28[0x2d] = {
-    {5, 4, 1, 0},         {5, 4, 1, 0},  {5, 4, 1, 0},         {8, 4, 1, 0},         {8, 4, 1, 0},
-    {8, 4, 1, 0},         {6, 4, 1, 0},  {6, 4, 1, 0},         {6, 4, 1, 0},         {0, 4, 1, 0},
-    {0, 4, 1, 0},         {0, 4, 1, 0},  {7, 4, 1, 0},         {7, 4, 1, 0},         {7, 4, 1, 0},
-    {9, 4, 1, 0},         {9, 4, 1, 0},  {9, 4, 1, 0},         {65535, 65535, 0, 0}, {65535, 65535, 0, 0},
-    {65535, 65535, 0, 0}, {23, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 1, 0, 0},        {65535, 65535, 0, 0},
-    {32, 3, 0, 0},        {25, 3, 0, 0}, {26, 3, 0, 0},        {26, 3, 0, 0},        {6, 3, 0, 0},
-    {40, 3, 0, 0},        {38, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0},        {65535, 65535, 0, 0},
-    {65535, 65535, 0, 0}, {11, 3, 0, 0}, {65535, 65535, 0, 0}, {37, 3, 0, 0},        {4, 4, 1, 0},
-    {5, 3, 0, 0},         {5, 3, 0, 0},  {17, 3, 0, 0},        {39, 3, 0, 0},        {51, 3, 0, 0}}; // 0x936b28
 // the model's fixed voice (by name hash): voice type +0x92, voice +0x94, +0x96
 // 0x4ef030
 bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
@@ -768,48 +844,8 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x899f30 target: ??__Eg_bf09e0@@YAXXZ
-float g_bf09e0 = gSpeechInitScaleBase1 * 10.0; // 0xbf09e0
-// 0x899f50 target: ??__Eg_bf09e4@@YAXXZ
-float g_bf09e4 = g_91e7c4 - g_91e7c0; // 0xbf09e4
-// 0x899f70 target: ??__Eg_bf09e8@@YAXXZ
-float g_bf09e8 = gJetPackSound1SpeedEnd - gJetPackSound1SpeedStart; // 0xbf09e8
-// 0x899f90 target: ??__Eg_bf09ec@@YAXXZ
-float g_bf09ec = g_91e7d4 - g_91e7d0; // 0xbf09ec
-// 0x899fb0 target: ??__Eg_bf09f0@@YAXXZ
-float g_bf09f0 = gJetPackSound0SpeedEnd - gJetPackSound0SpeedStart; // 0xbf09f0
-// 0x899fd0 target: ??__Eg_bf09f4@@YAXXZ
-float g_bf09f4 = g_91e7e4 - g_91e7e0; // 0xbf09f4
-// 0x89a000 target: ??__Eg_bf09f8@@YAXXZ
-float g_bf09f8 = g_91e7ec - g_91e7e8; // 0xbf09f8
-// 0x89a020 target: ??__Eg_bf09fc@@YAXXZ
-float g_bf09fc = gWindRushVehicleSpeedMax - gWindRushVehicleSpeedMin; // 0xbf09fc
-// 0x89a040 target: ??__Eg_bf0a00@@YAXXZ
-float g_bf0a00 = gWindRushOnFootSpeedMax - gWindRushOnFootSpeedMin; // 0xbf0a00
-// 0x89a060 target: ??__Eg_bf0a04@@YAXXZ
-float g_bf0a04 = gUnusedPedAudioRange1End - gUnusedPedAudioRange1Start; // 0xbf0a04
-// 0x89a080 target: ??__Eg_bf0a08@@YAXXZ
-float g_bf0a08 = gUnusedPedAudioRange2End - gUnusedPedAudioRange2Start; // 0xbf0a08
-// 0x89a0a0 target: ??__Eg_bf0a0c@@YAXXZ
-float g_bf0a0c = 1.0f - gWindRushOnFootSpeedThreshold; // 0xbf0a0c
-// 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
-float g_bf1254 = gSpeechInitScaleBase2 * 10.0; // 0xbf1254
-
 // 0x4ee150
 CAEPedSpeechSlot::CAEPedSpeechSlot() {}
-// 0x89a0e0 target: ??__EgSpeechSlots@@YAXXZ
-// 0x89d580 target: ??__FgSpeechSlots@@YAXXZ
-CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
-
-// ---- the speech functions written in the bulk pass (fields by offset as above: +0x4 the ped, +0x90
-// initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
-// +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
-// +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
-float GetStatValue(unsigned short a0); // 0x56f540
-int Func_4448b0(CVector v);           // 0x4448b0 (1: gang territory)
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
 // +0x46c bit 0x8000 / +0x754 2); ended, the slot is freed (or handed back to a conversation, state 4)
@@ -1695,42 +1731,3 @@ void CAEPedSpeechSlot::SetReservedForPedConversation(char a0) { ReservedForPedCo
 
 // 0x4ee2d0
 void CAEPedSpeechSlot::SetReservedForPlayerConversation(char a0) { ReservedForPlayerConversation = a0; }
-
-// Shared audio state storage.
-// names (gCJ*, gAPlayerSpeaking, gAllSpeechDisabled, g*ConversationHappening, gPlayerConversationPed,
-// gConversationPed*/Slot*, gNextSpeechSlot, gPhraseMemory): Android CAEPedSpeechAudioEntity::s_* statics
-// (same users: SetCJMood, Request/ReleasePedConversation, ...); gGlobalSpeechContextNextPlayTime: Android, same name
-short gCJWellDressed = 0;                      // 0xbf0a10
-char gPedSpeechPlaying = 0;               // 0xbf0a12
-char gAPlayerSpeaking = 0;                        // 0xbf0a13
-short gCJFat = 0;                       // 0xbf0a14
-char gAllSpeechDisabled = 0;                        // 0xbf0a16
-char gPlayerConversationHappening = 0;                        // 0xbf0a17
-short gCJGangBanging = 0;                       // 0xbf0a18
-char gPedConversationHappening = 0;                        // 0xbf0a1a
-short gCJBasicMood = 0;                       // 0xbf0a1c
-int gCJMoodOverrideTime = 0;                         // 0xbf0a20
-short gConversationExchanges = 0;         // 0xbf0a24
-short gConversationLines[4][2] = {};      // 0xbf0a28
-CPed* gPlayerConversationPed = 0;                       // 0xbf0a38
-short gConversationPedSlot2 = 0; // 0xbf0a3c
-short gConversationPedSlot1 = 0;  // 0xbf0a40
-short gNextSpeechSlot = 0;                       // 0xbf0a4c
-short gPhraseMemory[0x96][2] = {}; // 0xbf0a50
-int gGlobalSpeechContextNextPlayTime[0x168] = {};                 // 0xbf0ca8
-int g_bf1248 = 0;                         // 0xbf1248
-
-// Owned settings / state (original initial image).
-CPed* gConversationPed1 = 0;              // 0xbf0a48
-CPed* gConversationPed2 = 0;              // 0xbf0a44
-float gSpeech_9382c8 = 650.0f;   // 0x9382c8
-float gSpeech_9382cc = 10000.0f; // 0x9382cc
-float gSpeech_9382d0 = 600.0f;   // 0x9382d0
-float gSpeech_9382d4 = 200.0f;   // 0x9382d4
-float gSpeech_9382f0 = -18.0f;   // 0x9382f0
-float gSpeech_9382f4 = -21.0f;   // 0x9382f4
-float gSpeech_9382f8 = -6.0f;    // 0x9382f8
-float gSpeech_9382fc = 3.0f;     // 0x9382fc
-float gSpeech_938300 = -12.0f;   // 0x938300
-float g_bf124c = 0;              // 0xbf124c
-float g_bf1250 = 0;              // 0xbf1250

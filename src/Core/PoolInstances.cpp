@@ -58,18 +58,33 @@ class CVehicle;
 
 extern char g_9e0c01; // 0x9e0c01
 
+extern CVector gMapFallbackPosition; // 0xc0187c
+struct PoolSlot_564970;
+struct PoolSlot_5649e0;
+struct PoolSlot_564a50;
+struct PoolSlot_564ac0;
+struct PoolSlot_564b10;
+struct PoolSlot_564b60;
+struct PoolSlot_564bd0;
+struct PoolSlot_564c40;
+struct PoolSlot_564cb0;
+// Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
+void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
+// Draft pool helpers (object pool, slot size 0x19c), first pass.
+class CObject;
+bool Func_76cd00(CObject* obj);      // 0x76cd00
+void WorldRemove(class CEntity* e);        // 0x57c480
+void WorldAdd(class CEntity* e);           // 0x57c410
+
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;
     return matrix ? &matrix->pos : entity->m_placement.GetPos();
 }
 
-extern CVector gMapFallbackPosition; // 0xc0187c
-
 
 // 0x564930 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564930@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564930>::IsFreeAt(int i);
 
-struct PoolSlot_564970;
 // 0x564970 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564970@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564970>::IsFreeAt(int i);
 // 0x564990 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564970@@@@QAEXH_N@Z
@@ -77,7 +92,6 @@ template void ObjectPool<PoolSlot_564970>::SetFreeAt(int i, bool v);
 // 0x5649c0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564970@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564970>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_5649e0;
 // 0x5649e0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5649e0@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_5649e0>::IsFreeAt(int i);
 // 0x564a00 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_5649e0@@@@QAEXH_N@Z
@@ -85,7 +99,6 @@ template void ObjectPool<PoolSlot_5649e0>::SetFreeAt(int i, bool v);
 // 0x564a30 target: ?SetIdAt@?$ObjectPool@UPoolSlot_5649e0@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_5649e0>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564a50;
 // 0x564a50 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564a50@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564a50>::IsFreeAt(int i);
 // 0x564a70 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564a50@@@@QAEXH_N@Z
@@ -93,19 +106,16 @@ template void ObjectPool<PoolSlot_564a50>::SetFreeAt(int i, bool v);
 // 0x564aa0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564a50@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564a50>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564ac0;
 // 0x564ac0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564ac0@@@@QAEXH_N@Z
 template void ObjectPool<PoolSlot_564ac0>::SetFreeAt(int i, bool v);
 // 0x564af0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564ac0@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564ac0>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564b10;
 // 0x564b10 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564b10@@@@QAEXH_N@Z
 template void ObjectPool<PoolSlot_564b10>::SetFreeAt(int i, bool v);
 // 0x564b40 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564b10@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564b10>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564b60;
 // 0x564b60 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564b60@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564b60>::IsFreeAt(int i);
 // 0x564b80 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564b60@@@@QAEXH_N@Z
@@ -113,7 +123,6 @@ template void ObjectPool<PoolSlot_564b60>::SetFreeAt(int i, bool v);
 // 0x564bb0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564b60@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564b60>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564bd0;
 // 0x564bd0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564bd0@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564bd0>::IsFreeAt(int i);
 // 0x564bf0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564bd0@@@@QAEXH_N@Z
@@ -121,7 +130,6 @@ template void ObjectPool<PoolSlot_564bd0>::SetFreeAt(int i, bool v);
 // 0x564c20 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564bd0@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564bd0>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564c40;
 // 0x564c40 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564c40@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564c40>::IsFreeAt(int i);
 // 0x564c60 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564c40@@@@QAEXH_N@Z
@@ -129,7 +137,6 @@ template void ObjectPool<PoolSlot_564c40>::SetFreeAt(int i, bool v);
 // 0x564c90 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564c40@@@@QAEXHE@Z
 template void ObjectPool<PoolSlot_564c40>::SetIdAt(int i, unsigned char id);
 
-struct PoolSlot_564cb0;
 // 0x564cb0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564cb0@@@@QAE_NH@Z
 template bool ObjectPool<PoolSlot_564cb0>::IsFreeAt(int i);
 // 0x564cd0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564cb0@@@@QAEXH_N@Z
@@ -313,9 +320,6 @@ template GamePool<CPedAttractorSlot>::~GamePool();
 // 0x565fe0 target: ?CountUsed@?$GamePool@UCPedAttractorSlot@@@@QAEHXZ
 template int GamePool<CPedAttractorSlot>::CountUsed();
 
-// Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
-void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
-
 // 0x565160
 int GetPedRef(CPed* ped) {
     return gPedPool->GetRef(ped);
@@ -336,9 +340,6 @@ CVehicle* GetVehicle(int handle) {
     return (CVehicle*)gVehiclePool->GetAtRef(handle);
 }
 
-// Draft pool helpers (object pool, slot size 0x19c), first pass.
-class CObject;
-
 // 0x565220
 int GetObjectRef(CObject* o) {
     return gObjectPool->GetRef((CCutsceneObject*)o);
@@ -348,10 +349,6 @@ int GetObjectRef(CObject* o) {
 CObject* GetObject(int handle) {
     return (CObject*)gObjectPool->GetAtRef(handle);
 }
-
-bool Func_76cd00(CObject* obj);      // 0x76cd00
-void WorldRemove(class CEntity* e);        // 0x57c480
-void WorldAdd(class CEntity* e);           // 0x57c410
 
 // 0x565280
 // Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh

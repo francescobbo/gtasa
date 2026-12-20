@@ -13,6 +13,8 @@ RwTexture* gVehicleLightsTexture; // 0xbc5dc8
 RwTexture* gVehicleLightsOnTexture; // 0xbc5dcc
 RwTextureCallBackFind gTextureFindCallback; // 0xbc5ddc the texture find callback before UseVehicleTextures
 
+extern void* gVehicleTxd_bc5dc4;                                     // 0xbc5dc4: the common vehicle dictionary
+
 // name: Android CVehicleModelInfo::ShutdownLightTexture
 // 0x4d1690
 void ShutdownLightTexture() {
@@ -47,7 +49,6 @@ short CUpgradeLinks::FindOtherUpgrade(short id) {
     return -1;
 }
 
-extern void* gVehicleTxd_bc5dc4;                                     // 0xbc5dc4: the common vehicle dictionary
 // texture-read callback while vehicles load: the common vehicle dictionary first, then the current
 // one; "remap*" textures fall back to "#..." and are flagged '#' (+0x10)
 // 0x4d1740

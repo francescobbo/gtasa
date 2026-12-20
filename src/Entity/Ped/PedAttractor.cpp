@@ -36,13 +36,33 @@ extern std::vector<CTask*> gAttractorTasks; // 0xc9671c
 // The shelter attractor's offsets (filled by 0x60b1c0): a std::vector<CVector> as the original keeps it
 // (MSVC 2010: first, last, end, then the empty allocator at +0xc).
 extern Vec3Vector g_c9672c; // 0xc9672c
+int IsWanderPathClear(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+// puts the ped on the attractor: at the effect's world position moved f along its use direction
+// (+0x28; then onto the ground), facing its queue direction (+0x1c)
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                                        // 0x54ca40
+// the shelter's places: 5 random points within 2 of the centre, at least 1 apart (made on first use)
+__declspec(noinline) CVector* Func_60b1c0(int i);
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94522c = 0.0004f; // 0x94522c
+// 0x89ba90 target: ??__Eg_c96718@@YAXXZ
+float g_c96718 = g_94522c * 10.0; // 0xc96718
+// 0x89bab0 target: ??__EgAttractorTasks@@YAXXZ
+// 0x89db20 target: ??__FgAttractorTasks@@YAXXZ
+std::vector<CTask*> gAttractorTasks; // 0xc9671c
+// 0x89bac0 target: ??__Eg_c9672c@@YAXXZ
+// 0x89db60 target: ??__Fg_c9672c@@YAXXZ
+Vec3Vector g_c9672c; // 0xc9672c
+
 // The original calls the std::vector members out of line (this compiler inlines them into the callers when
 // they are called as members): VectorOutOfLineCalls.h declares them by address, the `target:` lines below emit them.
 // An attractor's three std::vectors (PedAttractor.h declares them as raw pointer triples +0xc, +0x1c, +0x2c).
 static inline std::vector<CPed*>& Vec_0c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_c; }
 static inline std::vector<CPed*>& Vec_1c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_1c; }
 static inline std::vector<CPedTaskPair>& Vec_2c(CPedAttractor* a) { return *(std::vector<CPedTaskPair>*)&a->field_2c; }
-int IsWanderPathClear(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
 
 
 // std::_Allocate instances (unreferenced copies; element size by the max count)
@@ -167,7 +187,6 @@ void CPedAttractor::ComputeAttractPos(int a0, CVector* a1) {
     }
 }
 
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 // the heading a1 (a float*) for queue slot a0: along the use direction (+0x74) at the head, else
 // along the queue direction (+0x68) jittered by +0x58
 // 0x606b00
@@ -344,10 +363,6 @@ bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
     return false;
 }
 
-// puts the ped on the attractor: at the effect's world position moved f along its use direction
-// (+0x28; then onto the ground), facing its queue direction (+0x1c)
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                                        // 0x54ca40
 // 0x607180
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     CMatrix m;
@@ -1281,8 +1296,6 @@ bool CPedAttractor::BroadcastDeparture(CPed* a0) {
     return true;
 }
 
-// the shelter's places: 5 random points within 2 of the centre, at least 1 apart (made on first use)
-__declspec(noinline) CVector* Func_60b1c0(int i);
 // 0x60b1c0
 CVector* Func_60b1c0(int i) {
     if (g_c9672c.size() == 0) {
@@ -1459,10 +1472,6 @@ CPedAttractor* CPedAttractorManager::RegisterPed(CPed* ped, C2dEffectAttractor* 
     return a;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94522c = 0.0004f; // 0x94522c
 // place a0: the shelter's point a0 (0x60b1c0) around the effect
 // 0x60ba00
 void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {
@@ -1472,15 +1481,6 @@ void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {
     const CVector& d = *Func_60b1c0(a0);
     *a1 = pos + d;
 }
-
-// 0x89ba90 target: ??__Eg_c96718@@YAXXZ
-float g_c96718 = g_94522c * 10.0; // 0xc96718
-// 0x89bab0 target: ??__EgAttractorTasks@@YAXXZ
-// 0x89db20 target: ??__FgAttractorTasks@@YAXXZ
-std::vector<CTask*> gAttractorTasks; // 0xc9671c
-// 0x89bac0 target: ??__Eg_c9672c@@YAXXZ
-// 0x89db60 target: ??__Fg_c9672c@@YAXXZ
-Vec3Vector g_c9672c; // 0xc9672c
 
 // Explicit instantiations come after the code that uses the vectors: the original's callers were compiled before
 // the members (a member instantiated earlier is inlined into later callers).

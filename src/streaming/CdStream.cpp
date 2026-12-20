@@ -30,6 +30,9 @@ void* RwMallocAlign(unsigned int size, unsigned int align, unsigned int hint); /
 void RwFreeAlign(void* p);                            // 0x778740
 
 
+extern unsigned g_95c490; // 0x95c490: sector after the last read
+int OpenFileSlot(const char* name, int unused); // 0x4068d0
+
 // GetFileSize of the handle in slot 0.
 // 0x4063e0
 DWORD GetFileSizeSlot0() { return GetFileSize(g_fileHandles[0], NULL); }
@@ -67,7 +70,6 @@ unsigned CdStreamGetStatus(int ch) {
     return 0;
 }
 
-extern unsigned g_95c490; // 0x95c490: sector after the last read
 // 0x4064d0
 unsigned CdStreamGetLastPosn() { return g_95c490; }
 
@@ -323,4 +325,3 @@ void Func_406c40(int channels) {
     StartReaderThread();
     RwFreeAlign(buf);
 }
-int OpenFileSlot(const char* name, int unused); // 0x4068d0

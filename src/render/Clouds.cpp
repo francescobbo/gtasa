@@ -55,22 +55,6 @@
 
 // AddQuad_72b4a0 is defined in Birds.cpp; the clouds draw their quads with it
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
-static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {
-    out[0] = fx * 30.0f + cam->x;
-    out[1] = cam->y + fy * 30.0f;
-    out[2] = fz * 30.0f + cam->z;
-}
-static __forceinline void SkyQuad_72c(CVector* cam, float* a, float* b, float* c, float* d, unsigned char r1, unsigned char g1,
-                                      unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2) {
-    float v[4][3];
-    SkyVert_72c(v[0], cam, a[0], a[1], a[2]);
-    SkyVert_72c(v[1], cam, b[0], b[1], b[2]);
-    SkyVert_72c(v[2], cam, c[0], c[1], c[2]);
-    SkyVert_72c(v[3], cam, d[0], d[1], d[2]);
-    AddQuad_72b4a0(v[0][0], v[0][1], v[0][2], v[1][0], v[1][1], v[1][2], v[2][0], v[2][1], v[2][2], v[3][0], v[3][1],
-                   v[3][2], r1, g1, b1, r2, g2, b2);
-}
-
 void* Func_729820(void* obj, RwInt32, RwInt32);
 void* Func_729840(void* dst, const void* src, RwInt32, RwInt32);
 RwStream* Func_729860(RwStream* stream, RwInt32 len, void* obj, RwInt32 offset, RwInt32 size);
@@ -123,9 +107,6 @@ extern float gLightMult;
 extern float gSunGlare;
 extern float gRain;
 bool IsPlayerInSpecialArea();
-unsigned char Func_41cae0();
-#include "Credits.h"
-extern RwTexture* gPlateCharset;
 extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
@@ -138,7 +119,6 @@ RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial);
-
 void Func_729710(int i);
 void* Func_729820(void* obj, RwInt32, RwInt32);
 void* Func_729840(void* dst, const void* src, RwInt32, RwInt32);
@@ -217,7 +197,6 @@ static inline CVector* CamPos_72b();
 void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
                    short intensity, float rhw, unsigned char a); // 0x755310
 void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short intensity, float rhw, float angle, unsigned char a);
-
 extern char g_cc6090[64];
 extern float gScrPos[0x40];
 extern int gC2dEffectPluginOffset;
@@ -276,7 +255,6 @@ extern float g_ccdfd4;
 extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
-
 // Ownership inferred from monotone .bss order between surrounding globals.
 unsigned gCloudRot_cca09c; // 0xcca09c
 float gCloudShift; // 0xcca0a0
@@ -329,6 +307,54 @@ float gCloudHeightFade_ccdf90; // 0xccdf90
 char gCloudsFadeHigh_94bfee = 1; // 0x94bfee
 CVector gLastCamPos_ccdf84; // 0xccdf84
 CVector gLastPlayerPos_ccdf78; // 0xccdf78
+extern char gCloudData_ccb778[0x15e]; // 0xccb778
+extern float gCloudScroll_ccd9a8[3];  // 0xccd9a8
+extern void* gCloudMaskedTex;  // 0xcca0ac
+extern float gCloudShift;      // 0xcca0a0
+extern float gTimeStep; // 0xc0fd50
+void InitSpriteBuffer();      // 0x753b70 sprite batch setup
+void FlushSpriteBatch(); // 0x753ae0
+void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                   short intensity, float rhw, unsigned char a); // 0x755310
+void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                   short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+bool Func_54c250();                                                                                 // 0x54c250
+extern unsigned short gClockSeconds;       // 0xbfd4c4
+extern unsigned char gClockMinutes;        // 0xbfd4c6
+extern unsigned char gClockHours;       // 0xbfd4c7
+extern float gWeatherA;                       // 0xd0d050
+extern int gMoonSize;                  // 0x94c71c
+extern float gUnderWaterLevel;           // 0x94d274
+bool WheelEffectsInterior();             // 0x7608d0
+bool PlayerNoRain();                     // 0x7608e0
+void SaveRenderStates();                 // 0x73fe40
+void SetRenderStates();                  // 0x73ff00
+void RestoreRenderStates();              // 0x73ffa0
+CVector* FindPlayerCoors(CVector* out, int n);       // 0x560ce0
+float RandomFloat(float lo, float hi);                  // 0x41cc40
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gLowFog; // 0xd0d04c
+
+static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {
+    out[0] = fx * 30.0f + cam->x;
+    out[1] = cam->y + fy * 30.0f;
+    out[2] = fz * 30.0f + cam->z;
+}
+static __forceinline void SkyQuad_72c(CVector* cam, float* a, float* b, float* c, float* d, unsigned char r1, unsigned char g1,
+                                      unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2) {
+    float v[4][3];
+    SkyVert_72c(v[0], cam, a[0], a[1], a[2]);
+    SkyVert_72c(v[1], cam, b[0], b[1], b[2]);
+    SkyVert_72c(v[2], cam, c[0], c[1], c[2]);
+    SkyVert_72c(v[3], cam, d[0], d[1], d[2]);
+    AddQuad_72b4a0(v[0][0], v[0][1], v[0][2], v[1][0], v[1][1], v[1][2], v[2][0], v[2][1], v[2][2], v[3][0], v[3][1],
+                   v[3][2], r1, g1, b1, r2, g2, b2);
+}
+
+unsigned char Func_41cae0();
+#include "Credits.h"
+extern RwTexture* gPlateCharset;
 
 // constant cloud geometry (unit quads / normals) and empty cloud flags
 // 0x72b600
@@ -502,8 +528,6 @@ float GetCloudFarClip_72b920() {
     return m;
 }
 
-extern char gCloudData_ccb778[0x15e]; // 0xccb778
-extern float gCloudScroll_ccd9a8[3];  // 0xccd9a8
 // 0x72b960
 void InitCloudState_72b960() {
     gCloudState_ccdf5c[0] = 0;
@@ -518,8 +542,6 @@ void InitCloudState_72b960() {
     gCloudScroll_ccd9a8[2] = 0.0f;
 }
 
-extern void* gCloudMaskedTex;  // 0xcca0ac
-extern float gCloudShift;      // 0xcca0a0
 // 0x72b9d0
 CVector GetCloudScroll() {
     CVector scroll;
@@ -556,7 +578,6 @@ void AddFogBall_72ba50(CVector* pos) {
     gCloudData_ccb778[i] = 1;
 }
 
-extern float gTimeStep; // 0xc0fd50
 // drifts the fog balls, fades them in near the camera (up to their max) and out beyond 60, freeing
 // the faded ones; free slots get new balls around the camera
 __forceinline void FogBallsStep_72eda0() {
@@ -831,19 +852,6 @@ void RenderSkyBackdrop() {
     Func_74e580();
 }
 
-void InitSpriteBuffer();      // 0x753b70 sprite batch setup
-void FlushSpriteBatch(); // 0x753ae0
-void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                   short intensity, float rhw, unsigned char a); // 0x755310
-void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                   short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-bool Func_54c250();                                                                                 // 0x54c250
-extern unsigned short gClockSeconds;       // 0xbfd4c4
-extern unsigned char gClockMinutes;        // 0xbfd4c6
-extern unsigned char gClockHours;       // 0xbfd4c7
-extern float gWeatherA;                       // 0xd0d050
-extern int gMoonSize;                  // 0x94c71c
 static inline CVector* CamPos_72b() {
     return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
 }
@@ -1190,12 +1198,6 @@ void RenderVolumetricClouds() {
 // 0x72eda0
 void UpdateFogBalls_72eda0() { FogBallsStep_72eda0(); }
 
-extern float gUnderWaterLevel;           // 0x94d274
-bool WheelEffectsInterior();             // 0x7608d0
-bool PlayerNoRain();                     // 0x7608e0
-void SaveRenderStates();                 // 0x73fe40
-void SetRenderStates();                  // 0x73ff00
-void RestoreRenderStates();              // 0x73ffa0
 // renders the low fog balls as camera-facing quads in the sky colour (+132), fading the whole effect
 // in outdoors (out in the conditions 0x7608d0 and 0x7608e0 both report) and off under water; then
 // (the update of the fog balls is at 0x72eda0)
@@ -1304,10 +1306,5 @@ void RenderLowFog() {
     FogBallsStep_72eda0();
 }
 
-CVector* FindPlayerCoors(CVector* out, int n);       // 0x560ce0
-float RandomFloat(float lo, float hi);                  // 0x41cc40
-
-// Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gLowFog; // 0xd0d04c
 // 0x72b9c0
 float Func_72b9c0() { return gLowFog; }

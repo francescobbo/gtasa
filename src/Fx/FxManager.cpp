@@ -16,6 +16,10 @@
 // their address neighbours (unproven: objmap low confidence).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
+extern float gfLaRiotsLightMult; // 0x943ff0 (0..1, darkens the effects)
+unsigned HashKeyUpper(const char* s); // 0x54d090
+void RemoveTxdSlot(int);                  // 0x766310
+
 // emits the vector deleting dtor of CFxParticle (nothing calls it; the original's `delete[] m_particles` was dropped).
 // Not matching: the original's scalar path calls ~CFxListItem (0x4b02d0), ours drops the empty base dtor call.
 void Emit_CFxParticle_vdtor(CFxParticle* p) { delete[] p; }
@@ -53,7 +57,6 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     }
 }
 
-extern float gfLaRiotsLightMult; // 0x943ff0 (0..1, darkens the effects)
 // 0x4b0810
 void CFxManager::Render(RwCamera_fx* cam, bool b) {
     float brightness = 1.0f - gfLaRiotsLightMult;
@@ -69,7 +72,6 @@ void CFxManager::Render(RwCamera_fx* cam, bool b) {
     RwRenderStateSet(6, 1);
 }
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 // blueprint by name (0 when unknown; the original also formats a "not found" message it never shows)
 // 0x4b0900
 CFxSystemBP* CFxManager::FindFxSystemBP(const char* name) {
@@ -243,8 +245,6 @@ CFxSystem* CFxManager::CreateFxSystemByName(const char* name, CVector* pos, RwMa
 
 // 0x4b0620
 CFxListItemWrapper::CFxListItemWrapper() {}
-
-void RemoveTxdSlot(int);                  // 0x766310
 
 // 0x4b1020
 void CFxManager::Func_4b1020() {

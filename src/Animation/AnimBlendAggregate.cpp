@@ -71,6 +71,97 @@ int gPluginAnim; // 0xbd6f4c
 
 // 0x4d9540-0x4d9e60 (CAnimBlendHierarchy): AnimBlendHierarchy.cpp
 
+// Animation blocks (0x20): name +0, numAnims +0x18, group +0x1c; 0xbc6128 in use, at 0xbd4b90.
+int gNumAnimBlocks; // 0xbc6128 name: Android CAnimManager::ms_numAnimBlocks
+// group descriptor whose block name is name (0x76 if none)
+__declspec(noinline) int FindAnimGroup_4ddaf0(const char* block); // 0x4ddaf0
+extern char gCutsceneRunning;            // 0xbd6f3d
+extern char gCutAnimsLoaded;       // 0xbd6f3c
+extern char gCutsceneProcessing;              // 0xbd6f3e
+extern char gCutsceneWasSkipped;              // 0xbd6f40
+char g_bd6f41_4df; // 0xbd6f41
+extern CDirectory* gCutDir; // 0xbd62b4 the cutscene directory (ANIM\CUTS.IMG)
+extern int gNumExtraCutModels;             // 0xbd6f44
+extern char gCutsceneAnimNames[50][32]; // 0xbd68f8
+extern char gExtraCutAnimNames[50][32]; // 0xbd62b8
+int gNumUncompressedAnims; // 0xc51064
+bool IsAppActive();           // 0x77a100
+void Func_5bc2b0(CPed* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
+void RebuildClothesFromStats(CPed* ped, int model);         // 0x5bc170
+void RequestModel(int id, int flags);           // 0x408b00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+extern CDirectory* gCutDir;                 // 0xbd62b4
+void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the cutscene
+void Func_5cac20();          // 0x5cac20
+void ClearModelFlag4(int a); // 0x40a130
+void Func_4dfda0();          // 0x4dfda0
+char gEverythingRemoved; // 0xbd6f42 name: Android CutsceneMgr.cpp static bEverythingRemoved
+// ---- animation file loading (exe bring-up). Hierarchies (0x18 at 0xbc6130): name hash +0,
+// sequences +4, count +8, compressed +0xa, +0xb, block +0xc, total time +0x10. Sequences (0xc):
+// hash / bone tag +0, flags +4 (1 rotation, 2 translation, 4 compressed, 8 data not owned, 0x10 bone
+// tag), frame count +6, frames +8 (0x14 / 0x20 floats: quat, time +0x10, translation; compressed
+// 10 / 0x10 bytes of shorts: quat * 4096, time * 60, translation * 1024).
+int gNumAnimations; // 0xbc6124
+unsigned HashKeyUpper(const char* s);        // 0x54d090
+extern int gPluginAnim;                                 // 0xbd6f4c
+// static (as pFrameDataFound in the Android source): with external linkage 0x4e04c0 loads the clump before the plugin offset
+static CAnimBlendFrameData* gFoundFrame_bd6f50; // 0xbd6f50
+__declspec(noinline) void CreateClumpAnimData_4e0100(RwObject* clump);
+int ConvertPedNode2BoneTag(int node);                   // 0x4dfa10
+void* GetFirstAtomic(void* clump);                // 0x761690
+void GetSkinBonePositions(RwObject* clump, float* out);   // 0x7621d0
+__declspec(noinline) void InitClumpAnimData(RwObject* clump); // 0x4e0da0
+extern int gNumAnimAssocDefinitions;                             // 0xbc6120
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
+// uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
+CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
+// is {non-zero, node of assoc 1, node of assoc 2, ..., 0}; each callback advances every node
+// pointer by one node (0x18) so the next frame gets the next bone's nodes.
+// the clump data being updated (0xbc6118, set by UpdateClumpAnim); its pedPosition (+0xc) is the
+// accumulated root offset (x, y) or 0
+CAnimBlendClumpData* gCurrentClumpData; // 0xbc6118
+// ---- compressed-sequence variants (address order kept within this block only)
+// compressed key frames: rotation shorts / 4096, time short +8 / 60, translation shorts +0xa / 1024
+static const double kCompTrans_4da = 0.0009765625;       // 0x8a6288
+static const double kCompRot_4da = 0.000244140625;       // 0x8a1db8
+static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData* frame);
+void* GetFirstAtomic(void* clump);                                         // 0x761690
+void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list);        // 0x4dd470 (frames flag 0x40)
+void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
+extern int gPluginAnim; // 0xbd6f4c
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_917820 = 0.0004f; // 0x917820
+// 0x899d40 target: ??__Eg_bc611c@@YAXXZ
+float g_bc611c = g_917820 * 10.0; // 0xbc611c
+float g_91c200 = 0.0004f; // 0x91c200
+// 0x899db0 target: ??__Eg_bd6f48@@YAXXZ
+float g_bd6f48 = g_91c200 * 10.0; // 0xbd6f48
+// static initializer of the 180 animation blocks: the inline ctor clears the name and +0x12
+// 0x899d90 target: ??__EgAnimBlocks@@YAXXZ
+CAnimBlock gAnimBlocks[180]; // 0xbd4b90
+void* RwMemoryMove(void* a0);                   // 0x778760
+void StreamingRemoveModel(int id);                         // 0x408cd0
+void Func_54c670(int a0);                              // 0x54c670
+CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
+void ClearArea(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
+void RemoveUnusedCollision();                                    // 0x41bbb0
+extern char gProcessCutsceneOnly;                                  // 0xc100b5
+void RemoveAllPedModels();                                    // 0x40be70
+bool RemoveLoadedVehicle();                             // 0x40d220
+void RemoveRadarSections();                                    // 0x5a1eb0
+void SetModelIsDeletable(int id);                       // 0x40a060
+void SetModelTxdIsDeletable(int modelId);                         // 0x40a0c0
+int gNumPlayerWeapons; // 0xbd6248 name: Android CutsceneMgr.cpp static gNumPlayerWeapons
+int gPlayerWeapons[13]; // 0xbd6280 name: Android CutsceneMgr.cpp static gPlayerWeapons
+int gPlayerAmmo[13]; // 0xbd624c name: Android CutsceneMgr.cpp static gPlayerAmmo
+void LoadInitialPeds();                                    // 0x40e580
+void LoadInitialWeapons();                                    // 0x40a5b0
+// 0x899d60 target: ??__EgAnimations@@YAXXZ
+// 0x89d510 target: ??__FgAnimations@@YAXXZ
+CAnimBlendHierarchy gAnimations[2500]; // 0xbc6130
+
 // 0x4d9e60
 CInterpFrame* CInterpFrame::Func_4d9e60(CInterpFrame* p0) {
     q.x = p0->q.x;
@@ -168,8 +259,6 @@ unsigned short CAnimBlendStaticAssociation::Func_4dd9a0(unsigned short a0) {
 // 0x4dd9b0
 void CAnimBlendAssociation::Func_4dd9b0(short a0) { flags = a0; }
 
-// Animation blocks (0x20): name +0, numAnims +0x18, group +0x1c; 0xbc6128 in use, at 0xbd4b90.
-int gNumAnimBlocks; // 0xbc6128 name: Android CAnimManager::ms_numAnimBlocks
 // 0x4dda70
 CAnimBlock* CAnimManager::GetAnimationBlock(const char* name) {
     for (int i = 0; i < gNumAnimBlocks; i++)
@@ -187,8 +276,6 @@ int CAnimManager::GetAnimationBlockIndex(const char* name) {
     return (int)(b - gAnimBlocks);
 }
 
-// group descriptor whose block name is name (0x76 if none)
-__declspec(noinline) int FindAnimGroup_4ddaf0(const char* block); // 0x4ddaf0
 // 0x4ddaf0
 int FindAnimGroup_4ddaf0(const char* block) {
     for (int i = 0; i < 0x76; i++)
@@ -264,12 +351,6 @@ void CAnimManager::AddAnimBlockRef(int i) {
 // 0x4dfb60
 bool CPad::ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
 
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern char gCutAnimsLoaded;       // 0xbd6f3c
-extern char gCutsceneProcessing;              // 0xbd6f3e
-extern char gCutsceneWasSkipped;              // 0xbd6f40
-char g_bd6f41_4df; // 0xbd6f41
-extern CDirectory* gCutDir; // 0xbd62b4 the cutscene directory (ANIM\CUTS.IMG)
 // 0x4dfba0
 void Func_4dfba0() {
     gCutsceneState = 0;
@@ -281,10 +362,6 @@ void Func_4dfba0() {
     g_bd6f41_4df = 0;
     gCutDir = new CDirectory(0x200);
 }
-
-extern int gNumExtraCutModels;             // 0xbd6f44
-extern char gCutsceneAnimNames[50][32]; // 0xbd68f8
-extern char gExtraCutAnimNames[50][32]; // 0xbd62b8
 
 // 0x4dff40
 void AddCutsceneAnimNamePair(const char* first, const char* second) {
@@ -298,7 +375,6 @@ void ReleaseCutsceneAnimTable() {
     delete gCutDir;
 }
 
-int gNumUncompressedAnims; // 0xc51064
 // adds name to the list (the next entry gets an empty name)
 // 0x4dfc30
 void Func_4dfc30(const char* name) {
@@ -315,7 +391,6 @@ void Func_4dfe90() {
     }
 }
 
-bool IsAppActive();           // 0x77a100
 // 0x4dfb00
 bool CPad::IsCutsceneSkipKeyPressed() {
     if ((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) ||
@@ -348,12 +423,6 @@ yes: // one shared "return true" exit, as in the original
     return true;
 }
 
-void Func_5bc2b0(CPed* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
-void RebuildClothesFromStats(CPed* ped, int model);         // 0x5bc170
-void RequestModel(int id, int flags);           // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-extern CDirectory* gCutDir;                 // 0xbd62b4
-void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the cutscene
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
 void LoadCutscene(const char* name) {
@@ -367,10 +436,6 @@ void LoadCutscene(const char* name) {
     Func_5cc3e0(name);
 }
 
-void Func_5cac20();          // 0x5cac20
-void ClearModelFlag4(int a); // 0x40a130
-void Func_4dfda0();          // 0x4dfda0
-char gEverythingRemoved; // 0xbd6f42 name: Android CutsceneMgr.cpp static bEverythingRemoved
 // name: Android CCutsceneMgr::DeleteCutsceneData (the _overlay part, RemoveCutscenePlayer inlined, then the reload)
 // 0x4e0060
 void DeleteCutsceneData() {
@@ -502,14 +567,6 @@ RpSkin* Func_4e0b40(RpAtomic* p0) { return RpSkinGeometryGetSkin(p0->geometry); 
 
 // 0x4e0b60
 void Func_4e0b60(void* clump) { GetAnimHierarchyFromSkinClump(clump); }
-
-// ---- animation file loading (exe bring-up). Hierarchies (0x18 at 0xbc6130): name hash +0,
-// sequences +4, count +8, compressed +0xa, +0xb, block +0xc, total time +0x10. Sequences (0xc):
-// hash / bone tag +0, flags +4 (1 rotation, 2 translation, 4 compressed, 8 data not owned, 0x10 bone
-// tag), frame count +6, frames +8 (0x14 / 0x20 floats: quat, time +0x10, translation; compressed
-// 10 / 0x10 bytes of shorts: quat * 4096, time * 60, translation * 1024).
-int gNumAnimations; // 0xbc6124
-unsigned HashKeyUpper(const char* s);        // 0x54d090
 
 // 0x4dd8c0
 void CAnimBlendHierarchy::Func_4dd8c0(int a0) { block = a0; }
@@ -754,9 +811,6 @@ CAnimBlendClumpData::CAnimBlendClumpData() {
     link[0] = 0;
     link[1] = 0;
 }
-extern int gPluginAnim;                                 // 0xbd6f4c
-// static (as pFrameDataFound in the Android source): with external linkage 0x4e04c0 loads the clump before the plugin offset
-static CAnimBlendFrameData* gFoundFrame_bd6f50; // 0xbd6f50
 // 0x4d9490
 void CAnimBlendClumpData::SetNumFrames(int n) {
     if (frames)
@@ -848,7 +902,6 @@ CAnimBlendHierarchy* CAnimManager::GetAnimation(const char* name, CAnimBlock* b)
             return a;
     return 0;
 }
-__declspec(noinline) void CreateClumpAnimData_4e0100(RwObject* clump);
 // 0x4e0100
 void CreateClumpAnimData_4e0100(RwObject* clump) {
     *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim) = new CAnimBlendClumpData();
@@ -890,7 +943,6 @@ CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone) {
     d->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)(intptr_t)bone);
     return gFoundFrame_bd6f50;
 }
-int ConvertPedNode2BoneTag(int node);                   // 0x4dfa10
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
 void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
@@ -925,8 +977,6 @@ RwFrame* FillFramesCB_4e05c0(RwFrame* frame, void* cursor) {
     RwFrameForAllChildren(frame, FillFramesCB_4e05c0, cursor);
     return frame;
 }
-void* GetFirstAtomic(void* clump);                // 0x761690
-void GetSkinBonePositions(RwObject* clump, float* out);   // 0x7621d0
 // 0x4e0b70
 CAnimBlendFrameData* FindFrameFromName(RwObject* clump, const char* name) {
     CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
@@ -1015,7 +1065,6 @@ static void InitClumpAnim_4e05f0(RwObject* clump) {
     d->ForAllFrames(InitFrameCB_4e0590, 0);
     d->frames->flags |= 8;
 }
-__declspec(noinline) void InitClumpAnimData(RwObject* clump); // 0x4e0da0
 // 0x4e0da0
 void InitClumpAnimData(RwObject* clump) {
     if (IsSkinned_4e0(clump)) {
@@ -1091,8 +1140,6 @@ void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc) {
     ((CAnimBlendAssociation*)assoc)->link[1] = head;
 }
 
-extern int gNumAnimAssocDefinitions;                             // 0xbc6120
-RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 // association groups of every loaded block still without associations, made against a model
 // instance of the group's model (if any)
 // 0x4dde40
@@ -1220,8 +1267,6 @@ void CAnimManager::RemoveAnimBlockRefWithoutDelete(int i) {
     --block->refCnt;
 }
 
-// uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
-CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 // 0x4de200 target: ?InsertAfter@?$CLinkNode@PAVCAnimBlendHierarchy@@@@QAEXPAU1@@Z
 template void CLinkNode<CAnimBlendHierarchy*>::InsertAfter(CLinkNode<CAnimBlendHierarchy*>*);
 
@@ -1468,11 +1513,6 @@ bool CAnimBlendNode::SetupKeyFrameCompressed() {
 
 // ---- per-frame blending of the associations' nodes (the anim plugin's frame update callbacks
 // 0x4dce50 / 0x4dd070, passed to the clump's frame iterator by 0x4dd7f0). The node list passed in
-// is {non-zero, node of assoc 1, node of assoc 2, ..., 0}; each callback advances every node
-// pointer by one node (0x18) so the next frame gets the next bone's nodes.
-// the clump data being updated (0xbc6118, set by UpdateClumpAnim); its pedPosition (+0xc) is the
-// accumulated root offset (x, y) or 0
-CAnimBlendClumpData* gCurrentClumpData; // 0xbc6118
 
 static float BlendOf_4db(CAnimBlendNode* n, float weight) {
     float b = n->assoc->blendAmount;
@@ -1719,10 +1759,6 @@ static void FrameUpdateRoot_4dbd20(CAnimBlendNode** nodes, CAnimBlendFrameData* 
     out->pos[1] += frame->pos[1];
 }
 
-// ---- compressed-sequence variants (address order kept within this block only)
-// compressed key frames: rotation shorts / 4096, time short +8 / 60, translation shorts +0xa / 1024
-static const double kCompTrans_4da = 0.0009765625;       // 0x8a6288
-static const double kCompRot_4da = 0.000244140625;       // 0x8a1db8
 // 0x4da100 for compressed sequences
 // 0x4da320
 void CAnimBlendNode::GetCurrentTranslationCompressed(float* out, float weight) {
@@ -1977,7 +2013,6 @@ void FrameUpdateCompressedCB_4dd0a0(CAnimBlendFrameData* frame, void* list) {
     out->pos[2] = r * frame->pos[2] + out->pos[2];
 }
 
-static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData* frame);
 // the frame update callback (skinned clumps): frames with root motion (flag 8, while 0xbc6118 +0xc
 // is set) go to 0x4dbd20 / 0x4dc060 (flag 0x10); others get the blended rotation and the
 // translation blended with the frame's own position by the moving associations' total blend
@@ -2118,9 +2153,6 @@ static void ResetKeyFrames_4dbbe0(CAnimBlendNode** list, CAnimBlendFrameData* fr
     }
 }
 
-void* GetFirstAtomic(void* clump);                                         // 0x761690
-void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list);        // 0x4dd470 (frames flag 0x40)
-void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
 static bool IsSkinned_4dd(RwObject* clump) {
     RpAtomic* a = (RpAtomic*)GetFirstAtomic(((void*)clump));
     if (!a)
@@ -2594,8 +2626,6 @@ CAnimBlendAssociation* CAnimManager::CreateAnimAssociation(int group, int id) {
     return gAnimAssocGroups[group].CopyAnimation(id);
 }
 
-extern int gPluginAnim; // 0xbd6f4c
-
 // 0x4de540 target: ?AddAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAXPAVCAnimBlendHierarchy@@H@Z
 CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, CAnimBlendHierarchy* h, int flags) {
     RwObject* clump = (RwObject*)clump_;
@@ -2880,20 +2910,6 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, int group, int
     return a;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_917820 = 0.0004f; // 0x917820
-// 0x899d40 target: ??__Eg_bc611c@@YAXXZ
-float g_bc611c = g_917820 * 10.0; // 0xbc611c
-float g_91c200 = 0.0004f; // 0x91c200
-// 0x899db0 target: ??__Eg_bd6f48@@YAXXZ
-float g_bd6f48 = g_91c200 * 10.0; // 0xbd6f48
-
-// static initializer of the 180 animation blocks: the inline ctor clears the name and +0x12
-// 0x899d90 target: ??__EgAnimBlocks@@YAXXZ
-CAnimBlock gAnimBlocks[180]; // 0xbd4b90
-
 // 0x4de1a0
 int CAnimManager::GetNumRefsToAnimBlock(int block) {
     return gAnimBlocks[block].refCnt;
@@ -2921,24 +2937,6 @@ __declspec(noinline) CAnimBlendAssocGroup::~CAnimBlendAssocGroup() {
 }
 
 // ---- drafted unstarted functions ----
-
-void* RwMemoryMove(void* a0);                   // 0x778760
-void StreamingRemoveModel(int id);                         // 0x408cd0
-void Func_54c670(int a0);                              // 0x54c670
-CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
-void ClearArea(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
-void RemoveUnusedCollision();                                    // 0x41bbb0
-extern char gProcessCutsceneOnly;                                  // 0xc100b5
-void RemoveAllPedModels();                                    // 0x40be70
-bool RemoveLoadedVehicle();                             // 0x40d220
-void RemoveRadarSections();                                    // 0x5a1eb0
-void SetModelIsDeletable(int id);                       // 0x40a060
-void SetModelTxdIsDeletable(int modelId);                         // 0x40a0c0
-int gNumPlayerWeapons; // 0xbd6248 name: Android CutsceneMgr.cpp static gNumPlayerWeapons
-int gPlayerWeapons[13]; // 0xbd6280 name: Android CutsceneMgr.cpp static gPlayerWeapons
-int gPlayerAmmo[13]; // 0xbd624c name: Android CutsceneMgr.cpp static gPlayerAmmo
-void LoadInitialPeds();                                    // 0x40e580
-void LoadInitialWeapons();                                    // 0x40a5b0
 
 // 0x4da040
 bool CAnimBlendNode::NextKeyFrameNoCalc() {
@@ -3146,10 +3144,6 @@ int GetNumMainAssocs_4e0ae0(void* clump) {
     }
     return count;
 }
-
-// 0x899d60 target: ??__EgAnimations@@YAXXZ
-// 0x89d510 target: ??__FgAnimations@@YAXXZ
-CAnimBlendHierarchy gAnimations[2500]; // 0xbc6130
 
 // Separate retail leaf entries return incoming ECX without accessing storage.
 // The fastcall adapters preserve observed ABI; original class ownership is unestablished.

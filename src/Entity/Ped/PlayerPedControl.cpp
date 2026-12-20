@@ -47,14 +47,10 @@
 #include "Clothes.h"
 #include "WeaponEffects.h"
 
-// This unit inlines the ctor and the dtor (0x6119b0 and 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
-inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
-inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
 extern unsigned char gGangColR[12]; // 0x944164
 extern unsigned char gGangColG[12]; // 0x944170
 extern unsigned char gGangColB[12]; // 0x94417c
 extern char gCheatActive[0x5c]; // 0x9e0c58
-
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
 void WorldAdd(class CEntity* e);             // 0x57c410
@@ -69,6 +65,80 @@ void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                      
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 CAnimBlendAssociation* BlendAnimation_b_627(RwObject* clump, int group, int id, float delta); // 0x4de870 (second name: the original keeps two calls, MSVC merges them)
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
+// Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
+// becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
+// (through its group when it has one). Not matched yet.
+void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
+extern char g_c100b7;                                                                                       // 0xc100b7
+// move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
+// move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
+// Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
+float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
+unsigned char GetTagAlpha(CEntity* e);                     // 0x4a3410 the glass's alpha
+bool IsTag(CEntity* e);                        // 0x4a3130
+// Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
+extern const int g_8ba7a8;   // 0x8ba7a8
+extern float g_9484d4; // 0x9484d4
+void RemoveDistantCar(CVehicle* vehicle); // 0x426990
+float __fastcall Func_7772e0(CWeaponInfo* info);                                   // 0x7772e0 the weapon's reach
+void Func_73b830();                      // 0x73b830
+void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
+void* EventNew(int size);                // 0x4bd3d0
+extern float gTimeScale;                                      // 0xc0fd58
+bool IsTag(CEntity* e); // 0x4a3130
+// ---- for 0x62a550 / 0x62adb0
+class CTask;
+bool Func_625f00();                                             // 0x625f00
+unsigned GetRealFrameMilliseconds();                                         // 0x468270
+int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
+// ---- 0x62c1a0 the player's per-frame control
+void Func_73b830();                                                              // 0x73b830
+void Func_73b7e0(float f);                                                       // 0x73b7e0
+float GetStatModifier(int stat);                                                     // 0x570260
+int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
+void Func_4255a0(CVehicle* veh);                                                       // 0x4255a0
+bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
+float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
+int RandomRange(int lo, int hi);                                                 // 0x407320
+char WeAreInInteriorTransition();                                                              // 0x440df0
+float LimitAngle(float a);                                                       // 0x54ca40
+extern float gTimeStep;                                                          // 0xc0fd50 time step
+// draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
+// Constants are the original's float/double literals (names unproven).
+CVector* FindPlayerCoors(CVector*, int);                       // 0x560ce0
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
+// draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
+// to take over, plays the short event branch. Callee roles are inferred from their use only.
+void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
+int Func_5701b0();                                     // 0x5701b0
+float GetStatValue(unsigned short a0);                           // 0x56f540
+void IncrementStat(unsigned short stat, float v);                          // 0x572cd0
+void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370
+int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
+void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
+void ChangeBlipColour(unsigned handle, int colour);                       // 0x5a0c80
+void Func_5a10a0(int handle, char on);                            // 0x5a10a0
+// draft: keeps the best candidate `other` for `self` (ecx): within maxDist, not blocked by the
+// weapon test 0x628f80, scored by the heading difference to `angle`. Ghidra types param_2 as float;
+// it is used as a pointer here. Scoring and the weight formula are reconstructed from the asm shape.
+float gAngNorm_945afc = 140.0f; // 0x945afc
+float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
+bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);               // 0x54ca40
+float g_945af8_627 = 90.0f; // 0x945af8
+float g_945b00_627 = 3.0f; // 0x945b00
+extern char g_9e2365; // 0x9e2365
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+// The random range 0x62e760 / 0x631af0 (Entity/Ped/PedPopulation.cpp) loads from memory: named constants defined outside that
+// unit. Owner inferred from the .rdata position (after this unit's data, before Entity/Ped/PedPopulation.cpp's), not proven.
+extern const int gPedGroupPlacerMinGangSize = 1; // 0x8b7348
+extern const int gPedGroupPlacerMaxGangSize = 5; // 0x8b734c
+
+// This unit inlines the ctor and the dtor (0x6119b0 and 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
+inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
+inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
+
 static void DeleteAssociation_627(CAnimBlendAssociation* association) {
     delete association;
 }
@@ -346,12 +416,6 @@ void CPlayerPed::MakeChangesForNewWeapon(int type) {
     gCamera.ClearPlayerWeaponMode();
 }
 
-// Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
-// becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
-// (through its group when it has one). Not matched yet.
-void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
-extern char g_c100b7;                                                                                       // 0xc100b7
-
 // 0x6284a0
 void CPlayerPed::UpdateAimedAtPed(bool b) {
     CPed* target = nullptr;
@@ -522,13 +586,6 @@ void CPlayerPed::RenderAimedAtPedMarker() {
     }
 }
 
-// move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
-// move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
-// Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
-float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
-unsigned char GetTagAlpha(CEntity* e);                     // 0x4a3410 the glass's alpha
-bool IsTag(CEntity* e);                        // 0x4a3130
-
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     if (!target->m_flagBits.bit7) return true;
@@ -548,11 +605,6 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     CVector at = *q;
     return !((CPlayerPed*)this)->CanIKReachThisTarget(at, w, 0);
 }
-
-// Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-extern const int g_8ba7a8;   // 0x8ba7a8
-extern float g_9484d4; // 0x9484d4
-void RemoveDistantCar(CVehicle* vehicle); // 0x426990
 
 // name: Android CPlayerPed::KeepAreaAroundPlayerClear()
 // 0x6290b0
@@ -642,11 +694,6 @@ void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
     SetRealMoveAnim();
 }
 
-float __fastcall Func_7772e0(CWeaponInfo* info);                                   // 0x7772e0 the weapon's reach
-void Func_73b830();                      // 0x73b830
-void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
-void* EventNew(int size);                // 0x4bd3d0
-extern float gTimeScale;                                      // 0xc0fd58
 // player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
 // behavioural (the original has an EH frame)
@@ -686,7 +733,6 @@ void CPed::ForceGroupToNeverFollow(bool on) {
         p->m_playerData->m_nPlayerFlags &= ~0x400u;
 }
 
-bool IsTag(CEntity* e); // 0x4a3130
 // 0x629d70
 void CPlayerPed::Func_629d70() {
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
@@ -768,11 +814,6 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         ((CPlayerData*)this->m_playerData)->Func_562070();
 }
 
-// ---- for 0x62a550 / 0x62adb0
-class CTask;
-bool Func_625f00();                                             // 0x625f00
-unsigned GetRealFrameMilliseconds();                                         // 0x468270
-int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
 static inline CPedGroupIntelligence* GroupIntel_62a5(CPlayerPedData* pd) { return &gPedGroups[pd->m_nPlayerGroup].intel; }
 static inline CPedGroupMembership* GroupMembers_62a5(CPlayerPedData* pd) { return &gPedGroups[pd->m_nPlayerGroup].membership; }
 
@@ -1042,19 +1083,6 @@ change:
     if (s != -1)
         (this)->MakeChangesForNewWeapon(m_weapons[s].type);
 }
-
-// ---- 0x62c1a0 the player's per-frame control
-void Func_73b830();                                                              // 0x73b830
-void Func_73b7e0(float f);                                                       // 0x73b7e0
-float GetStatModifier(int stat);                                                     // 0x570260
-int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
-void Func_4255a0(CVehicle* veh);                                                       // 0x4255a0
-bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
-float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
-int RandomRange(int lo, int hi);                                                 // 0x407320
-char WeAreInInteriorTransition();                                                              // 0x440df0
-float LimitAngle(float a);                                                       // 0x54ca40
-extern float gTimeStep;                                                          // 0xc0fd50 time step
 
 // The y-first sum in this helper reproduces the x87 load order at 0x62c59c.
 static inline float DistanceSq(const CVector& a, const CVector& b) {
@@ -1376,11 +1404,6 @@ void CPlayerPed::Func_62a0f0(int param_2) {
     return;
 }
 
-
-// draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
-// Constants are the original's float/double literals (names unproven).
-CVector* FindPlayerCoors(CVector*, int);                       // 0x560ce0
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // 0x629540
 CPed* CPed::FindPedToAttack() {
     CPlayerPedData* pd = this->m_playerData;
@@ -1422,18 +1445,6 @@ CPed* CPed::FindPedToAttack() {
     }
     return bestPed;
 }
-
-// draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
-// to take over, plays the short event branch. Callee roles are inferred from their use only.
-void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
-int Func_5701b0();                                     // 0x5701b0
-float GetStatValue(unsigned short a0);                           // 0x56f540
-void IncrementStat(unsigned short stat, float v);                          // 0x572cd0
-void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370
-int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
-void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
-void ChangeBlipColour(unsigned handle, int colour);                       // 0x5a0c80
-void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 
 // 0x629930
 void CPlayerPed::Func_629930(CEntity* e) {
@@ -1492,13 +1503,6 @@ void CPlayerPed::Func_629930(CEntity* e) {
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.m_separationRange = 120.0f;
     ped->Say(0x7e, 0x9c4, 1.0f, 1, 0, 0);
 }
-
-// draft: keeps the best candidate `other` for `self` (ecx): within maxDist, not blocked by the
-// weapon test 0x628f80, scored by the heading difference to `angle`. Ghidra types param_2 as float;
-// it is used as a pointer here. Scoring and the weight formula are reconstructed from the asm shape.
-float gAngNorm_945afc = 140.0f; // 0x945afc
-float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
-bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
 
 // 0x62a120
 void CPed::ScoreLockOnCandidateByHeading(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
@@ -1612,13 +1616,6 @@ void CPed::ScoreLockOnCandidateByCamera(CEntity* other, CEntity** outIdx, float*
         *outIdx = other;
     }
 }
-
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);               // 0x54ca40
-float g_945af8_627 = 90.0f; // 0x945af8
-float g_945b00_627 = 3.0f; // 0x945b00
-extern char g_9e2365; // 0x9e2365
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x62b200
 // The target acquisition of the player ped: keeps the held target while in range, else picks the best candidate
@@ -1957,8 +1954,3 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
     chosen->RegisterReference(slot);
     self->m_playerData->m_bDontAllowWeaponChange = 1;
 }
-
-// The random range 0x62e760 / 0x631af0 (Entity/Ped/PedPopulation.cpp) loads from memory: named constants defined outside that
-// unit. Owner inferred from the .rdata position (after this unit's data, before Entity/Ped/PedPopulation.cpp's), not proven.
-extern const int gPedGroupPlacerMinGangSize = 1; // 0x8b7348
-extern const int gPedGroupPlacerMaxGangSize = 5; // 0x8b734c

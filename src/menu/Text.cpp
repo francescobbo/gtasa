@@ -50,6 +50,29 @@ void RemoveBigMessage(char* text);                                              
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 
+// key name
+void GxtStrcpy(const char* src, char* dst);  // 0x735c40
+void SetHudMessage(const char* s);    // 0x595090
+extern char gDrawSubtitlesBeforeFade;                         // 0xabb8eb
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9497fc = 0.0004f; // 0x9497fc
+// 0x89c500 target: ??__Eg_ca70b8@@YAXXZ
+float g_ca70b8 = g_9497fc * 10.0; // 0xca70b8
+float g_949954 = 0.0004f; // 0x949954
+// 0x89c520 target: ??__Eg_ca7e70@@YAXXZ
+float g_ca7e70 = g_949954 * 10.0; // 0xca7e70
+// ---- bulk: the remaining functions of the row ----
+char g_ca7f78[256]; // 0xca7f78
+// GetUpperCase's tables for 0x80-0xff (indexed by c - 0x80): German, Italian, Spanish, then French
+unsigned char gUpperCase_949848[128] = {128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255}; // 0x949848
+unsigned char gUpperCaseFrench_9498c8[128] = {128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 65, 65, 65, 65, 132, 133, 69, 69, 69, 69, 73, 73, 73, 73, 79, 79, 79, 79, 85, 85, 85, 85, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255}; // 0x9498c8
+void SetUserFilesWorkDir();                                                                           // 0x548800
+void GxtStrncpy(char* dst, const char* src, unsigned short n);                                // 0x6cb690
+void InsertString(char* s, const char* str);                                           // 0x6cbb40
+void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
+
 // 0x6cce50
 bool CKeyArray::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
     m_size = size / 8;
@@ -182,8 +205,6 @@ void ClearPrints(bool keep) {
     }
 }
 
-// key name
-void GxtStrcpy(const char* src, char* dst);  // 0x735c40
 // 0x6cb870
 void ClearScriptTimers() {
     for (unsigned short i = 0; i < 8; i++) {
@@ -475,8 +496,6 @@ void ClearPrintsAndBriefs(bool keep) {
     GetRidOfAllHudMessages(keep);
 }
 
-void SetHudMessage(const char* s);    // 0x595090
-extern char gDrawSubtitlesBeforeFade;                         // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
 void InitMessages() {
@@ -1005,26 +1024,6 @@ CParamBlock* CParamBlock::Func_6cdf70(CParamBlock* p0, CParamBlock* p1, CParamBl
     p3->field_0 = field_10;
     return p2;
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9497fc = 0.0004f; // 0x9497fc
-// 0x89c500 target: ??__Eg_ca70b8@@YAXXZ
-float g_ca70b8 = g_9497fc * 10.0; // 0xca70b8
-float g_949954 = 0.0004f; // 0x949954
-// 0x89c520 target: ??__Eg_ca7e70@@YAXXZ
-float g_ca7e70 = g_949954 * 10.0; // 0xca7e70
-
-// ---- bulk: the remaining functions of the row ----
-char g_ca7f78[256]; // 0xca7f78
-// GetUpperCase's tables for 0x80-0xff (indexed by c - 0x80): German, Italian, Spanish, then French
-unsigned char gUpperCase_949848[128] = {128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255}; // 0x949848
-unsigned char gUpperCaseFrench_9498c8[128] = {128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 65, 65, 65, 65, 132, 133, 69, 69, 69, 69, 73, 73, 73, 73, 79, 79, 79, 79, 85, 85, 85, 85, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255}; // 0x9498c8
-void SetUserFilesWorkDir();                                                                           // 0x548800
-void GxtStrncpy(char* dst, const char* src, unsigned short n);                                // 0x6cb690
-void InsertString(char* s, const char* str);                                           // 0x6cbb40
-void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 
 // text split into up to 8 lines of about width characters (at spaces, which become ends)
 // 0x6cb780

@@ -42,22 +42,6 @@ float gLogLookup[50][2]; // 0xbd87a8 name: Android CAEAudioUtility::m_sfLogLooku
 // Inline channel-slot constructor copy used by the array constructor iterator.
 // 0x5d4090 target: ??0CAESoundChannelSlot@@QAE@XZ
 
-// 0x5d40a0
-int CAEAudioHardware::AllocateChannels(unsigned short n) {
-    if (n > (unsigned short)m_nNumAvailableChannels || n < 1)
-        return -1;
-    for (int i = 0; i < 64;) {
-        int used = m_aNumChannelsInSlot[i];
-        if (used <= 0) {
-            m_aNumChannelsInSlot[i] = n;
-            m_nNumAvailableChannels -= n;
-            return i;
-        }
-        i += used;
-    }
-    return -1;
-}
-
 // Android CAERadioTrackManager statics in reset order. The PC stores these
 // separately too. Using the aggregate view here merges adjacent stores.
 extern char gRadioSpecialDJBanterPending;      // 0xbf226b
@@ -88,6 +72,26 @@ extern char gRadioStatsStartedCrash1;          // 0xbf2253
 extern char gRadioLastGameClockDays;           // 0xbf2252
 extern char gRadioLastGameClockHours;          // 0xbf2251
 extern unsigned char gRadioTimeoutHours;       // 0xbf2250
+void LoadPedAudioBanks(); // 0x5d46e0
+void InitialisePoliceScannerState(); // 0x5d4b30
+void PauseLoadingScreen();  // 0x59cbe0
+void ContinueLoadingScreen(); // 0x59cbf0
+
+// 0x5d40a0
+int CAEAudioHardware::AllocateChannels(unsigned short n) {
+    if (n > (unsigned short)m_nNumAvailableChannels || n < 1)
+        return -1;
+    for (int i = 0; i < 64;) {
+        int used = m_aNumChannelsInSlot[i];
+        if (used <= 0) {
+            m_aNumChannelsInSlot[i] = n;
+            m_nNumAvailableChannels -= n;
+            return i;
+        }
+        i += used;
+    }
+    return -1;
+}
 
 // 0x5d40f0
 bool CAERadioTrackManager::Initialise(int channel) {
@@ -256,8 +260,6 @@ void InitialiseAudioTimeAndAttenuation() {
     gAudioStartTimeMs = CAEAudioUtility::GetCurrentTimeInMS();
 }
 
-void LoadPedAudioBanks(); // 0x5d46e0
-
 // 0x5d4700
 void InitialisePedSpeechState() {
     // Matching: the original inlines CAEPedSpeechSlot::Reset for the six slots; a
@@ -389,10 +391,6 @@ void CAECollisionAudioEntity::Initialise() {
     m_LastBulletHitSoundID = -1;
 }
 
-void InitialisePoliceScannerState(); // 0x5d4b30
-
-void PauseLoadingScreen();  // 0x59cbe0
-void ContinueLoadingScreen(); // 0x59cbf0
 // 0x5d4b60
 bool CAudioEngine::Initialise() {
     PauseLoadingScreen();

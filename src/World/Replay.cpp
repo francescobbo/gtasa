@@ -160,20 +160,6 @@ extern char gVideoCam; // 0xce94e9
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
 int gReplayPedSlots[140]; // 0x9f7210 recorded ped pool index -> ped pool slot in playback
 int gReplayVehicleSlots[110]; // 0x9f7058 recorded vehicle pool index -> vehicle pool slot in playback
-static float Clamp4_45f(float v) {
-    if (4.0 < v)
-        return 4.0f;
-    if (-4.0 > v)
-        return -4.0f;
-    return v;
-}
-static __forceinline unsigned char PackClamped_45f(float v, float max, double scale) { // the original has this inline (no call)
-    float r = v <= max ? v : max;
-    if (!(0.0 <= r))
-        r = 0.0f;
-    return (unsigned char)(r * scale);
-}
-
 unsigned int gBlinkCounter; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 tReplayCursor gReplayCursor; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
 int gDeadCode_9f74c0; // 0x9f74c0 (cleared with gDeadCode_9f74cc..gDeadCode_9f74d8 and gReplaySavedCamera by 0x462c70; no other code)
@@ -188,47 +174,13 @@ char gReplayBuffer[8 * REPLAY_BUFFER_SIZE]; // 0x9f7548
 char gReplayLoadedFromFile; // 0x9f74ad set after the replay file is read; FinishReplayPlayback then resets the replay
 char gReplayLoadedScene; // 0x9f7047 playback loaded the scene at the replay; FinishReplayPlayback reloads the saved camera's
 int gReplayFreeCamFrames; // 0x9f749c 60 frames of mouse camera after mouse input in playback
-
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float gAccelConstReplay = 0.0004f; // 0x914abc
 unsigned gReplayLastRecordTime; // 0x9f7504 gTimeMs of the last recorded frame (one every 27 ms)
-// the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
-static CVector* GetReplayRideAnimVector(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
-
 // 0x899540 target: ??__EgAccelConstX10Replay@@YAXXZ
 float gAccelConstX10Replay = gAccelConstReplay * 10.0; // 0x9f7038
-
-// Record size by type; inlined into Func_461a70 in the original.
-static __forceinline unsigned int ReplaySize_460eb0(unsigned char t) {
-    switch (t) {
-        case 0: return 0x4;
-        case 6: return 0x4;
-        case 8: return 0x4;
-        case 0xd: return 0x4;
-        case 0xe: return 0x4;
-        case 1: return 0x34;
-        case 4: return 0x34;
-        case 2: return 0x38;
-        case 0xf: return 0x38;
-        case 0x10: return 0x38;
-        case 0x11: return 0x3c;
-        case 0x12: return 0x4c;
-        case 3: return 0x8;
-        case 7: return 0x8;
-        case 9: return 0x8;
-        case 5: return 0x5c;
-        case 0xa: return 0x1c;
-        case 0xc: return 0x10;
-        case 0xb: return 0x14;
-        case 0x13: return 0x78;
-    }
-    return 0;
-}
-
-// ---- Drafted functions (29) ----
-
 // Externs for drafted functions
 int gReplaySavedPedTypeCount1; // 0x9f7054 name: behaviour (the replay saves gPedTypeCounts[0] here before playback and restores it after)
 char g_9f74b7_45f; // 0x9f74b7
@@ -267,13 +219,58 @@ float g_9f7498_45f; // 0x9f7498
 float g_9f7494_45f; // 0x9f7494
 float g_9f7490_45f; // 0x9f7490
 int g_9f748c_45f; // 0x9f748c
-
-static __forceinline float Clamp461(float x) { return x < 15.0 ? (x > 2.0f ? x : 2.0f) : 15.0f; }
-static __forceinline float ABS461(float x) { return x >= 0.0f ? x : -x; }
-
 // 0x899580 target: ??__EgReplayPlayerInfo@@YAXXZ
 // 0x89d2c0 target: ??__FgReplayPlayerInfo@@YAXXZ
 CPlayerInfo gReplayPlayerInfo; // 0xabaa60
+
+static float Clamp4_45f(float v) {
+    if (4.0 < v)
+        return 4.0f;
+    if (-4.0 > v)
+        return -4.0f;
+    return v;
+}
+static __forceinline unsigned char PackClamped_45f(float v, float max, double scale) { // the original has this inline (no call)
+    float r = v <= max ? v : max;
+    if (!(0.0 <= r))
+        r = 0.0f;
+    return (unsigned char)(r * scale);
+}
+
+// the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
+static CVector* GetReplayRideAnimVector(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
+
+// Record size by type; inlined into Func_461a70 in the original.
+static __forceinline unsigned int ReplaySize_460eb0(unsigned char t) {
+    switch (t) {
+        case 0: return 0x4;
+        case 6: return 0x4;
+        case 8: return 0x4;
+        case 0xd: return 0x4;
+        case 0xe: return 0x4;
+        case 1: return 0x34;
+        case 4: return 0x34;
+        case 2: return 0x38;
+        case 0xf: return 0x38;
+        case 0x10: return 0x38;
+        case 0x11: return 0x3c;
+        case 0x12: return 0x4c;
+        case 3: return 0x8;
+        case 7: return 0x8;
+        case 9: return 0x8;
+        case 5: return 0x5c;
+        case 0xa: return 0x1c;
+        case 0xc: return 0x10;
+        case 0xb: return 0x14;
+        case 0x13: return 0x78;
+    }
+    return 0;
+}
+
+// ---- Drafted functions (29) ----
+
+static __forceinline float Clamp461(float x) { return x < 15.0 ? (x > 2.0f ? x : 2.0f) : 15.0f; }
+static __forceinline float ABS461(float x) { return x >= 0.0f ? x : -x; }
 
 // name: Android CRemote::TakeRemoteControlledCarFromPlayer(bool)
 // 0x45f3e0

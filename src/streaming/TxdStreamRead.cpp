@@ -44,6 +44,9 @@ float gTexReadAvg; // 0xd13ffc average seconds per texture (state 8 only)
 bool gAnisotropySupported; // 0xd1400c anisotropic filtering wanted (name: set from D3DPRASTERCAPS_ANISOTROPY in WinMain)
 
 
+int gTxdTexturesLeft_94d870 = -1; // 0x94d870
+int gTxdStreamPos_d13ff8; // 0xd13ff8
+
 // 0x7650c0
 RwTexture* Func_7650c0(RwTexture* tex, void* data) {
     RwTextureDestroy(tex);
@@ -162,8 +165,6 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     return true;
 }
 
-int gTxdTexturesLeft_94d870 = -1; // 0x94d870
-int gTxdStreamPos_d13ff8; // 0xd13ff8
 // first half of a big dictionary: textures down to half the count; the rest and the stream position
 // are kept for 0x765620
 // 0x765410

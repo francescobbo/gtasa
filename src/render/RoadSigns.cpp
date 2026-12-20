@@ -294,6 +294,9 @@ extern CStaticLifetimeAnchor gStatic_89ca60;
 
 float g_94bebc = 0.0004f; // 0x94bebc
 
+RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);                      // 0x732fa0
+RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);                  // 0x7339c0
+
 // road sign font released (palette and raster unlocked first)
 // name: Android CCustomRoadsignMgr::Shutdown (same body)
 // 0x732f00
@@ -329,7 +332,6 @@ RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha) {
     return material;
 }
 
-RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);                      // 0x732fa0
 // atomic: every material's alpha
 // 0x732fc0
 RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
@@ -744,7 +746,6 @@ RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count) {
     return 0;
 }
 
-RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);                  // 0x7339c0
 // atomic: a road sign texture for the text on every material
 // 0x733a80
 RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {

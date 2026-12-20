@@ -84,9 +84,6 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 
 bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
-static CCutsceneObject* ObjAtHandle_836(int h) {
-    return gObjectPool->GetAtRef(h);
-}
 void Func_578940(char a0); // 0x578940
 struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                   // 0x585d70
 bool ScriptGenerateOneEmergencyServicesCar(int modelIndex, CVector pos);                                                                // 0x431b00
@@ -102,7 +99,6 @@ void ChangeBlipScale(int handle, int scale);                                    
 int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                     // 0x4367a0
 float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
-static inline float PF_s0(int i) { return gScriptParams[i].fParam; }
 extern int gOpenSequence; // 0x946bb8 (defined in StreamedScripts.cpp)
 // declarations of the 2100-2199 region of the original object (used by the 2000 dispatcher)
 extern unsigned char gClockDayOfWeek;                       // 0xbfd4c3
@@ -135,6 +131,11 @@ bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)
 extern CPatrolRoute gScriptPatrolRoute; // 0xca6508
 void SetObjectLod(int a, int b); // defined in StreamedScripts.cpp
 void AddObjectPair_4761a0(CObject* a, CObject* b); // defined in StreamedScripts.cpp
+
+static CCutsceneObject* ObjAtHandle_836(int h) {
+    return gObjectPool->GetAtRef(h);
+}
+static inline float PF_s0(int i) { return gScriptParams[i].fParam; }
 static int VehHandle_478(CVehicle* v) {
     int i = (int)((CVehiclePoolSlot*)v - gVehiclePool->objects);
     return (i << 8) + gVehiclePool->GetFlagsByte(i);

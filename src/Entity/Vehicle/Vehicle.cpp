@@ -124,8 +124,6 @@
 #include "tasks/TaskPlaceholders.h"
 #include "CarCounts.h"
 
-// This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
-inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 // Ownership inferred from monotone .bss order between surrounding globals.
 float CVehicle::m_aSpecialHydraulicData[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised, name: Android CVehicle::m_aSpecialHydraulicData (160 bytes)
 bool CVehicle::bDisableRemoteDetonation;              // 0xcb92d0 name: Android CVehicle::bDisableRemoteDetonation (Vehicle .bss order)
@@ -152,8 +150,83 @@ static RpClump* gpClumpToAddTo; // 0xcb9228
 CVehicle* CVehicle::m_aSpecialColVehicle[4]; // 0xcb92d8
 bool CVehicle::s_bPlaneGunsEjectShellCasings; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
 static unsigned int ROTOR_LAST_COL_TIME; // 0xcb92ec
-
 float gTimeStep; // 0xc0fd50
+char gCreatingDamaged; // 0xb12810
+// ---- one wheel's friction / drive force (0x710d00); flags 0xcb9458 / 0xcb9459 / 0xcb945a are
+// static bools of the original (0xcb9458 only ever set here)
+char gWheelAlreadySkidding; // 0xcb9458 (a static bool of the original; internal linkage costs bytes here)
+char gWheelDriving; // 0xcb9459 driving: no brake, some thrust
+char gWheelBraking; // 0xcb945a braking
+float WS_ALREADY_SPINNING_LOSS = 0.2f; // 0x94ba04
+float WS_TRAC_FRAC_LIMIT = 0.3f; // 0x94ba00
+float fBurstTyreMod = 0.13f; // 0x94b9f4
+float fBurstSpeedMax = 0.3f; // 0x94b9f8
+float fBurstBikeTyreMod = 0.05f; // 0x94ba08
+float fBurstBikeSpeedMax = 0.12f; // 0x94ba0c
+float fTweakBikeWheelTurnForce = 2.0f; // 0x94ba10
+float gExhaustIdleVelocity; // 0xcb9460
+unsigned gExhaustIdleInit; // 0xcb9464
+float gExhaustChanceThreshold = 2.5f; // 0x94bbe0
+float gExhaustThrottleThreshold = 0.5f; // 0x94bbdc
+// ---- the driver's steering / idle anims (0x719710)
+int gDriveAnimSets[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
+// whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
+CUpgradeLinks gUpgradeLinks; // 0xbc5e00
+tWaterCreatureInfo gWaterCreatureInfos[7] = { // 0x94bbf8 (name: Android WaterCreatureManager_c::ms_waterCreatureInfos): by type, ids 0..6 from GetRandomWaterCreatureId
+    {&gModelFish1Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelFish2Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelFish3Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelJellyfish, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {&gModelJellyfish01, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {&gModelTurtle, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
+    {&gModelDolphin, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
+};
+float gHeadlampCoronaScale = 0.4f; // 0x94bbe4
+float gTaillampCoronaScale = 0.2f; // 0x94bbe8
+float gVehicleBrakeLightR = 0.1f; // 0x94bbec
+float gVehicleBrakeLightG = 0.02f; // 0x94bbf0
+float gVehicleBrakeLightB = 0.02f; // 0x94bbf4
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gHdrConst0004_vehicle1 = 0.0004f; // 0x94b9c8
+// 0x89c830 target: ??__EgHdrConst0004x10_vehicle1@@YAXXZ
+float gHdrConst0004x10_vehicle1 = gHdrConst0004_vehicle1 * 10.0; // 0xcb9220
+float gHdrConst0004_vehicle2 = 0.0004f; // 0x94bb2c
+// 0x89c850 target: ??__EgHdrConst0004x10_vehicle2@@YAXXZ
+float gHdrConst0004x10_vehicle2 = gHdrConst0004_vehicle2 * 10.0; // 0xcb9320
+// 0x89c8a0 target: ??__EgTestBladeCol@@YAXXZ
+// 0x89dea0 target: ??__FgTestBladeCol@@YAXXZ
+CColModel gTestBladeCol; // 0xcb93f8
+// 0x89c8c0 target: ??__EgTestBladeColData@@YAXXZ
+CColData gTestBladeColData; // 0xcb9428 its data: one sphere (the scratch sphere below)
+// 0x89c920 target: ??__Eg_waterCreatureMan@@YAXXZ
+// 0x89ded0 target: ??__Fg_waterCreatureMan@@YAXXZ
+WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8
+CColSphere gTestBladeColSphere; // 0xcb9324
+float s_MustangGunOffsetX = 0.2f; // 0x94bb7c
+float s_MustangGunOffsetY; // 0x94bb80
+float s_MustangGunOffsetZ; // 0x94bb84
+CVector s_HunterGunPos = CVector(0.0f, 4.41f, -1.27f); // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
+CVector s_MaverickGunPos = CVector(0.0f, 2.85f, -0.5f); // 0x94bb40 (a vector)
+CVector s_PoliceMaverickGunPos = CVector(0.0f, 2.85f, -0.5f); // 0x94bb4c (a vector)
+CVector s_SeaSparrowGunPos = CVector(-0.5f, 2.4f, -0.785f); // 0x94bb58 (a vector)
+CVector s_CargoBobGunPos = CVector(0.0f, 6.87f, -1.65f); // 0x94bb64 (a vector)
+CVector s_MustangGunPos1 = CVector(2.19f, 1.5f, -0.58f); // 0x94bb70 (a vector)
+CVector s_HarrierGunPos = CVector(1.48f, 0.44f, -0.52f); // 0x94bb88 (a vector)
+CVector s_RCBaronGunPos = CVector(0.0f, 0.45f, 0.0f); // 0x94bb94 (a vector)
+CVector s_HunterOrdnancePos = CVector(2.17f, 1.0f, -0.8f);                                                      // 0x94bba0 (a vector)
+CVector s_MustangOrdnancePos = CVector(2.19f, 1.5f, -0.58f);                                                      // 0x94bbac (a vector)
+CVector s_HarrierOrdnancePos1 = CVector(3.7f, 0.98f, -1.02f);                                                      // 0x94bbb8 (a vector)
+CVector s_HarrierOrdnancePos2 = CVector(3.92f, 0.98f, -1.02f);                                                      // 0x94bbc4 (a vector)
+CVector s_TornadoGunPos; // 0xcb92f0 (a vector)
+CVector s_SeaSparrowOrdnancePos; // 0xcb92fc (a vector)
+CVector s_TornadoOrdnancePos; // 0xcb9308 (a vector)
+CVector s_RCBaronOrdnancePos; // 0xcb9314 (a vector)
+
+// This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
+inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
+
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries for the by-value arguments
 static inline CVector MakeVector(float x, float y, float z) {
     CVector v = CVector(x, y, z);
@@ -1030,8 +1103,6 @@ RpAtomic* RemoveAllUpgradesCB(RpAtomic* atomic, void*) {
     }
     return atomic;
 }
-
-char gCreatingDamaged; // 0xb12810
 
 // 0x70c730
 bool CVehicle::CarHasRoof() {
@@ -2053,15 +2124,6 @@ void CVehicle::SetModelIndex(int id) {
     }
 }
 
-// ---- one wheel's friction / drive force (0x710d00); flags 0xcb9458 / 0xcb9459 / 0xcb945a are
-// static bools of the original (0xcb9458 only ever set here)
-char gWheelAlreadySkidding; // 0xcb9458 (a static bool of the original; internal linkage costs bytes here)
-char gWheelDriving; // 0xcb9459 driving: no brake, some thrust
-char gWheelBraking; // 0xcb945a braking
-float WS_ALREADY_SPINNING_LOSS = 0.2f; // 0x94ba04
-float WS_TRAC_FRAC_LIMIT = 0.3f; // 0x94ba00
-float fBurstTyreMod = 0.13f; // 0x94b9f4
-float fBurstSpeedMax = 0.3f; // 0x94b9f8
 // 0x710d00
 void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                                 float thrust, float brake, float adhesion, unsigned char wheel, float*, int* state, short surface) {
@@ -2235,10 +2297,6 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     ((CPhysical*)this)->ApplyMoveForce(mf);
     ((CPhysical*)this)->ApplyTurnForce(tf, *point);
 }
-
-float fBurstBikeTyreMod = 0.05f; // 0x94ba08
-float fBurstBikeSpeedMax = 0.12f; // 0x94ba0c
-float fTweakBikeWheelTurnForce = 2.0f; // 0x94ba10
 
 // 0x711490
 void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point,
@@ -2496,12 +2554,6 @@ bool CVehicle::GetSpecialColModel() {
     }
     return false;
 }
-
-
-float gExhaustIdleVelocity; // 0xcb9460
-unsigned gExhaustIdleInit; // 0xcb9464
-float gExhaustChanceThreshold = 2.5f; // 0x94bbe0
-float gExhaustThrottleThreshold = 0.5f; // 0x94bbdc
 
 // The exhaust emitter (a lambda in the first draft): the original has its body inline at each of its call sites
 // (three calls to AddParticle, 0x4b1a90), so it is a forced-inline helper here.
@@ -2803,8 +2855,6 @@ int CVehicle::AddSingleWheelParticles(int surface, int damage, float contact, fl
     return 0;
 }
 
-// ---- the driver's steering / idle anims (0x719710)
-int gDriveAnimSets[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
 // 0x719710
 void CVehicle::ProcessDrivingAnims(CPed* ped, int playRadioAnim) {
     CVehicle* v = this;
@@ -3032,10 +3082,6 @@ CVehicle::~CVehicle() {
 // 0x71d270 target: ??2CVehicle@@SAPAXI@Z
 void* CVehicle::operator new(size_t size) { return gVehiclePool->New(); }
 
-
-// whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
-CUpgradeLinks gUpgradeLinks; // 0xbc5e00
-
 // 0x71d320
 void DeadCode_71d320(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
 
@@ -3125,15 +3171,6 @@ bool WaterCreatureManager_c::Init() {
     return true;
 }
 
-tWaterCreatureInfo gWaterCreatureInfos[7] = { // 0x94bbf8 (name: Android WaterCreatureManager_c::ms_waterCreatureInfos): by type, ids 0..6 from GetRandomWaterCreatureId
-    {&gModelFish1Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
-    {&gModelFish2Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
-    {&gModelFish3Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
-    {&gModelJellyfish, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
-    {&gModelJellyfish01, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
-    {&gModelTurtle, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
-    {&gModelDolphin, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
-};
 // every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
 // water out of view; every used entry updated, finished ones (+0xd) freed with their object
 // 0x71f760
@@ -3200,9 +3237,6 @@ void WaterCreatureManager_c::Update(float t) {
         e = next;
     }
 }
-
-float gHeadlampCoronaScale = 0.4f; // 0x94bbe4
-float gTaillampCoronaScale = 0.2f; // 0x94bbe8
 
 static CVector LampOffset(CVehicle* vehicle, int index, bool rear) {
     CBaseModelInfo* mi = gModelInfos[vehicle->m_modelIndex];
@@ -3465,10 +3499,6 @@ void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool l
     else
         DoHeadLightReflectionSingle(matrix, true);
 }
-
-float gVehicleBrakeLightR = 0.1f; // 0x94bbec
-float gVehicleBrakeLightG = 0.02f; // 0x94bbf0
-float gVehicleBrakeLightB = 0.02f; // 0x94bbf4
 
 // 0x71be90
 void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
@@ -3857,29 +3887,10 @@ CVector CVehicleAnimGroup::GetDoorEntryPoint(int index) {
     return *p;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_vehicle1 = 0.0004f; // 0x94b9c8
-// 0x89c830 target: ??__EgHdrConst0004x10_vehicle1@@YAXXZ
-float gHdrConst0004x10_vehicle1 = gHdrConst0004_vehicle1 * 10.0; // 0xcb9220
-float gHdrConst0004_vehicle2 = 0.0004f; // 0x94bb2c
-// 0x89c850 target: ??__EgHdrConst0004x10_vehicle2@@YAXXZ
-float gHdrConst0004x10_vehicle2 = gHdrConst0004_vehicle2 * 10.0; // 0xcb9320
-
 // global collision models (static initializers)
 // 0x89c870 target: ??__E?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
 // 0x89de80 target: ??__F?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
 CColModel CVehicle::m_aSpecialColModel[4]; // 0xcb9338
-// 0x89c8a0 target: ??__EgTestBladeCol@@YAXXZ
-// 0x89dea0 target: ??__FgTestBladeCol@@YAXXZ
-CColModel gTestBladeCol; // 0xcb93f8
-// 0x89c8c0 target: ??__EgTestBladeColData@@YAXXZ
-CColData gTestBladeColData; // 0xcb9428 its data: one sphere (the scratch sphere below)
-// 0x89c920 target: ??__Eg_waterCreatureMan@@YAXXZ
-// 0x89ded0 target: ??__Fg_waterCreatureMan@@YAXXZ
-WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8
-CColSphere gTestBladeColSphere; // 0xcb9324
 
 // 0x70a970 target: ??0CRideAnimData@@QAE@XZ
 CRideAnimData::CRideAnimData() {
@@ -4183,26 +4194,6 @@ void CVehicle::KillPedsInVehicle() {
         } while (iVar2 < (int)(unsigned int)this->m_nMaxPassengers);
     }
 }
-
-float s_MustangGunOffsetX = 0.2f; // 0x94bb7c
-float s_MustangGunOffsetY; // 0x94bb80
-float s_MustangGunOffsetZ; // 0x94bb84
-CVector s_HunterGunPos = CVector(0.0f, 4.41f, -1.27f); // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
-CVector s_MaverickGunPos = CVector(0.0f, 2.85f, -0.5f); // 0x94bb40 (a vector)
-CVector s_PoliceMaverickGunPos = CVector(0.0f, 2.85f, -0.5f); // 0x94bb4c (a vector)
-CVector s_SeaSparrowGunPos = CVector(-0.5f, 2.4f, -0.785f); // 0x94bb58 (a vector)
-CVector s_CargoBobGunPos = CVector(0.0f, 6.87f, -1.65f); // 0x94bb64 (a vector)
-CVector s_MustangGunPos1 = CVector(2.19f, 1.5f, -0.58f); // 0x94bb70 (a vector)
-CVector s_HarrierGunPos = CVector(1.48f, 0.44f, -0.52f); // 0x94bb88 (a vector)
-CVector s_RCBaronGunPos = CVector(0.0f, 0.45f, 0.0f); // 0x94bb94 (a vector)
-CVector s_HunterOrdnancePos = CVector(2.17f, 1.0f, -0.8f);                                                      // 0x94bba0 (a vector)
-CVector s_MustangOrdnancePos = CVector(2.19f, 1.5f, -0.58f);                                                      // 0x94bbac (a vector)
-CVector s_HarrierOrdnancePos1 = CVector(3.7f, 0.98f, -1.02f);                                                      // 0x94bbb8 (a vector)
-CVector s_HarrierOrdnancePos2 = CVector(3.92f, 0.98f, -1.02f);                                                      // 0x94bbc4 (a vector)
-CVector s_TornadoGunPos; // 0xcb92f0 (a vector)
-CVector s_SeaSparrowOrdnancePos; // 0xcb92fc (a vector)
-CVector s_TornadoOrdnancePos; // 0xcb9308 (a vector)
-CVector s_RCBaronOrdnancePos; // 0xcb9314 (a vector)
 
 // 0x70e4d0
 float* CVehicle::GetPlaneGunsPosition(float* out, int num) {

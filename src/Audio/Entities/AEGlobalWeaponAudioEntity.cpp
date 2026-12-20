@@ -29,6 +29,36 @@ int gAmbienceState; // 0xbf098c
 // Inline sound setter emitted by Service.
 // 0x4e9a60 target: ?SetRollOffFactor@CAESound@@QAEXM@Z
 
+// ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
+float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
+int RandomRange(int lo, int hi);                           // 0x407320 (random int)
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x899ef0 target: ??__Eg_bf097c@@YAXXZ
+float g_bf097c = g_91e76c * 10.0; // 0xbf097c
+// Owned settings / state (original initial image).
+CVector gFogHornPosition = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09c0
+CVector gFogHornPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09b4
+CVector gWaterfallPosition1 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09a8
+CVector gWaterfallPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf099c
+CVector gWaterfallPosition3 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf0990
+float gFogHornRollOff = 60.0f;                  // 0x91e79c
+float gFogHornFreq = 1.0f;                   // 0x91e7a0
+float gFogHornVolume = 12.0f;                  // 0x91e7a4
+float gFogHornRadiusSqr = 4000000.0f;             // 0x91e7a8
+float gFogHornFreq2 = 1.2f;    // 0x91e774
+float gWaterfallAntiphaseFreq = 0.01f; // 0x91e788
+float gWaterfallRollOff = 2.5f;                  // 0x91e78c
+float gWaterfallFreq = 1.0f;                  // 0x91e790
+float gWaterfallVolume = -3.0f;                 // 0x91e794
+float gWaterfallRadiusSqr = 10000.0f;              // 0x91e798
+CAESound* gGateSound = 0;       // 0xbf0978
+CAESound* gPlaneSounds[3] = {}; // 0xbf096c
+unsigned gAmbienceLastTime = 0; // 0xbf09cc
+unsigned gAmbienceStaticInitFlags = 0; // 0xbf09d0 (name: behaviour, the init-guard bits of those statics)
+
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
@@ -69,10 +99,6 @@ void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int* count, int* type, int* 
     }
 }
 
-// ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
-float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
-int RandomRange(int lo, int hi);                           // 0x407320 (random int)
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 __forceinline static CVector* CamPos_4e9() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -305,33 +331,3 @@ void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int weaponType, CEntit
             ProjectileFire(weaponType, (CEntity*)((intptr_t)physical), event);
     }
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x899ef0 target: ??__Eg_bf097c@@YAXXZ
-float g_bf097c = g_91e76c * 10.0; // 0xbf097c
-
-// Owned settings / state (original initial image).
-CVector gFogHornPosition = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09c0
-CVector gFogHornPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09b4
-CVector gWaterfallPosition1 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09a8
-CVector gWaterfallPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf099c
-CVector gWaterfallPosition3 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf0990
-float gFogHornRollOff = 60.0f;                  // 0x91e79c
-float gFogHornFreq = 1.0f;                   // 0x91e7a0
-float gFogHornVolume = 12.0f;                  // 0x91e7a4
-float gFogHornRadiusSqr = 4000000.0f;             // 0x91e7a8
-float gFogHornFreq2 = 1.2f;    // 0x91e774
-float gWaterfallAntiphaseFreq = 0.01f; // 0x91e788
-float gWaterfallRollOff = 2.5f;                  // 0x91e78c
-float gWaterfallFreq = 1.0f;                  // 0x91e790
-float gWaterfallVolume = -3.0f;                 // 0x91e794
-float gWaterfallRadiusSqr = 10000.0f;              // 0x91e798
-
-CAESound* gGateSound = 0;       // 0xbf0978
-CAESound* gPlaneSounds[3] = {}; // 0xbf096c
-
-unsigned gAmbienceLastTime = 0; // 0xbf09cc
-
-unsigned gAmbienceStaticInitFlags = 0; // 0xbf09d0 (name: behaviour, the init-guard bits of those statics)

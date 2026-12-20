@@ -2,6 +2,8 @@
 // GetRwMatrix (0x4b1400) came from the fragment Fx/FxPrimBP_c.cpp (one function, same class: merged here).
 #include "Fx.h"
 
+int RwTextureDestroy(void* tex); // 0x828060
+
 // 0x4b1330
 FxPrimBP_c::FxPrimBP_c() {
     m_textures[0] = 0;
@@ -10,7 +12,6 @@ FxPrimBP_c::FxPrimBP_c() {
     m_textures[3] = 0;
 }
 
-int RwTextureDestroy(void* tex); // 0x828060
 // 0x4b1360
 FxPrimBP_c::~FxPrimBP_c() {
     if (m_textures[0]) {

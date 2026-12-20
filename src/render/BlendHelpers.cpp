@@ -5,6 +5,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern RwTexture* gCurrentVehicleTexture;            // 0xbc5bb8
 
+extern float gfLaRiotsLightMult; // 0x943ff0 blend factor (1.0 in the data)
+
 // 0x5b5f10
 bool Func_5b5f10(int a0) {
     if (a0 != g_93ff88 && a0 != g_93ff84 && a0 != g_93ffc8 && a0 != g_93ffa4) {
@@ -16,7 +18,6 @@ bool Func_5b5f10(int a0) {
 // 0x5b5f70
 void Func_5b5f70(RwTexture* a0) { gCurrentVehicleTexture = a0; }
 
-extern float gfLaRiotsLightMult; // 0x943ff0 blend factor (1.0 in the data)
 // the high nibble's share of scale, blended by gfLaRiotsLightMult against the low nibble's (both out of 15)
 // 0x5b5f80
 float BlendLightingNibbles(unsigned char packed, float scale) {

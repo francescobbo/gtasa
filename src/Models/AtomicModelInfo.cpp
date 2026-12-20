@@ -41,6 +41,9 @@ void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
 int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
 RpAtomic* SetupMatFxAtomic(RpAtomic* atomic, void* data); // 0x5f18f0 (an RpClumpForAllAtomics callback: callers push 2 args)
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
+// Time info of a time model (on hour +0, off hour +1, other model id +2).
+unsigned HashKeyUpper(const char* s); // 0x54d090
+
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup
 // 0x4ce300
@@ -83,8 +86,6 @@ RwObject* CBaseModelInfo::Func_4ce460(float a0) {
     return 0;
 }
 
-// Time info of a time model (on hour +0, off hour +1, other model id +2).
-unsigned HashKeyUpper(const char* s); // 0x54d090
 // an instance: the atomic cloned on a new frame with the given matrix
 // 0x4ce490
 RpClump* CAtomicModelInfo::CreateInstanceMat(RwMatrix* matrix) {

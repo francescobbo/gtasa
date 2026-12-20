@@ -48,6 +48,12 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 
 #define PED (m_pPed)
 #define WINDVOL (this->m_windVolume)
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x899f10 target: ??__Eg_bf09d4@@YAXXZ
+float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
+
 static CVector* PedPos_4ec(CPed* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static __forceinline float Clamp01_4ed(float x) { // the original has this clamp inline (no call)
     float m = x > 1.0f ? 1.0f : x;
@@ -888,12 +894,6 @@ void CAEPedAudioEntity::UpdateWindRush() {
     else
         m_twinLoop.StopSoundAndForget();
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x899f10 target: ??__Eg_bf09d4@@YAXXZ
-float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
 
 
 // the base audio entity's destructor body (vtable, then its sound at +0x8); unreferenced copy

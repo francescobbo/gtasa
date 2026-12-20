@@ -19,6 +19,14 @@
 #include "FileObjectInstance.h"
 #include "tColFileHeader234.h"
 
+// Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
+// arrays), then the arrays, copied into one block after a CColData whose pointers are
+// rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
+void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
+extern CColPool* gColPool; // 0x9e055c
+bool IsGlassModel(CEntity* e);                  // 0x46f6c0
+void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
+
 // 0x5479b0
 CAnimatedBuilding::CAnimatedBuilding() {}
 
@@ -31,10 +39,6 @@ void CAnimatedBuilding::ProcessControl() {}
 // 0x547a00
 void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 
-// Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
-// arrays), then the arrays, copied into one block after a CColData whose pointers are
-// rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
-void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
 // a file offset becomes a pointer into the block the data was copied to (the offsets are relative to the file)
 static void* RebaseCol_548(void* block, int off, int base) { return off ? (char*)block + off + base : 0; }
 __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr, int ver) {
@@ -93,7 +97,6 @@ __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel
 // operator delete out of line)
 // 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
-extern CColPool* gColPool; // 0x9e055c
 // the first model of collision slot i (a free slot reads through a null pointer, sic)
 // 0x547a50
 int GetColSlotMinId_547a50(int i) {
@@ -122,8 +125,6 @@ void LoadCollisionModelVer2(const char* buf, int size, CColModel* col, const cha
     LoadColVer234_548(buf, size, col, 0x4c, 2);
 }
 
-bool IsGlassModel(CEntity* e);                  // 0x46f6c0
-void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 static inline float* GetPosition_548(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }

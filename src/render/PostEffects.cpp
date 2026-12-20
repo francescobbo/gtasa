@@ -397,6 +397,65 @@ extern char gPhotoSave_cdb240; // 0xcdb240
 int gShadowGradientFrom_94d360 = 128; // 0x94d360
 int gShadowGradientTo_94d364 = 64; // 0x94d364
 
+// to the window (640x448 reference)
+extern int g_cdb220;       // 0xcdb220
+extern int g_cdb224;       // 0xcdb224
+extern int g_cdb228;       // 0xcdb228
+extern int g_cdb22c;       // 0xcdb22c
+extern bool gInfraredVision;         // 0xcdb1e7 infrared on
+extern char g_cdb1e5;         // 0xcdb1e5
+void Func_762d30();           // 0x762d30 lights to the infrared colour
+void Func_762db0();           // 0x762db0 lights back
+extern int gD_cdb08c; // 0xcdb08c
+extern int gD_cdb090; // 0xcdb090
+extern bool gNightVision; // 0xcdb1e6
+extern float gNightVisionSwitchOnFXCount; // 0xcdb21c
+extern float gTimeStep; // 0xc0fd50
+extern int g_cdb230;  // 0xcdb230
+extern int gNumTempVerts; // 0xced22c
+extern CIm2DVertex gQuadVerts[1536];                                      // 0xd012a8 1536 entries (see SpriteDraw.cpp) (0x741220: pairs top left, bottom right)
+int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (RwHelpers.cpp)
+extern int gNumTempIndices;            // 0xced2a0
+extern int gRadW;          // 0xcdb234
+extern int gRadH;          // 0xcdb238
+extern bool gNightVision; // 0xcdb1e6
+extern bool gInfraredVision; // 0xcdb1e7
+extern char gPfxFade; // 0xcdb1ea
+extern char gCCTV; // 0xcdb1eb
+float IntPow(float x, int n);      // 0x73fd80
+CVector* FindPlayerSpeed(int player); // 0x560d60
+extern char g_cdb1e5; // 0xcdb1e5
+extern bool gNightVision; // 0xcdb1e6
+extern bool gInfraredVision; // 0xcdb1e7
+DWORD TimerRead();                                    // 0x57a890
+unsigned TimerFreq();                                 // 0x57a840
+// ---- 0x743b00 and the flags it reads (placeholder names)
+extern bool gNightVision;                      // 0xcdb1e6
+extern bool gInfraredVision;                      // 0xcdb1e7
+extern float g_93f8ac;                     // 0x93f8ac
+extern char gPfxFade;                      // 0xcdb1ea
+extern char gSpeedFXUserFlagCurrentFrame;                      // 0x94d1bb
+extern char gCutsceneProcessing;                      // 0xbd6f3e
+extern char g_cdb1e5;                      // 0xcdb1e5
+extern float gRain;                     // 0xd0d074
+extern char gCCTV;                      // 0xcdb1eb
+extern char gSnapShotActive;                      // 0xce94eb
+extern char gStatNameBuf[356];                    // 0xbfe9b0
+bool WheelEffectsInterior();                              // 0x7608d0
+bool PlayerNoRain();                                      // 0x7608e0
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
+void SpeedFx_742390(float speed);
+void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
+void SuspendCounter();                      // 0x57a7e0
+void ResumeCounter();                       // 0x57a810
+void RenderPedWeapons();                    // 0x7676a0
+void SetUserFilesWorkDir();                 // 0x548800
+void SetWorkDir(const char* dir);           // 0x548760
+void SaveScreenJpeg(RwCamera* camera, const char* path); // 0x5ec1a0
+extern char g_cdb1ff;  // 0xcdb1ff
+extern float gRain; // 0xd0d074 (weather rain, 0x75df20)
+
 // stores f clamped to 0..1
 // 0x73fcc0
 void Func_73fcc0(float f) {
@@ -432,21 +491,12 @@ float IntPow(float x, int n) {
 }
 
 // 0xcdb220..0xcdb22c: four ints with one dynamic initializer each (defined at the end of this file): sizes scaled
-// to the window (640x448 reference)
-extern int g_cdb220;       // 0xcdb220
-extern int g_cdb224;       // 0xcdb224
-extern int g_cdb228;       // 0xcdb228
-extern int g_cdb22c;       // 0xcdb22c
 
 static int RandPos(int range) {
     float f = (float)(rand() & 0xffff) * 3.0517578125e-05;
     return (int)(f * range);
 }
 
-extern bool gInfraredVision;         // 0xcdb1e7 infrared on
-extern char g_cdb1e5;         // 0xcdb1e5
-void Func_762d30();           // 0x762d30 lights to the infrared colour
-void Func_762db0();           // 0x762db0 lights back
 // 0x73fdf0
 void Func_73fdf0(float a0) { gfLaRiotsLightMult = a0; }
 
@@ -535,8 +585,6 @@ void Func_740140(float a0, float a1, float a2, float a3, float a4, float a5, flo
     gDrawQuad[3].v = a5;
 }
 
-extern int gD_cdb08c; // 0xcdb08c
-extern int gD_cdb090; // 0xcdb090
 // the four corners' uvs (pixels over the raster size)
 // 0x740190
 void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3) {
@@ -561,7 +609,6 @@ void Func_740260() {
     }
 }
 
-extern bool gNightVision; // 0xcdb1e6
 // the scripted post effects (night vision, infrared, under water, fade, scan lines) off, 0x94bd45 on
 // name: Android CPostEffects::ScriptResetForEffects
 // 0x740290
@@ -574,8 +621,6 @@ void ScriptResetForEffects() {
     CWaterLevel::m_bWaterFogScript = 1;
 }
 
-extern float gNightVisionSwitchOnFXCount; // 0xcdb21c
-extern float gTimeStep; // 0xc0fd50
 // 0x7402c0
 void Func_7402c0(char on) {
     if (on) {
@@ -596,7 +641,6 @@ void Func_7402e0(char on) {
     gInfraredVision = 0;
 }
 
-extern int g_cdb230;  // 0xcdb230
 // 0x740300
 void Func_740300(char a0) { gHeatHazeFX = a0; }
 
@@ -760,10 +804,6 @@ void Func_740610() {
         gD_cda798[i] = RandPos(gRandom3Max - lo) + lo;
     }
 }
-extern int gNumTempVerts; // 0xced22c
-extern CIm2DVertex gQuadVerts[1536];                                      // 0xd012a8 1536 entries (see SpriteDraw.cpp) (0x741220: pairs top left, bottom right)
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (RwHelpers.cpp)
-extern int gNumTempIndices;            // 0xced2a0
 static inline int RandRange_740(int lo, int hi) {
     return (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (hi - lo)) + lo;
 }
@@ -943,8 +983,6 @@ void HeatHazeFX(float intensity, bool mask) {
     if (stencil)
         RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 0);
 }
-extern int gRadW;          // 0xcdb234
-extern int gRadH;          // 0xcdb238
 // radiosity: the screen copy in the raster at 0xcdb208 shrunk filterPasses times (halving), darkened by
 // limit (alpha 0x80 grey), then stretched back renderPasses times with alpha `alpha`
 // (name and parameters: re3 CPostEffects::Radiosity is the VC counterpart)
@@ -1068,10 +1106,6 @@ void Func_7421d0(unsigned char a) {
     RestoreRenderStates();
 }
 
-extern bool gNightVision; // 0xcdb1e6
-extern bool gInfraredVision; // 0xcdb1e7
-extern char gPfxFade; // 0xcdb1ea
-extern char gCCTV; // 0xcdb1eb
 // tv scan lines: the screen copy redrawn in bands of a colour
 // 0x742220
 void ScanLines_742220() {
@@ -1230,7 +1264,6 @@ void Func_742790(RwRaster* raster, unsigned c) {
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
 }
 
-float IntPow(float x, int n);      // 0x73fd80
 // draws the raster at 0xcdb208 over the screen twice, additively, tinted c1 then c2 (colours with
 // the bytes in RGBA order as passed)
 // 0x7428d0
@@ -1313,7 +1346,6 @@ void Grain_742a50(int a, char refill) {
     RestoreRenderStates();
 }
 
-CVector* FindPlayerSpeed(int player); // 0x560d60
 // 0x742c40
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq) {
     unsigned b0 = col & 0xff, b1 = col >> 8 & 0xff, b2 = col >> 16 & 0xff;
@@ -1376,9 +1408,6 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
         Im2DRenderPrimitive(4, v, n);
     RestoreRenderStates();
 }
-extern char g_cdb1e5; // 0xcdb1e5
-extern bool gNightVision; // 0xcdb1e6
-extern bool gInfraredVision; // 0xcdb1e7
 // 0x742fb0
 float Func_742fb0(float x, int n) { return IntPow(x, n); }
 
@@ -1490,8 +1519,6 @@ void InfraredVision_7432b0(unsigned c, unsigned c2) {
     Func_742790(raster, c2);
 }
 
-DWORD TimerRead();                                    // 0x57a890
-unsigned TimerFreq();                                 // 0x57a840
 // 2 rings of 10 sky-coloured sprites (alpha 11) around the screen centre, the ring
 // radius growing with the player's speed (up to 160) and shrinking when slow, turning over time
 // 0x743490
@@ -1532,30 +1559,6 @@ void Func_743490() {
     RestoreRenderStates();
 }
 
-// ---- 0x743b00 and the flags it reads (placeholder names)
-extern bool gNightVision;                      // 0xcdb1e6
-extern bool gInfraredVision;                      // 0xcdb1e7
-extern float g_93f8ac;                     // 0x93f8ac
-extern char gPfxFade;                      // 0xcdb1ea
-extern char gSpeedFXUserFlagCurrentFrame;                      // 0x94d1bb
-extern char gCutsceneProcessing;                      // 0xbd6f3e
-extern char g_cdb1e5;                      // 0xcdb1e5
-extern float gRain;                     // 0xd0d074
-extern char gCCTV;                      // 0xcdb1eb
-extern char gSnapShotActive;                      // 0xce94eb
-extern char gStatNameBuf[356];                    // 0xbfe9b0
-bool WheelEffectsInterior();                              // 0x7608d0
-bool PlayerNoRain();                                      // 0x7608e0
-void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHazeFX(float intensity, bool mask);
-void SpeedFx_742390(float speed);
-void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
-void SuspendCounter();                      // 0x57a7e0
-void ResumeCounter();                       // 0x57a810
-void RenderPedWeapons();                    // 0x7676a0
-void SetUserFilesWorkDir();                 // 0x548800
-void SetWorkDir(const char* dir);           // 0x548760
-void SaveScreenJpeg(RwCamera* camera, const char* path); // 0x5ec1a0
 static inline unsigned char ClampByte_pfx(float v) {
     if (!(v >= 255.0) && !(v > 0.0f))
         v = 0.0f;
@@ -1637,8 +1640,6 @@ void Func_743a50() {
     RwRasterUnlock(gCameraRaster);
 }
 
-extern char g_cdb1ff;  // 0xcdb1ff
-extern float gRain; // 0xd0d074 (weather rain, 0x75df20)
 // flag 0xcdb1ff = raining; the camera raster made once
 // 0x743ac0
 void UpdateRainEffects() {

@@ -31,6 +31,35 @@ RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32);     
 RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32, RwInt32);                                                                  // 0x5b38e0
 RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject); // 0x5b3bd0
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstBreakManager = 0.0004f; // 0x9434e4
+// 0x89b550 target: ??__EgAccelConstX10BreakManager@@YAXXZ
+float gAccelConstX10BreakManager = gAccelConstBreakManager * 10.0; // 0xc412f4
+float g_94356c = 0.0004f; // 0x94356c
+// 0x89b5a0 target: ??__Eg_c41b08@@YAXXZ
+float g_c41b08 = g_94356c * 10.0; // 0xc41b08
+// 0x89b570 target: ??__EgBreakMan@@YAXXZ
+// 0x89d990 target: ??__FgBreakMan@@YAXXZ
+CBreakManager gBreakMan; // 0xc41308 name: Android g_breakMan
+void FxRenderEnd();                                                            // 0x4a7ec0
+void FxRenderBegin(void* tex, int a1, int a2);                                 // 0x4a7cb0
+void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
+                    float u0, float v0, float u1, float v1, float u2, float v2,
+                    int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1,
+                    int r2, int g2, int b2, int a2); // 0x4a7d10 (colours read as dwords)
+extern const float gBranchDraft_943534; // 0x943534
+float gBranchDraft_943538 = 0.05f; // 0x943538
+float gBranchDraft_94353c = 0.85f; // 0x94353c
+// Draft: builds the per-group vertex buffers (0x48-byte records: pos, pos, pos,
+// uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
+bool PickupSpecialCoronaZone();               // 0x742760
+float gFlt_943528 = 32.0f; // 0x943528
+float gFlt_94352c = 32.0f; // 0x94352c
+float gFlt_943530 = 32.0f; // 0x943530
+const float gBranchDraft_943534 = 0.8f; // 0x943534
+
 // 0x5b3840
 float Func_5b3840(float a0) { return acos(a0); }
 
@@ -197,25 +226,12 @@ bool CBreakManager::Init() { return true; }
 // 0x5b5120
 void CBreakManager::Exit() {}
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstBreakManager = 0.0004f; // 0x9434e4
-// 0x89b550 target: ??__EgAccelConstX10BreakManager@@YAXXZ
-float gAccelConstX10BreakManager = gAccelConstBreakManager * 10.0; // 0xc412f4
-float g_94356c = 0.0004f; // 0x94356c
-// 0x89b5a0 target: ??__Eg_c41b08@@YAXXZ
-float g_c41b08 = g_94356c * 10.0; // 0xc41b08
-
 // 0x5b3c50
 CBreakObject::CBreakObject() {
     brightAlpha = 0;
     active = 0;
     pieces = 0;
 }
-// 0x89b570 target: ??__EgBreakMan@@YAXXZ
-// 0x89d990 target: ??__FgBreakMan@@YAXXZ
-CBreakManager gBreakMan; // 0xc41308 name: Android g_breakMan
 
 // the piece is below the group's ground level: hand it to the bounce (0x5b48c0) with the group's normal
 // 0x5b4c80
@@ -224,12 +240,6 @@ void CBreakObject::Func_5b4c80(CBreakPiece* p0, float a1) {
         Func_5b48c0(p0, a1, &normal, groundZ);
     }
 }
-void FxRenderEnd();                                                            // 0x4a7ec0
-void FxRenderBegin(void* tex, int a1, int a2);                                 // 0x4a7cb0
-void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
-                    float u0, float v0, float u1, float v1, float u2, float v2,
-                    int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1,
-                    int r2, int g2, int b2, int a2); // 0x4a7d10 (colours read as dwords)
 // moves the pieces of every active group: gravity, spin while young, then turning towards the group's
 // normal and the ground check; a group whose pieces are all spent is finished (0x5b4850)
 // 0x5b5130
@@ -427,10 +437,6 @@ RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, R
     return param_1;
 }
 
-extern const float gBranchDraft_943534; // 0x943534
-float gBranchDraft_943538 = 0.05f; // 0x943538
-float gBranchDraft_94353c = 0.85f; // 0x94353c
-
 // Field offsets follow the original object layout.
 // 0x5b3f40
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -492,12 +498,6 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
     return;
 }
 
-// Draft: builds the per-group vertex buffers (0x48-byte records: pos, pos, pos,
-// uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
-bool PickupSpecialCoronaZone();               // 0x742760
-float gFlt_943528 = 32.0f; // 0x943528
-float gFlt_94352c = 32.0f; // 0x94352c
-float gFlt_943530 = 32.0f; // 0x943530
 static unsigned char Func_5b41e0_byte(float v, float max) {
     if (max < v) v = max;
     return (unsigned char)(int)(v + 0.5f); // colours are >= 0 here, so this is round-half-up
@@ -846,5 +846,3 @@ bool CBreakManager::Add(CObject* o, CVector* v, float f, int a) {
         return true;
     return false;
 }
-
-const float gBranchDraft_943534 = 0.8f; // 0x943534

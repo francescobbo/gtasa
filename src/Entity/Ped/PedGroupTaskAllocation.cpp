@@ -25,6 +25,31 @@
 #include "GangFollowerOffsets.h"
 #include "TaskAllocatorIntSlot.h"
 #include "PedGroups.h"
+extern char g_c96770;                  // 0xc96770
+extern int g_c96774;                   // 0xc96774
+// The six default task allocators (one object per type, each with its class's vtable). No constructor code in the
+// original (the vtable pointers are static data); each registers a destructor that stores the base vtable (0x8b73e4).
+// 0x89bb50 target: ??__EgDefaultAllocator_94564c@@YAXXZ
+// 0x89dba0 target: ??__FgDefaultAllocator_94564c@@YAXXZ
+CPedGroupDefaultTaskAllocatorFollowAnyMeans gDefaultAllocator_94564c; // 0x94564c
+// 0x89bb60 target: ??__EgDefaultAllocator_945650@@YAXXZ
+// 0x89dbb0 target: ??__FgDefaultAllocator_945650@@YAXXZ
+CPedGroupDefaultTaskAllocatorFollowLimited gDefaultAllocator_945650; // 0x945650
+// 0x89bb70 target: ??__EgPedGroupAllocStandStill_945654@@YAXXZ
+// 0x89dbc0 target: ??__FgPedGroupAllocStandStill_945654@@YAXXZ
+CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
+// 0x89bb80 target: ??__EgDefaultAllocator_945658@@YAXXZ
+// 0x89dbd0 target: ??__FgDefaultAllocator_945658@@YAXXZ
+CPedGroupDefaultTaskAllocatorChat gDefaultAllocator_945658; // 0x945658
+// 0x89bb90 target: ??__EgPedGroupAllocator@@YAXXZ
+// 0x89dbe0 target: ??__FgPedGroupAllocator@@YAXXZ
+CPedGroupDefaultTaskAllocatorRandom gPedGroupAllocator; // 0x94565c
+// 0x89bba0 target: ??__EgDefaultAllocator_945660@@YAXXZ
+// 0x89dbf0 target: ??__FgDefaultAllocator_945660@@YAXXZ
+CPedGroupDefaultTaskAllocatorSitInLeaderCar gDefaultAllocator_945660; // 0x945660
+// a random held object for a new group member: cigarette, bottle or none (-1)
+__declspec(noinline) int Func_612050();
+
 static inline CVector Vec_611(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -32,8 +57,6 @@ static inline CVector Vec_611(float x, float y, float z) {
     v.z = z;
     return v;
 }
-extern char g_c96770;                  // 0xc96770
-extern int g_c96774;                   // 0xc96774
 
 
 
@@ -197,26 +220,6 @@ CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomG
 
 // 0x611ff0 target: ??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z
 
-// The six default task allocators (one object per type, each with its class's vtable). No constructor code in the
-// original (the vtable pointers are static data); each registers a destructor that stores the base vtable (0x8b73e4).
-// 0x89bb50 target: ??__EgDefaultAllocator_94564c@@YAXXZ
-// 0x89dba0 target: ??__FgDefaultAllocator_94564c@@YAXXZ
-CPedGroupDefaultTaskAllocatorFollowAnyMeans gDefaultAllocator_94564c; // 0x94564c
-// 0x89bb60 target: ??__EgDefaultAllocator_945650@@YAXXZ
-// 0x89dbb0 target: ??__FgDefaultAllocator_945650@@YAXXZ
-CPedGroupDefaultTaskAllocatorFollowLimited gDefaultAllocator_945650; // 0x945650
-// 0x89bb70 target: ??__EgPedGroupAllocStandStill_945654@@YAXXZ
-// 0x89dbc0 target: ??__FgPedGroupAllocStandStill_945654@@YAXXZ
-CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
-// 0x89bb80 target: ??__EgDefaultAllocator_945658@@YAXXZ
-// 0x89dbd0 target: ??__FgDefaultAllocator_945658@@YAXXZ
-CPedGroupDefaultTaskAllocatorChat gDefaultAllocator_945658; // 0x945658
-// 0x89bb90 target: ??__EgPedGroupAllocator@@YAXXZ
-// 0x89dbe0 target: ??__FgPedGroupAllocator@@YAXXZ
-CPedGroupDefaultTaskAllocatorRandom gPedGroupAllocator; // 0x94565c
-// 0x89bba0 target: ??__EgDefaultAllocator_945660@@YAXXZ
-// 0x89dbf0 target: ??__FgDefaultAllocator_945660@@YAXXZ
-CPedGroupDefaultTaskAllocatorSitInLeaderCar gDefaultAllocator_945660; // 0x945660
 // the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990
 void* GetDefaultTaskAllocator(int type) {
@@ -441,8 +444,6 @@ void CTaskAllocator::Abort() {}
 // 0x611fe0
 int CTaskAllocatorKillThreatsBasicRandomGroup::GetType() { return 10; }
 
-// a random held object for a new group member: cigarette, bottle or none (-1)
-__declspec(noinline) int Func_612050();
 // 0x612050
 int Func_612050() {
     float r = (float)(rand() & 0xffff) * 3.0517578125e-05;

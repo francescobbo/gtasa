@@ -408,6 +408,18 @@ char gEntryExitsDisabled;                   // 0x9e2212 name: Android CEntryExit
 CWeapon gSavedWeapons[13]; // 0x9e2458
 extern char gReplayMode;          // 0xabaa48
 
+// time and +0x10 two buttons). Placeholder classes by layout.
+struct CUnknownFloatAt12c {
+    char pad_0[0x12c];
+    float field_12c; // +0x12c
+    void Func_443d20();
+};
+struct CUnknownIntAt10 {
+    char pad_0[0x10];
+    int field_10; // +0x10
+    int Func_443d80();
+};
+
 // 0x440e00
 void Func_440e00(CEntryExit* param_1) {
     CEntryExit* iVar1 = param_1;
@@ -1098,17 +1110,6 @@ int CPad::DPadRightJustDown() {
 }
 
 // 0x443d20 and 0x443d80: accessors with no caller, of classes not known (folded code; not CPad, whose +0x12c is a
-// time and +0x10 two buttons). Placeholder classes by layout.
-struct CUnknownFloatAt12c {
-    char pad_0[0x12c];
-    float field_12c; // +0x12c
-    void Func_443d20();
-};
-struct CUnknownIntAt10 {
-    char pad_0[0x10];
-    int field_10; // +0x10
-    int Func_443d80();
-};
 // 0x443d20
 void CUnknownFloatAt12c::Func_443d20() { field_12c = 0.0f; }
 

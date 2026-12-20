@@ -91,6 +91,32 @@ class CTaskAllocator* Func_616720(CEvent* e, CPedGroup* g, CPed* p);            
 class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x6171a0
 class CTaskAllocator* Func_617280(CPedGroup* group, CPed* target, CPed* p, int unused); // 0x617280 (Entity/Ped/PedGroupResponses.cpp)
 int RandomRange(int lo, int hi);                                                    // 0x407320 random int in [lo, hi)
+float LimitAngle(float a);                                                              // 0x54ca40
+extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
+char g_c97e20; // 0xc97e20
+float LimitAngle(float a);                                                           // 0x54ca40
+void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
+float gArmLimits[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
+CVector gAxisX = CVector(1.0f, 0.0f, 0.0f);                                               // 0x9456dc (1, 0, 0)
+CVector gAxisZ = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+char g_945718 = 1; // 0x945718
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// 0x89bbb0 target: ??__EgPedGroups@@YAXXZ
+// 0x89dc00 target: ??__FgPedGroups@@YAXXZ
+CPedGroup gPedGroups[8]; // 0xc96780
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_945324 = 0.0004f; // 0x945324
+// 0x89bb10 target: ??__Eg_c96750@@YAXXZ
+float g_c96750 = g_945324 * 10.0; // 0xc96750
+float g_945644 = 0.0004f; // 0x945644
+// 0x89bb30 target: ??__Eg_c96778@@YAXXZ
+float g_c96778 = g_945644 * 10.0; // 0xc96778
+float g_945710 = 0.0004f; // 0x945710
+// 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
+float g_c97e24 = g_945710 * 10.0; // 0xc97e24
+
 static inline CPedGroup* PlayerGroup_617() {
     return &gPedGroups[FindPlayerPed(-1)->m_playerData->m_nPlayerGroup];
 }
@@ -1020,9 +1046,6 @@ CPedIK::CPedIK(CPed* a0) {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
-float LimitAngle(float a);                                                              // 0x54ca40
-extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
-char g_c97e20; // 0xc97e20
 extern CVector gAxisZ;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
 #define BONE_FRAME_61A(data, hier, id) ((data)->frames[RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id)].hanimFrame)
@@ -1125,10 +1148,6 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
     return r;
 }
 
-float LimitAngle(float a);                                                           // 0x54ca40
-void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
-float gArmLimits[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
-CVector gAxisX = CVector(1.0f, 0.0f, 0.0f);                                               // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedIK::PointGunInDirection(float yaw, float pitch, bool b, float s) {
     bool ok = true;
@@ -1170,7 +1189,6 @@ char CPedIK::PointGunInDirection(float yaw, float pitch, bool b, float s) {
     return ok;
 }
 
-CVector gAxisZ = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::RotateTorso(CAnimBlendFrameData* frame, float* ang, bool replace) {
     RtQuat* m = frame->hanimFrame;
@@ -1179,7 +1197,6 @@ void CPedIK::RotateTorso(CAnimBlendFrameData* frame, float* ang, bool replace) {
     m_ped->m_nSecondPedFlags |= 0x4000;
 }
 
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // 0x619de0
 void CPedIK::PointGunAtPosition(CVector* target, float s) {
     CPed* p = m_ped;
@@ -1204,7 +1221,6 @@ void CPedIK::PointGunAtPosition(CVector* target, float s) {
     PointGunInDirection(yaw, pitch, false, s);
 }
 
-char g_945718 = 1; // 0x945718
 // 0x619f90
 void CPedIK::RotateTorsoForArm(CVector* target) {
     CPed* p = m_ped;
@@ -1723,22 +1739,6 @@ CTask* CPedIntelligence::Func_61ae90(int type) { return GetTaskManager()->FindTa
 
 // 0x61aeb0
 bool CPedIntelligence::Func_61aeb0(CEvent* e) { return GetEventGroup()->Func_4b2d00(e); }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// 0x89bbb0 target: ??__EgPedGroups@@YAXXZ
-// 0x89dc00 target: ??__FgPedGroups@@YAXXZ
-CPedGroup gPedGroups[8]; // 0xc96780
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_945324 = 0.0004f; // 0x945324
-// 0x89bb10 target: ??__Eg_c96750@@YAXXZ
-float g_c96750 = g_945324 * 10.0; // 0xc96750
-float g_945644 = 0.0004f; // 0x945644
-// 0x89bb30 target: ??__Eg_c96778@@YAXXZ
-float g_c96778 = g_945644 * 10.0; // 0xc96778
-float g_945710 = 0.0004f; // 0x945710
-// 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
-float g_c97e24 = g_945710 * 10.0; // 0xc97e24
 
 // Separate retail leaf entries return incoming ECX without accessing storage.
 // The fastcall adapters preserve observed ABI; original class ownership is unestablished.

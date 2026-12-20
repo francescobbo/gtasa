@@ -41,6 +41,47 @@ int gPadHandlerSet; // 0xca3de0 pad handler set
 InputHandler gPadHandler; // 0xca3de4 pad handler
 
 
+int RsEventHandler(int msg, void* arg);
+char* CopyPathWithBackslashes_779460(const char* path); // 0x779460
+float gXaxis[3] = {1.0f}; // 0x9465d0 (see below) name: Android skeleton.cpp static Xaxis
+float gYaxis[3] = {0.0f, 1.0f}; // 0x9465dc (see below) name: Android skeleton.cpp static Yaxis
+char Func_779500();                            // 0x779500
+float gZaxis[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8 name: Android skeleton.cpp static Zaxis
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9463c4 = 0.0004f; // 0x9463c4
+// 0x89be70 target: ??__Eg_ca3d9c@@YAXXZ
+float g_ca3d9c = g_9463c4 * 10.0; // 0xca3d9c
+float g_946614 = 0.0004f; // 0x946614
+// 0x89be90 target: ??__Eg_ca3e00@@YAXXZ
+float g_ca3e00 = g_946614 * 10.0; // 0xca3e00
+float g_946628 = 0.0004f; // 0x946628
+// 0x89bec0 target: ??__Eg_ca48fc@@YAXXZ
+float g_ca48fc = g_946628 * 10.0; // 0xca48fc
+float g_94663c = 0.0004f; // 0x94663c
+// 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
+float g_ca4900 = g_94663c * 10.0; // 0xca4900
+extern int gMouseHandlerSet;          // 0xca3dd4
+extern InputHandler gMouseHandler; // 0xca3dd8
+extern int gPadHandlerSet;          // 0xca3de0
+extern InputHandler gPadHandler; // 0xca3de4
+// 0x89beb0 target: ??__EgList@@YAXXZ
+// 0x89dd30 target: ??__FgList@@YAXXZ
+CPtrListDouble gList; // 0xca3e04 (Entity/Ped/PedSlots.cpp: the entities near the player, refreshed every 8 frames)
+int gGlobalDraft_946600 = -1; // 0x946600
+int g_ca3dec; // 0xca3dec
+CViewPreset* gViewPresets; // 0xca3de8
+extern float gXaxis[3];                                                         // 0x9465d0 (rotation axis)
+extern float gYaxis[3];                                                         // 0x9465dc (rotation axis)
+RwImage* psGrabScreen(RwCamera* camera); // 0x7792a0
+void LayoutBulkCall_7794e0(void* p); // 0x7794e0
+// Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
+extern int g_ca3dec; // 0xca3dec
+int ShowWarningMessageBox(const char* text); // 0x7791d0
+void Func_637990(const char* text); // 0x637990 (ErrorMessageBox.cpp)
+int ShowErrorMessageBox(const char* text); // 0x7791b0
+
 // Input device handler: 0 keyboard, 1 mouse, 2 pad (from the handlers registered by 0x7780e0).
 // 0x637310
 int SetInputHandler(int device, InputHandler h) {
@@ -60,8 +101,6 @@ int SetInputHandler(int device, InputHandler h) {
     }
     return 0;
 }
-
-int RsEventHandler(int msg, void* arg);
 
 // Internal event-1 adapter; the native copy takes its argument in EAX.
 // 0x637360
@@ -104,8 +143,6 @@ int RsPadEventHandler(int msg, void* arg) {
     return 2;
 }
 
-char* CopyPathWithBackslashes_779460(const char* path); // 0x779460
-
 // 0x637430
 char* Func_637430(const char* path) {
     return CopyPathWithBackslashes_779460(path);
@@ -139,11 +176,6 @@ int RsInitialize() {
     gPadHandlerSet = 0;
     return Func_77b340();
 }
-
-float gXaxis[3] = {1.0f}; // 0x9465d0 (see below) name: Android skeleton.cpp static Xaxis
-float gYaxis[3] = {0.0f, 1.0f}; // 0x9465dc (see below) name: Android skeleton.cpp static Yaxis
-char Func_779500();                            // 0x779500
-float gZaxis[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8 name: Android skeleton.cpp static Zaxis
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -284,36 +316,6 @@ RwBool RsRwInitialize(HWND hWnd) {
     return 1;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9463c4 = 0.0004f; // 0x9463c4
-// 0x89be70 target: ??__Eg_ca3d9c@@YAXXZ
-float g_ca3d9c = g_9463c4 * 10.0; // 0xca3d9c
-float g_946614 = 0.0004f; // 0x946614
-// 0x89be90 target: ??__Eg_ca3e00@@YAXXZ
-float g_ca3e00 = g_946614 * 10.0; // 0xca3e00
-float g_946628 = 0.0004f; // 0x946628
-// 0x89bec0 target: ??__Eg_ca48fc@@YAXXZ
-float g_ca48fc = g_946628 * 10.0; // 0xca48fc
-float g_94663c = 0.0004f; // 0x94663c
-// 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
-float g_ca4900 = g_94663c * 10.0; // 0xca4900
-
-extern int gMouseHandlerSet;          // 0xca3dd4
-extern InputHandler gMouseHandler; // 0xca3dd8
-extern int gPadHandlerSet;          // 0xca3de0
-extern InputHandler gPadHandler; // 0xca3de4
-// 0x89beb0 target: ??__EgList@@YAXXZ
-// 0x89dd30 target: ??__FgList@@YAXXZ
-CPtrListDouble gList; // 0xca3e04 (Entity/Ped/PedSlots.cpp: the entities near the player, refreshed every 8 frames)
-
-int gGlobalDraft_946600 = -1; // 0x946600
-int g_ca3dec; // 0xca3dec
-CViewPreset* gViewPresets; // 0xca3de8
-extern float gXaxis[3];                                                         // 0x9465d0 (rotation axis)
-extern float gYaxis[3];                                                         // 0x9465dc (rotation axis)
-
 
 // 0x637600
 unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
@@ -367,9 +369,6 @@ int Func_637710(RwCamera* param_1) {
     return false;
 }
 
-RwImage* psGrabScreen(RwCamera* camera); // 0x7792a0
-void LayoutBulkCall_7794e0(void* p); // 0x7794e0
-
 // 0x637420
 void Func_637420(void* param_1) {
     LayoutBulkCall_7794e0(param_1);
@@ -380,9 +379,6 @@ void Func_637420(void* param_1) {
 RwImage* RsGrabScreen(RwCamera* camera) {
     return psGrabScreen(camera);
 }
-
-// Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
-extern int g_ca3dec; // 0xca3dec
 
 // 0x637750
 int Func_637750() {
@@ -398,10 +394,6 @@ int Func_637750() {
     g_ca3dec = 0;
     return 1;
 }
-
-int ShowWarningMessageBox(const char* text); // 0x7791d0
-
-void Func_637990(const char* text); // 0x637990 (ErrorMessageBox.cpp)
 
 // Same as Func_637990 with the warning box.
 // 0x6379d0
@@ -467,8 +459,6 @@ bool Func_637c00() {
     return g_ca3dec != 0;
 }
 
-
-int ShowErrorMessageBox(const char* text); // 0x7791b0
 // Func_637990 (ErrorMessageBox.cpp) written out here: the original inlines its body into 0x637e30
 static __forceinline void PresetViewError_637e30(const char* text) {
     int local = 0x420;

@@ -12,6 +12,10 @@
 #include "Zone.h"
 #include "Camera.h"
 #include "MenuMgr.h"
+// the object at 0x93c998 (CAudioEngine) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
+class CAudioEngine; // Audio.h
+int Func_56f630();  // 0x56f630
+
 // placeholder: the ambience track player (0x4e1900 per frame, 0x4e1040 picks the track): state +8
 // (0 start, 1 starting, 2 ready, 3 playing, 4..7 stopping, 8 idle), script track +0xc, the track's
 // resume time +0x10 / time stamp +0x14, volume +0x18 (dB), speed +0x1c, track +0x20
@@ -73,10 +77,6 @@ void CAEAmbienceTrackManager::CheckForPause() {
     AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
     AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
 }
-
-// the object at 0x93c998 (CAudioEngine) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
-class CAudioEngine; // Audio.h
-int Func_56f630();  // 0x56f630
 
 static __forceinline CVector* CamPos_4e1() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 static inline float CamZ_4e1() { return gCamera.m_matrix ? gCamera.m_matrix->pos.z : gCamera.m_placement.z; }

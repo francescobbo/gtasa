@@ -59,6 +59,65 @@ void ColDataFreePlanes(CColData*);               // 0x414ab0
 // ---- Collision model helpers (layout from the code below; names from behaviour).
 
 
+void Func_41c180();      // 0x41c180
+int gCollisionInMemory; // 0x9dd14c name: Android CCollision::ms_collisionInMemory (CCollision::Init)
+// the sphere against a box (min, max, surface +0x18, light +0x1a): the box point nearest the centre, if
+// within the radius and nearer than *minDistSq, fills the col point (normal from it to the centre, depth)
+void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850: choose the nearest face for a centre inside the box
+int gNumLineSphereTests; // 0x9dd148 (+2 per hit)
+__declspec(noinline) void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850
+int gNumTempEntities_9dd154; // 0x9dd154
+CEntity* gTempEntities_9dd118[10]; // 0x9dd118
+float gPedRadius_93f208 = 1.0f; // 0x93f208
+int g_9dd108; // 0x9dd108
+int g_9dd10c; // 0x9dd10c
+int g_9dd110; // 0x9dd110
+int g_9dd114; // 0x9dd114
+extern unsigned short gScanCode;           // 0xc100c0
+float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_914130 = 0.0004f; // 0x914130
+extern unsigned short gScanCode;             // 0xc100c0
+bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
+extern CSurfaceInfos gSurfaceInfos;                                                                                                       // 0xc0c750
+unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
+bool ProcessLineBox(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
+bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
+CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260 rotation only
+CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
+extern CSurfaceInfos gSurfaceInfos;                                                                                                        // 0xc0c750
+bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
+CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
+CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260
+struct CColTriangle;
+int gSweepListCount; // 0x9dd150 records in the sweep list
+char g_9dd15c_4196; // 0x9dd15c
+CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
+int gSkipCount_9e053c; // 0x9e053c
+CEntity* gSkipEntity_9e0540; // 0x9e0540
+int gSkipFrames_914138 = 30; // 0x914138
+bool IsObjectIgnored(CEntity* e);                       // 0x57d140
+extern int g_9dd108; // 0x9dd108
+extern int g_9dd10c; // 0x9dd10c
+extern int g_9dd110; // 0x9dd110
+extern int g_9dd114; // 0x9dd114
+extern int gSweepListCount;                                              // 0x9dd150
+extern char g_9dd15c_4196;                                             // 0x9dd15c
+CVector* FindPlayerSpeed(int player);                                  // 0x560d60
+void ClearScanCodes();                                                 // 0x57c660
+CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
+extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
+float gSweepEpsilon_914118 = 0.001f; // 0x914118
+extern float gLastRadiusUsedInCollisionPreventionOfCamera;             // 0xbfc0a0
+// 0x899000 target: ??__Eg_9dd160@@YAXXZ
+float g_9dd160 = g_914130 * 10.0; // 0x9dd160
+void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
+void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void Func_41c260_4149(); // 0x41c260
+
 // 0x40ffa0
 void CBox::Set(const CVector& mn, const CVector& mx) {
     min = mn;
@@ -99,9 +158,6 @@ void CColLine::Set(const CVector& a_, const CVector& b_) {
     start = a_;
     end = b_;
 }
-
-void Func_41c180();      // 0x41c180
-int gCollisionInMemory; // 0x9dd14c name: Android CCollision::ms_collisionInMemory (CCollision::Init)
 
 // 0x410140
 float Func_410140(float a0) { return (a0 * a0); }
@@ -292,9 +348,6 @@ bool TestSphereBox(const float* s, const float* b) {
     return false;
 }
 
-// the sphere against a box (min, max, surface +0x18, light +0x1a): the box point nearest the centre, if
-// within the radius and nearer than *minDistSq, fills the col point (normal from it to the centre, depth)
-void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850: choose the nearest face for a centre inside the box
 // 0x410a70
 bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq) {
     const float* b = &box->m_min.x; // m_min and m_max (0xc bytes each) are contiguous: b[0..2] min, b[3..5] max
@@ -400,7 +453,6 @@ float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy
     return projection;
 }
 
-int gNumLineSphereTests; // 0x9dd148 (+2 per hit)
 // first intersection of the line (start +0, end +0x10) with the sphere, if nearer than *minT; fills the col
 // point (position, normal from the centre, sphere surface +0x23..0x25)
 // 0x411500
@@ -512,8 +564,6 @@ bool TestLineBox(const float* l, const float* b) {
     }
     return false;
 }
-
-__declspec(noinline) void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850
 
 // For a line starting inside the box, report its start and the closest face.
 // 0x410850
@@ -869,15 +919,6 @@ void BoxFromSphereAndPoint_4136e0(float* box, const float* s, const float* p) {
     }
 }
 
-int gNumTempEntities_9dd154; // 0x9dd154
-CEntity* gTempEntities_9dd118[10]; // 0x9dd118
-float gPedRadius_93f208 = 1.0f; // 0x93f208
-int g_9dd108; // 0x9dd108
-int g_9dd10c; // 0x9dd10c
-int g_9dd110; // 0x9dd110
-int g_9dd114; // 0x9dd114
-extern unsigned short gScanCode;           // 0xc100c0
-float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
@@ -1154,12 +1195,6 @@ void ColDataFreePlanes(CColData* d) {
     d->RemoveTrianglePlanes();
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914130 = 0.0004f; // 0x914130
-extern unsigned short gScanCode;             // 0xc100c0
-bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
 // 0x414b00
 bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, float* minDistSq) {
@@ -1398,16 +1433,8 @@ bool ProcessSphereTriangle(const float* s, const char* verts, const CColTriangle
     return true;
 }
 
-extern CSurfaceInfos gSurfaceInfos;                                                                                                       // 0xc0c750
-unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
 CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
-bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
-bool ProcessLineBox(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
-bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
-CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260 rotation only
-CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
-extern CSurfaceInfos gSurfaceInfos;                                                                                                        // 0xc0c750
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 // 0x415ae0
 bool TestLineSphere(const float* line, const float* sphere) {
@@ -1429,8 +1456,6 @@ bool TestLineSphere(const float* line, const float* sphere) {
     float t = (-b - sqrtf(discriminant)) / (a + a);
     return t >= 0.0f && t <= 1.0f;
 }
-CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
-CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260
 // the line in the col model's space (the inverse of m); shortcut: the original keeps the inverse in a
 // function static at 0x9dd4c8 (0x9dd518 for 0x416040), a local here; upgrade if anything reads it there
 static CColLine LineToModel_415(const CColLine* line, const CMatrix* m) {
@@ -1732,8 +1757,6 @@ void ProjectPointOntoTriangleEdges_416d10(const void*, const CVector* corners, C
     SelectClosestOfThree(closest, point);
 }
 
-
-struct CColTriangle;
 // 0x416d60
 bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
                                 int count, const CSphereSweepCandidate* in, int* countOut,
@@ -2268,9 +2291,6 @@ int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, C
     return n;
 }
 
-int gSweepListCount; // 0x9dd150 records in the sweep list
-char g_9dd15c_4196; // 0x9dd15c
-CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
 static __forceinline bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* e, int type,
@@ -2408,10 +2428,6 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
     return hit;
 }
 
-int gSkipCount_9e053c; // 0x9e053c
-CEntity* gSkipEntity_9e0540; // 0x9e0540
-int gSkipFrames_914138 = 30; // 0x914138
-bool IsObjectIgnored(CEntity* e);                       // 0x57d140
 // the sphere against the vehicles of repeat sector (x, y): the ignored entity's vehicle (one of 4 slots at
 // +0x8e8 of type 0 or +0x7c0 of type 9) is skipped for 0x914138 calls; with pos, vehicles too far are skipped
 // 0x419350
@@ -2486,14 +2502,6 @@ bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sph
     return hit;
 }
 
-extern int g_9dd108; // 0x9dd108
-extern int g_9dd10c; // 0x9dd10c
-extern int g_9dd110; // 0x9dd110
-extern int g_9dd114; // 0x9dd114
-extern int gSweepListCount;                                              // 0x9dd150
-extern char g_9dd15c_4196;                                             // 0x9dd15c
-CVector* FindPlayerSpeed(int player);                                  // 0x560d60
-void ClearScanCodes();                                                 // 0x57c660
 // the sphere moving from its centre to p against buildings, vehicles and objects of every sector its swept
 // box touches (flags 0x91411d / 0x914117 / 0x91411c); the player's task entity (tasks 0x2bd, 0x2bc) is ignored
 // 0x419630
@@ -2573,10 +2581,6 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     return hit;
 }
 
-CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
-extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
-float gSweepEpsilon_914118 = 0.001f; // 0x914118
-extern float gLastRadiusUsedInCollisionPreventionOfCamera;             // 0xbfc0a0
 // the sphere moving from its centre to p: on a hit, the first fraction (from t0) where it collides is found
 // by bisection over the entities collected by 0x419630 (two 1600-byte buffers on the stack)
 // 0x4199c0
@@ -2633,14 +2637,8 @@ void CColVariant::Func_419b10(int a0) {
     }
 }
 
-// 0x899000 target: ??__Eg_9dd160@@YAXXZ
-float g_9dd160 = g_914130 * 10.0; // 0x9dd160
-
 // ---- written by the second bulk pass (address order) ----
 
-void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
-void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // collision and IPLs around pos requested, then everything loaded
 // 0x40ff50
 void LoadSceneCollision(CVector* pos) {
@@ -2968,7 +2966,6 @@ template void CLinkList<CColData*>::Shutdown();
 // 0x4148f0 target: ?Remove@?$CLinkList@PAVCColData@@@@QAEXPAU?$CLinkNode@PAVCColData@@@@@Z
 template void CLinkList<CColData*>::Remove(CLinkNode<CColData*>*);
 
-void Func_41c260_4149(); // 0x41c260
 // every col model's triangle planes freed, then the planes list
 // name: Android CCollision::Shutdown (same body)
 // 0x414960

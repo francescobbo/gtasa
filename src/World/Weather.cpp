@@ -152,6 +152,85 @@ int gStreamAfterRainTimer = 800; // 0x94d56c
 int gWaterCannonIndexList[9]; // 0xd0c470 name: Android watercannon.cpp WaterCannonIndexList[18] (shorts)
 CStencilShadowObject* gStencilShadowFreeList; // 0xd0bba0 name from behaviour: free records (starts as the whole array)
 
+CVector gDir = CVector(1.0f, 1.0f, -2.0f);                                 // 0x94d4c8 (shadow light direction, 0x759800)
+short* gShadowEdges; // 0xd0bba8
+CVector* gShadowLocal; // 0xd0bbac
+CVector* gShadowWorld; // 0xd0bbb0
+unsigned char gShadowFrame; // 0xd0c2b9
+unsigned char gShadowObjTurn; // 0xd0c2b8
+// the stream's Im3D quad strip: 12 vertices (3 quads of 4), indices at 0xd0c470 (18 shorts, set by Init)
+CIm3DVertex gWaterCannonVerts[12]; // 0xd0c2c0
+// names: Android WeatherTypesListDefault / LA / SF / Vegas / Desert (same data)
+signed char gWeatherTypesListDefault[0x40] = {13, 13, 13, 13, 13, 13, 13, 13, 14, 15, 9, 9, 15, 14, 13, 14, 14, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 15, 9, 9, 15, 16, 16, 16, 16, 15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13}; // 0x94d570 (region 0 and any other)
+signed char gWeatherTypesListLA[0x40] = {2, 2, 0, 0, 0, 2, 2, 2, 3, 0, 3, 2, 0, 0, 3, 3, 3, 4, 4, 0, 0, 1, 1, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 0, 0, 16, 0, 4, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0x94d5b0
+signed char gWeatherTypesListSF[0x40] = {5, 5, 5, 5, 5, 7, 7, 9, 9, 7, 5, 5, 5, 5, 5, 7, 7, 7, 8, 8, 7, 7, 5, 5, 5, 5, 6, 6, 5, 7, 9, 9, 7, 5, 5, 7, 5, 5, 6, 6, 5, 5, 5, 7, 7, 8, 8, 7, 7, 9, 9, 5, 5, 6, 6, 6, 5, 5, 6, 7, 7, 6, 6, 5}; // 0x94d5f0
+signed char gWeatherTypesListVegas[0x40] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 12, 12, 10, 12, 10, 10}; // 0x94d630
+signed char gWeatherTypesListDesert[0x40] = {17, 17, 17, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17}; // 0x94d670
+// ---- Weather state update (0x75d000, 0x75dcf0, 0x75df20). Globals by address; placeholder names.
+unsigned char gLightningBurst; // 0xd0d002
+unsigned gLightningFlashLastChange; // 0xd0d010
+unsigned gLightningFlashLength; // 0xd0d018 (int view)
+unsigned gLightningStart; // 0xd0d01c
+float gRainAlpha; // 0xd0d0c8
+char gMaximumWaterFogIntensityReached;  // 0xd0d0f8
+float gWaterFogProcessed; // 0xd0d0fc
+float gHeatHazeFade; // 0xd0d100
+int gStreamAfterRainPending; // 0xd0d078
+float gWindyness[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f}; // 0x94d510
+float gWindVariation[16] = {0.5f, -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f, -0.9f, -0.5f, 0.7f, 0.7f, 0.3f, 0.7f, 0.0f, -0.5f}; // 0x94d7b0
+float gDyingDown[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f}; // 0x94d770
+int gHeatHazeFXHourOfDayStart = 10; // 0x94d204
+int gHeatHazeFXHourOfDayEnd = 19; // 0x94d208
+float gHeatHazeFXFadeSpeed = 0.05f; // 0x94d20c
+float gHeatHazeFXInsideBuildingFadeSpeed = 0.5f; // 0x94d210
+unsigned gLastMinute = 0xffffffff; // 0x94d7f0
+unsigned gTunnelEndsGuard; // 0xd0d0f4 (static guards)
+CVector gTunnelEnd1; // 0xd0d0e8
+CVector gTunnelEnd2; // 0xd0d0dc
+float gRainAlphaScale = 1.0f; // 0x94d76c
+static int* gStreakX; // 0xd0d0d8
+static int* gStreakY; // 0xd0d0d4
+static int* gStreakZ; // 0xd0d0d0
+static unsigned char* gStreakA; // 0xd0d0cc
+int gNumWindModifiers; // 0xd0d108 name: Android CWindModifiers::Number
+// ---- 0x75f180: every grid cell covered by the convex hull of n points (x, y pairs), row by row,
+// passed to cb(x, y); cells queued in 0xd0d250/0xd0d260 that the scan did not reach are passed at
+// the end. Gift-wrapping hull (at most 5 points), then a scan between the left and right edges.
+int gExtraCellsY[4]; // 0xd0d250
+int gExtraCellsX[4]; // 0xd0d260
+int gNumExtraCells; // 0xd0d270
+int gNumCullZones; // 0xd13780
+// Cull zones: a parallelogram (corner, two edge vectors * 2 as shorts), z range and flags.
+// Plain zones (0x12) at 0xd0dc08 (count 0xd13780), tunnel / mirror-attribute zones (0x12) at 0xd0d938
+// (count 0xd13778), mirror zones (0x18) at 0xd0d278 (count 0xd1377c). Fields by offset.
+CCullZone gAttributeZones[1300]; // 0xd0dc08 1300 entries: gap to next global 0xd13770 = 23400 = 1300 * 0x12
+CCullZone gTunnelAttributeZones[40]; // 0xd0d938 40 entries: gap to 0xd0dc08 = 720 = 40 * 0x12
+int gNumTunnelAttributeZones; // 0xd13778
+CCullZoneReflection gMirrorAttributeZones[72]; // 0xd0d278 72 entries: gap to 0xd0d938 = 1728 = 72 * 0x18
+int gNumMirrorAttributeZones; // 0xd1377c
+char gMilitaryZonesDisabled; // 0xd13785 name: Android CCullZones::bMilitaryZonesDisabled
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94d4c0 = 0.0004f; // 0x94d4c0
+// 0x89ce20 target: ??__Eg_d0bbb4@@YAXXZ
+float g_d0bbb4 = g_94d4c0 * 10.0; // 0xd0bbb4
+float g_94d508 = 0.0004f; // 0x94d508
+// 0x89ce70 target: ??__Eg_d0c494@@YAXXZ
+float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
+float g_94d6bc = 0.0004f; // 0x94d6bc
+// 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
+float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
+// 0x89cee0 target: ??__EgWeatherAudio@@YAXXZ
+// 0x89e0d0 target: ??__FgWeatherAudio@@YAXXZ
+CAEWeatherAudioEntity gWeatherAudio; // 0x94d6c8
+// 0x89ce40 target: ??__EgStencilShadowObjects@@YAXXZ
+// 0x89e090 target: ??__FgStencilShadowObjects@@YAXXZ
+CStencilShadowObject gStencilShadowObjects[64]; // 0xd0bbb8
+// 0x89ce90 target: ??__EgWaterCannons@@YAXXZ
+// 0x89e0b0 target: ??__FgWaterCannons@@YAXXZ
+CWaterCannon gWaterCannons[3]; // 0xd0c498 name: Android CWaterCannons::aCannons
+
 // 0x75a5f0
 void ReleaseVehicleStencilShadowRecords() { ReleaseStencilShadowRecords(2); }
 
@@ -221,10 +300,6 @@ __declspec(noinline) static void ToggleEdge(short* edges, unsigned short* count,
     (*count)++;
 }
 
-CVector gDir = CVector(1.0f, 1.0f, -2.0f);                                 // 0x94d4c8 (shadow light direction, 0x759800)
-short* gShadowEdges; // 0xd0bba8
-CVector* gShadowLocal; // 0xd0bbac
-CVector* gShadowWorld; // 0xd0bbb0
 // the shadow volume of the record's entity (`vehicle`: bikes use their lean matrix) as triangles
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
@@ -796,8 +871,6 @@ bool UpdateShadowRecs(CVector* p, bool purge) {
     return true;
 }
 
-unsigned char gShadowFrame; // 0xd0c2b9
-unsigned char gShadowObjTurn; // 0xd0c2b8
 // stencil shadows for this frame (fx quality >= 1, 32-bit frame buffer): records refreshed (fully
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
@@ -906,8 +979,6 @@ void WaterCannonsUpdateOne(CAutomobile* id, const CVector* coors, const CVector*
     } while (i < 3);
 }
 
-// the stream's Im3D quad strip: 12 vertices (3 quads of 4), indices at 0xd0c470 (18 shorts, set by Init)
-CIm3DVertex gWaterCannonVerts[12]; // 0xd0c2c0
 // a random float in [min, max] (the inline rand() / 32767 helper)
 static inline float RandomInRange_75b(float min, float max) {
     float r = rand() / 32767.0;
@@ -1384,13 +1455,6 @@ void ForceWeatherNow(short t) {
 // 0x75cb70
 void ReleaseWeather() { gForcedWeatherType = -1; }
 
-// names: Android WeatherTypesListDefault / LA / SF / Vegas / Desert (same data)
-signed char gWeatherTypesListDefault[0x40] = {13, 13, 13, 13, 13, 13, 13, 13, 14, 15, 9, 9, 15, 14, 13, 14, 14, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 15, 9, 9, 15, 16, 16, 16, 16, 15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13}; // 0x94d570 (region 0 and any other)
-signed char gWeatherTypesListLA[0x40] = {2, 2, 0, 0, 0, 2, 2, 2, 3, 0, 3, 2, 0, 0, 3, 3, 3, 4, 4, 0, 0, 1, 1, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 0, 0, 16, 0, 4, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0x94d5b0
-signed char gWeatherTypesListSF[0x40] = {5, 5, 5, 5, 5, 7, 7, 9, 9, 7, 5, 5, 5, 5, 5, 7, 7, 7, 8, 8, 7, 7, 5, 5, 5, 5, 6, 6, 5, 7, 9, 9, 7, 5, 5, 7, 5, 5, 6, 6, 5, 5, 5, 7, 7, 8, 8, 7, 7, 9, 9, 5, 5, 6, 6, 6, 5, 5, 6, 7, 7, 6, 6, 5}; // 0x94d5f0
-signed char gWeatherTypesListVegas[0x40] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 12, 12, 10, 12, 10, 10}; // 0x94d630
-signed char gWeatherTypesListDesert[0x40] = {17, 17, 17, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17}; // 0x94d670
-
 // 0x75cbf0
 // True if weather type `weather` is in the cycle window [index, index + a] (wrapping over 0x40 entries).
 bool ForecastWeather(int weather, int hoursAhead) {
@@ -1406,27 +1470,6 @@ bool ForecastWeather(int weather, int hoursAhead) {
     return false;
 }
 
-// ---- Weather state update (0x75d000, 0x75dcf0, 0x75df20). Globals by address; placeholder names.
-unsigned char gLightningBurst; // 0xd0d002
-unsigned gLightningFlashLastChange; // 0xd0d010
-unsigned gLightningFlashLength; // 0xd0d018 (int view)
-unsigned gLightningStart; // 0xd0d01c
-float gRainAlpha; // 0xd0d0c8
-char gMaximumWaterFogIntensityReached;  // 0xd0d0f8
-float gWaterFogProcessed; // 0xd0d0fc
-float gHeatHazeFade; // 0xd0d100
-int gStreamAfterRainPending; // 0xd0d078
-float gWindyness[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f}; // 0x94d510
-float gWindVariation[16] = {0.5f, -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f, -0.9f, -0.5f, 0.7f, 0.7f, 0.3f, 0.7f, 0.0f, -0.5f}; // 0x94d7b0
-float gDyingDown[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f}; // 0x94d770
-int gHeatHazeFXHourOfDayStart = 10; // 0x94d204
-int gHeatHazeFXHourOfDayEnd = 19; // 0x94d208
-float gHeatHazeFXFadeSpeed = 0.05f; // 0x94d20c
-float gHeatHazeFXInsideBuildingFadeSpeed = 0.5f; // 0x94d210
-unsigned gLastMinute = 0xffffffff; // 0x94d7f0
-unsigned gTunnelEndsGuard; // 0xd0d0f4 (static guards)
-CVector gTunnelEnd1; // 0xd0d0e8
-CVector gTunnelEnd2; // 0xd0d0dc
 static inline CVector* CamPos_75d() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 // the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
 // 0x75cc60
@@ -1473,7 +1516,6 @@ void AddSandStormParticles() {
     CVector vel = CVector(gWindDir.x * s, gWindDir.y * s, gWindDir.z * s);
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, false);
 }
-float gRainAlphaScale = 1.0f; // 0x94d76c
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
 // part is not written yet)
 // 0x75d000
@@ -1575,10 +1617,6 @@ void AddRain() {
     gFx.prt_sand2->AddParticle(&p, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
-static int* gStreakX; // 0xd0d0d8
-static int* gStreakY; // 0xd0d0d4
-static int* gStreakZ; // 0xd0d0d0
-static unsigned char* gStreakA; // 0xd0d0cc
 static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
 // up to 32 rain streaks (integer positions near the camera, respawned when faded, too far or below 0)
 // drawn as lines blown by the wind, while it rains outdoors below 900
@@ -2034,7 +2072,6 @@ heatDone:
     gWeatherAudio.Func_510a00();
 }
 
-int gNumWindModifiers; // 0xd0d108 name: Android CWindModifiers::Number
 // the push of the type-1 wind sources (within 40 vertically of z + 15, 50 around; fading from 20)
 // added to *dx / *dy with a little noise; false when none applies
 // name: Android CWindModifiers::FindWindModifier(CVector, float*, float*)
@@ -2075,12 +2112,6 @@ bool FindWindModifier(CVector pos, float* dx, float* dy) {
     return true;
 }
 
-// ---- 0x75f180: every grid cell covered by the convex hull of n points (x, y pairs), row by row,
-// passed to cb(x, y); cells queued in 0xd0d250/0xd0d260 that the scan did not reach are passed at
-// the end. Gift-wrapping hull (at most 5 points), then a scan between the left and right edges.
-int gExtraCellsY[4]; // 0xd0d250
-int gExtraCellsX[4]; // 0xd0d260
-int gNumExtraCells; // 0xd0d270
 static inline int Fl_75f(float v) { return (int)floorf(v); }
 // 0x75f180
 void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
@@ -2291,7 +2322,6 @@ void QueueExtraCells(float x0, float x1, float y0, float y1) {
         }
 }
 
-int gNumCullZones; // 0xd13780
 // 0x75fe80
 void InitCullZones() {
     gNumCullZones = 0;
@@ -2299,14 +2329,6 @@ void InitCullZones() {
     gCurrentFlags_Camera = 0;
 }
 
-// Cull zones: a parallelogram (corner, two edge vectors * 2 as shorts), z range and flags.
-// Plain zones (0x12) at 0xd0dc08 (count 0xd13780), tunnel / mirror-attribute zones (0x12) at 0xd0d938
-// (count 0xd13778), mirror zones (0x18) at 0xd0d278 (count 0xd1377c). Fields by offset.
-CCullZone gAttributeZones[1300]; // 0xd0dc08 1300 entries: gap to next global 0xd13770 = 23400 = 1300 * 0x12
-CCullZone gTunnelAttributeZones[40]; // 0xd0d938 40 entries: gap to 0xd0dc08 = 720 = 40 * 0x12
-int gNumTunnelAttributeZones; // 0xd13778
-CCullZoneReflection gMirrorAttributeZones[72]; // 0xd0d278 72 entries: gap to 0xd0d938 = 1728 = 72 * 0x18
-int gNumMirrorAttributeZones; // 0xd1377c
 // 0x75ff20 target: ?FindBoundingBox@CCullZone@@QAEXPAUCVector@@0@Z
 void CCullZone::FindBoundingBox(CVector* lo, CVector* hi) {
     float* out0 = &lo->x;
@@ -2479,7 +2501,6 @@ bool DeadCode_760900(float p1, float p2, float p3, float p4, float p5, float p6,
     v = (p4 - p10) * (p1 - p9) - (p3 - p9) * (p2 - p10);
     return v >= 0.0f;
 }
-char gMilitaryZonesDisabled; // 0xd13785 name: Android CCullZones::bMilitaryZonesDisabled
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
 void UpdateCullZones() {
@@ -2512,27 +2533,8 @@ void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d4c0 = 0.0004f; // 0x94d4c0
-// 0x89ce20 target: ??__Eg_d0bbb4@@YAXXZ
-float g_d0bbb4 = g_94d4c0 * 10.0; // 0xd0bbb4
-float g_94d508 = 0.0004f; // 0x94d508
-// 0x89ce70 target: ??__Eg_d0c494@@YAXXZ
-float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
-float g_94d6bc = 0.0004f; // 0x94d6bc
-// 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
-float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
-// 0x89cee0 target: ??__EgWeatherAudio@@YAXXZ
-// 0x89e0d0 target: ??__FgWeatherAudio@@YAXXZ
-CAEWeatherAudioEntity gWeatherAudio; // 0x94d6c8
-
 // 0x7586c0
 CStencilShadowObject::CStencilShadowObject() {}
-// 0x89ce40 target: ??__EgStencilShadowObjects@@YAXXZ
-// 0x89e090 target: ??__FgStencilShadowObjects@@YAXXZ
-CStencilShadowObject gStencilShadowObjects[64]; // 0xd0bbb8
 
 // 0x7586d0
 CStencilShadowObject::~CStencilShadowObject() {}
@@ -2577,10 +2579,6 @@ CWaterCannon::CWaterCannon() {}
 // the water cannon audio entity embedded at +0x32c of a 0x3cc script sound record
 // 0x75af20
 CWaterCannon::~CWaterCannon() {}
-
-// 0x89ce90 target: ??__EgWaterCannons@@YAXXZ
-// 0x89e0b0 target: ??__FgWaterCannons@@YAXXZ
-CWaterCannon gWaterCannons[3]; // 0xd0c498 name: Android CWaterCannons::aCannons
 
 // 0x75cdc0
 void SetWeatherToAppropriateTypeNow() {

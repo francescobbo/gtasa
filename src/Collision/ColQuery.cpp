@@ -183,9 +183,9 @@ extern char gDoingCarCollisions; // 0xc100bb
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
-static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-
 bool Func_54bfe0(CColTriangle** param_1); // 0x54bfe0 (ColTriangleMove.cpp)
+
+static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // 0x54b850 target: ?SetLODDistance@CDraw@@SAXM@Z
 

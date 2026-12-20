@@ -29,6 +29,13 @@ void CreateEmptyTxd(int slot);    // 0x765fe0 (below)
 void AddTxdRef(int slot);         // 0x766060 (below)
 extern int gSkinTxdSlot;          // 0xcd9f78
 
+extern int gSkinTxdSlot; // 0xcd9f78
+extern char gStatNameBuf[356];                                                                // 0xbfe9b0
+RpClump* gSkinClump_cd9f7c; // 0xcd9f7c the player skin preview clump
+float gSkinAngle_cd9f80; // 0xcd9f80 degrees
+unsigned gSkinTime_cd9f84; // 0xcd9f84
+void SetAmbientColour(const float* rgba);                                            // 0x762c00
+
 // An empty "skin" texture dictionary slot, referenced.
 // 0x73e810
 void CreateSkinTxd() {
@@ -37,17 +44,11 @@ void CreateSkinTxd() {
     AddTxdRef(gSkinTxdSlot);
 }
 
-extern int gSkinTxdSlot; // 0xcd9f78
-extern char gStatNameBuf[356];                                                                // 0xbfe9b0
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
 // 0x73e840
 void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 
-RpClump* gSkinClump_cd9f7c; // 0xcd9f7c the player skin preview clump
-float gSkinAngle_cd9f80; // 0xcd9f80 degrees
-unsigned gSkinTime_cd9f84; // 0xcd9f84
-void SetAmbientColour(const float* rgba);                                            // 0x762c00
 // the skin preview: the clump in front of the camera, turned 2 degrees every 8 ms (wrapping past 360),
 // lit grey
 // 0x73e870

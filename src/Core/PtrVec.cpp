@@ -172,6 +172,8 @@ struct RwRect;
 
 
 
+extern float gTimeStep;        // 0xc0fd50
+
 // 0x54c280
 CPtrIter* CPtrIter::Func_54c280(char* a0, int a1) {
     ptr = a0;
@@ -269,8 +271,6 @@ void CPtrVec::Func_54c750() {
     std::vector<void*>* values = (std::vector<void*>*)this;
     values->erase(values->begin(), values->end());
 }
-
-extern float gTimeStep;        // 0xc0fd50
 
 // 0x54c1f0
 bool Draft_54c1f0(CEntity* param_1, char param_2) {

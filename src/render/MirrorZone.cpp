@@ -231,6 +231,12 @@ short gQuadIndices_94d424[6] = {0, 1, 2, 0, 2, 3}; // 0x94d424
 float g_94d3d0 = 0.0004f; // 0x94d3d0
 float g_94d49c = 0.0004f; // 0x94d49c
 
+int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
+struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p); // 0x7603b0 the mirror zone containing p
+extern int gMirrorFlags;                                 // 0xce9400
+void CreateMirrorRasters_74f480();                       // 0x74f480
+void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix
+
 // 0x753480
 void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e) {
@@ -311,7 +317,6 @@ set:
                                gMirrorDist_ce9404, &m);
 }
 
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 // four white Im3D vertices with u, v (0, 0) (1, 0) (1, 1) (0, 1), as two triangles
 void DrawQuad_752(const CVector* q) {
     CIm3DVertex* v = gTempVerts;
@@ -362,10 +367,6 @@ void RenderMirror() {
     }
 }
 
-struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p); // 0x7603b0 the mirror zone containing p
-extern int gMirrorFlags;                                 // 0xce9400
-void CreateMirrorRasters_74f480();                       // 0x74f480
-void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix
 static void FreeMirrorRasters_753() {
     gMirrorsOn = 0;
     if (gMirrorRaster) {

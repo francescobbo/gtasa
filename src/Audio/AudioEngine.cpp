@@ -43,6 +43,15 @@ extern "C" int __cdecl atexit(void(__cdecl*)(void));
 
 // 0x512ca0 target: ??1CAEPedlessSpeechAudioEntity@@QAE@XZ
 
+// The compiler partially initialises the audio entity members statically and constructs the rest here.
+// 0x89a800 target: ??__EAudioEngine@@YAXXZ
+// 0x89d600 target: ??__FAudioEngine@@YAXXZ
+CAudioEngine AudioEngine; // 0x93c998
+char* gFrontendVolumes; // 0xc5d0fc
+// initial values read from the original's .data (tools/globals.py peek)
+CAEAmbienceTrackManager AEAmbienceTrackManager = {false, 0, 0, -1, -1, 0, -1, -1, 0, 0.0f, 0.0f, {0, 0, 0}}; // 0x91c21c
+CAECutsceneTrackManager AECutsceneTrackManager = {0, 0, {0, 0}, -1, 0, 0, 0, 0, 0, 0, {0, 0, 0, 0, 0, 0, 0}, 0, 0, 0}; // 0x91e68c
+
 // 0x512cb0
 CAudioEngine::~CAudioEngine() {}
 
@@ -563,16 +572,6 @@ void CAudioEngine::PreloadBeatTrack(int track) {
     }
     AECutsceneTrackManager.PreloadBeatTrack(track, 0);
 }
-
-// The compiler partially initialises the audio entity members statically and constructs the rest here.
-// 0x89a800 target: ??__EAudioEngine@@YAXXZ
-// 0x89d600 target: ??__FAudioEngine@@YAXXZ
-CAudioEngine AudioEngine; // 0x93c998
-
-char* gFrontendVolumes; // 0xc5d0fc
-// initial values read from the original's .data (tools/globals.py peek)
-CAEAmbienceTrackManager AEAmbienceTrackManager = {false, 0, 0, -1, -1, 0, -1, -1, 0, 0.0f, 0.0f, {0, 0, 0}}; // 0x91c21c
-CAECutsceneTrackManager AECutsceneTrackManager = {0, 0, {0, 0}, -1, 0, 0, 0, 0, 0, 0, {0, 0, 0, 0, 0, 0, 0}, 0, 0, 0}; // 0x91e68c
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning
 // types are unestablished; fastcall adapters preserve the observed x86 ABI.

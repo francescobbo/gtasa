@@ -30,6 +30,10 @@ void* ColPluginCopy(void* dst, const void* src, RwInt32, RwInt32);              
 RwInt32 Func_419cf0(const void* obj, RwInt32 offset, RwInt32 size);                  // 0x419cf0 (the stream size callback)
 int gPlugin_9e0544; // 0x9e0544
 
+CBaseModelInfo* gColPluginModelInfo_419; // 0x9e0548
+void Func_7786f0();                                                                  // 0x7786f0
+void Func_778700();                                                                  // 0x778700
+
 // collision plugin: constructor / destructor / copy do nothing (0x419d00 registers 0x419b60 as the destructor and
 // 0x419b50 as the copy: the RpClumpRegisterPlugin argument order)
 // 0x419b40
@@ -40,10 +44,6 @@ void* ColPluginCopy(void* dst, const void* src, RwInt32, RwInt32) { return dst; 
 
 // 0x419b60
 void* ColPluginDestructCB(void* obj, RwInt32, RwInt32) { return obj; }
-
-CBaseModelInfo* gColPluginModelInfo_419; // 0x9e0548
-void Func_7786f0();                                                                  // 0x7786f0
-void Func_778700();                                                                  // 0x778700
 
 // collision chunk in a model file (COLL / COL2 / COL3 / COL4), given to the model info being read
 // 0x419b70

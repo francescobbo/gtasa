@@ -309,6 +309,12 @@ CRunningScript gScriptsArray[0x60]; // 0xb02da0 0x60 running scripts of 0xe0 nam
 tBuildingSwap gBuildingSwapArray[25];       // 0xabc3a0 building swaps: building, model, old model name: Android CTheScripts::BuildingSwapArray
 int gLastRandomPedId;                  // 0xabf014 set to -1 with gLastMissionPassedTime by 0x46dcc0 (0xabf010 is gUsedObjects[394].nModelIndex) name: Android CTheScripts::LastRandomPedId
 int gOnAMissionFlag;                  // 0xabf01c a script-space offset (Scripts/RunningScript.cpp), saved by 0x5ef7b0 name: Android CTheScripts::OnAMissionFlag
+char gFadeInAfterMission;       // 0xabb8f7
+char gFailCurrentMission;                  // 0xabbe29 name: Android CTheScripts::FailCurrentMission
+int gScriptPickupCycleIndex;                   // 0xabbe2c name: Android CTheScripts::ScriptPickupCycleIndex
+char gMiscAbbe3a;               // 0xabbe3a
+short gScriptsUpdated; // 0xabc16c name: Android CTheScripts::ScriptsUpdated
+
 template <class T>
 static void SetColour_46d(T* p, const CRGBA& c) {
     p[0] = c.r;
@@ -343,11 +349,6 @@ __forceinline static void ResetIntroText_46d(tScriptText* e, float wrapX, float 
     e->NumberToInsert1 = -1;
     e->NumberToInsert2 = -1;
 }
-char gFadeInAfterMission;       // 0xabb8f7
-char gFailCurrentMission;                  // 0xabbe29 name: Android CTheScripts::FailCurrentMission
-int gScriptPickupCycleIndex;                   // 0xabbe2c name: Android CTheScripts::ScriptPickupCycleIndex
-char gMiscAbbe3a;               // 0xabbe3a
-short gScriptsUpdated; // 0xabc16c name: Android CTheScripts::ScriptsUpdated
 
 // 0x468320
 int ReadScriptInt(char** cursor) {

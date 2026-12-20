@@ -6,13 +6,15 @@
 #include <string.h>
 #include "AEMP3BankLoader.h"
 #include "AEAudioUtility.h"
+int OpenFileSlot(const char* name, int unused); // 0x4068d0
+unsigned CdStreamGetStatus(int ch);                          // 0x406460
+int ReadSectors(int ch, void* buf, unsigned pos, int count); // 0x406af0
+
 // 0x4ea760
 CAEMP3BankLoader::CAEMP3BankLoader() {
     m_IsInitialised = 0;
     m_StreamingChannel = 4;
 }
-
-int OpenFileSlot(const char* name, int unused); // 0x4068d0
 
 // 0x4ea780
 CAEBankLoader::~CAEBankLoader() {
@@ -105,8 +107,6 @@ bool CAEBankLoader::LoadSFXPakLookupFile() {
     return true;
 }
 
-unsigned CdStreamGetStatus(int ch);                          // 0x406460
-int ReadSectors(int ch, void* buf, unsigned pos, int count); // 0x406af0
 // the bank load requests: state 1 reads the bank's header sectors (or the sound's 4 sectors),
 // state 2 copies the header (a whole bank: also its data) into the slot, state 3 (single sound)
 // copies the sound's data

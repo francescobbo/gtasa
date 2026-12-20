@@ -59,6 +59,31 @@ int gAwkwardSayStatus; // 0x9e0cd4 name: Android CConversations::m_AwkwardSaySta
 extern CAudioEngine AudioEngine; // 0x93c998
 
 
+char gSettingUpConversation; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
+int gPedToPlayerConversationState; // 0x9e1528 name: Android CPedToPlayerConversations::m_State
+int gTimeOfLastPlayerConversation; // 0x9e0cc4 name: Android CPedToPlayerConversations::m_TimeOfLastPlayerConversation
+CEntity* gConversationPartner; // 0x9e0cd0 (the conversation partner, a registered reference)
+// ped-to-player conversations (state 0x9e1528, partner 0x9e0cd0, topic 0x9e0ccc, the ped's line was a
+// question 0x9e0cc1, timers 0x9e0cc4 / 0x9e0cc8, the player's last vehicle 0x9e1534)
+int gPedToPlayerTopic; // 0x9e0ccc
+int gPedToPlayerStartTime; // 0x9e0cc8
+char gPedToPlayerPositiveOpening; // 0x9e0cc1
+CEntity* gPlayerLastVehicle; // 0x9e1534 (the player's last vehicle, a registered reference)
+int gPedScanIndex; // 0x9e1530 ped pool scan index
+extern const unsigned short gYesSuffixWord = 0x59;                       // 0x8a2a38 ("Y", NUL)
+extern const unsigned short gNoSuffixWord = 0x4e;                       // 0x8a2a3c ("N", NUL)
+int gSettingUpConversationNumNodes; // 0x9e0cd8 CConversations::m_SettingUpConversationNumNodes
+CEntity* gSettingUpConversationPed; // 0x9e0cdc CConversations::m_SettingUpConversationPed (a registered reference)
+// defined here, not in Darkel.cpp: a short defined there makes Update (0x440380) load it with another
+// instruction sequence (see the note in Darkel.cpp)
+short CDarkel::Status; // 0x9e21f4
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstConversations = 0.0004f; // 0x9145c4
+// 0x899290 target: ??__EgAccelConstX10Conversations@@YAXXZ
+float gAccelConstX10Conversations = gAccelConstConversations * 10.0; // 0x9e0cbc
+
 // 0x43cc30
 int IsPedTypeFemale(int pedType) {
     if (pedType != 22 && pedType != 5) {
@@ -71,8 +96,6 @@ int IsPedTypeFemale(int pedType) {
 CEvent* CPedIntelligence::GetEventOfType(int type) {
     return GetEventGroup()->GetEventOfType(type);
 }
-
-char gSettingUpConversation; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
 
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -113,10 +136,6 @@ void AwkwardSay(int whatToSay, CPed* speakingPed) {
     AudioEngine.AttachMissionAudioToPed(0, speakingPed);
     gAwkwardSayStatus = 1;
 }
-
-int gPedToPlayerConversationState; // 0x9e1528 name: Android CPedToPlayerConversations::m_State
-int gTimeOfLastPlayerConversation; // 0x9e0cc4 name: Android CPedToPlayerConversations::m_TimeOfLastPlayerConversation
-CEntity* gConversationPartner; // 0x9e0cd0 (the conversation partner, a registered reference)
 
 // 0x43cde0
 void StartSettingUpConversation(CPed* ped) {
@@ -262,13 +281,6 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     return true;
 }
 
-// ped-to-player conversations (state 0x9e1528, partner 0x9e0cd0, topic 0x9e0ccc, the ped's line was a
-// question 0x9e0cc1, timers 0x9e0cc4 / 0x9e0cc8, the player's last vehicle 0x9e1534)
-int gPedToPlayerTopic; // 0x9e0ccc
-int gPedToPlayerStartTime; // 0x9e0cc8
-char gPedToPlayerPositiveOpening; // 0x9e0cc1
-CEntity* gPlayerLastVehicle; // 0x9e1534 (the player's last vehicle, a registered reference)
-int gPedScanIndex; // 0x9e1530 ped pool scan index
 static CVector* GetEntityPosOrPlacement(CPed* e) {
     // MSVC forms this address before testing m_matrix. Use the member offset
     // so the no-matrix path never accesses a member through a null pointer.
@@ -380,9 +392,6 @@ bool IsConversationAtNode(char* nodeName, CPed* ped) {
 char PedIsInPositionForConversation(CPed* ped, int checkGroup) {
     return FindConversationForPed(ped)->IsPlayerInPositionForConversation(checkGroup);
 }
-
-extern const unsigned short gYesSuffixWord = 0x59;                       // 0x8a2a38 ("Y", NUL)
-extern const unsigned short gNoSuffixWord = 0x4e;                       // 0x8a2a3c ("N", NUL)
 
 // 0x43d720
 void UpdatePedToPlayerConversations() {
@@ -751,9 +760,6 @@ void UpdatePedToPlayerConversations() {
     }
 }
 
-int gSettingUpConversationNumNodes; // 0x9e0cd8 CConversations::m_SettingUpConversationNumNodes
-CEntity* gSettingUpConversationPed; // 0x9e0cdc CConversations::m_SettingUpConversationPed (a registered reference)
-
 // a conversation (ped +8, node +4, timers +0xc / +0x10, status +0x14, active +0x18, silent +0x19): the
 // node's line, then after 400 ms the player's yes / no picks the next node
 // 0x43e860
@@ -976,21 +982,9 @@ void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da,
     speed->z = 0.0f;
 }
 
-// defined here, not in Darkel.cpp: a short defined there makes Update (0x440380) load it with another
-// instruction sequence (see the note in Darkel.cpp)
-short CDarkel::Status; // 0x9e21f4
-
 // 0x43f6b0
 CRGBAOutOfLine::~CRGBAOutOfLine() {}
 
 // name: Android CDarkel::Init (same body)
 // 0x43f6f0
 void InitDarkel() { CDarkel::Status = 0; } // CDarkel::Init (name from gta-reversed)
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstConversations = 0.0004f; // 0x9145c4
-
-// 0x899290 target: ??__EgAccelConstX10Conversations@@YAXXZ
-float gAccelConstX10Conversations = gAccelConstConversations * 10.0; // 0x9e0cbc

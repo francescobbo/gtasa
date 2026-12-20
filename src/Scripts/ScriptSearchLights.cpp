@@ -46,16 +46,20 @@
 
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 
-// CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
-static inline CVector MakeVector(float x, float y, float z) {
-    CVector v = CVector(x, y, z);
-    return v;
-}
 tScriptCheckpoint gScrN[0x14]; // 0xabba00
 tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0
 tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0
 short gNumberOfScriptCheckpoints; // 0xabb9f8 name: Android CTheScripts::NumberOfScriptCheckpoints
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
+int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
+void Func_74f3a0(int id, short type); // 0x74f3a0
+int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
+
+// CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
+static inline CVector MakeVector(float x, float y, float z) {
+    CVector v = CVector(x, y, z);
+    return v;
+}
 
 // 0x498940
 int GetScriptFxHandle(CFxSystem* param_1) {
@@ -89,7 +93,6 @@ static void DropRef_4989(CEntity** r) {
         (*r)->CleanUpOldReference(r);
     *r = 0;
 }
-int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // 0x4989b0
 // script thing creation (type 2 table, 0xb0c6c0): the first free 0x7c record gets flag bytes 1,0,1,0x80, the position (+0x8), a/b/c/d/e (+0x14..+0x24), zeroed
@@ -156,7 +159,6 @@ void RemoveScriptSearchLight(int handle) {
     NumberOfScriptSearchLights--;
 }
 
-void Func_74f3a0(int id, short type); // 0x74f3a0
 // a type 3 script thing (handle) freed: 0x74f3a0 on its data, the count lowered
 // 0x498c60
 // point inside the oriented box of script thing idx: p - origin projected on both axes (each axis
@@ -323,8 +325,5 @@ void RemoveScriptCheckpoint(int handle) {
     --*(unsigned short*)&gNumberOfScriptCheckpoints;
     gScrN[i].m_Checkpoint = 0;
 }
-
-
-int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 

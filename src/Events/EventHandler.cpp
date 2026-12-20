@@ -65,6 +65,14 @@ extern const int g_8ba7b4; // 0x8ba7b4
 extern const int g_8ba7b8; // 0x8ba7b8
 
 
+int CTaskComplexGangFollower::ms_nUseClimbing = 1; // 0x9484d8
+// a second thiscall name for CEventHandler::HandleEvent (0x4cd450): the original keeps all three
+// calls, MSVC merges the two identical ones into a shared tail (matching-patterns.md, 0x7771e0)
+class CEventHandlerAlias {
+public:
+    void HandleEvent(CEvent* e, CTask* task); // 0x4cd450
+};
+
 static CVector* EntityPos(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
@@ -284,8 +292,6 @@ done:
     if (result && other->IsPlayer())
         ped->m_intelligence->IncrementAngerAtPlayer(1);
 }
-
-int CTaskComplexGangFollower::ms_nUseClimbing = 1; // 0x9484d8
 
 // response to a building collision (event 6, CEventBuildingCollision): walk round the object or
 // the building (round the target of tasks 1000/0x38b/0x2ce or the simplest task's), jump, climb
@@ -1026,13 +1032,6 @@ CEventHandler::~CEventHandler() {
         history.stored = 0;
     }
 }
-
-// a second thiscall name for CEventHandler::HandleEvent (0x4cd450): the original keeps all three
-// calls, MSVC merges the two identical ones into a shared tail (matching-patterns.md, 0x7771e0)
-class CEventHandlerAlias {
-public:
-    void HandleEvent(CEvent* e, CTask* task); // 0x4cd450
-};
 
 // takes the ped's highest-priority event and, when it beats the recorded ones and the active task
 // can be aborted, responds to it (0x4cd450); histories of finished responses are cleared

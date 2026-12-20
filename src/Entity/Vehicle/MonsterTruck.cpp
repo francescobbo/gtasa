@@ -12,6 +12,15 @@ float fWheelExtensionRate = 0.1f; // 0x94b3a8 name: Android fWheelExtensionRate 
 float gMonsterWheelPushForce = -0.05f; // 0x94b3e0 (name from use)
 float gMonsterWheelDamageScale = 0.05f; // 0x94b3e4 (name from use: the factor of the damage a wheel contact below 0.5 compression does to the other vehicle, 0x6fd3de)
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gTractionBase_MonsterTruck = 0.0004f; // 0x94b3b8 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c790 target: ??__EgTractionScale_MonsterTruck@@YAXXZ
+float gTractionScale_MonsterTruck = gTractionBase_MonsterTruck * 10.0; // 0xcb9180 (this unit's copy: base * 10)
+// static: nothing else writes it, so the compiler reads it once before the loop of 0x6fcd50
+static bool gMonsterClampCompression = true; // 0x94b3dc (name from use)
+
 // 0x6fc670
 bool CMonsterTruck::SetUpWheelColModel(CColModel* colModel) { return false; }
 
@@ -31,10 +40,6 @@ void CMonsterTruck::ResetSuspension() {
     field_994 = 1.0f;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_MonsterTruck = 0.0004f; // 0x94b3b8 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
 // 0x6fc6f0
 void CMonsterTruck::ExtendSuspension() {
     m_wheelPosition[0] = (m_wheelPosition[0] - field_998 * fWheelExtensionRate * gTimeStep);
@@ -537,12 +542,6 @@ void CMonsterTruck::SetupSuspensionLines() {
     if (l0 <= l1) l0 = l1;
     if (!(l0 <= cm->m_boundSphere.m_radius)) cm->m_boundSphere.m_radius = l0;
 }
-
-// 0x89c790 target: ??__EgTractionScale_MonsterTruck@@YAXXZ
-float gTractionScale_MonsterTruck = gTractionBase_MonsterTruck * 10.0; // 0xcb9180 (this unit's copy: base * 10)
-
-// static: nothing else writes it, so the compiler reads it once before the loop of 0x6fcd50
-static bool gMonsterClampCompression = true; // 0x94b3dc (name from use)
 
 // 0x6fcd50
 void CMonsterTruck::ProcessControl() {

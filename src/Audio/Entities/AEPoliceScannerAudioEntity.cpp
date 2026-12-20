@@ -24,6 +24,13 @@ struct ScannerReportSound {
     ScannerReportSound() { Bank = -1; Sound = -1; }
 };
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x89a110 target: ??__Eg_bf1300@@YAXXZ
+float g_bf1300 = g_938380 * 10.0; // 0xbf1300
+struct CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70 (TheZones.cpp) (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
+
 // Availability test recovered from the original unit; name describes behavior, class ownership unresolved.
 // 0x4f1e80
 bool IsPoliceScannerAvailable() {
@@ -169,12 +176,6 @@ void CAEPoliceScannerAudioEntity::DisableScanner(char a0, int a1) {
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89a110 target: ??__Eg_bf1300@@YAXXZ
-float g_bf1300 = g_938380 * 10.0; // 0xbf1300
-
 // ---- written in the bulk pass
 
 // the ped weapon audio's events by the ped's current weapon (+0xa0 initialised, +0xa4 the ped)
@@ -256,7 +257,6 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
     g_bf1314 = now + g_938390;
 }
 
-struct CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70 (TheZones.cpp) (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
 // a crime report (event 0xa4, crimes 2..0x16): "a crime" + the crime, the zone (with a direction for
 // big ones), then the suspect: on foot / in a vehicle of a kind and colour
 // 0x4f2460

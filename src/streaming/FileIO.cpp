@@ -132,13 +132,14 @@ struct RwRect;
 
 char gCurrentDir[128]; // 0xbfedc0 _getcwd + "\\"
 char gWorkDir[128]; // 0xbfed40 gCurrentDir + subdirectory, chdir'ed to
+extern char gCurrentDir[128];   // 0xbfedc0: the game's start directory (the root of SetDir)
+
 // 0x548680
 void Func_548680() {
     _getcwd(gCurrentDir, 128);
     strcat(gCurrentDir, "\\");
 }
 
-extern char gCurrentDir[128];   // 0xbfedc0: the game's start directory (the root of SetDir)
 // changes into dir: a leading '\' starts from the root directory, otherwise relative to the current one
 // 0x5486c0
 void SetDir(const char* dir) {

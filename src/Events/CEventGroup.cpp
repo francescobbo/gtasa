@@ -7,6 +7,8 @@
 #include "EventGroup.h"
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 
+extern float Func_4b37b0(float a, float b); // 0x4b37b0
+
 // 0x4b2a30
 CEventGroup::CEventGroup(CPed* ped) : m_pPed((void*)ped), m_count(0) {
     for (int i = 0; i < 16; i++)
@@ -204,8 +206,6 @@ void CEventGroup::AddToEventHandler(CPedGroup* group) {
             delete c;
     }
 }
-
-extern float Func_4b37b0(float a, float b); // 0x4b37b0
 
 // 0x4b3030
 float CEventGroup::Func_4b3030(CPed* entity, CVector* pos) {

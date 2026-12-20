@@ -40,6 +40,53 @@
 // Unit 0x738350-0x73b280 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): lights.
 float gCentersWithTriangle[10]; // 0xcd20c8 name: Android glass.cpp CentersWithTriangle
 float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
+extern float gTimeStep;                                                      // 0xc0fd50
+extern CAudioEngine AudioEngine;                                                  // 0x93c998
+void* gList_cd20f0[31]; // 0xcd20f0
+unsigned gCount_cd2170; // 0xcd2170
+// appends to the list (at most 31)
+class CEntity;
+extern unsigned short gScanCode;          // 0xc100c0
+void SetWorkDir(const char* dir);                                        // 0x548760
+FILE* FileOpen(const char* name, const char* mode);                      // 0x5488a0
+char* LoadLine(FILE* f);                                                 // 0x547000
+int FileClose(FILE* f);                                                  // 0x548970
+char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100: index col * 10 + row, col < 10 and row < 10 in Func_73b240)
+extern float gCentersWithTriangle[10];                                   // 0xcd20c8
+int gNumVerts_cd20c0; // 0xcd20c0
+int gNumIndices_cd20c4; // 0xcd20c4
+int gNumVerts_cd20b8; // 0xcd20b8
+int gNumIndices_cd20bc; // 0xcd20bc
+void Func_738840();                                                      // 0x738840
+void Func_7388d0();                                                      // 0x7388d0
+unsigned char Func_738760(const CVector* n);                             // 0x738760
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
+CFallingGlassPane* Func_738710();                                        // 0x738710
+void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
+extern CSurfaceInfos gSurfaceInfos;        // 0xc0c750
+void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
+void ClearScanCodes();                          // 0x57c660
+unsigned gLastGlassHit_cd3528; // 0xcd3528
+bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+extern char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100, see line 266)
+extern int gNumVerts_cd20c0;   // 0xcd20c0
+extern int gNumIndices_cd20c4; // 0xcd20c4
+extern int gNumVerts_cd20b8;        // 0xcd20b8
+extern int gNumIndices_cd20bc;      // 0xcd20bc
+int gNumVerts_cd20b0; // 0xcd20b0
+int gNumIndices_cd20b4; // 0xcd20b4
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94d0fc = 0.0004f; // 0x94d0fc
+// 0x89cb60 target: ??__Eg_cd2174@@YAXXZ
+float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
+// 0x89cb80 target: ??__EgGlassPanes@@YAXXZ
+// 0x89e020 target: ??__FgGlassPanes@@YAXXZ
+CFallingGlassPane gGlassPanes[45]; // 0xcd2178
+
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
 void InitLights() {
@@ -57,8 +104,6 @@ void InitLights() {
     gCentersWithTriangle[8] = (gLightShapes[4][0] + gLightShapes[4][2] + gLightShapes[4][4]) / k;
     gCentersWithTriangle[9] = (gLightShapes[4][1] + gLightShapes[4][3] + gLightShapes[4][5]) / k;
 }
-extern float gTimeStep;                                                      // 0xc0fd50
-extern CAudioEngine AudioEngine;                                                  // 0x93c998
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles
 // 0x738470
@@ -117,10 +162,6 @@ CFallingGlassPane* Func_738710() {
     return 0;
 }
 
-void* gList_cd20f0[31]; // 0xcd20f0
-unsigned gCount_cd2170; // 0xcd2170
-// appends to the list (at most 31)
-class CEntity;
 // 0x738740
 void Func_738740(CEntity* e) {
     if (gCount_cd2170 < 31)
@@ -151,7 +192,6 @@ void WindowRespondsToSoftCollision(CObject* o, float impulse) {
     }
 }
 
-extern unsigned short gScanCode;          // 0xc100c0
 // the nearest object (of the two model kinds 4 and 5) of the list closer than *dist; each entity once per scan
 // 0x738a60
 void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
@@ -241,20 +281,6 @@ void UpdatePieces() {
     }
 }
 
-void SetWorkDir(const char* dir);                                        // 0x548760
-FILE* FileOpen(const char* name, const char* mode);                      // 0x5488a0
-char* LoadLine(FILE* f);                                                 // 0x547000
-int FileClose(FILE* f);                                                  // 0x548970
-char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100: index col * 10 + row, col < 10 and row < 10 in Func_73b240)
-extern float gCentersWithTriangle[10];                                   // 0xcd20c8
-int gNumVerts_cd20c0; // 0xcd20c0
-int gNumIndices_cd20c4; // 0xcd20c4
-int gNumVerts_cd20b8; // 0xcd20b8
-int gNumIndices_cd20bc; // 0xcd20bc
-void Func_738840();                                                      // 0x738840
-void Func_7388d0();                                                      // 0x7388d0
-unsigned char Func_738760(const CVector* n);                             // 0x738760
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
 // the piece's triangle into the first batch (alpha from the view angle, fading in over 500 ms); with
 // +0x6e also into the second batch (alpha falling off from 30 to 40 away), uvs from the shape and size
 // 0x738e50
@@ -343,8 +369,6 @@ void CFallingGlassPane::Render() {
     }
 }
 
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-CFallingGlassPane* Func_738710();                                        // 0x738710
 // breaks a pane (corner pos, sides s1 and s2) into pieces: a grid of up to 3x3 (1x1 when limit) cells of
 // five shapes each, thrown with speed plus a random part (and push away from centre); mode 1 delays each
 // piece by its distance from centre
@@ -443,7 +467,6 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
     }
 }
 
-void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 // an object made of one quad (2 col triangles) breaks: its bottom edge from vertex 0 to the vertex
 // farthest from it, its height from the vertices' z range; a sound, then pieces (hard hits: thrown at
 // once, else falling from the hit point outwards); +0x140 bit 5 marks it broken, collision off
@@ -576,8 +599,6 @@ void Func_739e30(CObject* o, CVector pos) {
         o->m_objectFlags |= 0x10;
 }
 
-extern CSurfaceInfos gSurfaceInfos;        // 0xc0c750
-void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // a vehicle's windscreen breaks: the first two glass triangles of its col model, measured along two
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
 // name: Android CGlass::CarWindscreenShatters: first two glass triangles of the col model, same steps
@@ -669,7 +690,6 @@ void CarWindscreenShatters(CPhysical* veh, int) {
     }
 }
 
-void ClearScanCodes();                          // 0x57c660
 static inline int SectorIndex_73a(float f) { return (int)floor(f / 50.0 + 60.0); }
 // whether the nearest glass object within 20 of (x, y, z) (repeat sectors and sector dummies around it)
 // is already broken
@@ -715,8 +735,6 @@ bool Func_73a6d0(float x, float y, float z) {
     return false;
 }
 
-unsigned gLastGlassHit_cd3528; // 0xcd3528
-bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
 // a sphere (radius r) at (x, y, z): every glass object (model kinds 4/5, collision on) whose triangles it
 // touches is hit: the first time marked with a sound, else broken into falling pieces; at most every 1000 ms
 // 0x73aa80
@@ -828,7 +846,6 @@ void GetMapGridCell(float x, float y, char* col, char* row) {
     *row = 9 - (unsigned char)((3000.0 + y) / 600.0);
 }
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // the same for the player
 // 0x73b180
 void GetPlayerGridCell(char* col, char* row) {
@@ -848,7 +865,6 @@ char* Func_73b220(unsigned char col, unsigned char row) {
     return 0;
 }
 
-extern char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100, see line 266)
 // the grid square's name as a number
 // 0x73b240
 int Func_73b240(unsigned char col, unsigned char row) {
@@ -874,8 +890,6 @@ void LoadGridRefs() {
     FileClose(f);
 }
 
-extern int gNumVerts_cd20c0;   // 0xcd20c0
-extern int gNumIndices_cd20c4; // 0xcd20c4
 // flushes the buffered additive triangles (from vertex 0) with the texture at 0xcdb304
 // 0x738840
 void Func_738840() {
@@ -892,8 +906,6 @@ void Func_738840() {
     gNumVerts_cd20c0 = 0;
 }
 
-extern int gNumVerts_cd20b8;        // 0xcd20b8
-extern int gNumIndices_cd20bc;      // 0xcd20bc
 // the same for the alpha-blended batch starting at vertex 0x400 / index 0x800
 // 0x7388d0
 void Func_7388d0() {
@@ -910,8 +922,6 @@ void Func_7388d0() {
     gNumIndices_cd20bc = 0x800;
 }
 
-int gNumVerts_cd20b0; // 0xcd20b0
-int gNumIndices_cd20b4; // 0xcd20b4
 // and for the batch starting at vertex 0x600 / index 0xc00
 // 0x738970
 void Func_738970() {
@@ -928,21 +938,11 @@ void Func_738970() {
     gNumIndices_cd20b4 = 0xc00;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d0fc = 0.0004f; // 0x94d0fc
-// 0x89cb60 target: ??__Eg_cd2174@@YAXXZ
-float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
-
 // 0x738330
 CFallingGlassPane::CFallingGlassPane() {
     m_Matrix.m_attached = 0;
     m_Matrix.m_ownsAttached = 0;
 }
-// 0x89cb80 target: ??__EgGlassPanes@@YAXXZ
-// 0x89e020 target: ??__FgGlassPanes@@YAXXZ
-CFallingGlassPane gGlassPanes[45]; // 0xcd2178
 
 // renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
 // three batches

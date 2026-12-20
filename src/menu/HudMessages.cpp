@@ -143,39 +143,10 @@ void SetDefaultRenderStates();                      // 0x7615a0: default render 
 __declspec(noinline) void DrawLoadingScreen(); // 0x59c870: draws the loading screen
 void DrawLoadingBar();                      // 0x59cc50: loading bar
 void ShowFrame(RwCamera* cam);             // 0x637290: show the frame
-static void RenderLoadingFrame() {
-    if (!RwCameraBeginUpdate(gRwCamera))
-        return;
-    SetDefaultRenderStates();
-    RwRenderStateSet(0xc, 1);
-    DrawLoadingScreen();
-    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
-        DrawLoadingBar();
-    RwCameraEndUpdate(gRwCamera);
-    ShowFrame(gRwCamera);
-}
 int FindTxdSlot(const char* name);        // 0x765ea0
 bool LoadTxd(int slot, const char* file); // 0x7666f0
-// 0x9408e0: texture name, mask name ("" = no mask) (FRONTEN1.TXD)
-// 0x940998 (FRONTEN_pc.TXD)
-// 0x940948 (FRONTEN2.TXD)
-__forceinline static void LoadFrontendSprites(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
-    PushCurrentTxd();
-    int slot = FindTxdSlot(slotName);
-    if (slot == -1)
-        slot = AddTxdSlot(slotName);
-    LoadTxd(slot, file);
-    AddTxdRef(slot);
-    SetCurrentTxd(slot);
-    for (int i = 0; i < n; i++) {
-        sprites[i].SetTextureWithMask(names[i].name, names[i].mask);
-        sprites[i].SetAddressing(3);
-    }
-    PopCurrentTxd();
-}
 // sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
 __declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
-static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
 void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
 void FontSetProportional(unsigned char a);                  // 0x736e80
 void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
@@ -197,17 +168,74 @@ float LimitRadarPoint(float* radar);                     // 0x5a0420
 void RadarToScreen(float* screen, float* radar);       // 0x5a0620
 void MenuSystemProcess(int sprite);                        // 0x59f6f0
 void FontSetDropShadowPosition(unsigned char enable);              // 0x736e40
+char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
+                 char background, char align);                                         // 0x59f3d0
+void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
+                 const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
+                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
+void RemoveTxdSlot(int slot);                    // 0x766310
+extern char gCutsceneRunning;                                                                             // 0xbd6f3d
+void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
+void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
+bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
+void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
+char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
+extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
+extern char gCutsceneProcessing;                   // 0xbd6f3e
+unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
+void FontSetJustify(unsigned char a);                                                            // 0x736ee0
+float GetStatValue(unsigned short stat);   // 0x56f540
+void DrawArmourBar(int player, int x, int y);              // 0x5951d0
+void DrawBreathBar(int player, int x, int y);              // 0x5952f0
+void DrawVitalStats();           // 0x595890
+void DrawFecTskBox();           // 0x596520
+void MenuSystemProcess(int a);      // 0x59f6f0
+extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
+extern CMenuPanel* gScriptMenuPanels [2];
+void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
+                     char j, char k, char l); // 0x59ea50 (rows enabled)
+unsigned short GxtStrlen(const char* s); // 0x6cb670
+void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                     const CRGBA& c); // 0x758150
+int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
+extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
+extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
+
+static void RenderLoadingFrame() {
+    if (!RwCameraBeginUpdate(gRwCamera))
+        return;
+    SetDefaultRenderStates();
+    RwRenderStateSet(0xc, 1);
+    DrawLoadingScreen();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        DrawLoadingBar();
+    RwCameraEndUpdate(gRwCamera);
+    ShowFrame(gRwCamera);
+}
+// 0x9408e0: texture name, mask name ("" = no mask) (FRONTEN1.TXD)
+// 0x940998 (FRONTEN_pc.TXD)
+// 0x940948 (FRONTEN2.TXD)
+__forceinline static void LoadFrontendSprites(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
+    PushCurrentTxd();
+    int slot = FindTxdSlot(slotName);
+    if (slot == -1)
+        slot = AddTxdSlot(slotName);
+    LoadTxd(slot, file);
+    AddTxdRef(slot);
+    SetCurrentTxd(slot);
+    for (int i = 0; i < n; i++) {
+        sprites[i].SetTextureWithMask(names[i].name, names[i].mask);
+        sprites[i].SetAddressing(3);
+    }
+    PopCurrentTxd();
+}
+static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
 extern char gStatNameBuf[356];                             // 0xbfe9b0
 #define SW gScreenW
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
 #define SCY(v, k) (SH != 448 ? (float)(SH * (k)) : (v))
 static const char* OnOffLabel(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
-char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
-                 char background, char align);                                         // 0x59f3d0
-void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
-                 const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
-                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
 static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
     float world[2] = {x, y};
     float radar[2];
@@ -218,26 +246,14 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
 static bool IsSliderAction(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
-void RemoveTxdSlot(int slot);                    // 0x766310
-extern char gCutsceneRunning;                                                                             // 0xbd6f3d
-void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
-void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
-bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
-void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
-char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
-extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
 float GetStatModifier(int which); // 0x570260
 #define CURRENT_WEAPON_SLOT(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
 struct CWeaponInfo;
-extern char gCutsceneProcessing;                   // 0xbd6f3e
-unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
 static CVector* PlaceablePosPtr(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 #define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
 float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
-void FontSetJustify(unsigned char a);                                                            // 0x736ee0
-float GetStatValue(unsigned short stat);   // 0x56f540
 static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     FontSetBackground(0, 0);
     FontSetJustify(0);
@@ -260,8 +276,6 @@ static inline int PlayerWeaponType(CPlayerPed* p) {
 }
 #define PLAYER_WEAPON_TYPE(p) PlayerWeaponType(p)
 void DrawHealthBar(int player, int x, int y);              // 0x595410
-void DrawArmourBar(int player, int x, int y);              // 0x5951d0
-void DrawBreathBar(int player, int x, int y);              // 0x5952f0
 void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 #define HUD_FADE_RESET(state, fade, time) \
     switch (state) {                     \
@@ -304,14 +318,6 @@ void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
         alpha = 0.0f;        \
     if (alpha > 255.0)       \
         alpha = 255.0f;
-void DrawVitalStats();           // 0x595890
-void DrawFecTskBox();           // 0x596520
-void MenuSystemProcess(int a);      // 0x59f6f0
-extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
-extern CMenuPanel* gScriptMenuPanels [2];
-void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
-                     char j, char k, char l); // 0x59ea50 (rows enabled)
-unsigned short GxtStrlen(const char* s); // 0x6cb670
 static inline void FixMenuSelection(unsigned char menu) {
     CMenuPanel* m;
     for (;;) {
@@ -379,13 +385,7 @@ static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, cha
         return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX + m->m_afColumnWidth[col];
     return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
 }
-void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA& c); // 0x758150
-int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntelligence() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
-
-extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 
 // 0x5948b0
 void ShutdownHud() {

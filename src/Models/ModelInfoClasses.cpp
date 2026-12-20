@@ -47,6 +47,98 @@ int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
 RpAtomic* SetupMatFxAtomic(RpAtomic* atomic, void* data); // 0x5f18f0 (an RpClumpForAllAtomics callback: callers push 2 args)
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 unsigned HashKeyUpper(const char* s); // 0x54d090
+RwFrame* FillFrameArrayCB_4cf3f0(RwFrame* frame, void* table); // 0x4cf3f0
+C2dEffectStore g2dEffectStore; // 0xbc3a20 name: Android ms_2dEffectStore
+RwObjectNameIdAssocation g_lit_916250[13] = { // 0x916250 (12-byte entries: name, id, flags; ends with a null name)
+    {"Smid", 1, 0},
+    {"Shead", 2, 0},
+    {"Supperarml", 3, 0},
+    {"Supperarmr", 4, 0},
+    {"SLhand", 5, 0},
+    {"SRhand", 6, 0},
+    {"Supperlegl", 7, 0},
+    {"Supperlegr", 8, 0},
+    {"Sfootl", 9, 0},
+    {"Sfootr", 10, 0},
+    {"Slowerlegl", 12, 0},
+    {"Slowerlegr", 11, 0},
+    {0, 0, 0},
+};
+RpAtomic* Fn_lit_767db0(RpAtomic* atomic);       // 0x767db0
+// names: Android ModelInfo.cpp ms_<x>ModelStore (ms_lodModelStore = gLodAtomicModelStore)
+// 0x899b10 target: ??__EgAtomicModelStore@@YAXXZ
+// 0x89d3f0 target: ??__FgAtomicModelStore@@YAXXZ
+CAtomicStore_b260c8 gAtomicModelStore; // 0xb260c8
+// 0x899b50 target: ??__EgDamageAtomicModelStore@@YAXXZ
+// 0x89d410 target: ??__FgDamageAtomicModelStore@@YAXXZ
+CDamageAtomicStore_b936d0 gDamageAtomicModelStore; // 0xb936d0
+// 0x899b80 target: ??__EgLodAtomicModelStore@@YAXXZ
+// 0x89d430 target: ??__FgLodAtomicModelStore@@YAXXZ
+CLodAtomicStore_b940ac gLodAtomicModelStore; // 0xb940ac
+// 0x899bb0 target: ??__EgTimeModelStore@@YAXXZ
+// 0x89d450 target: ??__FgTimeModelStore@@YAXXZ
+CTimeStore_b940d8 gTimeModelStore; // 0xb940d8
+// 0x899bf0 target: ??__EgLodTimeModelStore@@YAXXZ
+// 0x89d470 target: ??__FgLodTimeModelStore@@YAXXZ
+CLodTimeStore_b2609c gLodTimeModelStore; // 0xb2609c
+// 0x899c20 target: ??__EgWeaponModelStore@@YAXXZ
+// 0x89d490 target: ??__FgWeaponModelStore@@YAXXZ
+CWeaponStore_b958a0 gWeaponModelStore; // 0xb958a0
+// 0x899c50 target: ??__EgClumpModelStore@@YAXXZ
+// 0x89d4b0 target: ??__FgClumpModelStore@@YAXXZ
+CClumpStore_b960a0 gClumpModelStore; // 0xb960a0
+// 0x899c80 target: ??__EgVehicleModelStore@@YAXXZ
+// 0x89d4d0 target: ??__FgVehicleModelStore@@YAXXZ
+CVehicleStore_b96d98 gVehicleModelStore; // 0xb96d98
+// 0x899cc0 target: ??__EgPedModelStore@@YAXXZ
+// 0x89d4f0 target: ??__FgPedModelStore@@YAXXZ
+CPedStore_bbf040 gPedModelStore; // 0xbbf040
+int FindTxdSlot(const char* name); // 0x765ea0
+int AddTxdSlot(const char* name);  // 0x7662c0
+int g_b26098; // 0xb26098 last model found
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump); // 0x7616f0
+void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                                       // 0x7616f0
+void* GetFirstAtomic(void* clump);                                         // 0x761690
+void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
+void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi);                               // 0x767fb0
+RpAtomic* Func_4cef70(RpAtomic* a0, void* a1);                                 // 0x4cef70
+const char* GetFrameNodeName(void* frame);                                      // 0x763c00
+// ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
+// the last entry's pad holds float bits (0x39a3d70a = 0.0003125f) as the exe has them
+PedHitSphere gPedHitSpheres_9162f4[12] = {
+    {5, 9, 0.05f, 0.0f, 0.0f, 0.15f, 0},
+    {3, 3, 0.2f, 0.0f, 0.0f, 0.2f, 0},
+    {3, 3, 0.0f, 0.0f, 0.0f, 0.2f, 0},
+    {2, 4, -0.1f, 0.0f, 0.0f, 0.2f, 0},
+    {32, 5, 0.06f, 0.0f, 0.0f, 0.14f, 0},
+    {22, 6, 0.06f, 0.0f, 0.0f, 0.14f, 0},
+    {33, 5, 0.05f, 0.0f, 0.0f, 0.14f, 0},
+    {23, 6, 0.05f, 0.0f, 0.0f, 0.14f, 0},
+    {42, 7, -0.1f, 0.0f, 0.0f, 0.18f, 0},
+    {52, 8, -0.1f, 0.0f, 0.0f, 0.18f, 0},
+    {43, 7, -0.18f, 0.0f, 0.0f, 0.16f, 0},
+    {53, 8, -0.18f, 0.0f, 0.0f, 0.16f, 0x39a3d70a},
+}; // 0x9162f4
+extern RwMatrix* gTmpMatrixA;                         // 0xbffbf0
+RwMatrix* gTmpMatrixB; // 0xbffbf4
+void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
+void* CreateRtAnimation(RpHAnimHierarchy* hanim);                     // 0x4e0290
+void InitClumpAnimData(RwObject* clump);                                  // 0x4e0da0
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_916104 = 0.0004f; // 0x916104
+// 0x899af0 target: ??__Eg_b1280c@@YAXXZ
+float g_b1280c = g_916104 * 10.0; // 0xb1280c
+// ---- bulk pass (slice 3)
+extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
+FILE* FileOpenWrite(const char* name);            // 0x5488b0
+int FileRead(FILE* f, void* buf, int size);       // 0x5488f0
+int FileWrite(FILE* f, const void* buf, int size); // 0x548910
+int FileClose(FILE* f);                           // 0x548970
+
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780
 CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {
@@ -148,7 +240,6 @@ RpAtomic* Fn_lit(RpAtomic* a0, void* a1) {
     return a0;
 }
 
-RwFrame* FillFrameArrayCB_4cf3f0(RwFrame* frame, void* table); // 0x4cf3f0
 // 0x4cf4a0
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes) { return RwFrameForAllChildren(clump->parent, FillFrameArrayCB_4cf3f0, nodes); }
 
@@ -200,7 +291,6 @@ char CWeaponModelInfo::GetModelType() { return 4; }
 // 0x4cf820
 char CPedModelInfo::GetModelType() { return 7; }
 
-C2dEffectStore g2dEffectStore; // 0xbc3a20 name: Android ms_2dEffectStore
 // 0x4cfac0
 C2dEffectStore* Get2dEffectStore() { return &g2dEffectStore; }
 
@@ -331,22 +421,6 @@ int Func_4d1010(RpAtomic* p0, float* p1) {
     return 0;
 }
 
-RwObjectNameIdAssocation g_lit_916250[13] = { // 0x916250 (12-byte entries: name, id, flags; ends with a null name)
-    {"Smid", 1, 0},
-    {"Shead", 2, 0},
-    {"Supperarml", 3, 0},
-    {"Supperarmr", 4, 0},
-    {"SLhand", 5, 0},
-    {"SRhand", 6, 0},
-    {"Supperlegl", 7, 0},
-    {"Supperlegr", 8, 0},
-    {"Sfootl", 9, 0},
-    {"Sfootr", 10, 0},
-    {"Slowerlegl", 12, 0},
-    {"Slowerlegr", 11, 0},
-    {0, 0, 0},
-};
-RpAtomic* Fn_lit_767db0(RpAtomic* atomic);       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
 void CPedModelInfo::IncrementVoice() {
@@ -432,37 +506,6 @@ CPedModelInfo::~CPedModelInfo() {
 // the vehicle model's dtor is inline (VehicleModelInfo.h); this is the out-of-line copy the store array's dtor loop calls
 // 0x4cf980 target: ??1CVehicleModelInfo@@UAE@XZ
 
-// names: Android ModelInfo.cpp ms_<x>ModelStore (ms_lodModelStore = gLodAtomicModelStore)
-// 0x899b10 target: ??__EgAtomicModelStore@@YAXXZ
-// 0x89d3f0 target: ??__FgAtomicModelStore@@YAXXZ
-CAtomicStore_b260c8 gAtomicModelStore; // 0xb260c8
-// 0x899b50 target: ??__EgDamageAtomicModelStore@@YAXXZ
-// 0x89d410 target: ??__FgDamageAtomicModelStore@@YAXXZ
-CDamageAtomicStore_b936d0 gDamageAtomicModelStore; // 0xb936d0
-// 0x899b80 target: ??__EgLodAtomicModelStore@@YAXXZ
-// 0x89d430 target: ??__FgLodAtomicModelStore@@YAXXZ
-CLodAtomicStore_b940ac gLodAtomicModelStore; // 0xb940ac
-// 0x899bb0 target: ??__EgTimeModelStore@@YAXXZ
-// 0x89d450 target: ??__FgTimeModelStore@@YAXXZ
-CTimeStore_b940d8 gTimeModelStore; // 0xb940d8
-// 0x899bf0 target: ??__EgLodTimeModelStore@@YAXXZ
-// 0x89d470 target: ??__FgLodTimeModelStore@@YAXXZ
-CLodTimeStore_b2609c gLodTimeModelStore; // 0xb2609c
-// 0x899c20 target: ??__EgWeaponModelStore@@YAXXZ
-// 0x89d490 target: ??__FgWeaponModelStore@@YAXXZ
-CWeaponStore_b958a0 gWeaponModelStore; // 0xb958a0
-// 0x899c50 target: ??__EgClumpModelStore@@YAXXZ
-// 0x89d4b0 target: ??__FgClumpModelStore@@YAXXZ
-CClumpStore_b960a0 gClumpModelStore; // 0xb960a0
-// 0x899c80 target: ??__EgVehicleModelStore@@YAXXZ
-// 0x89d4d0 target: ??__FgVehicleModelStore@@YAXXZ
-CVehicleStore_b96d98 gVehicleModelStore; // 0xb96d98
-// 0x899cc0 target: ??__EgPedModelStore@@YAXXZ
-// 0x89d4f0 target: ??__FgPedModelStore@@YAXXZ
-CPedStore_bbf040 gPedModelStore; // 0xbbf040
-
-int FindTxdSlot(const char* name); // 0x765ea0
-int AddTxdSlot(const char* name);  // 0x7662c0
 // clears the model table and the stores, then 8 generic atomic models (ids 374..381) using the
 // global col models
 // 0x4d0a90
@@ -557,7 +600,6 @@ CPedModelInfo* AddPedModel_4d0a10(int id) {
     return m;
 }
 
-int g_b26098; // 0xb26098 last model found
 // model info by name (searched up from the last hit, then down); index in *id
 // 0x4cf9a0
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id) {
@@ -635,7 +677,6 @@ void CClumpModelInfo::ConvertAnimFileIndex() {
     this->m_nAnimFileIndex = i;
 }
 
-RpAtomic* GetFirstAtomic_7616f0(RpClump* clump); // 0x7616f0
 // 0x4cf770
 CColModel* CClumpModelInfo::GetBoundingBox() { return this->m_pColModel; }
 
@@ -643,8 +684,6 @@ CColModel* CClumpModelInfo::GetBoundingBox() { return this->m_pColModel; }
 // 0x4cf7a0
 int CClumpModelInfo::GetAnimFileIndex() { return this->m_nAnimFileIndex; }
 
-void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
-RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
 // destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
 // with flag 0x800, the collision
 // 0x4ceea0
@@ -677,11 +716,6 @@ RpAtomic* SetAtomicHierarchyCB_4cef30(RpAtomic* atomic, void* h) {
     return atomic;
 }
 
-RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                                       // 0x7616f0
-void* GetFirstAtomic(void* clump);                                         // 0x761690
-void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
-void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi);                               // 0x767fb0
-RpAtomic* Func_4cef70(RpAtomic* a0, void* a1);                                 // 0x4cef70
 // takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
 // 0x4cefb0
@@ -727,8 +761,6 @@ void CClumpModelInfo::SetClump(RpClump* clumpArg) {
     *h = 0x3000;
 }
 
-const char* GetFrameNodeName(void* frame);                                      // 0x763c00
-
 
 // searches the frame tree (frames without an id yet) for the frame named data[0], stored in data[1]
 // 0x4cf350
@@ -769,25 +801,6 @@ void CClumpModelInfo::SetFrameIds(void* table) {
     }
 }
 
-// ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
-// the last entry's pad holds float bits (0x39a3d70a = 0.0003125f) as the exe has them
-PedHitSphere gPedHitSpheres_9162f4[12] = {
-    {5, 9, 0.05f, 0.0f, 0.0f, 0.15f, 0},
-    {3, 3, 0.2f, 0.0f, 0.0f, 0.2f, 0},
-    {3, 3, 0.0f, 0.0f, 0.0f, 0.2f, 0},
-    {2, 4, -0.1f, 0.0f, 0.0f, 0.2f, 0},
-    {32, 5, 0.06f, 0.0f, 0.0f, 0.14f, 0},
-    {22, 6, 0.06f, 0.0f, 0.0f, 0.14f, 0},
-    {33, 5, 0.05f, 0.0f, 0.0f, 0.14f, 0},
-    {23, 6, 0.05f, 0.0f, 0.0f, 0.14f, 0},
-    {42, 7, -0.1f, 0.0f, 0.0f, 0.18f, 0},
-    {52, 8, -0.1f, 0.0f, 0.0f, 0.18f, 0},
-    {43, 7, -0.18f, 0.0f, 0.0f, 0.16f, 0},
-    {53, 8, -0.18f, 0.0f, 0.0f, 0.16f, 0x39a3d70a},
-}; // 0x9162f4
-extern RwMatrix* gTmpMatrixA;                         // 0xbffbf0
-RwMatrix* gTmpMatrixB; // 0xbffbf4
-void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
 void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
@@ -892,8 +905,6 @@ RwFrame* FindFrameByIdCB(RwFrame* frame, void* data) {
     return d->found ? 0 : frame;
 }
 
-void* CreateRtAnimation(RpHAnimHierarchy* hanim);                     // 0x4e0290
-void InitClumpAnimData(RwObject* clump);                                  // 0x4e0da0
 // a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
 // (flag 0x100) start their anim
 // 0x4cf190
@@ -950,13 +961,6 @@ void* GetFrameFromName(void* clump, const char* name) {
     return d[1];
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_916104 = 0.0004f; // 0x916104
-// 0x899af0 target: ??__Eg_b1280c@@YAXXZ
-float g_b1280c = g_916104 * 10.0; // 0xb1280c
-
 
 // 0x4ce3e0
 void CAtomicModelInfo::DeleteRwObject() {
@@ -974,9 +978,6 @@ void CAtomicModelInfo::DeleteRwObject() {
     if (GetAnimFileIndex() != -1)
         CAnimManager::RemoveAnimBlockRef(GetAnimFileIndex());
 }
-
-// ---- bulk pass (slice 3)
-extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 
 // 0x4ce8c0
 RpClump* CDamageAtomicModelInfo::CreateInstanceMat(RwMatrix* matrix) {
@@ -1185,10 +1186,6 @@ void ShutdownModelInfos() {
 // 0x4d0d40
 void CModelInfoAccelerator::AddModelInfoId(unsigned short id) { m_pIDs[m_nNumIDs++] = id; }
 
-FILE* FileOpenWrite(const char* name);            // 0x5488b0
-int FileRead(FILE* f, void* buf, int size);       // 0x5488f0
-int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-int FileClose(FILE* f);                           // 0x548970
 // 0x4d0e10
 // gta-reversed CModelInfoAccelerator::GetModelInfoIdFile (same body)
 bool CModelInfoAccelerator::GetModelInfoIdFile() {

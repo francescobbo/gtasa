@@ -24,6 +24,11 @@ int PadHandler(int event, void* param);          // 0x7780b0
 int KeyboardDown(int* event);             // (Keyboard.cpp)
 int KeyboardUp(int* event);               // (Keyboard.cpp)
 
+// Both run a 16-slot loop over the pads, thiscall on the global object at 0xbfd4e0.
+void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret 8: no object)
+void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
+extern char gDebugKeyboardPad;            // 0xc007a0: debug pad on the keyboard
+
 // 0x777f30
 int KeyboardHandler(int msg, void* param) {
     switch (msg) {
@@ -34,10 +39,6 @@ int KeyboardHandler(int msg, void* param) {
 }
 
 // 0x777f70 and 0x778000 take the pad index from eax on entry (*eax is the GetPad argument).
-// Both run a 16-slot loop over the pads, thiscall on the global object at 0xbfd4e0.
-void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret 8: no object)
-void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
-extern char gDebugKeyboardPad;            // 0xc007a0: debug pad on the keyboard
 
 // 0x777f70
 static int PadDown_777f70(unsigned int* in) {

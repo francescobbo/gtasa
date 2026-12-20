@@ -45,6 +45,73 @@ IMediaSeeking* gMediaSeeking; // 0xd1dc44 name: its DirectShow interface
 // Same objects as in SingleInstance.cpp (shared header once WinMain.cpp is finished).
 const char* gWindowTitle; // 0xca3dac
 void SetupBackBufferVertex();              // (RealTimeShadow.cpp)
+char gUserFilesDir[256]; // 0xd1deb0
+char gGalleryDir[256]; // 0xd1ddb0
+char gUserTracksDir[256]; // 0xd1dcb0
+extern volatile bool gLoadingInited;             // 0xc36428 volatile as in menu/LoadingScreen.cpp (register load + test)
+int RsEventHandler(int msg, void* arg);    // 0x637a10: event dispatcher
+void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
+RwMemoryFunctions gMemoryFunctions = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (name: psGetMemoryFunctions returns it) (passed to 0x8279b0 by 0x637b20)
+extern int gScreenH;                 // 0xca3db4: window height
+extern const char* gWindowClassName; // 0x94db28
+extern const GUID gIID_IDirectDraw7 = {0x15e65ec0, 0x3b9c, 0x11d2, {0xb9, 0x2f, 0x00, 0x60, 0x97, 0x97, 0xea, 0x5b}}; // 0x8a2edc: IID_IDirectDraw7 {15e65ec0-3b9c-11d2-b92f-00609797ea5b}
+typedef HRESULT(WINAPI* DirectDrawCreateExFn)(GUID* guid, void** dd, REFIID iid, IUnknown* outer);
+void DebugPrintf(const char* fmt, ...); // 0x421900: empty debug printf
+char gCpuVendor[13] = "UnknownVendr"; // 0x94db88 CPUID leaf 0 vendor string (ebx, edx, ecx)
+extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
+char** gModeNames; // 0xd1dc30 per video mode, its "W X H X D" name or NULL if unusable
+int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
+// ---- Video device / mode selection. 0x827440..0x827590, 0x82cd40, 0x82cdd0 are RenderWare 3.6
+// library calls; their shapes match RwEngineGetNumSubSystems / GetSubSystemInfo /
+// GetCurrentSubSystem / SetSubSystem / GetNumVideoModes / GetVideoModeInfo / SetVideoMode
+// (from memory, unverified), so they stay unnamed.
+int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
+INT_PTR CALLBACK VideoModeDialogProc(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
+int gVideoModeSelected; // 0xd1dc5c selection done before
+int gNumSubSystems; // 0xd1dc50
+RwSubSystemInfo gSubSystems[16]; // 0xd18b20
+int gCurSubSystem; // 0xd1dc54
+unsigned gDeviceSelectTscHigh; // 0xd1dc64 rdtsc high (name by behaviour: written by SelectVideoDevice, never read)
+unsigned gDeviceSelectTscLow; // 0xd1dc68 rdtsc low (name by behaviour, as above)
+int gMultipleSubSystems; // 0xd1dc78 more than one subsystem (name by behaviour: RwEngineGetNumSubSystems > 1)
+int gVideoMode = -1; // 0x94db24
+extern int gUseDefaultVideoMode;                                 // 0x94db14: insist on 800x600x32 fullscreen
+bool gMode32Bit; // 0xd1dc28 32-bit mode
+extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
+extern int gVideoMode;        // 0x94db24: current video mode
+extern int gScreenH;          // 0xca3db4
+int gAppActive; // 0xd1dc4c name by behaviour: IsAppActive's flag, set while WinMain runs the foreground loop
+void Func_54d6a0();           // 0x54d6a0 (Pad.cpp)
+void SetNormalGame();           // 0x54d6c0
+void SetFrenchGame();           // 0x54d6e0
+void Func_54d700();           // 0x54d700
+extern CText gText;           // 0x949960
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstWin32Platform = 0.0004f; // 0x94db04
+// 0x89d0c0 target: ??__EgAccelConstX10Win32Platform@@YAXXZ
+float gAccelConstX10Win32Platform = gAccelConstWin32Platform * 10.0; // 0xd187fc
+float g_94db70 = 0.0004f; // 0x94db70
+// 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
+float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
+// 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
+CMemoryHeap gPool_d189a8; // 0xd189a8
+// 0x89d0f0 target: ??__EgSmallBlockHeap@@YAXXZ
+CMemoryHeap gSmallBlockHeap; // 0xd189f0
+// 0x89d100 target: ??__EgPool_d18a38@@YAXXZ
+CMemoryHeap gPool_d18a38; // 0xd18a38
+// the object is not identifiable: its dtor is empty
+// 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
+// 0x89e160 target: ??__FgStatic_89d130@@YAXXZ
+CStaticLifetimeAnchor gStatic_89d130;
+extern int gQuitFlag; // 0xca3dbc quit flag
+int gTamperKitArmed = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
+// Declarations for 0x779e40 / 0x77a040 (this unit only).
+void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not written yet)
+extern int gWinMainState;     // 0xd19020: WinMain state
+extern int gSubsystemEventSent; // 0xd1dc48: set to 1 once the subsystem event is sent
+
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
 // 0x778f60
@@ -57,10 +124,6 @@ void EnsureDirectoryExists(const char* path) {
     }
     CloseHandle(h);
 }
-
-char gUserFilesDir[256]; // 0xd1deb0
-char gGalleryDir[256]; // 0xd1ddb0
-char gUserTracksDir[256]; // 0xd1dcb0
 
 // "My Documents" (Explorer Shell Folders\Personal) + "\\GTA San Andreas User Files", created if
 // missing, plus its "\\Gallery" and "\\User Tracks" subfolders; "data" if the registry lookup fails.
@@ -101,9 +164,6 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 // 0x7791d0
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
 
-extern volatile bool gLoadingInited;             // 0xc36428 volatile as in menu/LoadingScreen.cpp (register load + test)
-
-int RsEventHandler(int msg, void* arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(RwCamera* unused) {
@@ -199,9 +259,6 @@ void SetMousePosition(CVector2D* v) {
     gRsGlobalPs->lastMousePosY = (float)y;
 }
 
-void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
-RwMemoryFunctions gMemoryFunctions = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (name: psGetMemoryFunctions returns it) (passed to 0x8279b0 by 0x637b20)
-
 // name: Android skeleton RsRwInitialize: RwEngineInit(psGetMemoryFunctions(), ...)
 // 0x779510
 RwMemoryFunctions* psGetMemoryFunctions() { return &gMemoryFunctions; }
@@ -245,9 +302,6 @@ void DebugOutputLine_779540(void* unused, const char* msg) {
     OutputDebugStringA("\n");
 }
 
-extern int gScreenH;                 // 0xca3db4: window height
-extern const char* gWindowClassName; // 0x94db28
-
 // The main window: WS_OVERLAPPEDWINDOW sized so the client area is width x height.
 // 0x779560
 HWND CreateMainWindow(HINSTANCE hInstance) {
@@ -260,8 +314,6 @@ HWND CreateMainWindow(HINSTANCE hInstance) {
     return CreateWindowExA(0, gWindowClassName, gWindowTitle, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
                            rc.right - rc.left, rc.bottom - rc.top, NULL, NULL, hInstance, NULL);
 }
-
-extern const GUID gIID_IDirectDraw7 = {0x15e65ec0, 0x3b9c, 0x11d2, {0xb9, 0x2f, 0x00, 0x60, 0x97, 0x97, 0xea, 0x5b}}; // 0x8a2edc: IID_IDirectDraw7 {15e65ec0-3b9c-11d2-b92f-00609797ea5b}
 
 // IDirectDraw7::GetAvailableVidMem for DDSCAPS_VIDEOMEMORY; HRESULT.
 // 0x7795e0
@@ -276,8 +328,6 @@ HRESULT GetVideoMemory(DWORD* total, DWORD* avail) {
     dd->Release();
     return hr;
 }
-
-typedef HRESULT(WINAPI* DirectDrawCreateExFn)(GUID* guid, void** dd, REFIID iid, IUnknown* outer);
 
 // DirectX version from what loads: DDRAW.DLL + DirectDrawCreateEx (else 0), D3D8.DLL (else 0x700),
 // dpnhpast.dll (else 0x800), D3D9.DLL (else 0x801), else 0x900. Messages from the strings.
@@ -330,9 +380,6 @@ unsigned GetDirectXVersion() {
     return 0x900;
 }
 
-void DebugPrintf(const char* fmt, ...); // 0x421900: empty debug printf
-char gCpuVendor[13] = "UnknownVendr"; // 0x94db88 CPUID leaf 0 vendor string (ebx, edx, ecx)
-
 // CPUID: vendor string and MMX / SSE / 3DNow! flags, only reported through the debug printf.
 // 0x779800
 void DetectCpu() {
@@ -383,10 +430,6 @@ int HaveSoundCard() {
     ds->Release();
     return ok;
 }
-
-extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
-char** gModeNames; // 0xd1dc30 per video mode, its "W X H X D" name or NULL if unusable
-int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
 
 // Frees the mode name list.
 // name: Android RsEventHandler rsTERMINATE -> RsTerminate -> psTerminate (empty)
@@ -471,26 +514,6 @@ char** GetVideoModeNames() {
     return gModeNames;
 }
 
-// ---- Video device / mode selection. 0x827440..0x827590, 0x82cd40, 0x82cdd0 are RenderWare 3.6
-// library calls; their shapes match RwEngineGetNumSubSystems / GetSubSystemInfo /
-// GetCurrentSubSystem / SetSubSystem / GetNumVideoModes / GetVideoModeInfo / SetVideoMode
-// (from memory, unverified), so they stay unnamed.
-int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
-INT_PTR CALLBACK VideoModeDialogProc(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
-int gVideoModeSelected; // 0xd1dc5c selection done before
-int gNumSubSystems; // 0xd1dc50
-RwSubSystemInfo gSubSystems[16]; // 0xd18b20
-int gCurSubSystem; // 0xd1dc54
-unsigned gDeviceSelectTscHigh; // 0xd1dc64 rdtsc high (name by behaviour: written by SelectVideoDevice, never read)
-unsigned gDeviceSelectTscLow; // 0xd1dc68 rdtsc low (name by behaviour, as above)
-int gMultipleSubSystems; // 0xd1dc78 more than one subsystem (name by behaviour: RwEngineGetNumSubSystems > 1)
-int gVideoMode = -1; // 0x94db24
-extern int gUseDefaultVideoMode;                                 // 0x94db14: insist on 800x600x32 fullscreen
-bool gMode32Bit; // 0xd1dc28 32-bit mode
-
-extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
-extern int gVideoMode;        // 0x94db24: current video mode
-extern int gScreenH;          // 0xca3db4
 // 0x779cc0
 void Func_779cc0(int mode) {
     RwD3D9ChangeVideoMode(mode);
@@ -544,7 +567,6 @@ bool IsForegroundApp() {
     return false;
 }
 
-int gAppActive; // 0xd1dc4c name by behaviour: IsAppActive's flag, set while WinMain runs the foreground loop
 // 0x77a100
 bool IsAppActive() {
     if (gAppActive != 0) return true;
@@ -706,12 +728,6 @@ char** ParseCommandLine(char* cmd, int* argc) {
     return argv;
 }
 
-void Func_54d6a0();           // 0x54d6a0 (Pad.cpp)
-void SetNormalGame();           // 0x54d6c0
-void SetFrenchGame();           // 0x54d6e0
-void Func_54d700();           // 0x54d700
-extern CText gText;           // 0x949960
-
 // Language detection from GetSystemDefaultLCID / GetUserDefaultLCID / GetKeyboardLayout (primary
 // language ids 7 German, 0xa Spanish, 0xc French, 0x10 Italian; 9 English as the fallback).
 // 0x77a670
@@ -762,27 +778,6 @@ void ReleaseMovieObjects() {
     SAFE_RELEASE(gVideoWindow)
     SAFE_RELEASE(gGraphBuilder)
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstWin32Platform = 0.0004f; // 0x94db04
-// 0x89d0c0 target: ??__EgAccelConstX10Win32Platform@@YAXXZ
-float gAccelConstX10Win32Platform = gAccelConstWin32Platform * 10.0; // 0xd187fc
-float g_94db70 = 0.0004f; // 0x94db70
-// 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
-float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
-
-// 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
-CMemoryHeap gPool_d189a8; // 0xd189a8
-// 0x89d0f0 target: ??__EgSmallBlockHeap@@YAXXZ
-CMemoryHeap gSmallBlockHeap; // 0xd189f0
-// 0x89d100 target: ??__EgPool_d18a38@@YAXXZ
-CMemoryHeap gPool_d18a38; // 0xd18a38
-// the object is not identifiable: its dtor is empty
-// 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
-// 0x89e160 target: ??__FgStatic_89d130@@YAXXZ
-CStaticLifetimeAnchor gStatic_89d130;
 
 // CPUID leaf 1: feature flags in edx.
 // 0x7797b0
@@ -863,8 +858,6 @@ int Func_77a960(unsigned int* param_1, unsigned int* param_2) {
     return 0;
 }
 
-extern int gQuitFlag; // 0xca3dbc quit flag
-
 // Pumps the thread's window messages: WM_QUIT sets the quit flag, everything else is translated and dispatched.
 // name: behaviour: PeekMessage/TranslateMessage/DispatchMessage loop, WM_QUIT -> quit flag
 // 0x77aa40
@@ -879,8 +872,6 @@ void ProcessWindowMessages() {
         }
     }
 }
-
-int gTamperKitArmed = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
 
 // Never called (no call or stored address of 0x77a9d0 or 0x77a960 in the exe): an anti-tamper kit's leftover. It sums
 // the 24-bit words of its own code between two inline-asm marks (each stores its own address: `start`, `end`), and
@@ -924,10 +915,6 @@ int Func_77a9d0() {
     sum = Func_77a960(lo, hi);
     return sum;
 }
-
-// Declarations for 0x779e40 / 0x77a040 (this unit only).
-void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not written yet)
-extern int gWinMainState;     // 0xd19020: WinMain state
 
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
 // MSVC passes the dialog handle in eax.
@@ -1010,8 +997,6 @@ int HandleMovieEvents() {
     }
     return (int)result;
 }
-
-extern int gSubsystemEventSent; // 0xd1dc48: set to 1 once the subsystem event is sent
 
 // 0x77a490
 int Func_77a490(int param1, int param2) {

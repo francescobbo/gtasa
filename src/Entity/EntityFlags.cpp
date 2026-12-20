@@ -129,6 +129,20 @@ struct RwRect;
 
 
 
+struct Obj_552e50 {
+    char pad_0[0x10];
+    CVector field_10; // +0x10
+};
+// The owners of these byte getters are unknown; only their accessed offsets
+// are established. Keep their layout separate from Obj_552e50.
+struct Obj_552e80 {
+    char pad_0[0x20];
+    char field_20;
+    char field_21;
+    char pad_22[2];
+    char field_24;
+};
+
 // 0x552e30
 int CColData::GetLineCount() {
     if (this->m_flags & 1)
@@ -232,11 +246,6 @@ CColLine* CColData::Func_552e40(int param_2) {
     return &this->m_pLines[param_2];
 }
 
-struct Obj_552e50 {
-    char pad_0[0x10];
-    CVector field_10; // +0x10
-};
-
 // 0x552e50
 // Sets the CVector at +0x10 of an object whose class is not known: the function is not referenced anywhere in the
 // exe (no call, no stored address), and many classes have a CVector there (CMatrix up, CColLine end, CColPoint
@@ -248,16 +257,6 @@ void __fastcall Func_552e50(Obj_552e50* self, int, float x, float y, float z) {
     v.z = z;
     self->field_10 = v;
 }
-
-// The owners of these byte getters are unknown; only their accessed offsets
-// are established. Keep their layout separate from Obj_552e50.
-struct Obj_552e80 {
-    char pad_0[0x20];
-    char field_20;
-    char field_21;
-    char pad_22[2];
-    char field_24;
-};
 
 // 0x552e80
 char __fastcall Func_552e80(Obj_552e80* self, int) { return self->field_20; }

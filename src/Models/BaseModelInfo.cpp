@@ -43,6 +43,9 @@ C2dEffectStore* Get2dEffectStore();             // 0x4cfac0
 // CBaseModelInfo (0x4ce9c0-0x4cee00): an object file of its own. The callers in the other model info units
 // (0x4ce3d0, 0x4ce850, 0x4cee70, 0x4cee90) do not see these bodies: they call them and reload `this` after.
 
+void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
+void* GetFirstAtomic(void* clump); // 0x761690
+
 // 0x4ce9c0
 void CBaseModelInfo::Func_4ce9c0(int a0) {
     if (a0) {
@@ -105,7 +108,6 @@ void CBaseModelInfo::Init() {
     m_nFlags = 0xc0;
 }
 
-void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
 // (defined here, after the slot types)
 // 0x4ceb30
 void CBaseModelInfo::SetTexDictionary(const char* name) {
@@ -211,5 +213,3 @@ void CBaseModelInfo::Shutdown() {
     m_nObjectInfoIndex = -1;
     m_nTxdIndex = -1;
 }
-
-void* GetFirstAtomic(void* clump); // 0x761690

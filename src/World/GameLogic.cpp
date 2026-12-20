@@ -400,6 +400,16 @@ CEntity* gSkipVehicle;                                                          
 float gAreaLasVegas[10][3] = {3000.0f, 535.0f, 0.0f, 1759.0f, 576.0f, 0.0f, 989.0f, 693.0f, 0.0f, -128.0f, 490.0f, 0.0f, -845.0f, 707.0f, 0.0f, -1477.0f, 1677.0f, 0.0f, -2154.0f, 2497.0f, 0.0f, -2971.0f, 2180.0f, 0.0f, -3000.0f, 3000.0f, 0.0f, 3000.0f, 3000.0f}; // 0x914730 name: Android gamelogic.cpp static AreaLasVegas[10]
 float gAreaSanFran[9][3] = {28.0f, -3000.0f, 0.0f, -30.0f, -1280.0f, 0.0f, -148.0f, -911.0f, 0.0f, -487.0f, -372.0f, 0.0f, -1028.0f, -424.0f, 0.0f, -1145.0f, 479.0f, 0.0f, -1461.0f, 1488.0f, 0.0f, -3000.0f, 1668.0f, 0.0f, -3000.0f, -3000.0f};                    // 0x9146c0 name: Android gamelogic.cpp static AreaSanFran[9]
 
+char gLimitPlayerDistance = 1;                   // 0x9146a2 name: Android CGameLogic::bLimitPlayerDistance
+float gLastTwoPlayerDistance;        // 0x9e25c4 last two-player distance
+float gTwoPlayerMaxDistance = 20.0f; // 0x9146a4 two-player max distance (20)
+// screen fades (2), the player (or their vehicle) is moved there (3: fade in; 5 when 0x9e2305)
+unsigned gSkipTimer_9e2354; // 0x9e2354
+CVector gSkipPos_9e2374;    // 0x9e2374
+float gSkipHeading_9e235c;  // 0x9e235c
+char g_9e2305_445;          // 0x9e2305
+char gScriptCoopGameGoingOn; // 0x9e2306 name: Android CGameLogic::bScriptCoopGameGoingOn
+
 static __forceinline void ConsiderTrainRestriction_444(double x, double y, const CVector& position, const CVector& velocity,
                                                        char bothDirections, CVector* out, float& closest) {
     CVector offset = CVector((float)(x - position.x), (float)(y - position.y), 0.0f - position.z);
@@ -421,10 +431,6 @@ static __forceinline float HeadingInline_445(CPlaceable* p) {
     return p->m_placement.heading;
 }
 
-char gLimitPlayerDistance = 1;                   // 0x9146a2 name: Android CGameLogic::bLimitPlayerDistance
-float gLastTwoPlayerDistance;        // 0x9e25c4 last two-player distance
-float gTwoPlayerMaxDistance = 20.0f; // 0x9146a4 two-player max distance (20)
-
 static CVector* PosOf_445(CPed* e) {
     CMatrixLink* m = e->m_matrix;
     return m ? &m->pos : e->m_placement.GetPos();
@@ -435,11 +441,6 @@ static CVector* PosOfD_445(CPlayerPed* e) {
 }
 
 // 0x9e235c in degrees): offered (1 / 4) until 25 m from the destination or 35 s; on the skip button the
-// screen fades (2), the player (or their vehicle) is moved there (3: fade in; 5 when 0x9e2305)
-unsigned gSkipTimer_9e2354; // 0x9e2354
-CVector gSkipPos_9e2374;    // 0x9e2374
-float gSkipHeading_9e235c;  // 0x9e235c
-char g_9e2305_445;          // 0x9e2305
 
 // the respawn: out of the vehicle, help cleared (kind 1/2), the restart point (0x465160 for kind 1, else
 // 0x465390; the two-player restart point when both play), placed, camera and pads reset
@@ -525,7 +526,6 @@ static __forceinline CVector Neg_445(const CVector& a) {
     r.z = -a.z;
     return r;
 }
-char gScriptCoopGameGoingOn; // 0x9e2306 name: Android CGameLogic::bScriptCoopGameGoingOn
 
 // 0x443e60
 void InitAtStartOfGame() {

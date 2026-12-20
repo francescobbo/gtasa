@@ -127,6 +127,35 @@ struct RwRect;
 
 
 
+// Three flags set together by 0x54d6a0..0x54d700 (0x77a670 picks one from the system languages:
+// German -> 0x54d700, French -> 0x54d6e0).
+// names: Android CLocalisation::nastyGame / germanGame / frenchGame (same setters)
+char gNastyGame; // 0xbffed8
+char gGermanGame; // 0xbffed9
+char gFrenchGame; // 0xbffeda
+void Sprite2dInitPerFrame();                                           // 0x756aa0
+void Func_541b70();                                                    // 0x541b70
+void Func_761290();                                                    // 0x761290
+void ShowFrame(RwCamera* cam);                                           // 0x637290
+extern int gScreenH;                                                   // 0xca3db4
+// 0x89aaf0 target: ??__Eg_bfed38@@YAXXZ
+float g_bfed38 = g_93f80c * 10.0; // 0xbfed38
+float g_93f824 = 0.0004f; // 0x93f824
+// 0x89ab10 target: ??__Eg_bff248@@YAXXZ
+float g_bff248 = g_93f824 * 10.0; // 0xbff248
+float g_93f8a4 = 0.0004f; // 0x93f8a4
+// 0x89ab60 target: ??__Eg_bffbf8@@YAXXZ
+float g_bffbf8 = g_93f8a4 * 10.0; // 0xbffbf8
+float g_93fccc = 0.0004f; // 0x93fccc
+// 0x89ab80 target: ??__Eg_bffc20@@YAXXZ
+float g_bffc20 = g_93fccc * 10.0; // 0xbffc20
+float g_93fd50 = 0.0004f; // 0x93fd50
+// 0x89abc0 target: ??__Eg_bfff3c@@YAXXZ
+float g_bfff3c = g_93fd50 * 10.0; // 0xbfff3c
+float g_940024 = 0.0004f; // 0x940024
+// 0x89ac00 target: ??__Eg_c007e0@@YAXXZ
+float g_c007e0 = g_940024 * 10.0; // 0xc007e0
+
 // 0x54c250
 bool Func_54c250() { return gCurrArea == 0; }
 
@@ -149,12 +178,6 @@ void Func_54c670(int) {
     Func_764920(200);
 }
 
-// Three flags set together by 0x54d6a0..0x54d700 (0x77a670 picks one from the system languages:
-// German -> 0x54d700, French -> 0x54d6e0).
-// names: Android CLocalisation::nastyGame / germanGame / frenchGame (same setters)
-char gNastyGame; // 0xbffed8
-char gGermanGame; // 0xbffed9
-char gFrenchGame; // 0xbffeda
 // 0x54d6a0
 void Func_54d6a0() {
     gNastyGame = 1;
@@ -214,11 +237,6 @@ bool Func_54d7e0() { return gNastyGame ? true : false; }
 // 0x54d7f0
 bool CLocalisation::PedsOnFire() { return gNastyGame ? true : false; }
 
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
 // begins a frame cleared to (r, g, b) and, with alpha, covered by a rectangle of (r2, g2, b2, a)
 // 0x54d8d0
 void Func_54d8d0(unsigned short red) { gCurColours.m_nSkyBottomRed = red; }
@@ -228,23 +246,6 @@ void Func_54d8e0(unsigned short green) { gCurColours.m_nSkyBottomGreen = green; 
 
 // 0x54d8f0
 void Func_54d8f0(unsigned short blue) { gCurColours.m_nSkyBottomBlue = blue; }
-// 0x89aaf0 target: ??__Eg_bfed38@@YAXXZ
-float g_bfed38 = g_93f80c * 10.0; // 0xbfed38
-float g_93f824 = 0.0004f; // 0x93f824
-// 0x89ab10 target: ??__Eg_bff248@@YAXXZ
-float g_bff248 = g_93f824 * 10.0; // 0xbff248
-float g_93f8a4 = 0.0004f; // 0x93f8a4
-// 0x89ab60 target: ??__Eg_bffbf8@@YAXXZ
-float g_bffbf8 = g_93f8a4 * 10.0; // 0xbffbf8
-float g_93fccc = 0.0004f; // 0x93fccc
-// 0x89ab80 target: ??__Eg_bffc20@@YAXXZ
-float g_bffc20 = g_93fccc * 10.0; // 0xbffc20
-float g_93fd50 = 0.0004f; // 0x93fd50
-// 0x89abc0 target: ??__Eg_bfff3c@@YAXXZ
-float g_bfff3c = g_93fd50 * 10.0; // 0xbfff3c
-float g_940024 = 0.0004f; // 0x940024
-// 0x89ac00 target: ??__Eg_c007e0@@YAXXZ
-float g_c007e0 = g_940024 * 10.0; // 0xc007e0
 
 // the object is not identifiable: its dtor is empty
 

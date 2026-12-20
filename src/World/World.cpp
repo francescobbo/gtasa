@@ -71,6 +71,107 @@ char g_c100b7; // 0xc100b7
 extern char g_c100b8;             // 0xc100b8
 char g_c100b9; // 0xc100b9
 
+extern unsigned short gScanCode; // 0xc100c0 defined in WeaponProjectiles.cpp: a definition here changes the code of 0x57c580
+int CWorld::ms_iProcessLineNumCrossings; // 0xc100a8 (sum of 0x9dd148 per hit)
+extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
+extern CPtrListDouble gListMovingEntityPtrs;     // 0xc100cc (defined below)
+extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (defined below)
+bool IsModelGarageDoor(int model); // 0x44bae0
+extern unsigned char gCurCamColVars;     // 0x93eb11 (placeholder: compared with 10)
+void RemovePedFromWorld(CEntity* e);   // 0x62e8f0
+bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* stored); // 0x57c8b0
+bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, char seeThrough, char shootThrough); // 0x415e40
+void RemovePedFromWorld(CEntity* e); // 0x62e8f0
+// bit 5 of every vehicle's +0x42a set to on
+CColPoint gaTempSphereColPoints[32]; // 0xc2e588 (32 contact points, ColPoint.h)
+extern unsigned char gCurCamColVars;                                                                                      // 0x93eb11
+void Func_76b9f0();                                                                                                 // 0x76b9f0
+int gVehicleSlotModels_c0fef0[110]; // 0xc0fef0
+// a collision line (0x20 bytes) between two points
+// the collision model / data locals of 0x5801d0 (layouts in include/ColData.h, ColModel.h; ctors by address)
+bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6); // 0x416040
+extern unsigned char gCurCamColVars;                                                                                      // 0x93eb11
+void Func_4b3ac0();                 // 0x4b3ac0
+void Func_4ba570();                 // 0x4ba570
+void PruneAllReferences();          // 0x568fb0
+void UpdateCarRecordings();         // 0x45ec20
+void Func_6cc840();                 // 0x6cc840
+void ProcessScriptedTaskRecords();                 // 0x624f50
+void ProcessPedGroups();            // 0x6184a0
+extern char gCutsceneRunning;                   // 0xbd6f3d
+extern char gSecondShift;                   // 0xc100b4
+extern char gProcessCutsceneOnly;                   // 0xc100b5
+extern char bForceProcessControl;       // 0xc100b6
+extern char gNoMoreCollisionTorque;                   // 0xc100ba
+extern float gTimeStep;                 // 0xc0fd50
+float gSpeedDampingBase = 0.707f; // 0x94089c (base of the per-step speed damping)
+float gFloat_9408d4 = 0.2f; // 0x9408d4
+float gFloat_9408d0 = 3000.0f; // 0x9408d0
+extern float gTimeStep;                                                                    // 0xc0fd50
+bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
+void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
+CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
+bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq);        // 0x410a70
+float DotProduct(const CVector& a, const CVector& b); // 0x410150
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
+CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
+bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0 (visible on screen)
+char IsKeptCar(CVehicle* v); // 0x425660
+void Func_44d740(CVehicle* param_1);                             // 0x44d740
+void RemoveKeptCar(CEntity* v);                               // 0x425690
+void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
+extern CFireMgr gFireManager;                              // 0xbff250
+void Func_57fba0(CVector pos, float radius); // 0x57fba0
+void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
+void RemoveAllProjectiles();                                        // 0x76cc60
+void TidyUpShadows();                                        // 0x746ee0
+bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
+extern float g_c100ac;                                                                                                    // 0xc100ac (grows the col models in 0x5801d0)
+extern char g_c100b7;                                                                                                     // 0xc100b7
+extern char g_c100b9;                                                                                                     // 0xc100b9
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_940894 = 0.0004f; // 0x940894
+// 0x89ae20 target: ??__Eg_c0fee8@@YAXXZ
+float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
+float g_9408b0 = 0.0004f; // 0x9408b0
+// 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
+float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
+float gSnookerTableBounds[6] = {2497.7925f, -1670.3999f, 13.19f, 2495.8525f, -1671.4099f, 12.9f}; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (script command 0x830 sets it; CPhysical 0x558b70 keeps entities inside)
+// 0x89ae90 target: ??__EgSectors@@YAXXZ
+// 0x89d790 target: ??__FgSectors@@YAXXZ
+CSector gSectors[14400]; // 0xc103f0
+// 0x89aec0 target: ??__EgRepeatSectors@@YAXXZ
+// 0x89d7b0 target: ??__FgRepeatSectors@@YAXXZ
+CRepeatSector gRepeatSectors[256]; // 0xc2c5f0
+// names from gta-reversed's CWorld::ms_listMovingEntityPtrs and ms_listObjectsWithControlCode
+// 0x89af20 target: ??__EgListMovingEntityPtrs@@YAXXZ
+// 0x89d750 target: ??__FgListMovingEntityPtrs@@YAXXZ
+CPtrListDouble gListMovingEntityPtrs; // 0xc100cc
+// 0x89af30 target: ??__EgListObjectsWithControlCode@@YAXXZ
+// 0x89d760 target: ??__FgListObjectsWithControlCode@@YAXXZ
+CPtrListDouble gListObjectsWithControlCode; // 0xc2e000
+int gNumColPoints_c100c4; // 0xc100c4 hits stored in gaTempSphereColPoints (max 32)
+extern int gCutsceneState;         // 0xbd6f38
+extern char gStatNameBuf[356];                // 0xbfe9b0 debug message buffer
+void ShutdownIplStore();                    // 0x406060
+void ConvertAllObjectsToDummyObjects();                    // 0x634370
+void CheckPoolsEmpty();                    // 0x567550
+void DeleteCutsceneData();                    // 0x4e0060
+void DeleteAllTempObjects();                    // 0x5b8a00
+void DeleteAllMissionObjects();                    // 0x5b8a70
+bool TestSphereBox(const float* sphere, const float* box); // 0x4109f0
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+bool IsTag(CEntity* e);                                                                                                                 // 0x4a3130
+unsigned char GetTagAlpha(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
+void SetTagAlpha(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
+short gAlphaStep = 8; // 0x9408a0 alpha step
+void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
+                 bool a6, float a7); // 0x580a90
+
 // 0x57c310
 CEntity* Func_57c310(int a0) { return gCutsceneObjects[a0]; }
 
@@ -139,9 +240,6 @@ void WorldRemove(CEntity* e) {
         ((CPhysical*)e)->RemoveFromMovingList();
 }
 
-extern unsigned short gScanCode; // 0xc100c0 defined in WeaponProjectiles.cpp: a definition here changes the code of 0x57c580
-int CWorld::ms_iProcessLineNumCrossings; // 0xc100a8 (sum of 0x9dd148 per hit)
-extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
 inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
 // the list heads of sector i: buildings, dummies (the sector scans take a double list as a single one: both start with the head)
 inline CPtrNode** SectorHeads(int i) { return &gSectors[i].buildings.head; }
@@ -191,8 +289,6 @@ void MarkCollidableEntitiesScanned_57c580(CPtrNode** list) {
     }
 }
 
-extern CPtrListDouble gListMovingEntityPtrs;     // 0xc100cc (defined below)
-extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (defined below)
 // unless 0xc0fd7d is set: 0x61dd90 for every ped in the list at 0xc100cc
 // 0x57c620
 void Func_57c620() {
@@ -276,8 +372,6 @@ void Func_57c7d0(int model, CPtrNode** list, CVector* pos, float radius, bool fl
     }
 }
 
-bool IsModelGarageDoor(int model); // 0x44bae0
-extern unsigned char gCurCamColVars;     // 0x93eb11 (placeholder: compared with 10)
 // by the model's (+0x160) byte +0x1e: 0 always, 1 when >= 10, 2 never, 3 when < 10; false when 0x44bae0
 // 0x57d140
 bool IsObjectIgnored(CEntity* e) {
@@ -294,7 +388,6 @@ bool IsObjectIgnored(CEntity* e) {
     return true;
 }
 
-void RemovePedFromWorld(CEntity* e);   // 0x62e8f0
 // 0x57cbd0
 void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
     if ((entity->m_typeStatus & 7) != 3) {
@@ -340,7 +433,6 @@ int FindPlayerByPedVehicle(CVehicle* vehicle) {
     return 0;
 }
 
-bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* stored); // 0x57c8b0
 // 0x57d6b0
 bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, CColLine* line, void* point,
                               bool buildings, bool vehicles, bool peds, bool objects, bool dummies,
@@ -430,7 +522,6 @@ void Func_57da00() {
     }
 }
 
-bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, char seeThrough, char shootThrough); // 0x415e40
 // false when the line hits an entity of the list (new scan code, flag bit 0, not the ignored one;
 // with checkTime, entities 0x57d140 rejects are skipped)
 // 0x57db90
@@ -600,8 +691,6 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
     }
 }
 
-
-void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 // peds that fell below z = -100: 0x62e8f0 for a ped with +0x484 == 1 unless 0x5fb9a0, else put on
 // the nearest node (2 above it; z -95 when there is none) and stopped
 // 0x57ef90
@@ -687,10 +776,6 @@ void Func_57f140() {
     }
 }
 
-// bit 5 of every vehicle's +0x42a set to on
-CColPoint gaTempSphereColPoints[32]; // 0xc2e588 (32 contact points, ColPoint.h)
-extern unsigned char gCurCamColVars;                                                                                      // 0x93eb11
-void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360
 void ClearVehicleTarget(CEntity* target) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
@@ -783,7 +868,6 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
     return found;
 }
 
-int gVehicleSlotModels_c0fef0[110]; // 0xc0fef0
 // 0x57f6f0
 void ReportChangedVehicleSlots_57f6f0() {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
@@ -845,10 +929,6 @@ void Func_57fea0() {
     }
 }
 
-// a collision line (0x20 bytes) between two points
-// the collision model / data locals of 0x5801d0 (layouts in include/ColData.h, ColModel.h; ctors by address)
-bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6); // 0x416040
-extern unsigned char gCurCamColVars;                                                                                      // 0x93eb11
 static __forceinline void EnsureMatrix_580(CEntity* e) {
     if (!e->m_matrix) {
         e->AllocateMatrix();
@@ -1008,20 +1088,6 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
                        dummies, a9, a10);
 }
 
-void Func_4b3ac0();                 // 0x4b3ac0
-void Func_4ba570();                 // 0x4ba570
-void PruneAllReferences();          // 0x568fb0
-void UpdateCarRecordings();         // 0x45ec20
-void Func_6cc840();                 // 0x6cc840
-void ProcessScriptedTaskRecords();                 // 0x624f50
-void ProcessPedGroups();            // 0x6184a0
-extern char gCutsceneRunning;                   // 0xbd6f3d
-extern char gSecondShift;                   // 0xc100b4
-extern char gProcessCutsceneOnly;                   // 0xc100b5
-extern char bForceProcessControl;       // 0xc100b6
-extern char gNoMoreCollisionTorque;                   // 0xc100ba
-extern float gTimeStep;                 // 0xc0fd50
-float gSpeedDampingBase = 0.707f; // 0x94089c (base of the per-step speed damping)
 // one entity of the moving list in the control pass: flagged for removal (0x800) it goes (peds other
 // than the player's through 0x62e8f0, the player's only out of the world), else slot 10 runs and
 // static / 0x40000 entities leave the moving list
@@ -1044,16 +1110,6 @@ static inline void ControlOne_581(CEntity* e) {
             ((CPhysical*)e)->RemoveFromMovingList();
     }
 }
-float gFloat_9408d4 = 0.2f; // 0x9408d4
-float gFloat_9408d0 = 3000.0f; // 0x9408d0
-extern float gTimeStep;                                                                    // 0xc0fd50
-bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
-void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
-CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
-bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq);        // 0x410a70
-float DotProduct(const CVector& a, const CVector& b); // 0x410150
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // name from Android CWorld::TriggerExplosionSectorList (called for the three repeat-sector lists by TriggerExplosion)
 // 0x580a90
@@ -1557,7 +1613,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit) {
     return colPoint.point.z;
 }
 
-CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
 // 0x582ad0
 float FindRoofZFor3DCoord(float x, float y, float z, bool* found) {
     CVector pos;
@@ -1625,16 +1680,6 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
     return found;
 }
 
-bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0 (visible on screen)
-char IsKeptCar(CVehicle* v); // 0x425660
-void Func_44d740(CVehicle* param_1);                             // 0x44d740
-void RemoveKeptCar(CEntity* v);                               // 0x425690
-void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
-extern CFireMgr gFireManager;                              // 0xbff250
-void Func_57fba0(CVector pos, float radius); // 0x57fba0
-void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
-void RemoveAllProjectiles();                                        // 0x76cc60
-void TidyUpShadows();                                        // 0x746ee0
 static inline CVector* EntPos_583(CPhysical* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -1903,10 +1948,6 @@ bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, 
     }
 }
 
-bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
-extern float g_c100ac;                                                                                                    // 0xc100ac (grows the col models in 0x5801d0)
-extern char g_c100b7;                                                                                                     // 0xc100b7
-extern char g_c100b9;                                                                                                     // 0xc100b9
 // line test over one sector's lists (see 0x57d780) with 0x5801d0; 0xc100ac only applies to the
 // buildings list and from the vehicles on when it was positive; the 0xc100b7/b9 modes only to peds
 // 0x584640
@@ -2113,52 +2154,18 @@ bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** h
 // 0x585a00
 const char* CZone::Func_585a00() { return gText.Get(label); }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_940894 = 0.0004f; // 0x940894
-// 0x89ae20 target: ??__Eg_c0fee8@@YAXXZ
-float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
-float g_9408b0 = 0.0004f; // 0x9408b0
-// 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
-float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
-float gSnookerTableBounds[6] = {2497.7925f, -1670.3999f, 13.19f, 2495.8525f, -1671.4099f, 12.9f}; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (script command 0x830 sets it; CPhysical 0x558b70 keeps entities inside)
-
 // 0x57d240
 CSector::CSector() {} // the members' constructors, inlined
-// 0x89ae90 target: ??__EgSectors@@YAXXZ
-// 0x89d790 target: ??__FgSectors@@YAXXZ
-CSector gSectors[14400]; // 0xc103f0
 // 0x440de0 target: ??0CPtrList@@QAE@XZ
 // 0x440b70 target: ??1CPtrList@@QAE@XZ
 // 0x89aef0 target: ??__EgLodLists@@YAXXZ
 // 0x89d730 target: ??__FgLodLists@@YAXXZ
 CPtrList gLodLists[900]; // 0xc2d1f0
-// 0x89aec0 target: ??__EgRepeatSectors@@YAXXZ
-// 0x89d7b0 target: ??__FgRepeatSectors@@YAXXZ
-CRepeatSector gRepeatSectors[256]; // 0xc2c5f0
-// names from gta-reversed's CWorld::ms_listMovingEntityPtrs and ms_listObjectsWithControlCode
-// 0x89af20 target: ??__EgListMovingEntityPtrs@@YAXXZ
-// 0x89d750 target: ??__FgListMovingEntityPtrs@@YAXXZ
-CPtrListDouble gListMovingEntityPtrs; // 0xc100cc
-// 0x89af30 target: ??__EgListObjectsWithControlCode@@YAXXZ
-// 0x89d760 target: ??__FgListObjectsWithControlCode@@YAXXZ
-CPtrListDouble gListObjectsWithControlCode; // 0xc2e000
 
 // 0x57c320
 CSector::~CSector() {} // the members' destructors flush the lists
 
 // bulk pass (agent 5): the rest of the unit, address order
-
-int gNumColPoints_c100c4; // 0xc100c4 hits stored in gaTempSphereColPoints (max 32)
-extern int gCutsceneState;         // 0xbd6f38
-extern char gStatNameBuf[356];                // 0xbfe9b0 debug message buffer
-void ShutdownIplStore();                    // 0x406060
-void ConvertAllObjectsToDummyObjects();                    // 0x634370
-void CheckPoolsEmpty();                    // 0x567550
-void DeleteCutsceneData();                    // 0x4e0060
-void DeleteAllTempObjects();                    // 0x5b8a00
-void DeleteAllMissionObjects();                    // 0x5b8a70
 
 // line test along a sector list collecting every hit (not just the nearest) into the col point array
 // at 0xc2e588; after a hit the line goes on from the hit point (0.1 further) through the same entity
@@ -2499,7 +2506,6 @@ void Func_57e370(CPtrNode** list, CVector* mn, CVector* mx, short* count, short 
     }
 }
 
-bool TestSphereBox(const float* sphere, const float* box); // 0x4109f0
 // the same against a box in the space of matrix m around origin (bounding spheres moved into it)
 // 0x57e4a0
 void Func_57e4a0(CPtrNode** list, float* box, CMatrix* m, CVector* origin, short* count, short max, CEntity** out) {
@@ -2605,7 +2611,6 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
     }
 }
 
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 // non-mission peds near (x, y, z) get a damage event (weapon 0x11) from by
 // 0x57eaf0
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
@@ -2649,11 +2654,6 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
     }
 }
 
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-bool IsTag(CEntity* e);                                                                                                                 // 0x4a3130
-unsigned char GetTagAlpha(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
-void SetTagAlpha(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
-short gAlphaStep = 8; // 0x9408a0 alpha step
 // glass objects within radius of pos: out = the last one's matrix up vector, alpha raised by the
 // step when fade; 2 when one reached 0xff, 1 when there was glass, else 0
 // 0x57ee60
@@ -3059,8 +3059,6 @@ CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buil
     return found;
 }
 
-void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
-                 bool a6, float a7); // 0x580a90
 // an explosion's push on the vehicles, peds and objects of the repeat sectors within radius of pos
 // 0x5847d0
 void TriggerExplosion(CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator, bool a5, float a6) {

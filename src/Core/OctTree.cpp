@@ -17,6 +17,9 @@ extern COctTreeBase* gMergeCandidate;       // 0xc4ed2c the merge candidate
 // scalar operator delete (see Pool.h).
 struct PoolSlot_5c0050;
 
+COctTreeBase* gMergeCandidate; // 0xc4ed2c
+char g_c4ed30; // 0xc4ed30
+
 // 0x5bfb40
 int COctTree::NoOfChildren() {
     if (m_aChildrens[7] >= 0) {
@@ -503,9 +506,6 @@ void Func_5c01c0(char* p, int n) {
     gOctTreePool.Init(count, nodes, (PoolFlags*)(nodes + count));
     gOctTreePool.SetCreating(true);
 }
-
-COctTreeBase* gMergeCandidate; // 0xc4ed2c
-char g_c4ed30; // 0xc4ed30
 
 // count of the eight shorts (+0xa..+0x18) that are >= 0, less one, is the counter step
 static int NonNeg8(const COctTreeBase* e) {

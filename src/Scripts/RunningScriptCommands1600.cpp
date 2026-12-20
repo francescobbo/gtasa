@@ -51,17 +51,18 @@ int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
-static int PedHandle_1600(CPed* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
-    return gPedPool->GetRef(ped);
-}
 int RandomRange(int lo, int hi);                                                        // 0x407320
-
-static float Rad_1600(float deg) { return (float)((double)deg * PI / 180.0); } // degrees -> radians as the original
 extern tScriptCheckpoint gScrN[0x14]; // 0xabba00 (defined in ScriptSearchLights.cpp)
 extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0 (defined in ScriptSearchLights.cpp)
 extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
+
+static int PedHandle_1600(CPed* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
+    return gPedPool->GetRef(ped);
+}
+
+static float Rad_1600(float deg) { return (float)((double)deg * PI / 180.0); } // degrees -> radians as the original
 
 // 0x499ad0
 char CRunningScript::ProcessCommands1600To1699(int command) {

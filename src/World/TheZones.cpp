@@ -47,6 +47,13 @@ struct CZoneInfoBits_585a10 {
     unsigned char ZonePopulationRace : 4;    // +0x10
 };
 typedef char CZoneInfoBits_585a10_size_check[sizeof(CZoneInfoBits_585a10) == sizeof(CZoneInfo) ? 1 : -1];
+extern unsigned char gGangColR[12]; // 0x944164
+extern unsigned char gGangColG[12]; // 0x944170
+extern unsigned char gGangColB[12]; // 0x94417c
+bool IsZoneInfoListed(CZoneInfo* info);      // 0x446e80
+// a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+
 // 0x585a10
 void ResetZonePopulation() {
     CZoneInfoBits_585a10* infos = (CZoneInfoBits_585a10*)gZoneInfos;
@@ -162,10 +169,6 @@ CZoneInfo* GetZoneInfo(float* pos, CZone** zone) {
     return info;
 }
 
-extern unsigned char gGangColR[12]; // 0x944164
-extern unsigned char gGangColG[12]; // 0x944170
-extern unsigned char gGangColB[12]; // 0x94417c
-bool IsZoneInfoListed(CZoneInfo* info);      // 0x446e80
 // zone infos' radar colour from their gang densities (the first three gangs): weighted average colour
 // (+0xb..+0xd), alpha +0xe = 3 * total clamped to 55..120, flag bit 5 of +0xf when shown
 // 0x585ee0
@@ -256,8 +259,6 @@ static void UpperZoneName_586(char* s) {
         if ((unsigned char)*s > 0x60 && (unsigned char)*s < 0x7b)
             *s -= 0x20;
 }
-// a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // the player's level (0xc3099c); outside interiors the map square under the player becomes visited
 // 0x5863a0
 void Func_5863a0() {

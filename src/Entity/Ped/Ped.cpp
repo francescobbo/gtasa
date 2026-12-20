@@ -69,6 +69,60 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 float gF_945084_5fe = 0.1f; // 0x945084 (0.1: lighting blend per step)
+// ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
+CVector aStdBonePosisions[303] = { // 0x9441e0 (CVector per bone id (ids above 31 zero), used before the skin is updated; 303 entries: the next object starts at 0x945014) name: Android aStdBonePosisions (sic), 303 CVectors
+    CVector(0.0f, 0.0f, 0.0f),
+    CVector(0.0f, 0.0f, 0.0f),
+    CVector(0.0f, 0.0f, 0.0f),
+    CVector(0.0f, 0.0f, 0.4f),
+    CVector(0.0f, 0.0f, 0.6f),
+    CVector(0.0f, 0.0f, 0.7f),
+    CVector(0.0f, 0.0f, 0.8f),
+    CVector(0.0f, 0.0f, 0.8f),
+    CVector(0.0f, 0.0f, 0.7f),
+    CVector(0.1f, 0.0f, 0.6f),
+    CVector(0.2f, 0.0f, 0.6f),
+    CVector(0.2f, 0.0f, 0.4f),
+    CVector(0.2f, 0.0f, 0.0f),
+    CVector(0.2f, 0.0f, 0.0f),
+    CVector(0.2f, 0.0f, 0.0f),
+    CVector(-0.1f, 0.0f, 0.6f),
+    CVector(-0.2f, 0.0f, 0.6f),
+    CVector(-0.2f, 0.0f, 0.4f),
+    CVector(-0.2f, 0.0f, 0.0f),
+    CVector(-0.2f, 0.0f, 0.0f),
+    CVector(-0.2f, 0.0f, 0.0f),
+    CVector(-0.1f, 0.0f, -0.3f),
+    CVector(-0.1f, 0.0f, -0.5f),
+    CVector(-0.1f, 0.0f, -0.9f),
+    CVector(-0.1f, 0.0f, -0.9f),
+    CVector(0.1f, 0.0f, -0.3f),
+    CVector(0.1f, 0.0f, -0.5f),
+    CVector(0.1f, 0.0f, -0.9f),
+    CVector(0.1f, 0.0f, -0.9f),
+    CVector(0.0f, 0.0f, 0.2f),
+    CVector(0.1f, 0.0f, 0.5f),
+    CVector(-0.1f, 0.0f, 0.5f),
+};
+char gNoFootstepParticles; // 0xbfff22 (no footstep particles)
+float gF_94508c_601 = 0.3f; // 0x94508c
+float gF_945088_601 = -0.2f; // 0x945088
+float gF_9441a0_6029 = 0.2f; // 0x9441a0
+float gF_9441a4_6029 = 0.1f; // 0x9441a4
+float gF_9441a8_6029 = 0.2f; // 0x9441a8
+float gF_945090_6029 = 5.0f; // 0x945090
+void AddWeaponPedForPC(CPed* ped);                                               // 0x600940
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gTractionBase_Ped = 0.0004f; // 0x9441c0 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89ba50 target: ??__EgTractionScale_Ped@@YAXXZ
+float gTractionScale_Ped = gTractionBase_Ped * 10.0; // 0xc96188 (this unit's copy: base * 10)
+float gTractionBase_Ped2 = 0.0004f; // 0x9450a0 (second copy in this file)
+// 0x89ba70 target: ??__EgTractionScale_Ped2@@YAXXZ
+float gTractionScale_Ped2 = gTractionBase_Ped2 * 10.0; // 0xc96710 (second copy in this file)
+CColPoint gColPoints_c96190_605[32]; // 0xc96190 32 points: gap 0x580 = 32 * 0x2c (CColPoint), next referenced = next global 0xc96710
+
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
 // 0x5fe210
@@ -868,41 +922,6 @@ void CPed::SetPositionInVehicle() {
     SetMatrix(&m);
 }
 
-// ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
-CVector aStdBonePosisions[303] = { // 0x9441e0 (CVector per bone id (ids above 31 zero), used before the skin is updated; 303 entries: the next object starts at 0x945014) name: Android aStdBonePosisions (sic), 303 CVectors
-    CVector(0.0f, 0.0f, 0.0f),
-    CVector(0.0f, 0.0f, 0.0f),
-    CVector(0.0f, 0.0f, 0.0f),
-    CVector(0.0f, 0.0f, 0.4f),
-    CVector(0.0f, 0.0f, 0.6f),
-    CVector(0.0f, 0.0f, 0.7f),
-    CVector(0.0f, 0.0f, 0.8f),
-    CVector(0.0f, 0.0f, 0.8f),
-    CVector(0.0f, 0.0f, 0.7f),
-    CVector(0.1f, 0.0f, 0.6f),
-    CVector(0.2f, 0.0f, 0.6f),
-    CVector(0.2f, 0.0f, 0.4f),
-    CVector(0.2f, 0.0f, 0.0f),
-    CVector(0.2f, 0.0f, 0.0f),
-    CVector(0.2f, 0.0f, 0.0f),
-    CVector(-0.1f, 0.0f, 0.6f),
-    CVector(-0.2f, 0.0f, 0.6f),
-    CVector(-0.2f, 0.0f, 0.4f),
-    CVector(-0.2f, 0.0f, 0.0f),
-    CVector(-0.2f, 0.0f, 0.0f),
-    CVector(-0.2f, 0.0f, 0.0f),
-    CVector(-0.1f, 0.0f, -0.3f),
-    CVector(-0.1f, 0.0f, -0.5f),
-    CVector(-0.1f, 0.0f, -0.9f),
-    CVector(-0.1f, 0.0f, -0.9f),
-    CVector(0.1f, 0.0f, -0.3f),
-    CVector(0.1f, 0.0f, -0.5f),
-    CVector(0.1f, 0.0f, -0.9f),
-    CVector(0.1f, 0.0f, -0.9f),
-    CVector(0.0f, 0.0f, 0.2f),
-    CVector(0.1f, 0.0f, 0.5f),
-    CVector(-0.1f, 0.0f, 0.5f),
-};
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
 void CPed::GetBonePosition(CVector* out, int bone, bool update) {
@@ -1194,7 +1213,6 @@ vel:
     }
 }
 
-char gNoFootstepParticles; // 0xbfff22 (no footstep particles)
 static inline float Jitter_5ff(double k, double c) {
     float r = (float)(rand() / 32767.0);
     return (float)(r * k - c);
@@ -1247,8 +1265,6 @@ static void FootstepSurfaceParticles(CPed* p, CVector* foot, int count) {
             gFx.prt_smokeII_3_expand->AddParticle(&pos, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
     }
 }
-float gF_94508c_601 = 0.3f; // 0x94508c
-float gF_945088_601 = -0.2f; // 0x945088
 // a footstep of foot (1 left, 0 right): footprint / blood / dust particles, 0x5ff2b0 / 0x5ff490 at the
 // foot, the step timers when moving, and a splash in water
 // 0x601650
@@ -1706,11 +1722,6 @@ void CPed::RestoreSavedWeaponSlot() {
 // 0x602970
 unsigned char CPed::GetCurrentWeaponSkill() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
 
-float gF_9441a0_6029 = 0.2f; // 0x9441a0
-float gF_9441a4_6029 = 0.1f; // 0x9441a4
-float gF_9441a8_6029 = 0.2f; // 0x9441a8
-float gF_945090_6029 = 5.0f; // 0x945090
-
 static CVector* Pos_6029(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static __forceinline float RandAround_6029(float k, float c) { // in [1 - k c, 1 + k c]; the original inlines it (9 rand calls at 0x602990)
     float lo = 1.0f - k * c, hi = k * c + 1.0f;
@@ -1968,7 +1979,6 @@ void CPed::DoPreRender() {
         m_fContactSurfaceBrightness = this->m_pVehicle->m_fContactSurfaceBrightness;
 }
 
-void AddWeaponPedForPC(CPed* ped);                                               // 0x600940
 // slot 18 (render): unless flagged (+0x474 bit 1) or culled (a passenger seen from beyond the vehicle's
 // LOD distance), the entity render (wrapped by 0x7404e0 / 0x7405d0 when 0x742760), the weapon (0x5fb5d0
 // via 0x600940), the head-attached clump (+0x4fc at bone 5) and the 0x517 task's 0x6ab620; render
@@ -2373,16 +2383,6 @@ CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLoca
     }
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Ped = 0.0004f; // 0x9441c0 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89ba50 target: ??__EgTractionScale_Ped@@YAXXZ
-float gTractionScale_Ped = gTractionBase_Ped * 10.0; // 0xc96188 (this unit's copy: base * 10)
-float gTractionBase_Ped2 = 0.0004f; // 0x9450a0 (second copy in this file)
-// 0x89ba70 target: ??__EgTractionScale_Ped2@@YAXXZ
-float gTractionScale_Ped2 = gTractionBase_Ped2 * 10.0; // 0xc96710 (second copy in this file)
-
 // The compiler inlines the audio member destructors into this teardown.
 // 0x604a80
 CPed::~CPed() {
@@ -2428,8 +2428,6 @@ CPed::~CPed() {
 }
 
 // 0x6051b0 target: ??_GCPed@@UAEPAXI@Z
-
-CColPoint gColPoints_c96190_605[32]; // 0xc96190 32 points: gap 0x580 = 32 * 0x2c (CColPoint), next referenced = next global 0xc96710
 
 static inline float PedPow_6052(float x, float y) { return pow(x, y); }
 

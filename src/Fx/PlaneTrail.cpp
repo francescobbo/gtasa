@@ -159,6 +159,20 @@ unsigned char gFontToken; // 0xcd1c54 icon of the current token
 unsigned char gFontNewLine; // 0xcd1c55
 float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
 
+extern unsigned char gClockHours;                                                     // 0xbfd4c7
+void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+void WorldRemove(class CEntity* e);    // 0x57c480
+extern float gRain;         // 0xd0d074
+extern float gWeatherA;        // 0xd0d050
+extern float gWeatherB;        // 0xd0d054
+void RenderPlaneTrails(); // 0x734590
+extern char gDeletingObjects;       // 0xccef44 (set while deleting)
+void WorldRemove(class CEntity* e);          // 0x57c480
+
 // 0x734290
 CEscalator::CEscalator() {
     matrix.m_attached = 0;
@@ -224,12 +238,6 @@ void CPlaneTrail::Add(CVector p) {
         time[0] = gTimeMs;
 }
 
-extern unsigned char gClockHours;                                                     // 0xbfd4c7
-void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 // the plane trails' time points cleared (0 = unused)
 // 0x734540
 void ClearPlaneTrails_734540() {
@@ -238,7 +246,6 @@ void ClearPlaneTrails_734540() {
             gPlaneTrails_cd1950[r].time[k] = 0;
 }
 
-void WorldRemove(class CEntity* e);    // 0x57c480
 // the three plane trails, as bright as the weather and the sky colour allow
 // 0x734590
 void RenderPlaneTrails() {
@@ -315,9 +322,6 @@ void Func_7346d0() {
     }
 }
 
-extern float gRain;         // 0xd0d074
-extern float gWeatherA;        // 0xd0d050
-extern float gWeatherB;        // 0xd0d054
 // 0x734ac0
 void Func_734ac0() {}
 
@@ -339,12 +343,9 @@ void CEscalator::SwitchOff() {
     created = 0;
 }
 
-void RenderPlaneTrails(); // 0x734590
 // 0x734b80
 void Func_734b80() { RenderPlaneTrails(); }
 
-extern char gDeletingObjects;       // 0xccef44 (set while deleting)
-void WorldRemove(class CEntity* e);          // 0x57c480
 // 0x89ca90 target: ??__Eg_ccef48@@YAXXZ
 
 // deactivates the record(s) this entity owns (+0xa4), deleting their objects

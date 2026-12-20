@@ -127,6 +127,16 @@ char gWaterColorDebugOn; // 0xcbef6c
 float gWakeTextureShiftU; // 0xcbef64
 float gWakeTextureShiftV; // 0xcbef68
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gHeaderConstSrcA = 0.0004f; // 0x94bd38
+// 0x89c900 target: ??__EgHeaderConstTenfoldA@@YAXXZ
+float gHeaderConstTenfoldA = gHeaderConstSrcA * 10.0; // 0xcba5c0
+float gHeaderConstSrcB = 0.0004f; // 0x94be88
+// 0x89c990 target: ??__EgHeaderConstTenfoldB@@YAXXZ
+float gHeaderConstTenfoldB = gHeaderConstSrcB * 10.0; // 0xcbef80
+
 // 0x71fe90
 void AddToQuadsAndTrianglesList(int blockX, int blockY, unsigned short element, int type) {
     unsigned short b = CWaterLevel::m_QuadsAndTrianglesInEachBlock[blockX][blockY];
@@ -2121,16 +2131,6 @@ CPlantSurfProp* GetSurfaceEntry(unsigned short surface) {
         return (CPlantSurfProp*)gPlantSurfBySurface[surface];
     return 0;
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHeaderConstSrcA = 0.0004f; // 0x94bd38
-// 0x89c900 target: ??__EgHeaderConstTenfoldA@@YAXXZ
-float gHeaderConstTenfoldA = gHeaderConstSrcA * 10.0; // 0xcba5c0
-float gHeaderConstSrcB = 0.0004f; // 0x94be88
-// 0x89c990 target: ??__EgHeaderConstTenfoldB@@YAXXZ
-float gHeaderConstTenfoldB = gHeaderConstSrcB * 10.0; // 0xcbef80
 
 static inline float WakeHeight(float x, float y, float phase, float amp, float base) {
     double a = (x + 3072.0) * 0.03125, b = (y + 3072.0) * 0.03125;

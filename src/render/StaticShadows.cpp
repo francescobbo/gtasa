@@ -101,6 +101,17 @@ float MAX_DISTANCE_PED_SHADOWS = 15.0f; // 0x94d39c
 CPermanentShadow aPermanentShadows[48]; // 0xce5b30
 float g_94d184 = 0.0004f; // 0x94d184
 
+void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
+void CastPlayerShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
+                                            float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
+                                            float zDist, float scale, CPolyBunch** polys, char* flag, int type);
+void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,
+                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk); // 0x749840
+void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                                          unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
+
 // shadow textures; index table; empty shadows; the shadow polygon free list
 // 0x746420
 void InitShadows() {
@@ -178,9 +189,6 @@ void ShutdownShadows() {
     RwTextureDestroy((RwTexture*)gShadowTextures[11]);
 }
 
-void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 // a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5)
 // 0x746680
 void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
@@ -574,9 +582,6 @@ void StoreCarLightShadows() {
     }
 }
 
-void CastPlayerShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
-                                            float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
-                                            float zDist, float scale, CPolyBunch** polys, char* flag, int type);
 // room for nIdx indices and nVerts vertices in the shadow batch (rendering it first when full)
 // 0x747a70
 void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts) {
@@ -864,8 +869,6 @@ void CastPlayerShadowSectorList(CPtrList* list, float minX, float minY, float ma
         CastShadowEntityXY(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
                                   polys, flag, type);
 }
-void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,
-                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk); // 0x749840
 // the same for real-time shadows (no upright test)
 // 0x749fa0
 void CastRealTimeShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
@@ -1120,8 +1123,6 @@ create:
     return true;
 }
 
-void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                                          unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 // 0x74b5d0
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     if (CanUseStencilShadows() || (short)gCurColours.field_48_32 == 0)

@@ -227,6 +227,11 @@ extern char gSnapShotActive; // 0xce94eb
 float gTimeScale; // 0xc0fd58
 unsigned gSkidColours_94d3b4[4] = {0xff000000, 0xff3d4545, 0xff041f2d, 0xff000020}; // 0x94d3b4 types 0, 2, 1, 3 at +0, +4, +8, +0xc
 
+extern float gTimeStep;                   // 0xc0fd50
+void RegisterWheelSkidmark(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
+                               float size); // 0x74cd20
+extern int gScreenH;                                              // 0xca3db4
+
 // skidmark texture, no skids, the strip index list
 // 0x74c880
 void InitSkidmarks() {
@@ -295,9 +300,6 @@ void UpdateSkidmarks() {
         m->updated = false;
     }
 }
-extern float gTimeStep;                   // 0xc0fd50
-void RegisterWheelSkidmark(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
-                               float size); // 0x74cd20
 // each skidmark as a strip 0.1 above its points, darker by 0x943ff0, alpha 128 inside (0 at the ends
 // of a fading one), the whole fading out between fadeStart and fadeEnd
 // 0x74c9f0
@@ -457,7 +459,6 @@ void RegisterWheelSkidmark(uintptr_t key, CVector* point, float dirX, float dirY
     mark.type = *flags ? 3 : type;
 }
 
-extern int gScreenH;                                              // 0xca3db4
 // the skid type from the two flags: bloody 3, else muddy 1, else 0
 // 0x74d220
 void Func_74d220(uintptr_t key, CVector* point, float dirX, float dirY, char* muddy, char* bloody, float size) {

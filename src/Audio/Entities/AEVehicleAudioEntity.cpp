@@ -38,6 +38,119 @@ float gPlayerBicyclePreviousCrankAngle; // 0xbfb074
 // Vehicle audio entity and its emitted inline helpers.
 // Shared v3.0 layouts; original object ownership of inline helpers remains provisional.
 
+// 0x89a1e0 target: ??__EgVehicleAudioInitialScale@@YAXXZ
+float gVehicleAudioInitialScale = gVehicleAudioInitialScaleBase * 10.0; // 0xbfafb8
+// 0x89a200 target: ??__EgDummyIdleFrequencyRange@@YAXXZ
+float gDummyIdleFrequencyRange = gDummyIdleMaxFrequency - gDummyIdleMinFrequency; // 0xbfafbc
+// 0x89a220 target: ??__EgDummyIdleVolumeRange@@YAXXZ
+float gDummyIdleVolumeRange = gDummyIdleMaxVolume - gDummyIdleMinVolume; // 0xbfafc0
+// 0x89a240 target: ??__EgDummyRevFrequencyRange@@YAXXZ
+float gDummyRevFrequencyRange = gDummyRevMaxFrequency - gDummyRevMinFrequency; // 0xbfafc4
+// 0x89a260 target: ??__EgDummyRevVolumeRange@@YAXXZ
+float gDummyRevVolumeRange = gDummyRevMaxVolume - gDummyRevMinVolume; // 0xbfafc8
+// 0x89a280 target: ??__EgPlayerAcceleratorRange@@YAXXZ
+short gPlayerAcceleratorRange = gPlayerAcceleratorUpperLimit - gVehicleAudioPackedSettings.Word; // 0xbfafcc
+// 0x89a2e0 target: ??__EgPlayerAccelerateFrequencyRange@@YAXXZ
+float gPlayerAccelerateFrequencyRange = gPlayerAccelerateMaxFrequency - gPlayerAccelerateMinFrequency; // 0xbfafd4
+// 0x89a300 target: ??__EgPlayerAccelerateVolumeRange@@YAXXZ
+float gPlayerAccelerateVolumeRange = gPlayerAccelerateMaxVolume - gPlayerAccelerateMinVolume; // 0xbfafd8
+// 0x89a320 target: ??__EgPlayerAccelerateGearVolumeStep@@YAXXZ
+float gPlayerAccelerateGearVolumeStep = gPlayerAccelerateVolumeRange / 5.0; // 0xbfafdc
+// 0x89a340 target: ??__EgPlayerSingleGearVolume@@YAXXZ
+float gPlayerSingleGearVolume = gPlayerAccelerateMinVolume; // 0xbfafe0
+// 0x89a350 target: ??__EgPlayerIdleFrequencyRange@@YAXXZ
+float gPlayerIdleFrequencyRange = gPlayerIdleMaxFrequency - gPlayerIdleMinFrequency; // 0xbfafe4
+// 0x89a370 target: ??__EgPlayerIdleVolumeRange@@YAXXZ
+float gPlayerIdleVolumeRange = gPlayerIdleMaxVolume - gPlayerIdleMinVolume; // 0xbfafe8
+// 0x89a390 target: ??__EgPlayerCruiseFrequencyRange@@YAXXZ
+float gPlayerCruiseFrequencyRange = gPlayerCruiseMaxFrequency - gPlayerCruiseMinFrequency; // 0xbfafec
+// 0x89a3b0 target: ??__EgPlayerCruiseVolumeRange@@YAXXZ
+float gPlayerCruiseVolumeRange = gPlayerCruiseMaxVolume - gPlayerCruiseMinVolume; // 0xbfaff0
+// 0x89a430 target: ??__EgPlayerSingleGearCruiseFrequency@@YAXXZ
+float gPlayerSingleGearCruiseFrequency = gPlayerSingleGearFrequency; // 0xbfaffc
+// 0x89a440 target: ??__EgPlayerOffFrequencyRange@@YAXXZ
+float gPlayerOffFrequencyRange = gPlayerOffMaxFrequency - gPlayerOffMinFrequency; // 0xbfb000
+// 0x89a460 target: ??__EgVehicleAudioInitialRange@@YAXXZ
+float gVehicleAudioInitialRange = gVehicleAudioInitialRangeMax - gVehicleAudioInitialRangeMin; // 0xbfb004
+// 0x89a480 target: ??__EgPlayerRevVolumeRange@@YAXXZ
+float gPlayerRevVolumeRange = gPlayerRevMaxVolume - gPlayerRevMinVolume; // 0xbfb008
+// 0x89a4a0 target: ??__EgPlayerRevHighWheelSpinOffsetRange@@YAXXZ
+float gPlayerRevHighWheelSpinOffsetRange = gPlayerRevHighWheelSpinMaxOffset - gPlayerRevHighWheelSpinMinOffset; // 0xbfb00c
+// 0x89a4c0 target: ??__EgBicycleRollingSpeedRange@@YAXXZ
+float gBicycleRollingSpeedRange = gBicycleRollingBaseSpeed - gBicycleRollingMinSpeed; // 0xbfb010
+// 0x89a4e0 target: ??__EgBicycleFreewheelSpeedRange@@YAXXZ
+float gBicycleFreewheelSpeedRange = gBicycleFreewheelMaxSpeed - gBicycleFreewheelBaseSpeed; // 0xbfb014
+// 0x89a500 target: ??__EgBoatEngineSpeedRange@@YAXXZ
+float gBoatEngineSpeedRange = gBoatEngineMaxSpeed - 0.6000000238418579; // 0xbfb018
+// 0x89a520 target: ??__EgTrainSpeedRange@@YAXXZ
+float gTrainSpeedRange = gTrainMaxSpeed - gTrainBaseSpeed; // 0xbfb01c
+// 0x89a540 target: ??__EgTrainEngineVolumeRange@@YAXXZ
+float gTrainEngineVolumeRange = gTrainEngineMaxVolume - gTrainEngineBaseVolume; // 0xbfb020
+// 0x89a560 target: ??__EgTrainSpecialEngineSpeedRange@@YAXXZ
+float gTrainSpecialEngineSpeedRange = gTrainSpecialEngineMaxSpeed - gTrainSpecialEngineBaseSpeed; // 0xbfb024
+// 0x89a580 target: ??__EgTrainSpecialTrackSpeedRange@@YAXXZ
+float gTrainSpecialTrackSpeedRange = gTrainSpecialTrackMaxSpeed - gTrainSpecialTrackBaseSpeed; // 0xbfb028
+// 0x89a5a0 target: ??__EgPlayerTrainBrakeSpeedRange@@YAXXZ
+float gPlayerTrainBrakeSpeedRange = gPlayerTrainBrakeMaxSpeed - gPlayerTrainBrakeBaseSpeed; // 0xbfb02c
+// 0x89a5c0 target: ??__EgDummyRCCarVolumeCurveRange@@YAXXZ
+float gDummyRCCarVolumeCurveRange = gDummyRCCarVolumeCurveFourthPoint - gDummyRCCarVolumeCurveThirdPoint; // 0xbfb030
+// 0x89a600 target: ??__EgHovercraftVolumeRange@@YAXXZ
+float gHovercraftVolumeRange = gHovercraftMaxVolume - gHovercraftBaseVolume; // 0xbfb034
+// 0x89a620 target: ??__EgHovercraftSpeedRange@@YAXXZ
+float gHovercraftSpeedRange = gHovercraftMaxSpeed - gHovercraftBaseSpeed; // 0xbfb038
+// 0x89a640 target: ??__EgDummyGolfCartVolumeRange@@YAXXZ
+float gDummyGolfCartVolumeRange = gDummyGolfCartMaxVolume - gDummyGolfCartMinVolume; // 0xbfb03c
+// 0x89a660 target: ??__EgDummyGolfCartSpeedRange@@YAXXZ
+float gDummyGolfCartSpeedRange = gDummyGolfCartMaxSpeed - gDummyGolfCartMinSpeed; // 0xbfb040
+// 0x89a680 target: ??__EgEngineDamagePrimaryVolumeRange@@YAXXZ
+float gEngineDamagePrimaryVolumeRange = gEngineDamagePrimaryMaxVolume - gEngineDamagePrimaryBaseVolume; // 0xbfb044
+// 0x89a6a0 target: ??__EgEngineDamagePrimarySpeedRange@@YAXXZ
+float gEngineDamagePrimarySpeedRange = gEngineDamagePrimaryMaxSpeed - gEngineDamagePrimaryBaseSpeed; // 0xbfb048
+// 0x89a6c0 target: ??__EgEngineDamageSecondaryVolumeRange@@YAXXZ
+float gEngineDamageSecondaryVolumeRange = gEngineDamageSecondaryMaxVolume - gEngineDamageSecondaryBaseVolume; // 0xbfb04c
+// 0x89a6e0 target: ??__EgEngineDamageSecondarySpeedRange@@YAXXZ
+float gEngineDamageSecondarySpeedRange = gEngineDamageSecondaryMaxSpeed - gEngineDamageSecondaryBaseSpeed; // 0xbfb050
+// 0x89a700 target: ??__EgNitroPrimaryVolumeRange@@YAXXZ
+float gNitroPrimaryVolumeRange = gNitroPrimaryMaxVolume - gNitroPrimaryBaseVolume; // 0xbfb054
+// 0x89a720 target: ??__EgNitroPrimarySpeedRange@@YAXXZ
+float gNitroPrimarySpeedRange = gNitroPrimaryMaxSpeed - gNitroPrimaryBaseSpeed; // 0xbfb058
+// 0x89a740 target: ??__EgNitroSecondaryVolumeRange@@YAXXZ
+float gNitroSecondaryVolumeRange = gNitroSecondaryMaxVolume - gNitroSecondaryBaseVolume; // 0xbfb05c
+// 0x89a760 target: ??__EgNitroSecondarySpeedRange@@YAXXZ
+float gNitroSecondarySpeedRange = gNitroSecondaryMaxSpeed - gNitroSecondaryBaseSpeed; // 0xbfb060
+// 0x89a1d0 target: ??__EgStatic_89a1d0@@YAXXZ
+// 0x89d5d0 target: ??__FgStatic_89a1d0@@YAXXZ
+CStaticLifetimeAnchor gStatic_89a1d0;
+// Owned settings / state (original initial image).
+float gShamalJetFrontVolume = 8.0f;                             // 0x93c1d4
+float gShamalJetRearVolume = 8.0f;                              // 0x93c1d8
+float gShamalJetExtraVolume = -100.0f;                          // 0x93c1e4
+float gHydraJetFrontVolume = 8.0f;                              // 0x93c1e8
+float gHydraJetRearVolume = 8.0f;                               // 0x93c1ec
+float gHydraJetExtraVolume = -100.0f;                           // 0x93c1f8
+float gAt400JetFrontVolume = 20.0f;                             // 0x93c1fc
+float gAt400JetRearVolume = 20.0f;                              // 0x93c200
+float gAt400JetRevVolume = 6.0f;                                // 0x93c204
+float gAt400JetExtraVolume = -8.0f;                             // 0x93c210
+float gAndromadaJetFrontVolume = 8.0f;                          // 0x93c214
+float gAndromadaJetRearVolume = 8.0f;                           // 0x93c218
+float gAndromadaJetExtraVolume = -12.0f;                        // 0x93c224
+int gAircraftAudibleStallShortMinMs = 25;                       // 0x93c110
+int gAircraftAudibleStallShortMaxMs = 75;                       // 0x93c114
+int gAircraftAudibleStallLongMinMs = 175;                       // 0x93c118
+int gAircraftAudibleStallLongMaxMs = 250;                       // 0x93c11c
+int gAircraftSilentStallShortMinMs = 75;                        // 0x93c120
+int gAircraftSilentStallShortMaxMs = 175;                       // 0x93c124
+int gAircraftSilentStallLongMinMs = 400;                        // 0x93c128
+int gAircraftSilentStallLongMaxMs = 410;                        // 0x93c12c
+float gAircraftCriticalDamageSpeedFactor = 0.8f;  // 0x93c144
+float gAircraftCriticalDamageVolumeOffset = -18.0f;             // 0x93c148
+float gAircraftSevereDamageSpeedFactor = 0.85f;   // 0x93c14c
+float gAircraftSevereDamageVolumeOffset = -12.0f;               // 0x93c150
+float gAircraftModerateDamageSpeedFactor = 0.9f; // 0x93c154
+float gAircraftModerateDamageVolumeOffset = -9.0f;              // 0x93c158
+float gAircraftLightDamageSpeedFactor = 0.95f;     // 0x93c15c
+
 // 0x5005e0
 int CVehicle::HasActiveAlarm() {
     CVehicle* vehicle = this;
@@ -2622,103 +2735,17 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 // 0x89a180 target: ??__EgVehicleUnitHeaderScale@@YAXXZ
 float gVehicleUnitHeaderScale = gVehicleUnitHeaderScaleBase * 10.0; // 0xbf2270
-// 0x89a1e0 target: ??__EgVehicleAudioInitialScale@@YAXXZ
-float gVehicleAudioInitialScale = gVehicleAudioInitialScaleBase * 10.0; // 0xbfafb8
-// 0x89a200 target: ??__EgDummyIdleFrequencyRange@@YAXXZ
-float gDummyIdleFrequencyRange = gDummyIdleMaxFrequency - gDummyIdleMinFrequency; // 0xbfafbc
-// 0x89a220 target: ??__EgDummyIdleVolumeRange@@YAXXZ
-float gDummyIdleVolumeRange = gDummyIdleMaxVolume - gDummyIdleMinVolume; // 0xbfafc0
-// 0x89a240 target: ??__EgDummyRevFrequencyRange@@YAXXZ
-float gDummyRevFrequencyRange = gDummyRevMaxFrequency - gDummyRevMinFrequency; // 0xbfafc4
-// 0x89a260 target: ??__EgDummyRevVolumeRange@@YAXXZ
-float gDummyRevVolumeRange = gDummyRevMaxVolume - gDummyRevMinVolume; // 0xbfafc8
-// 0x89a280 target: ??__EgPlayerAcceleratorRange@@YAXXZ
-short gPlayerAcceleratorRange = gPlayerAcceleratorUpperLimit - gVehicleAudioPackedSettings.Word; // 0xbfafcc
 
 // 0x89a2a0
 void InitPlayerAcceleratorMidpoint() {
     gPlayerAcceleratorMidpoint = (short)(int)(gPlayerAcceleratorRange * 0.5 + (short)gVehicleAudioPackedSettings.Word);
 }
 
-// 0x89a2e0 target: ??__EgPlayerAccelerateFrequencyRange@@YAXXZ
-float gPlayerAccelerateFrequencyRange = gPlayerAccelerateMaxFrequency - gPlayerAccelerateMinFrequency; // 0xbfafd4
-// 0x89a300 target: ??__EgPlayerAccelerateVolumeRange@@YAXXZ
-float gPlayerAccelerateVolumeRange = gPlayerAccelerateMaxVolume - gPlayerAccelerateMinVolume; // 0xbfafd8
-// 0x89a320 target: ??__EgPlayerAccelerateGearVolumeStep@@YAXXZ
-float gPlayerAccelerateGearVolumeStep = gPlayerAccelerateVolumeRange / 5.0; // 0xbfafdc
-// 0x89a340 target: ??__EgPlayerSingleGearVolume@@YAXXZ
-float gPlayerSingleGearVolume = gPlayerAccelerateMinVolume; // 0xbfafe0
-// 0x89a350 target: ??__EgPlayerIdleFrequencyRange@@YAXXZ
-float gPlayerIdleFrequencyRange = gPlayerIdleMaxFrequency - gPlayerIdleMinFrequency; // 0xbfafe4
-// 0x89a370 target: ??__EgPlayerIdleVolumeRange@@YAXXZ
-float gPlayerIdleVolumeRange = gPlayerIdleMaxVolume - gPlayerIdleMinVolume; // 0xbfafe8
-// 0x89a390 target: ??__EgPlayerCruiseFrequencyRange@@YAXXZ
-float gPlayerCruiseFrequencyRange = gPlayerCruiseMaxFrequency - gPlayerCruiseMinFrequency; // 0xbfafec
-// 0x89a3b0 target: ??__EgPlayerCruiseVolumeRange@@YAXXZ
-float gPlayerCruiseVolumeRange = gPlayerCruiseMaxVolume - gPlayerCruiseMinVolume; // 0xbfaff0
-
 // 0x89a3d0
 void InitPlayerCruiseFrequencyStep() { gPlayerCruiseFrequencyStep = gPlayerCruiseFrequencyRange / gPlayerCruiseCountLimit; }
 
 // 0x89a400
 void InitPlayerCruiseVolumeStep() { gPlayerCruiseVolumeStep = gPlayerCruiseVolumeRange / gPlayerCruiseCountLimit; }
-
-// 0x89a430 target: ??__EgPlayerSingleGearCruiseFrequency@@YAXXZ
-float gPlayerSingleGearCruiseFrequency = gPlayerSingleGearFrequency; // 0xbfaffc
-// 0x89a440 target: ??__EgPlayerOffFrequencyRange@@YAXXZ
-float gPlayerOffFrequencyRange = gPlayerOffMaxFrequency - gPlayerOffMinFrequency; // 0xbfb000
-// 0x89a460 target: ??__EgVehicleAudioInitialRange@@YAXXZ
-float gVehicleAudioInitialRange = gVehicleAudioInitialRangeMax - gVehicleAudioInitialRangeMin; // 0xbfb004
-// 0x89a480 target: ??__EgPlayerRevVolumeRange@@YAXXZ
-float gPlayerRevVolumeRange = gPlayerRevMaxVolume - gPlayerRevMinVolume; // 0xbfb008
-// 0x89a4a0 target: ??__EgPlayerRevHighWheelSpinOffsetRange@@YAXXZ
-float gPlayerRevHighWheelSpinOffsetRange = gPlayerRevHighWheelSpinMaxOffset - gPlayerRevHighWheelSpinMinOffset; // 0xbfb00c
-// 0x89a4c0 target: ??__EgBicycleRollingSpeedRange@@YAXXZ
-float gBicycleRollingSpeedRange = gBicycleRollingBaseSpeed - gBicycleRollingMinSpeed; // 0xbfb010
-// 0x89a4e0 target: ??__EgBicycleFreewheelSpeedRange@@YAXXZ
-float gBicycleFreewheelSpeedRange = gBicycleFreewheelMaxSpeed - gBicycleFreewheelBaseSpeed; // 0xbfb014
-// 0x89a500 target: ??__EgBoatEngineSpeedRange@@YAXXZ
-float gBoatEngineSpeedRange = gBoatEngineMaxSpeed - 0.6000000238418579; // 0xbfb018
-// 0x89a520 target: ??__EgTrainSpeedRange@@YAXXZ
-float gTrainSpeedRange = gTrainMaxSpeed - gTrainBaseSpeed; // 0xbfb01c
-// 0x89a540 target: ??__EgTrainEngineVolumeRange@@YAXXZ
-float gTrainEngineVolumeRange = gTrainEngineMaxVolume - gTrainEngineBaseVolume; // 0xbfb020
-// 0x89a560 target: ??__EgTrainSpecialEngineSpeedRange@@YAXXZ
-float gTrainSpecialEngineSpeedRange = gTrainSpecialEngineMaxSpeed - gTrainSpecialEngineBaseSpeed; // 0xbfb024
-// 0x89a580 target: ??__EgTrainSpecialTrackSpeedRange@@YAXXZ
-float gTrainSpecialTrackSpeedRange = gTrainSpecialTrackMaxSpeed - gTrainSpecialTrackBaseSpeed; // 0xbfb028
-// 0x89a5a0 target: ??__EgPlayerTrainBrakeSpeedRange@@YAXXZ
-float gPlayerTrainBrakeSpeedRange = gPlayerTrainBrakeMaxSpeed - gPlayerTrainBrakeBaseSpeed; // 0xbfb02c
-// 0x89a5c0 target: ??__EgDummyRCCarVolumeCurveRange@@YAXXZ
-float gDummyRCCarVolumeCurveRange = gDummyRCCarVolumeCurveFourthPoint - gDummyRCCarVolumeCurveThirdPoint; // 0xbfb030
-// 0x89a600 target: ??__EgHovercraftVolumeRange@@YAXXZ
-float gHovercraftVolumeRange = gHovercraftMaxVolume - gHovercraftBaseVolume; // 0xbfb034
-// 0x89a620 target: ??__EgHovercraftSpeedRange@@YAXXZ
-float gHovercraftSpeedRange = gHovercraftMaxSpeed - gHovercraftBaseSpeed; // 0xbfb038
-// 0x89a640 target: ??__EgDummyGolfCartVolumeRange@@YAXXZ
-float gDummyGolfCartVolumeRange = gDummyGolfCartMaxVolume - gDummyGolfCartMinVolume; // 0xbfb03c
-// 0x89a660 target: ??__EgDummyGolfCartSpeedRange@@YAXXZ
-float gDummyGolfCartSpeedRange = gDummyGolfCartMaxSpeed - gDummyGolfCartMinSpeed; // 0xbfb040
-// 0x89a680 target: ??__EgEngineDamagePrimaryVolumeRange@@YAXXZ
-float gEngineDamagePrimaryVolumeRange = gEngineDamagePrimaryMaxVolume - gEngineDamagePrimaryBaseVolume; // 0xbfb044
-// 0x89a6a0 target: ??__EgEngineDamagePrimarySpeedRange@@YAXXZ
-float gEngineDamagePrimarySpeedRange = gEngineDamagePrimaryMaxSpeed - gEngineDamagePrimaryBaseSpeed; // 0xbfb048
-// 0x89a6c0 target: ??__EgEngineDamageSecondaryVolumeRange@@YAXXZ
-float gEngineDamageSecondaryVolumeRange = gEngineDamageSecondaryMaxVolume - gEngineDamageSecondaryBaseVolume; // 0xbfb04c
-// 0x89a6e0 target: ??__EgEngineDamageSecondarySpeedRange@@YAXXZ
-float gEngineDamageSecondarySpeedRange = gEngineDamageSecondaryMaxSpeed - gEngineDamageSecondaryBaseSpeed; // 0xbfb050
-// 0x89a700 target: ??__EgNitroPrimaryVolumeRange@@YAXXZ
-float gNitroPrimaryVolumeRange = gNitroPrimaryMaxVolume - gNitroPrimaryBaseVolume; // 0xbfb054
-// 0x89a720 target: ??__EgNitroPrimarySpeedRange@@YAXXZ
-float gNitroPrimarySpeedRange = gNitroPrimaryMaxSpeed - gNitroPrimaryBaseSpeed; // 0xbfb058
-// 0x89a740 target: ??__EgNitroSecondaryVolumeRange@@YAXXZ
-float gNitroSecondaryVolumeRange = gNitroSecondaryMaxVolume - gNitroSecondaryBaseVolume; // 0xbfb05c
-// 0x89a760 target: ??__EgNitroSecondarySpeedRange@@YAXXZ
-float gNitroSecondarySpeedRange = gNitroSecondaryMaxSpeed - gNitroSecondaryBaseSpeed; // 0xbfb060
-
-// 0x89a1d0 target: ??__EgStatic_89a1d0@@YAXXZ
-// 0x89d5d0 target: ??__FgStatic_89a1d0@@YAXXZ
-CStaticLifetimeAnchor gStatic_89a1d0;
 
 // 0x89a5e0
 void InitDummyRCCarVolumeCurve() {
@@ -5109,35 +5136,6 @@ void CAEVehicleAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     }
 }
 
-// Owned settings / state (original initial image).
-float gShamalJetFrontVolume = 8.0f;                             // 0x93c1d4
-float gShamalJetRearVolume = 8.0f;                              // 0x93c1d8
-float gShamalJetExtraVolume = -100.0f;                          // 0x93c1e4
-float gHydraJetFrontVolume = 8.0f;                              // 0x93c1e8
-float gHydraJetRearVolume = 8.0f;                               // 0x93c1ec
-float gHydraJetExtraVolume = -100.0f;                           // 0x93c1f8
-float gAt400JetFrontVolume = 20.0f;                             // 0x93c1fc
-float gAt400JetRearVolume = 20.0f;                              // 0x93c200
-float gAt400JetRevVolume = 6.0f;                                // 0x93c204
-float gAt400JetExtraVolume = -8.0f;                             // 0x93c210
-float gAndromadaJetFrontVolume = 8.0f;                          // 0x93c214
-float gAndromadaJetRearVolume = 8.0f;                           // 0x93c218
-float gAndromadaJetExtraVolume = -12.0f;                        // 0x93c224
-int gAircraftAudibleStallShortMinMs = 25;                       // 0x93c110
-int gAircraftAudibleStallShortMaxMs = 75;                       // 0x93c114
-int gAircraftAudibleStallLongMinMs = 175;                       // 0x93c118
-int gAircraftAudibleStallLongMaxMs = 250;                       // 0x93c11c
-int gAircraftSilentStallShortMinMs = 75;                        // 0x93c120
-int gAircraftSilentStallShortMaxMs = 175;                       // 0x93c124
-int gAircraftSilentStallLongMinMs = 400;                        // 0x93c128
-int gAircraftSilentStallLongMaxMs = 410;                        // 0x93c12c
-float gAircraftCriticalDamageSpeedFactor = 0.8f;  // 0x93c144
-float gAircraftCriticalDamageVolumeOffset = -18.0f;             // 0x93c148
-float gAircraftSevereDamageSpeedFactor = 0.85f;   // 0x93c14c
-float gAircraftSevereDamageVolumeOffset = -12.0f;               // 0x93c150
-float gAircraftModerateDamageSpeedFactor = 0.9f; // 0x93c154
-float gAircraftModerateDamageVolumeOffset = -9.0f;              // 0x93c158
-float gAircraftLightDamageSpeedFactor = 0.95f;     // 0x93c15c
 float gAircraftLightDamageVolumeOffset = -6.0f;                 // 0x93c160
 
 // Keep the owned data in this original object file.

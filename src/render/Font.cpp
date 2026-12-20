@@ -161,6 +161,19 @@ CStaticLifetimeAnchor gStatic_89caf0;
 CSprite2d gFontSprites[2]; // 0xcd20a8 (CFont::Sprite in gta-reversed)
 CSprite2d gButtonSprites[15]; // 0xcd1ffc (CFont::ButtonSprite in gta-reversed; 1..4 are up, down, left, right)
 
+int FindTxdSlot(const char* name);               // 0x765ea0
+void RemoveTxdSlot(int slot);                    // 0x766310
+extern unsigned char gFontNewLine; // 0xcd1c55
+extern unsigned char gFontToken;   // 0xcd1c54
+extern char* gFontBufferPtr;       // 0xcd1c50: write pointer into the buffer at 0xcd1c58
+void InitSpriteBuffer();                // 0x753b70
+extern unsigned short gScriptTextIndex;  // 0xabc4d8
+unsigned short GxtStrlen(const char* s);               // 0x6cb670
+void ExpandKeyTokens(char* s);              // 0x6cbc50
+void RenderFontBuffer(); // 0x737150: render the queued text
+extern char gStatNameBuf[356]; // 0xbfe9b0
+int ProcessString_737b90(char draw, float x0, float y, const char* s); // 0x737b90
+
 // GXT (8-bit) string copy
 // 0x735c40
 void GxtStrcpy(const char* src, char* dst) {
@@ -572,9 +585,6 @@ unsigned char ToGameChar(unsigned char c) {
     return c;
 }
 
-int FindTxdSlot(const char* name);               // 0x765ea0
-void RemoveTxdSlot(int slot);                    // 0x766310
-
 // 0x736c00
 void FontSetScale(float x, float y) {
     gFontDetails.scaleX = x;
@@ -711,11 +721,6 @@ void FontSetOrientation(unsigned char a) {
     }
 }
 
-extern unsigned char gFontNewLine; // 0xcd1c55
-extern unsigned char gFontToken;   // 0xcd1c54
-extern char* gFontBufferPtr;       // 0xcd1c50: write pointer into the buffer at 0xcd1c58
-void InitSpriteBuffer();                // 0x753b70
-extern unsigned short gScriptTextIndex;  // 0xabc4d8
 // font character remap: 0x91 -> '@', beyond 0x9b -> 0
 // 0x736f30
 unsigned char Func_736f30(unsigned char c) {
@@ -786,8 +791,6 @@ void InitFontPerFrame() {
     InitSpriteBuffer();
 }
 
-unsigned short GxtStrlen(const char* s);               // 0x6cb670
-void ExpandKeyTokens(char* s);              // 0x6cbc50
 // draws the queued runs (one texture per style), then empties the queue
 // 0x737150
 void RenderFontBuffer() {
@@ -1024,11 +1027,9 @@ float FontGetStringWidth(const char* s, bool full, bool scriptText) {
     return w;
 }
 
-void RenderFontBuffer(); // 0x737150: render the queued text
 // 0x737b80
 void FontRender() { RenderFontBuffer(); }
 
-extern char gStatNameBuf[356]; // 0xbfe9b0
 // lays out a string into lines (wrap at 0xcd2060 / centre size 0xcd2064 / right wrap 0xcd2068,
 // justify 0xcd2050); queues them when `draw`; returns the line count
 // 0x737b90
@@ -1176,7 +1177,6 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
 // 0x738050
 short FontGetNumberLines(float x, float y, const char* s) { return (short)ProcessString_737b90(0, x, y, s); }
 
-int ProcessString_737b90(char draw, float x0, float y, const char* s); // 0x737b90
 // draws the string
 // 0x738080
 void Func_738080(float x, float y, const char* s) {

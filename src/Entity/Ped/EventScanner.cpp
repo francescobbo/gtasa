@@ -62,6 +62,16 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 
+// the next free CPedIntelligence slot (0x294), marked used with a new generation
+// a stuck counter (+0x274) while the simplest task (types 900 / 926 with mode 4, 6 or 7) moves
+// the ped less than 0.25 per check; +0x278 counts checks since the last position (+0x27c)
+// how well lit the other ped (a player) is for this ped: 0.3 (the cap) when its light is above
+// 0.3, else its light squared less a share for the distance (/30); when that is not positive, the
+// same again (squared, /50) negated, or 0 (sic: the values are what 0x621a80 computes)
+float g_945744_621 = 0.3f; // 0x945744 0.3
+float g_945748_621 = 30.0f; // 0x945748 30
+float g_94574c_621 = 50.0f; // 0x94574c 50
+
 // the scanner's 16 entities and its closest one released
 // 0x6217d0
 CEventScanner::CEventScanner() {
@@ -117,16 +127,6 @@ void CEventScanner::ScanForEventsNow(CPed* ped, int a) {
     }
     t->ScanForVehiclePotentialCollisionEvents(ped, &intel->m_vehicleScanner.m_apEntities[0], 16);
 }
-
-// the next free CPedIntelligence slot (0x294), marked used with a new generation
-// a stuck counter (+0x274) while the simplest task (types 900 / 926 with mode 4, 6 or 7) moves
-// the ped less than 0.25 per check; +0x278 counts checks since the last position (+0x27c)
-// how well lit the other ped (a player) is for this ped: 0.3 (the cap) when its light is above
-// 0.3, else its light squared less a share for the distance (/30); when that is not positive, the
-// same again (squared, /50) negated, or 0 (sic: the values are what 0x621a80 computes)
-float g_945744_621 = 0.3f; // 0x945744 0.3
-float g_945748_621 = 30.0f; // 0x945748 30
-float g_94574c_621 = 50.0f; // 0x94574c 50
 
 // 0x621900
 bool CPedIntelligence::Func_621900(CEntity* param_2) {

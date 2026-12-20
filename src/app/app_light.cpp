@@ -23,6 +23,27 @@ RpLight* gAmbientLight; // 0xd13c40
 RpLight* gDirLight; // 0xd13c44
 
 
+int gNumPointLights_d13c60; // 0xd13c60
+float gPointLightStrength_d13bd4[6]; // 0xd13bd4
+float gDirColOut_d13bec[4]; // 0xd13bec
+float gAmbColOut_d13bfc[4]; // 0xd13bfc
+float gTcAmbBase[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
+unsigned char g_94d838[8] = {0, 255, 0, 0, 255, 255}; // 0x94d838
+unsigned char g_94d840[8] = {0, 0, 255, 0, 255, 0, 255}; // 0x94d840
+unsigned char g_94d848[8] = {0, 0, 0, 255, 0, 255, 255}; // 0x94d848
+unsigned g_d13c68; // 0xd13c68
+void StreamingDisableTimer();                                  // 0x57a8b0
+void StreamingEnableTimer();                                  // 0x57a920
+float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
+float gSavedAmbCol_d13bc4[4]; // 0xd13bc4
+extern float g_94d1ec[4];            // 0x94d1ec
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94d808 = 0.0004f; // 0x94d808
+// 0x89cef0 target: ??__Eg_d13788@@YAXXZ
+float g_d13788 = g_94d808 * 10.0; // 0xd13788
+
 // 0x7625a0
 RpWorld* RemoveWorldLights_54b(RpWorld* world) {
     if (!world)
@@ -49,9 +70,6 @@ RpWorld* RemoveWorldLights_54b(RpWorld* world) {
     }
     return world;
 }
-
-int gNumPointLights_d13c60; // 0xd13c60
-float gPointLightStrength_d13bd4[6]; // 0xd13bd4
 
 // uses one of the 4 directional extra lights (6 inside interiors) for a light from direction (dx dy dz)
 // of colour (r g b): a free one, else the weakest weaker than this one
@@ -155,9 +173,6 @@ void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
     }
 }
 
-float gDirColOut_d13bec[4]; // 0xd13bec
-float gAmbColOut_d13bfc[4]; // 0xd13bfc
-float gTcAmbBase[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
 // fixed lights for the 3d markers: ambient 0.6 grey, directional white (the argument is not read)
 // 0x7628c0
 void Func_7628c0(float f) {
@@ -203,9 +218,6 @@ void Func_7629e0(float f) {
     Func_7628c0(f * (double)0.9f);
 }
 
-unsigned char g_94d838[8] = {0, 255, 0, 0, 255, 255}; // 0x94d838
-unsigned char g_94d840[8] = {0, 0, 255, 0, 255, 0, 255}; // 0x94d840
-unsigned char g_94d848[8] = {0, 0, 0, 255, 0, 255, 255}; // 0x94d848
 // 0x762b30
 void Func_762b30(int n) {
     int i = n - 7 * (n / 7);
@@ -281,8 +293,6 @@ void CommonSize::Free(HeapFreeBlockDesc* n) {
     m_ListStart.m_Next = n;
 }
 
-unsigned g_d13c68; // 0xd13c68
-
 // 0x763270
 void CMemoryHeap::RegisterMalloc(HeapFreeBlockDesc* p0) {
     p0->m_bInUse = 1;
@@ -339,9 +349,6 @@ void CMemoryHeap::IntegrityCheck() {
     for (HeapBlockDesc* q = piVar3->m_PrevBlock; q != 0; q = q->m_PrevBlock) {
     }
 }
-
-void StreamingDisableTimer();                                  // 0x57a8b0
-void StreamingEnableTimer();                                  // 0x57a920
 
 // heap dump to heap.txt: a marker per block, '*' for free ones, a "%5dK:" line header every 64 chars
 // 0x763160
@@ -637,9 +644,6 @@ void SetLightsWithScale(float f) {
     RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 
-float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
-float gSavedAmbCol_d13bc4[4]; // 0xd13bc4
-extern float g_94d1ec[4];            // 0x94d1ec
 // the current light colours saved, both lights set to the infrared colour
 // 0x762d30
 void Func_762d30() {
@@ -660,13 +664,6 @@ void Func_762db0() {
 
 // 0x762fc0
 CMemoryHeap::CMemoryHeap() { m_FirstBlock = 0; }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d808 = 0.0004f; // 0x94d808
-// 0x89cef0 target: ??__Eg_d13788@@YAXXZ
-float g_d13788 = g_94d808 * 10.0; // 0xd13788
 
 // 0x762650
 void Func_762650(void* world, float a) {

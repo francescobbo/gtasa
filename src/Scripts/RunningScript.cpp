@@ -261,11 +261,15 @@ void RemoveKeptCar(CEntity* v); // 0x425690
 extern char gFailCurrentMission;
 extern char gScriptSpace[0x41ac8];
 int gMissionLocals[0x400]; // 0xac02d0
+short gCommandsExecuted; // 0xabc168 name: Android CTheScripts::CommandsExecuted
+extern char gStoreVehicleWasRandom;
+extern int gStoreVehicleIndex;
+char gMissionActive; // 0xabbe2a
+
 static CPed* PedAt_46ad(int h) {
     return gPedPool->GetAtRef(h);
 }
 
-short gCommandsExecuted; // 0xabc168 name: Android CTheScripts::CommandsExecuted
 CommandFn_46e gCommandHandlers_914bb0[27] = {
     // 0x914bb0 27 handlers: index cmd / 100 (ProcessCommandsNtoN); peek: 27 entries, then a .rdata pointer at +0x6c
     &CRunningScript::ProcessCommands0To99,
@@ -844,12 +848,8 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
     }
 }
 
-extern char gStoreVehicleWasRandom;
-extern int gStoreVehicleIndex;
-
 // a script parameter read or written as a float (the parameters are untyped 4-byte values)
 static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
-char gMissionActive; // 0xabbe2a
 static __forceinline bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
 static __forceinline int PedHandle_46e2(CPed* ped) {
     int i = gPedPool->GetIndex(ped);

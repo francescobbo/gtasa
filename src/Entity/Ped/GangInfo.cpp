@@ -14,14 +14,28 @@
 
 
 
-// 0x5fa580
-void Func_5fa580(short a0, char a1) { gGangs[a0].m_nPedModelOverride = a1; }
-
 extern int gPedTypeGroups[30];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
 extern int gCurrentWorldZone;                             // 0xc9d014
 extern short gGroupCounts[60];                     // 0xc9c018
 void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
 int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94412c = 0.0004f; // 0x94412c
+// 0x89b9e0 target: ??__Eg_c960d0@@YAXXZ
+float g_c960d0 = g_94412c * 10.0; // 0xc960d0
+float g_94415c = 0.0004f; // 0x94415c
+// 0x89ba00 target: ??__Eg_c960d4@@YAXXZ
+float g_c960d4 = g_94415c * 10.0; // 0xc960d4
+// 0x89ba20 target: ??__EgGangs@@YAXXZ
+// 0x89db00 target: ??__FgGangs@@YAXXZ
+CGangInfo gGangs[10]; // 0xc960e8
+unsigned char g_c960d8[10]; // 0xc960d8 (indexed 7..16)
+
+// 0x5fa580
+void Func_5fa580(short a0, char a1) { gGangs[a0].m_nPedModelOverride = a1; }
+
 // the first model of the entry's group whose streaming byte is 1, in shuffled order (-1 when none);
 // for a set record directly the first model of its group
 // 0x5fa5a0
@@ -111,16 +125,6 @@ void CPedIK::SetSlopeRollAngle(float roll) { m_fSlopeRoll = roll; }
 // 0x5fa8c0
 void CPedIK::SetBodyRollAngle(float roll) { m_fBodyRoll = roll; }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94412c = 0.0004f; // 0x94412c
-// 0x89b9e0 target: ??__Eg_c960d0@@YAXXZ
-float g_c960d0 = g_94412c * 10.0; // 0xc960d0
-float g_94415c = 0.0004f; // 0x94415c
-// 0x89ba00 target: ??__Eg_c960d4@@YAXXZ
-float g_c960d4 = g_94415c * 10.0; // 0xc960d4
-
 // 0x5fa520
 CGangInfo::CGangInfo() {
     m_nPedModelOverride = -1;
@@ -128,9 +132,6 @@ CGangInfo::CGangInfo() {
     m_nGangWeapons[1] = 0;
     m_nGangWeapons[2] = 0;
 }
-// 0x89ba20 target: ??__EgGangs@@YAXXZ
-// 0x89db00 target: ??__FgGangs@@YAXXZ
-CGangInfo gGangs[10]; // 0xc960e8
 
 // 0x5fa540
 CGangInfo::~CGangInfo() {}
@@ -148,7 +149,6 @@ bool CPed::DeadCode_5fa440(CEntity* e) {
     return true;
 }
 
-unsigned char g_c960d8[10]; // 0xc960d8 (indexed 7..16)
 // 0x5fa4e0
 void Func_5fa4e0(int i, unsigned char v) {
     if ((unsigned)(i - 7) <= 9)

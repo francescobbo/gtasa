@@ -396,6 +396,18 @@ float gTriples_cda610[32][3]; // 0xcda610 (to 0xcda790)
 CPointLight gPointLights[32]; // 0xcda010
 int gNumPointLights; // 0xcda008
 
+// ---- post-effect helpers (placeholder names)
+// RenderWare: RwRenderStateSet(state, (void*)value), through the device
+void SaveRenderStates();
+void SetRenderStates();
+void RestoreRenderStates();
+int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
+void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b); // 0x7626b0
+bool CanUseStencilShadows();                      // 0x7587a0
+extern float gSunDirs[16][3];       // 0xc0fc58
+extern float gShadowSideX[16];               // 0xc0d128
+extern float gShadowSideY[16];               // 0xc0d0e8
+
 // 0x73eab0
 void ClearSomething_73eab0() {
     g_cda00c_73e = 0;
@@ -405,12 +417,6 @@ void ClearSomething_73eab0() {
         gTriples_cda610[i][0] = gTriples_cda610[i][1] = gTriples_cda610[i][2] = 0.0f;
 }
 
-// ---- post-effect helpers (placeholder names)
-// RenderWare: RwRenderStateSet(state, (void*)value), through the device
-void SaveRenderStates();
-void SetRenderStates();
-void RestoreRenderStates();
-int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
 // lights at pos from this frame's point lights (as directional extra lights; types 3 and 4 skipped);
 // adds their colour (scaled by 1/3 and closeness) to *total when given; returns the product of the
 // darkness factors of the type-2 (dark) lights in range (name: re3 CPointLights::GenerateLightsAffectingObject)
@@ -564,7 +570,6 @@ void AddLight(char type, CVector pos, CVector dir, float range, float r, float g
     gPointLights[n].b = f * b;
 }
 
-void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b); // 0x7626b0
 // fog sprites around this frame's fog lights: along directional lights (12 long, 5 wide), in a disc
 // under point lights (radius 9, or 3 for always-fog lights); a pseudo random half of a 4 / 2 unit grid
 // (re3 CPointLights::RenderFogEffect)
@@ -709,8 +714,3 @@ void RenderFogEffect() {
     }
     FlushSpriteBatch();
 }
-
-bool CanUseStencilShadows();                      // 0x7587a0
-extern float gSunDirs[16][3];       // 0xc0fc58
-extern float gShadowSideX[16];               // 0xc0d128
-extern float gShadowSideY[16];               // 0xc0d0e8

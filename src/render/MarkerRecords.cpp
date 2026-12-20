@@ -235,6 +235,28 @@ void* gFinishFlagTex; // 0xce94f4 name: Android gpFinishFlagTex
 float gMarkerAmbient_ced20c[4]; // 0xced20c
 float gMarkerDirectional_ced1fc[4]; // 0xced1fc
 
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCentreOfWorld(int player); // 0x560f20
+extern char gSnapShotActive;                    // 0xce94eb
+extern int gScreenH;                     // 0xca3db4
+extern float gTimeScale;                 // 0xc0fd58
+extern char gStatNameBuf[356];                  // 0xbfe9b0
+void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
+void FontSetBackground(unsigned char a, unsigned char b);          // 0x736e90
+void FontSetProportional(unsigned char a);                           // 0x736e80
+void FontSetOrientation(unsigned char a);                           // 0x736ef0
+void FontSetColor(CRGBA c);                              // 0x736ca0 (font colour)
+void FontSetFontStyle(unsigned char a);                           // 0x736d30
+extern "C" int __cdecl printf(const char*, ...);
+void ShutdownMarkers3d();    // 0x74eb10
+extern int gNumActiveMarkers;                 // 0xce94bc
+extern char g_ce94e8;                         // 0xce94e8
+void Func_762b20();                           // 0x762b20 (directional light on)
+void SetAmbientColour(const float* rgba);     // 0x762c00
+void SetDirectionalColour(const float* rgba); // 0x762c20
+void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
+                 float bx, float by, float bz); // 0x74e200
+
 // advances the marker phase; the visible markers' frames from their matrices
 // 0x74ebb0
 void Func_74ebb0() {
@@ -317,7 +339,6 @@ void SetCheckpointPosition(int id, CVector* p) {
     }
 }
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // the moving marker id's direction from a heading in degrees
 // 0x74eda0
 void Func_74eda0(int id, float heading) {
@@ -333,7 +354,6 @@ void Func_74eda0(int id, float heading) {
     }
 }
 
-CVector* FindPlayerCentreOfWorld(int player); // 0x560f20
 // 0x74ee20
 void UpdateMovingMarkers_74ee20() {
     CVector pp;
@@ -398,16 +418,6 @@ void UpdateMovingMarkers_74ee20() {
         }
     }
 }
-extern char gSnapShotActive;                    // 0xce94eb
-extern int gScreenH;                     // 0xca3db4
-extern float gTimeScale;                 // 0xc0fd58
-extern char gStatNameBuf[356];                  // 0xbfe9b0
-void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
-void FontSetBackground(unsigned char a, unsigned char b);          // 0x736e90
-void FontSetProportional(unsigned char a);                           // 0x736e80
-void FontSetOrientation(unsigned char a);                           // 0x736ef0
-void FontSetColor(CRGBA c);                              // 0x736ca0 (font colour)
-void FontSetFontStyle(unsigned char a);                           // 0x736d30
 // registers / refreshes the moving marker id (types 3 / 5 / 7 become 6 / 8 within 2 of the player): its own
 // slot, else a free one, else the farthest one farther than this; 0 when none
 // 0x74f0c0
@@ -484,7 +494,6 @@ void Func_74f3a0(int id, short type) {
     }
 }
 
-extern "C" int __cdecl printf(const char*, ...);
 // the mirror rasters (once): 1024 x 512 with good effects, else (or when that fails) 512 x 256
 // 0x74f480
 void CreateMirrorRasters_74f480() {
@@ -522,7 +531,6 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
     m->at = (t = CrossProduct(m->up, m->right));
 }
 
-void ShutdownMarkers3d();    // 0x74eb10
 // renders the active diamonds (the diamond_3 clump at 0xce94d4), bobbing by sin(phase) / 4
 // 0x74f600
 void RenderDiamonds_74f600() {
@@ -560,11 +568,6 @@ void RenderDiamonds_74f600() {
     }
 }
 
-extern int gNumActiveMarkers;                 // 0xce94bc
-extern char g_ce94e8;                         // 0xce94e8
-void Func_762b20();                           // 0x762b20 (directional light on)
-void SetAmbientColour(const float* rgba);     // 0x762c00
-void SetDirectionalColour(const float* rgba); // 0x762c20
 // markers, the finish flag texture and the mirror rasters released
 // name: Android CSpecialFX::Shutdown (C3dMarkers::Shutdown, finish flag, CMirrors::ShutDown)
 // 0x74f780
@@ -586,8 +589,6 @@ void ShutdownSpecialFX() {
     gMirrorFlags = 0;
 }
 
-void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
-                 float bx, float by, float bz); // 0x74e200
 // the player's melee weapon trail (weapon types 5, 2 and 8): two points of the weapon object's frame
 // 0x74f7e0
 void Func_74f7e0(int weaponType) {

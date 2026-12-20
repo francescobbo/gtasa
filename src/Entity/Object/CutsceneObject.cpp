@@ -17,6 +17,10 @@
 #include "Timer.h"
 #include "World.h"
 
+char gCsCarHashesMade; // 0xc510b4 (hashes made)
+const char* gCsCarNames[6] = {"cscopcarla92", "cscopcarsf", "csbravura", "CsFireLa", "csmothership", "CsVoodoo"}; // 0x943bdc
+unsigned gCsCarHashes[6]; // 0xc5109c
+
 // 0x5cca20
 CCutsceneObject::CCutsceneObject() {
     m_offset.x = 0.0f;
@@ -42,9 +46,6 @@ RpAtomic* ForceVehiclePipeOnAtomicCB(RpAtomic* a0, void* data) {
     return a0;
 }
 
-char gCsCarHashesMade; // 0xc510b4 (hashes made)
-const char* gCsCarNames[6] = {"cscopcarla92", "cscopcarsf", "csbravura", "CsFireLa", "csmothership", "CsVoodoo"}; // 0x943bdc
-unsigned gCsCarHashes[6]; // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00
 void FixCutsceneVehiclePipe(int model, RwObject* clump) {

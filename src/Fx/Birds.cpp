@@ -295,6 +295,18 @@ int gBirdIndices_94bf70[30] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3
 extern float gWeatherA; // 0xd0d050
 extern float gCloudScroll_ccd9a8[3]; // 0xccd9a8
 
+extern float gWind;                                               // 0xd0d040 (weather wind, 0x75df20)
+extern float gTimeStep;                                           // 0xc0fd50
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0 (the line's two points, the sphere's centre and radius)
+extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
+void Func_74e580();                      // 0x74e580 renders the buffered triangles
+extern int gNumTempVerts;                                                                                                                                                                                                                                                     // 0xced22c
+extern int gNumTempIndices;                                                                                                                                                                                                                                                   // 0xced2a0
+__declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2); // 0x72b4a0
+extern void* gCloudMaskedTex;                                                                       // 0xcca0ac
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+void Func_74e580();                                                                                 // 0x74e580 (renders the buffered triangles)
+
 // 0x72a1f0
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine) {
     float radius = type == 0 ? 45.0f : (type == 1 ? 80.0f : 40.0f);
@@ -468,9 +480,6 @@ void UpdateBirds() {
     }
 }
 
-extern float gWind;                                               // 0xd0d040 (weather wind, 0x75df20)
-extern float gTimeStep;                                           // 0xc0fd50
-bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0 (the line's two points, the sphere's centre and radius)
 // the flapping birds (types 1 and 2) on screen: 8 vertices a side, wings beating with their period,
 // faded between 70% and 100% of their radius; batched with the cloud texture
 // 0x72ab60
@@ -602,8 +611,6 @@ void RenderBirds() {
     }
 }
 
-extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
-void Func_74e580();                      // 0x74e580 renders the buffered triangles
 // a shot along start-end kills the first bird its line passes within 0.5 of
 // 0x72b260
 void Func_72b260(const CVector& start, const CVector& end) {
@@ -643,9 +650,6 @@ void Func_72b400() {
     gCloudRot_cca09c = (unsigned)((gWind * gTimeStep * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }
 
-extern int gNumTempVerts;                                                                                                                                                                                                                                                     // 0xced22c
-extern int gNumTempIndices;                                                                                                                                                                                                                                                   // 0xced2a0
-__declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2); // 0x72b4a0
 // buffers a quad (two triangles) with colour 1 on the first two corners and colour 2 on the others
 // 0x72b4a0
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3,
@@ -689,10 +693,6 @@ void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, 
     gNumTempIndices += 6;
     gNumTempVerts += 4;
 }
-
-extern void* gCloudMaskedTex;                                                                       // 0xcca0ac
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void Func_74e580();                                                                                 // 0x74e580 (renders the buffered triangles)
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 // 0x72b350

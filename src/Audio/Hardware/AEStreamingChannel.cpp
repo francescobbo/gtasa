@@ -18,6 +18,8 @@ extern const GUID gIID_IDirectSoundFXParamEq = {0xc03ca9fe, 0xfe90, 0x4204, {0x8
 extern const GUID gGuidStandardParamEq = {0x120ced89, 0x3bf4, 0x4173, {0xa1, 0x32, 0x3c, 0xb4, 0x06, 0xcf, 0x32, 0x31}};  // 0x8a295c
 extern const GUID gGuidNull = {0, 0, 0, {0, 0, 0, 0, 0, 0, 0, 0}};  // 0x8a29ec
 
+DSFXParamEq gBassEqParameters[4] = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {80.0f, 30.0f, 4.0f}, {180.0f, 30.0f, 1.5f}}; // 0x93bd98, centre/bandwidth/gain for the four effects
+
 // 0x4fd1c0
 CAEStreamingChannel::CAEStreamingChannel(IDirectSound8* directSound, short channelId) : CAEAudioChannel(directSound, channelId, 48000, 16) {
     m_fEQScaleFactor = 1.0f;
@@ -118,7 +120,6 @@ void CAEStreamingChannel::StopAndReset(bool stopping) {
     }
 }
 
-DSFXParamEq gBassEqParameters[4] = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {80.0f, 30.0f, 4.0f}, {180.0f, 30.0f, 1.5f}}; // 0x93bd98, centre/bandwidth/gain for the four effects
 // adds the two EQ effects to the buffer (stopped meanwhile if playing), their parameters the "off" ones
 // 0x4fd500
 bool CAEStreamingChannel::AddFX() {

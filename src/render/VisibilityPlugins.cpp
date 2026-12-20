@@ -53,6 +53,40 @@ template void CLinkNode<AlphaObjectInfo>::InsertAfter(CLinkNode<AlphaObjectInfo>
 
 float g_d1404c; // 0xd1404c
 
+RwCamera* gPtr; // 0xd14054 current camera
+float g_d14030; // 0xd14030
+float g_d14034; // 0xd14034
+float g_d14038; // 0xd14038
+float g_d1403c; // 0xd1403c
+float g_d14040; // 0xd14040
+float g_d14044; // 0xd14044
+float g_d14048; // 0xd14048
+extern float g_d1404c;        // 0xd1404c
+extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic
+extern float gStreamRange;   // 0xc077a4
+extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
+__declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
+void RenderOneEntity_569290(CEntity* e); // 0x569290
+float gVehicleElevationAngle_d14028; // 0xd14028
+float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
+typedef int (*RenderStateSet_768)(int state, int value);
+void Func_762be0(); // 0x762be0
+void Func_762b10(); // 0x762b10
+void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
+CVector gParachuteOffset_94d8b4 = CVector(0.1f, -0.15f, 0.0f); // 0x94d8b4
+extern CVector gAxisY;                                // 0x9456e8
+CVector gLeftGunAxis_94d8a8 = CVector(1.0f, 0.0f, 0.0f);       // 0x94d8a8
+CVector gLeftGunOffset_94d89c = CVector(0.04f, -0.05f, 0.0f);  // 0x94d89c
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94d894 = 0.0004f; // 0x94d894
+// 0x89cf30 target: ??__Eg_d14060@@YAXXZ
+float g_d14060 = g_94d894 * 10.0; // 0xd14060
+// Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
+// matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
+extern RwCamera* gPtr;                                                  // 0xd14054
+
 // 0x767530
 void Func_767530(RpAtomic* atomic, float f) {
     if (f < g_d1404c)
@@ -106,17 +140,6 @@ void* Func_7668a0(void* obj, int, int) { return obj; }
 // 0x7668d0
 int GetAtomicModel(void* atomic) { return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->modelId; }
 
-
-RwCamera* gPtr; // 0xd14054 current camera
-float g_d14030; // 0xd14030
-float g_d14034; // 0xd14034
-float g_d14038; // 0xd14038
-float g_d1403c; // 0xd1403c
-float g_d14040; // 0xd14040
-float g_d14044; // 0xd14044
-float g_d14048; // 0xd14048
-extern float g_d1404c;        // 0xd1404c
-extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic
 // 0x7668b0
 void SetAtomicModelId(RpAtomic* atomic, short id) {
     RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->modelId = id;
@@ -139,8 +162,6 @@ void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags) { // unsigned: 0x70
 
 // 0x766940
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flag) { RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags |= flag; }
-extern float gStreamRange;   // 0xc077a4
-extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
 // the alpha an entity of model mi fades to at camera distance dist: full up to its draw distance
 // (lod distance or bounding radius + stream range), then down over 20 units (more for far models)
 // 0x766bb0
@@ -271,8 +292,6 @@ void RenderClumpWithAlpha_766d60(CBaseModelInfo* model, RwObject* clump, int alp
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
 }
 
-__declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
-
 // Signed component of the atom-to-camera offset along the clump axes enabled by the visibility plugin.
 // 0x766db0
 float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags) {
@@ -361,8 +380,6 @@ RwBool Func_767130(RpClump*) { return TRUE; }
 // 0x767200
 void SetClumpPluginInt(void* obj, int v) { RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha = v; }
 
-void RenderOneEntity_569290(CEntity* e); // 0x569290
-
 // Entity render callback for the sorted lists. A distance-fading entity
 // renders its atomic or clump with the computed alpha.
 // 0x767260
@@ -422,9 +439,6 @@ int Func_7675a0() {
 // Two instances of CLinkList: AlphaObjectInfo data (0x768140, the five alpha lists of VisibilityPlugins.h,
 // sorted by the distance: the sentinels' distances are set to 0 and 1e8) and the peds that hold weapons
 // (gWeaponPedsForPC, 0x768240).
-
-float gVehicleElevationAngle_d14028; // 0xd14028
-float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 
 // 0x766a70
 RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic) {
@@ -701,7 +715,6 @@ void RenderQueuedVehicleAtomics() {
     CallAllBackwards_768(gAlphaList);
 }
 
-typedef int (*RenderStateSet_768)(int state, int value);
 // sorted list 1, the largest key first, with back-face culling off (render state 0x14 cull mode 1, then 2)
 // 0x768500
 void Func_768500() {
@@ -715,8 +728,6 @@ void Func_768560() {
     Func_768500();
 }
 
-void Func_762be0(); // 0x762be0
-void Func_762b10(); // 0x762b10
 // render states for the sorted alpha entities, then calls every entry of sorted list 4, the largest
 // key first
 // 0x768070
@@ -736,11 +747,6 @@ void Func_768070() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)0);
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
-CVector gParachuteOffset_94d8b4 = CVector(0.1f, -0.15f, 0.0f); // 0x94d8b4
-extern CVector gAxisY;                                // 0x9456e8
-CVector gLeftGunAxis_94d8a8 = CVector(1.0f, 0.0f, 0.0f);       // 0x94d8a8
-CVector gLeftGunOffset_94d89c = CVector(0.04f, -0.05f, 0.0f);  // 0x94d89c
 // renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
 // spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
 
@@ -833,13 +839,6 @@ bool AddToRenderList(CEntity* e, float dist) {
     return false;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d894 = 0.0004f; // 0x94d894
-// 0x89cf30 target: ??__Eg_d14060@@YAXXZ
-float g_d14060 = g_94d894 * 10.0; // 0xd14060
-
 // Draft (first pass, unit 0x7667c0 bring-up): ORs flags into the 16-bit word at the atomic's plugin slot +2.
 // 0x766960
 RpAtomic* Func_766960(RpAtomic* atomic, void* flags) {
@@ -859,9 +858,6 @@ RpMaterial* SetAlphaCB(RpMaterial* material, void* data) {
     return material;
 }
 
-// Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
-// matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
-extern RwCamera* gPtr;                                                  // 0xd14054
 // 0x767080
 int Func_767080(RpAtomic* obj) {
     RpAtomic* atomic = obj;

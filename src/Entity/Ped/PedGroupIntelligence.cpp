@@ -13,6 +13,11 @@
 #include "TaskAllocator.h" // complete type: delete of a CTaskAllocator* is the virtual deleting dtor, not a direct operator delete
 #include "DataGlobalsC.h"
 
+// draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named
+int CountFollowers(void* self);                                                          // 0x6121a0 (CountFollowers, stand-in)
+int Vcall_614(void* obj, int slot);                                                       // virtual call at slot*4 of obj (stand-in)
+void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
+
 // the task of p's pair in one of the 8-pair lists (0 when p has none)
 static inline CTask* FindTask_614(CPedTaskPair* pairs, CPed* p) {
     CTask* t = 0;
@@ -178,11 +183,6 @@ void CPedGroupIntelligence::ComputeDefaultTasks(CPed* p) {
         }
     defaultAllocator->AllocateDefaultTasks(group, p);
 }
-
-// draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named
-int CountFollowers(void* self);                                                          // 0x6121a0 (CountFollowers, stand-in)
-int Vcall_614(void* obj, int slot);                                                       // virtual call at slot*4 of obj (stand-in)
-void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
 
 static inline unsigned char PedFlag484_614(CPed* p) { return (unsigned char)p->m_createdBy; }
 

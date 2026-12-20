@@ -145,18 +145,6 @@ void Func_7785f0();             // 0x7785f0 (empty)
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
-static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-
-// name: Android CGame::InitialiseOnceBeforeRW
-// 0x54b8c0
-bool InitialiseOnceBeforeRW() {
-    Func_7785f0();
-    Func_548680();
-    Func_406c40(5);
-    Func_552b60();
-    return true;
-}
-
 void FreeLoadingSprites_54b(int unused);                // 0x59c820
 void ShutdownHud();                              // 0x5948b0
 void FreeFontSprites_54b(bool buttonsOnly);             // 0x7360e0
@@ -169,56 +157,11 @@ void FreeD3dPools_54b();                                // 0x764b60
 void Func_740260();                                     // 0x740260
 extern RwMatrix* gTmpMatrixA;                              // 0xbffbf0
 extern RwMatrix* gTmpMatrixB;                              // 0xbffbf4
-
-// 0x54b8e0
-void Func_54b8e0() {
-    RwMatrixDestroy(gTmpMatrixA);
-    RwMatrixDestroy(gTmpMatrixB);
-    FreeLoadingSprites_54b(0);
-    ShutdownHud();
-    FreeFontSprites_54b(false);
-    for (int i = 0; i < 2; ++i)
-        gPlayerInfos[i].DestroyTexture();
-    Func_73e840();
-    Func_761270();
-    RemoveWorldLights_54b(gWorld);
-    FreeRenderBuffers_54b();
-    RpWorldRemoveCamera(gWorld, gRwCamera);
-    RpWorldDestroy(gWorld);
-    DestroyCameraAndRasters(gRwCamera);
-    gWorld = 0;
-    gRwCamera = 0;
-    FreeD3dPools_54b();
-    Func_740260();
-}
-
 void FreeSharedCollision();                 // 0x41c650
 void FreeTextureDictionaryPool();           // 0x766640
 void FreePedStats();                        // 0x6251f0
 extern CText gText;                         // 0x949960
 void CloseStreamChannels();                 // 0x4063f0
-
-// name: Android CGame::FinalShutdown
-// 0x54b990
-void FinalShutdown() {
-    gPaths.UnloadAll();
-    FreeSharedCollision();
-    FreeTextureDictionaryPool();
-    FreePedStats();
-    gText.Unload(false);
-    CloseStreamChannels();
-}
-
-
-
-// Sets 0xc3396b unless 0xc33a1d or 0xc33994 (called from the window procedure).
-// name: behaviour: WM_SETFOCUS handler, opens the menu on the next frame
-// 0x54b9c0
-void ActivateMenuOnFocus() {
-    if (!gMenu.m_MainMenu && !gMenu.InOptionsMenu)
-        gMenu.m_bActivateMenuNextFrame = 1;
-}
-
 void Func_7646e0(int n);                                             // 0x7646e0
 void Func_764920(int n);                                             // 0x764920
 void startCache();                                                  // 0x5cd7d0
@@ -228,25 +171,6 @@ bool InitStencilShadowObjects();                                                
 void LoadingScreen(const char* title, const char* text, const char*); // 0x54e240
 void StartTestScript();                                                  // 0x469dd0
 void ProcessScripts();                                               // 0x46ef30
-// new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
-// name: Android CGame::Initialise(pDatFile)
-// 0x54b9e0
-bool CGame::Initialise(const char* dat) {
-    Init1(dat);
-    startCache();
-    LoadLevel("DATA\\DEFAULT.DAT");
-    LoadLevel(dat);
-    EndColAccelCache();
-    Init2(dat);
-    InitStencilShadowObjects();
-    LoadingScreen("Loading the Game", "Start script", 0);
-    StartTestScript();
-    ProcessScripts();
-    gCamera.Process();
-    Init3(dat);
-    return true;
-}
-
 // ---- game process (placeholders for the subsystems it updates, by address)
 DWORD TimerRead();      // 0x57a890
 unsigned TimerFreq(); // 0x57a840
@@ -316,6 +240,83 @@ void RemoveDistantCars();                          // 0x42eb80
 void RemoveCarsIfThePoolGetsFull();                          // 0x4344a0
 extern float gTimeStep;                      // 0xc0fd50
 void PreRenderWater();                          // 0x725bc0
+unsigned int gDraft_bffbb4; // 0xbffbb4
+void* RwMemoryMove(void* a0); // 0x778760
+
+static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+
+// name: Android CGame::InitialiseOnceBeforeRW
+// 0x54b8c0
+bool InitialiseOnceBeforeRW() {
+    Func_7785f0();
+    Func_548680();
+    Func_406c40(5);
+    Func_552b60();
+    return true;
+}
+
+// 0x54b8e0
+void Func_54b8e0() {
+    RwMatrixDestroy(gTmpMatrixA);
+    RwMatrixDestroy(gTmpMatrixB);
+    FreeLoadingSprites_54b(0);
+    ShutdownHud();
+    FreeFontSprites_54b(false);
+    for (int i = 0; i < 2; ++i)
+        gPlayerInfos[i].DestroyTexture();
+    Func_73e840();
+    Func_761270();
+    RemoveWorldLights_54b(gWorld);
+    FreeRenderBuffers_54b();
+    RpWorldRemoveCamera(gWorld, gRwCamera);
+    RpWorldDestroy(gWorld);
+    DestroyCameraAndRasters(gRwCamera);
+    gWorld = 0;
+    gRwCamera = 0;
+    FreeD3dPools_54b();
+    Func_740260();
+}
+
+// name: Android CGame::FinalShutdown
+// 0x54b990
+void FinalShutdown() {
+    gPaths.UnloadAll();
+    FreeSharedCollision();
+    FreeTextureDictionaryPool();
+    FreePedStats();
+    gText.Unload(false);
+    CloseStreamChannels();
+}
+
+
+
+// Sets 0xc3396b unless 0xc33a1d or 0xc33994 (called from the window procedure).
+// name: behaviour: WM_SETFOCUS handler, opens the menu on the next frame
+// 0x54b9c0
+void ActivateMenuOnFocus() {
+    if (!gMenu.m_MainMenu && !gMenu.InOptionsMenu)
+        gMenu.m_bActivateMenuNextFrame = 1;
+}
+
+// new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
+// name: Android CGame::Initialise(pDatFile)
+// 0x54b9e0
+bool CGame::Initialise(const char* dat) {
+    Init1(dat);
+    startCache();
+    LoadLevel("DATA\\DEFAULT.DAT");
+    LoadLevel(dat);
+    EndColAccelCache();
+    Init2(dat);
+    InitStencilShadowObjects();
+    LoadingScreen("Loading the Game", "Start script", 0);
+    StartTestScript();
+    ProcessScripts();
+    gCamera.Process();
+    Init3(dat);
+    return true;
+}
+
 static CVector* CameraPos_54b() {
     return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
 }
@@ -427,6 +428,3 @@ void ProcessGameStep() {
     }
     PreRenderWater();
 }
-
-unsigned int gDraft_bffbb4; // 0xbffbb4
-void* RwMemoryMove(void* a0); // 0x778760

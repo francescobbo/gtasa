@@ -21,6 +21,28 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+unsigned short gNumTempObjects; // 0xc41b10
+char g_c41b12_p2;           // 0xc41b12
+extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+char* LoadLine(FILE* f);                            // 0x547000
+int FileClose(FILE* f);                             // 0x548970
+// 0x89b620 target: ??__EgProcObjMan@@YAXXZ
+// 0x89d9b0 target: ??__FgProcObjMan@@YAXXZ
+CProcObjectMan gProcObjMan; // 0xc44d20 name: Android g_procObjMan; (its freeNodes is the list at 0xc49928)
+void WorldRemove(CEntity* e); // 0x57c480
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_9435b4 = 0.0004f; // 0x9435b4
+// 0x89b5c0 target: ??__Eg_c41b0c@@YAXXZ
+float g_c41b0c = g_9435b4 * 10.0; // 0xc41b0c
+float g_9435d0 = 0.0004f; // 0x9435d0
+// 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
+float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
+void WorldAdd(CEntity* e);     // 0x57c410
+
 // Shape of CPool::IsValidPtr inlined (the out-of-line copy is 0x5b8ea0); written out here because only the
 // separate free-slot return gives the original's `test byte,0x80` and block order.
 static inline bool ObjectPoolIsValidPtr_5b9e10(ObjectPool<CCutsceneObject>* pool, CCutsceneObject* p) {
@@ -108,10 +130,6 @@ void Func_5b9ef0(int model, CObject* o) {
 CProcSurfaceInfo::CProcSurfaceInfo() {}
 // 0x5ba0b0 target: ??1CProcSurfaceInfo@@QAE@XZ
 
-// Ownership inferred from monotone .bss order between surrounding globals.
-unsigned short gNumTempObjects; // 0xc41b10
-char g_c41b12_p2;           // 0xc41b12
-extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
 // false when the model is unknown
 // 0x5ba0c0
 bool CProcSurfaceInfo::Init(const char* surfaceName, const char* modelName, float sp, float maxDist, int rot0, int rot1,
@@ -156,18 +174,11 @@ bool CObject::Func_5ba180(float a0, float a1, float a2, float a3, float a4, floa
 CProcObjectListItem::CProcObjectListItem() {}
 // 0x5ba290 target: ??1CProcObjectListItem@@QAE@XZ
 
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-char* LoadLine(FILE* f);                            // 0x547000
-int FileClose(FILE* f);                             // 0x548970
 // 0x5ba2a0
 CProcObjectMan::~CProcObjectMan() {}
 
 // 0x5bb170
 CProcObjectMan::CProcObjectMan() {}
-
-// 0x89b620 target: ??__EgProcObjMan@@YAXXZ
-// 0x89d9b0 target: ??__FgProcObjMan@@YAXXZ
-CProcObjectMan gProcObjMan; // 0xc44d20 name: Android g_procObjMan; (its freeNodes is the list at 0xc49928)
 
 // all nodes on the free list, then the types from data\procobj.dat
 // 0x5bb1f0
@@ -193,7 +204,6 @@ bool CProcObjectMan::Init() {
     return true;
 }
 
-void WorldRemove(CEntity* e); // 0x57c480
 // name: Android ProcObjectMan_c::Exit (called by CGame::Shutdown and ShutDownForRestart)
 // 0x5bb340
 void CProcObjectMan::Exit() {
@@ -219,16 +229,6 @@ void CProcObjectMan::Func_5ba320() {}
 // SetCreating of the object pool's ObjectPool instantiation (+0x11, Pool.h); no caller in the exe
 // 0x5ba510 target: ?SetCreating@?$ObjectPool@VCObject@@@@QAEX_N@Z
 template void ObjectPool<CObject>::SetCreating(bool v);
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9435b4 = 0.0004f; // 0x9435b4
-// 0x89b5c0 target: ??__Eg_c41b0c@@YAXXZ
-float g_c41b0c = g_9435b4 * 10.0; // 0xc41b0c
-float g_9435d0 = 0.0004f; // 0x9435d0
-// 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
-float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
 
 // 0x5ba060
 void CMatrix::ScaleXYZ(float param_2, float param_3, float param_4) {
@@ -326,8 +326,6 @@ void CProcObjectMan::Func_5ba350() {
     }
     FileClose(f);
 }
-
-void WorldAdd(CEntity* e);     // 0x57c410
 
 // one placed object: takes a free node, spawns a CObject (or a static building) at a random sample point of the
 // type's ranges and links the node into this type's list. Returns the node.

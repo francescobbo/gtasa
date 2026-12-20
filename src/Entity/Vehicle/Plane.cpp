@@ -47,6 +47,44 @@ float CPlane::PLANE_MAX_PROP_SPEED = 0.34f;  // 0x94b400 name: Android CPlane::P
 float CPlane::PLANE_ROC_PROP_SPEED = 0.01f;  // 0x94b404 name: Android CPlane::PLANE_ROC_PROP_SPEED (data layout order)
 float gHydraNozzleRotateRate = 25.0f; // 0x94b408 Android HARRIER_NOZZLE_ROTATERATE
 
+void operator delete[](void* p); // 0x8533b5 (??_V: the original's vector delete; this unit has no <new>)
+// names from use: the panel spring/damping passed to CPanel::ProcessPanel, then the limits, damping and
+// speed scale of node 23's tilt in PreRender (pitch/roll from the wheel positions, lift from the ride height)
+float gPlanePanelSpring = 0.03f;  // 0x94b454
+float gPlanePanelDamping = 0.98f;  // 0x94b458
+float gPlaneTiltLiftLimit = 1.3f;  // 0x94b45c
+float gPlaneTiltRollLimit = 0.1f;  // 0x94b460
+float gPlaneTiltPitchLimit = 0.1f;  // 0x94b464
+float gPlaneTiltDamping = 0.9f;  // 0x94b468
+float gPlaneTiltSpeedScale = 2.0f;  // 0x94b46c
+// --- drafts for 0x700590, 0x701310 (Ghidra-based; placeholder names, not matching yet) ---
+// names: Android Planes.cpp (PLANE_DAMAGE_*, the ProcessFlyingCarStuff statics PLANE_{ROLL,PITCH,YAW,THROTTLE}_DAMAGE_*,
+// HARRIER_HOVER_THRUST_MULT): same values, same uses
+float gPlaneDamageWaveCounterVar = 0.75f; // 0x94b40c name: Android PLANE_DAMAGE_WAVE_COUNTER_VAR
+float gPlaneDamageThreshhold = 500.0f; // 0x94b410 name: Android PLANE_DAMAGE_THRESHHOLD
+float gPlaneDamageScaleMass = 10000.0f; // 0x94b414 name: Android PLANE_DAMAGE_SCALE_MASS
+float gPlaneDamageDestroyThreshhold = 5000.0f; // 0x94b418 name: Android PLANE_DAMAGE_DESTROY_THRESHHOLD
+float gHarrierHoverThrustMult = 0.25f; // 0x94b474 name: Android HARRIER_HOVER_THRUST_MULT
+float gPlaneRollDamageBounceMult = 10.0f; // 0x94b478 name: Android PLANE_ROLL_DAMAGE_BOUNCEMULT
+float gPlaneRollDamageBounceVar = 0.002f; // 0x94b47c name: Android PLANE_ROLL_DAMAGE_BOUNCEVAR
+float gPlaneRollDamageVar = 0.05f; // 0x94b480 name: Android PLANE_ROLL_DAMAGE_VAR
+float gPlanePitchDamageBounceMult = 10.0f; // 0x94b484 name: Android PLANE_PITCH_DAMAGE_BOUNCEMULT
+float gPlanePitchDamageBounceVar = 0.002f; // 0x94b488 name: Android PLANE_PITCH_DAMAGE_BOUNCEVAR
+float gPlanePitchDamageVar = 0.05f; // 0x94b48c name: Android PLANE_PITCH_DAMAGE_VAR
+float gPlaneYawDamageBounceMult = 10.0f; // 0x94b490 name: Android PLANE_YAW_DAMAGE_BOUNCEMULT
+float gPlaneYawDamageBounceVar = 0.002f; // 0x94b494 name: Android PLANE_YAW_DAMAGE_BOUNCEVAR
+float gPlaneYawDamageVar = 0.05f; // 0x94b498 name: Android PLANE_YAW_DAMAGE_VAR
+float gPlaneThrottleDamageMult = 0.2f; // 0x94b49c name: Android PLANE_THROTTLE_DAMAGE_MULT
+int gPlaneThrottleWavePeriod = 2500; // 0x94b4a0 name: Android PLANE_THROTTLE_WAVE_PERIOD
+float gPlaneThrottleDamageVar = 0.8f; // 0x94b4a4 name: Android PLANE_THROTTLE_DAMAGE_VAR
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gTractionBase_Plane = 0.0004f; // 0x94b428 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c7b0 target: ??__EgTractionScale_Plane@@YAXXZ
+float gTractionScale_Plane = gTractionBase_Plane * 10.0; // 0xcb9190 (this unit's copy: base * 10)
+unsigned char gPlaneDoorSlideEnabled; // 0xcb9194 (name from use: model 0x201 doors also slide along y when set)
+
 // 0x6fdb00
 CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
@@ -137,7 +175,6 @@ bool CPlane::SetUpWheelColModel(CColModel* colModel) { return false; }
 // 0x6fde40
 bool CPlane::BurstTyre(int a0, int a1) { return false; }
 
-void operator delete[](void* p); // 0x8533b5 (??_V: the original's vector delete; this unit has no <new>)
 // 0x6fde50
 CPlane::~CPlane() {
     // +0x9d4: fx systems, one per slot counted by GetPlaneNumGuns; +0x9e8: four; +0x9f8: one
@@ -226,15 +263,6 @@ void CPlane::ProcessControl() {
     }
 }
 
-// names from use: the panel spring/damping passed to CPanel::ProcessPanel, then the limits, damping and
-// speed scale of node 23's tilt in PreRender (pitch/roll from the wheel positions, lift from the ride height)
-float gPlanePanelSpring = 0.03f;  // 0x94b454
-float gPlanePanelDamping = 0.98f;  // 0x94b458
-float gPlaneTiltLiftLimit = 1.3f;  // 0x94b45c
-float gPlaneTiltRollLimit = 0.1f;  // 0x94b460
-float gPlaneTiltPitchLimit = 0.1f;  // 0x94b464
-float gPlaneTiltDamping = 0.9f;  // 0x94b468
-float gPlaneTiltSpeedScale = 2.0f;  // 0x94b46c
 float gPlaneTiltSpeedLimit = 0.3f;  // 0x94b470
 // the original's clamp macros: the argument is evaluated again in every expansion
 #define PL_MIN(a, b) ((a) <= (b) ? (a) : (b))
@@ -758,27 +786,6 @@ void InitPlaneGenerationAndRemoval() {
     CPlane::GenPlane_LastTimeGenerated = 0;
     CPlane::GenPlane_Active = 1;
 }
-
-// --- drafts for 0x700590, 0x701310 (Ghidra-based; placeholder names, not matching yet) ---
-// names: Android Planes.cpp (PLANE_DAMAGE_*, the ProcessFlyingCarStuff statics PLANE_{ROLL,PITCH,YAW,THROTTLE}_DAMAGE_*,
-// HARRIER_HOVER_THRUST_MULT): same values, same uses
-float gPlaneDamageWaveCounterVar = 0.75f; // 0x94b40c name: Android PLANE_DAMAGE_WAVE_COUNTER_VAR
-float gPlaneDamageThreshhold = 500.0f; // 0x94b410 name: Android PLANE_DAMAGE_THRESHHOLD
-float gPlaneDamageScaleMass = 10000.0f; // 0x94b414 name: Android PLANE_DAMAGE_SCALE_MASS
-float gPlaneDamageDestroyThreshhold = 5000.0f; // 0x94b418 name: Android PLANE_DAMAGE_DESTROY_THRESHHOLD
-float gHarrierHoverThrustMult = 0.25f; // 0x94b474 name: Android HARRIER_HOVER_THRUST_MULT
-float gPlaneRollDamageBounceMult = 10.0f; // 0x94b478 name: Android PLANE_ROLL_DAMAGE_BOUNCEMULT
-float gPlaneRollDamageBounceVar = 0.002f; // 0x94b47c name: Android PLANE_ROLL_DAMAGE_BOUNCEVAR
-float gPlaneRollDamageVar = 0.05f; // 0x94b480 name: Android PLANE_ROLL_DAMAGE_VAR
-float gPlanePitchDamageBounceMult = 10.0f; // 0x94b484 name: Android PLANE_PITCH_DAMAGE_BOUNCEMULT
-float gPlanePitchDamageBounceVar = 0.002f; // 0x94b488 name: Android PLANE_PITCH_DAMAGE_BOUNCEVAR
-float gPlanePitchDamageVar = 0.05f; // 0x94b48c name: Android PLANE_PITCH_DAMAGE_VAR
-float gPlaneYawDamageBounceMult = 10.0f; // 0x94b490 name: Android PLANE_YAW_DAMAGE_BOUNCEMULT
-float gPlaneYawDamageBounceVar = 0.002f; // 0x94b494 name: Android PLANE_YAW_DAMAGE_BOUNCEVAR
-float gPlaneYawDamageVar = 0.05f; // 0x94b498 name: Android PLANE_YAW_DAMAGE_VAR
-float gPlaneThrottleDamageMult = 0.2f; // 0x94b49c name: Android PLANE_THROTTLE_DAMAGE_MULT
-int gPlaneThrottleWavePeriod = 2500; // 0x94b4a0 name: Android PLANE_THROTTLE_WAVE_PERIOD
-float gPlaneThrottleDamageVar = 0.8f; // 0x94b4a4 name: Android PLANE_THROTTLE_DAMAGE_VAR
 
 // 0x6ffb80
 void CPlane::ProcessControlInputs(int control) {
@@ -1463,13 +1470,6 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
     AddExplosion((CEntity*)(intptr_t)this, iVar4, (int)uVar7, *v, 0, 1, -1.0f, 0);
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Plane = 0.0004f; // 0x94b428 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c7b0 target: ??__EgTractionScale_Plane@@YAXXZ
-float gTractionScale_Plane = gTractionBase_Plane * 10.0; // 0xcb9190 (this unit's copy: base * 10)
-
 // 0x6ff950
 void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)this;
@@ -1485,8 +1485,6 @@ void CPlane::Fix() {
 }
 
 // 0x6ffb50 target: ??_GCPlane@@UAEPAXI@Z
-
-unsigned char gPlaneDoorSlideEnabled; // 0xcb9194 (name from use: model 0x201 doors also slide along y when set)
 
 // 0x6ffa40
 void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bool param_6) {

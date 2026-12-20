@@ -117,6 +117,71 @@ int gFireEngineList[4] = {-1, 407, 407, 407}; // 0x9140c8 4 entries: loop bound 
 
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
 
+int gChannelError; // 0x95c780
+int gNumRequests; // 0x95c89c
+bool gbForceLayerRead; // 0x9dd0a0
+int gForceLayerToReadLayer; // 0x9dd0a4
+char gPopulationEnabled = 1; // 0x91407c
+int gGta3ImgSlot; // 0x95c4a0 GTA3.IMG slot
+int gGtaIntImgSlot; // 0x95c49c GTA_INT.IMG slot
+int gCopCarList[5] = {599, 596, 597, 598, 523}; // 0x914080
+int gCopList[5] = {283, 280, 281, 282, 284}; // 0x914094
+bool gGenerateCopsOnBikes; // 0x9dd09a name: Android streaming.cpp gGenerateCopsOnBikes
+char gDisableCopsOnBikes; // 0x9dd09b name: Android streaming.cpp gDisableCopsOnBikes
+int gCabDriverList[6] = {262, 261, 220, 234, 182, 206}; // 0x9140e8
+CIdList gSpecialCars; // 0xc9bcf0
+CIdList gAppropriateCars; // 0xc9bd50
+CIdList gInappropriateCars; // 0xc9bd20
+CIdList gLoadedVehicles; // 0x95c80c
+int gPedModelSlots[8]; // 0x95c7e8
+CStreamingInfo* gLoadedList; // 0x95c848 head of the loaded list
+int gNumPriorityRequests; // 0x95c78c
+// Ownership inferred from monotone .bss order between Streaming-owned globals.
+CDirectory* gExtraObjectsDir;           // 0x95c4c8 name: Android CStreaming::ms_pExtraObjectsDir
+bool gEnableRequestListPurge;                 // 0x95c4cf
+int gOldSectorX;              // 0x95c784
+int gOldSectorY;              // 0x95c788
+int gLastCullZone;              // 0x95c790
+int gMaxEntrySize;             // 0x95c88c
+int gIsInitialised;              // 0x9dd094
+int gNumPedModels; // 0x95c79c
+char gCutsceneProcessing; // 0xbd6f3e name: Android CCutsceneMgr::ms_cutsceneProcessing (Initialise's store order)
+CLinkList<CEntity*> gRwObjectInstances; // 0x9dd0b8 entities with a RW object
+CLinkNode<CEntity*>* gCurrentRenderLink; // 0x95c498
+bool gBoatsNeeded; // 0x9dd098 name: Android CStreaming::m_bBoatsNeeded
+int gPedTypeGroups[30] = {42, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50, 50, 50, 51, 51, 51}; // 0x945d98 3 per entry
+short gGangPedsLoaded; // 0x95c798 gang bit mask
+short gGangCarsLoaded; // 0x95c794 gang bit mask
+int CurrentGangMemberToLoad; // 0x9dd0b0
+int gCurrentZoneType; // 0x95c808 name: Android CStreaming::ms_currentZoneType
+int timeBeforeNextLoad; // 0x9dd0a8
+int timeBeforeNextGangLoad; // 0x9dd0ac
+bool gStreamHarvesterModelsThisFrame; // 0x95c4ce name: Android CStreaming::m_bStreamHarvesterModelsThisFrame (set by ProcessHarvester, requests the body-part models)
+bool gHarvesterModelsRequested; // 0x95c4cd
+// the four model ids at 0x93ff6c, +4, +8, +c: 16-bit words at 4-byte steps (asm: movzx word ptr; the writer
+// is GetModelId_4cfa50, a 16-bit store). Same names as FileLoader.cpp.
+unsigned short MI_HARVESTERBODYPART1 = 65535; // 0x93ff6c name: Android MI_HARVESTERBODYPART1; FileLoader string "kmb_deadarm"
+unsigned short MI_HARVESTERBODYPART2 = 65535; // 0x93ff70 name: Android MI_HARVESTERBODYPART2; FileLoader string "kmb_deadleg"
+unsigned short MI_HARVESTERBODYPART3 = 65535; // 0x93ff74 name: Android MI_HARVESTERBODYPART3; FileLoader string "kmb_deadhead"
+unsigned short MI_HARVESTERBODYPART4 = 65535; // 0x93ff78 name: Android MI_HARVESTERBODYPART4; FileLoader string "kmb_deadtorso"
+char gIplLoadingDisabled; // 0x95c796
+char gLoadingScene; // 0x9dd099 name: Android streaming.cpp bLoadingScene
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstStreaming = 0.0004f; // 0x91406c
+// 0x898fc0 target: ??__EgAccelConstX10Streaming@@YAXXZ
+float gAccelConstX10Streaming = gAccelConstStreaming * 10.0; // 0x95bbc4
+float gAccelConstStreaming2 = 0.0004f; // 0x91410c
+// 0x898fe0 target: ??__EgAccelConstX10Streaming2@@YAXXZ
+float gAccelConstX10Streaming2 = gAccelConstStreaming2 * 10.0; // 0x9dd0b4
+CStreamingInfo* gLoadedListTail; // 0x95c844
+int gImgLastPos; // 0x95c84c index of the image last read from
+unsigned gImgSize; // 0x95c850
+unsigned gImgPositions[6]; // 0x95c874 current read position per image (-1 unused)
+int gDvdDualLayer; // 0xbfee40
+unsigned gDvdLayerStart; // 0xbfee44
+
 // 0x407200
 char CStreamingRequestTable::GetEntryFirstByte(int index) { return field_4[index].field_0; }
 
@@ -267,8 +332,6 @@ int AddImageToList(const char* name, bool notPlayer) {
     return 0;
 }
 
-int gChannelError; // 0x95c780
-int gNumRequests; // 0x95c89c
 // 0x4078a0
 int IsVeryBusy() { // name: gta-reversed CStreaming::IsVeryBusy (same body: loading priority or more than 5 requests)
     if (!gLoadingPriority && gNumRequests <= 5)
@@ -351,15 +414,12 @@ bool HasVehicleUpgradeLoaded(int id) {
     return loaded;
 }
 
-bool gbForceLayerRead; // 0x9dd0a0
-int gForceLayerToReadLayer; // 0x9dd0a4
 // 0x407cb0
 void ForceLayerToRead(int layer) {
     gbForceLayerRead = 1;
     gForceLayerToReadLayer = layer;
 }
 
-char gPopulationEnabled = 1; // 0x91407c
 // 0x407cd0
 void SetPopulationEnabled(char on) { gPopulationEnabled = on; }
 
@@ -401,8 +461,6 @@ void ImGonnaUseStreamingMemory() {}
 // 0x407e90
 void IHaveUsedStreamingMemory() {}
 
-int gGta3ImgSlot; // 0x95c4a0 GTA3.IMG slot
-int gGtaIntImgSlot; // 0x95c49c GTA_INT.IMG slot
 static int AddImageInline(const char* name) {
     for (int i = 0; i < 8; i++)
         if (!gImgs[i].name[0]) {
@@ -413,9 +471,6 @@ static int AddImageInline(const char* name) {
         }
     return 0;
 }
-int gCopCarList[5] = {599, 596, 597, 598, 523}; // 0x914080
-int gCopList[5] = {283, 280, 281, 282, 284}; // 0x914094
-bool gGenerateCopsOnBikes; // 0x9dd09a name: Android streaming.cpp gGenerateCopsOnBikes
 // a loaded cop ped model: the current level's, else the first loaded of the first 4; -1 if none
 // 0x407ea0
 int GetLoadedCopPed() {
@@ -447,12 +502,9 @@ int GetLoadedCopCar(int noFifth) {
     return -1;
 }
 
-char gDisableCopsOnBikes; // 0x9dd09b name: Android streaming.cpp gDisableCopsOnBikes
 // name: Android CStreaming::DisableCopBikes
 // 0x407fb0
 void DisableCopBikes(char disable) { gDisableCopsOnBikes = disable; }
-
-int gCabDriverList[6] = {262, 261, 220, 234, 182, 206}; // 0x9140e8
 
 // 0x407fc0
 int GetDefaultMedicModel() { return gMedicList[gZonesCurrLevel]; }
@@ -528,10 +580,6 @@ bool IsSpecialModelLoaded(int slot) { return gStreamingInfo[290 + slot].loadStat
 // 0x408200
 void LoadInitialVehicles() {}
 
-CIdList gSpecialCars; // 0xc9bcf0
-CIdList gAppropriateCars; // 0xc9bd50
-CIdList gInappropriateCars; // 0xc9bd20
-CIdList gLoadedVehicles; // 0x95c80c
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
 bool IsPlayerVehicleFast() {
@@ -578,7 +626,6 @@ add:
     return true;
 }
 
-int gPedModelSlots[8]; // 0x95c7e8
 // Search the loaded pedestrian model slots starting with the selected slot.
 // 0x4082b0
 int GetLoadedPedModel(int start) {
@@ -650,8 +697,6 @@ void InitImageList() {
     gGtaIntImgSlot = AddImageInline("MODELS\\GTA_INT.IMG");
 }
 
-CStreamingInfo* gLoadedList; // 0x95c848 head of the loaded list
-int gNumPriorityRequests; // 0x95c78c
 template <class Node>
 static void InstanceNodes(Node* n) {
     for (; n; n = n->next) {
@@ -660,15 +705,6 @@ static void InstanceNodes(Node* n) {
             e->CreateRwObject();
     }
 }
-
-// Ownership inferred from monotone .bss order between Streaming-owned globals.
-CDirectory* gExtraObjectsDir;           // 0x95c4c8 name: Android CStreaming::ms_pExtraObjectsDir
-bool gEnableRequestListPurge;                 // 0x95c4cf
-int gOldSectorX;              // 0x95c784
-int gOldSectorY;              // 0x95c788
-int gLastCullZone;              // 0x95c790
-int gMaxEntrySize;             // 0x95c88c
-int gIsInitialised;              // 0x9dd094
 
 // Frees the streaming buffer and the extra-object directory.
 // name: Android CStreaming::Shutdown
@@ -763,7 +799,6 @@ void RequestModel(int id, int flags) {
     s.loadState = 2;
 }
 
-int gNumPedModels; // 0x95c79c
 // unloads a model id (whatever it is), takes it off the lists and channels
 // name: Android CStreaming::RemoveModel (RemoveModel is taken by a comment)
 // 0x408cd0 target: ?StreamingRemoveModel@@YAXH@Z
@@ -832,7 +867,6 @@ __declspec(noinline) void StreamingRemoveModel(int id) {
     gStreamingInfo[id].loadState = 0;
 }
 
-char gCutsceneProcessing; // 0xbd6f3e name: Android CCutsceneMgr::ms_cutsceneProcessing (Initialise's store order)
 // 0x40d380
 void RemoveTxdAndModels(int slot) { StreamingRemoveModel(slot + 20000); }
 
@@ -1003,7 +1037,6 @@ void RequestBigBuildings(float* pos) {
     }
 }
 
-CLinkList<CEntity*> gRwObjectInstances; // 0x9dd0b8 entities with a RW object
 // name: Android CStreaming::RemoveBigBuildings
 // 0x409750
 void RemoveBigBuildings() {
@@ -1082,7 +1115,6 @@ CLinkNode<CEntity*>* GetLodIndex(CEntity* e) {
     return gRwObjectInstances.Insert(e);
 }
 
-CLinkNode<CEntity*>* gCurrentRenderLink; // 0x95c498
 // 0x409af0
 void StartRenderEntities() { gCurrentRenderLink = &gRwObjectInstances.usedHead; }
 
@@ -1404,14 +1436,6 @@ static void RequestEntityModel(CEntity* e, CBaseModelInfo* mi, int flags) {
         e->CreateRwObject();
     RequestModel(e->m_modelIndex, flags);
 }
-bool gBoatsNeeded; // 0x9dd098 name: Android CStreaming::m_bBoatsNeeded
-int gPedTypeGroups[30] = {42, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50, 50, 50, 51, 51, 51}; // 0x945d98 3 per entry
-short gGangPedsLoaded; // 0x95c798 gang bit mask
-short gGangCarsLoaded; // 0x95c794 gang bit mask
-int CurrentGangMemberToLoad; // 0x9dd0b0
-int gCurrentZoneType; // 0x95c808 name: Android CStreaming::ms_currentZoneType
-int timeBeforeNextLoad; // 0x9dd0a8
-int timeBeforeNextGangLoad; // 0x9dd0ac
 // population peds: a zone type change replaces the 8 slots (at least 4 new models); else every 300 calls
 // one unused slot gets a new model. Every 551 calls each loaded gang cycles to its next two ped models.
 // 0x40b0e0
@@ -1710,14 +1734,6 @@ void StreamVehiclesAndPeds_Always(CVector* posn) {
 
 // 0x95ea0c / 0x95eef8 / 0x95ea84 / 0x95ea70 = gStreamingInfo[427 / 490 / 433 / 432].loadState (one name)
 int gDesiredNumVehiclesLoaded = 12; // 0x914078 name: Android CStreaming::desiredNumVehiclesLoaded
-bool gStreamHarvesterModelsThisFrame; // 0x95c4ce name: Android CStreaming::m_bStreamHarvesterModelsThisFrame (set by ProcessHarvester, requests the body-part models)
-bool gHarvesterModelsRequested; // 0x95c4cd
-// the four model ids at 0x93ff6c, +4, +8, +c: 16-bit words at 4-byte steps (asm: movzx word ptr; the writer
-// is GetModelId_4cfa50, a 16-bit store). Same names as FileLoader.cpp.
-unsigned short MI_HARVESTERBODYPART1 = 65535; // 0x93ff6c name: Android MI_HARVESTERBODYPART1; FileLoader string "kmb_deadarm"
-unsigned short MI_HARVESTERBODYPART2 = 65535; // 0x93ff70 name: Android MI_HARVESTERBODYPART2; FileLoader string "kmb_deadleg"
-unsigned short MI_HARVESTERBODYPART3 = 65535; // 0x93ff74 name: Android MI_HARVESTERBODYPART3; FileLoader string "kmb_deadhead"
-unsigned short MI_HARVESTERBODYPART4 = 65535; // 0x93ff78 name: Android MI_HARVESTERBODYPART4; FileLoader string "kmb_deadtorso"
 // models that depend on the wanted level (0x1ab/0x11d, 0x1ea/0x11e, 0x1b0/0x1b1/0x11f, 0x1f1/0x1e8), one model
 // of group 0x945e10 chosen by zone flags, more cars when few are loaded, and the four models of 0x93ff6c
 // 0x40c670
@@ -2261,7 +2277,6 @@ void FlushChannels() {
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
 static __forceinline CVector* GetPlaceablePos(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static __forceinline CVector* GetCameraPos() { return GetPlaceablePos(&gCamera); }
-char gIplLoadingDisabled; // 0x95c796
 // 0x40f6e0
 void RemoveRequestedModels() {
     CStreamingInfo* current = GetNextInList(gRequestedListHead);
@@ -2381,7 +2396,6 @@ void LoadAllRequestedModels(bool onlyPriority) {
     bInsideLoadAll = 0;
 }
 
-char gLoadingScene; // 0x9dd099 name: Android streaming.cpp bLoadingScene
 // load everything around pos now: drop requests not needed, buildings / IPLs, models, paths, cars of
 // a new zone, then the population
 // name: Android CStreaming::LoadScene (LoadScene is taken by a comment)
@@ -2430,18 +2444,6 @@ void StreamingLoadScene(float* pos) {
     if (gPlayerInfos[0].m_ped)
         CreatePopulationAround();
 }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstStreaming = 0.0004f; // 0x91406c
-// 0x898fc0 target: ??__EgAccelConstX10Streaming@@YAXXZ
-float gAccelConstX10Streaming = gAccelConstStreaming * 10.0; // 0x95bbc4
-float gAccelConstStreaming2 = 0.0004f; // 0x91410c
-// 0x898fe0 target: ??__EgAccelConstX10Streaming2@@YAXXZ
-float gAccelConstX10Streaming2 = gAccelConstStreaming2 * 10.0; // 0x9dd0b4
-
-CStreamingInfo* gLoadedListTail; // 0x95c844
 
 static short GetModelNumRefs(int id) {
     return gModelInfos[id]->m_nRefCount;
@@ -2612,11 +2614,6 @@ bool CVehicleModelInfo::IsBitSet(int bit) { return ((1 << bit) & field_4e) ? tru
 
 // 0x407860 target: ??_GCDirectory@@QAEPAXI@Z
 
-int gImgLastPos; // 0x95c84c index of the image last read from
-unsigned gImgSize; // 0x95c850
-unsigned gImgPositions[6]; // 0x95c874 current read position per image (-1 unused)
-int gDvdDualLayer; // 0xbfee40
-unsigned gDvdLayerStart; // 0xbfee44
 // the image position nearest to pos (the current one if pos is just past it); with gDvdDualLayer set,
 // first only positions on pos's side of gDvdLayerStart
 // 0x407a70

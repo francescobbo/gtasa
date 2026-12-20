@@ -4,14 +4,16 @@
 #include "Object.h"
 #include "IplPool.h"
 
+class CObject;
+CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
+void AddEntityToIplRange(int, CEntity*);   // 0x404da0
+
 // 0x5b58f0
 CDummyObject::CDummyObject() {}
 
 // CDummyObject scalar deleting destructor (CDummy::operator delete out of line)
 // 0x5b5a30 target: ??_GCDummyObject@@UAEPAXI@Z
 
-class CObject;
-CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
 // 0x5b59b0
 CObject* CDummyObject::GetRealObject() {
     m_flags |= 0x2000;
@@ -33,8 +35,6 @@ unsigned char Func_5b5a00(int index) {
     CIplDef* d = p->flags[index].free ? 0 : &p->objects[index];
     return d->disableDynamicStreaming;
 }
-
-void AddEntityToIplRange(int, CEntity*);   // 0x404da0
 
 // 0x5b5910
 CDummyObject* CDummyObject::InitFromEntity(CEntity* param_2) {

@@ -5,6 +5,20 @@
 #include "Placeable.h"
 #include "StaticObjects.h"
 
+int g_c015b0_560; // 0xc015b0
+// a plain CMatrix (0x48 bytes: the list at 0xc01600 follows); CPlaceable's destructor points m_matrix at it
+CMatrix g_c015b8_560(1.0f); // 0xc015b8
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_940078 = 0.0004f; // 0x940078
+// 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
+float g_c015ac = g_940078 * 10.0; // 0xc015ac
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+float g_9400e8 = 0.0004f; // 0x9400e8
+// 0x89aca0 target: ??__Eg_c01888@@YAXXZ
+float g_c01888 = g_9400e8 * 10.0; // 0xc01888
+
 // 0x5601a0
 CPlaceable::CPlaceable() {
     m_placement.x = 0.0f;
@@ -84,11 +98,8 @@ void CPlaceable::FreeMatrix() {
     LinkAfter_560(l, &gMatrixLinks.freeHead);
 }
 
-int g_c015b0_560; // 0xc015b0
 // 0x89ac70 target: ??__Eg_c015b8_560@@YAXXZ
 // 0x89d6f0 target: ??__Fg_c015b8_560@@YAXXZ
-// a plain CMatrix (0x48 bytes: the list at 0xc01600 follows); CPlaceable's destructor points m_matrix at it
-CMatrix g_c015b8_560(1.0f); // 0xc015b8
 // ~CPlaceable: the matrix is given back (sic: the pointer is then left at 0xc015b8)
 // 0x5604a0
 CPlaceable::~CPlaceable() {
@@ -143,21 +154,9 @@ void CPlaceable::AllocateMatrix() {
 
 // 0x5605e0 target: ??_GCPlaceable@@UAEPAXI@Z
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_940078 = 0.0004f; // 0x940078
-// 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
-float g_c015ac = g_940078 * 10.0; // 0xc015ac
-
 // The six head/tail links are built at compile time (their constructor only stores zeros); the initialiser only
 // registers the destructor. ~CMatrixLinkList is implicit: it destroys the six links.
 // 0x89ac90 target: ??__EgMatrixLinks@@YAXXZ
 // 0x89d700 target: ??__FgMatrixLinks@@YAXXZ
 // 0x55f9b0 target: ??1CMatrixLinkList@@QAE@XZ
 CMatrixLinkList gMatrixLinks; // 0xc01600
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-float g_9400e8 = 0.0004f; // 0x9400e8
-// 0x89aca0 target: ??__Eg_c01888@@YAXXZ
-float g_c01888 = g_9400e8 * 10.0; // 0xc01888

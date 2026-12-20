@@ -84,6 +84,36 @@ int g_945740 = 6; // 0x945740
 int gOpenSequence = -1; // 0x946bb8
 extern const int g_8b9668 = 20000;    // 0x8b9668 the original holds 0x4e20 here (it was 10000)
 extern const unsigned short g_8bbd8c = 20000; // 0x8bbd8c
+void SetStatValue(unsigned short stat, float v);              // 0x570900
+void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
+bool IsPlaybackGoingOnForCar(CVehicle* veh);                         // 0x45dd80
+float GetATanOfXY(float x, float y);                              // 0x54cbd0
+int GetActualScriptThingIndex(int handle, unsigned char type);          // 0x488d00
+extern unsigned short gScriptTextIndex;                           // 0xabc4d8
+void DecrementStat(unsigned short stat, float v);                            // 0x570810
+void Func_572f40(unsigned short stat, float v);                   // 0x572f40
+void RemoveAllFollowers(int group);                               // 0x617470
+void RemoveGroup(int group);                                      // 0x617430
+void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
+int GetScriptThingHandle_488ad0(int index, unsigned char type);          // 0x488ad0
+int FindFreeSequence(char missionCleanup);                        // 0x655200
+extern int gOpenSequence;                                         // 0x946bb8
+int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
+int RandomRange(int lo, int hi);                                  // 0x407320
+extern float g_9484d4;               // 0x9484d4
+extern const int g_8bae24 = 50000; // 0x8bae24
+float g_94882c_15 = 0.5f; // 0x94882c
+void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
+void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0
+void Func_45df80(CVehiclePoolSlot* param_1);          // 0x45df80
+extern CPtrListDouble gListMovingEntityPtrs;                     // 0xc100cc
+void Func_61cb80(int index, char* out);                    // 0x61cb80 sprintf of a decision maker name
+int Func_6243d0(const char* name, unsigned char type, bool group);                 // 0x6243d0 -> index
+int Func_729fb0(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
+extern int gScrIds[0x40];                      // 0xcc5f10
+void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
+
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {
     switch (command) {
@@ -797,37 +827,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     return -1;
 }
 
-void SetStatValue(unsigned short stat, float v);              // 0x570900
-void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
-bool IsPlaybackGoingOnForCar(CVehicle* veh);                         // 0x45dd80
-float GetATanOfXY(float x, float y);                              // 0x54cbd0
-int GetActualScriptThingIndex(int handle, unsigned char type);          // 0x488d00
-extern unsigned short gScriptTextIndex;                           // 0xabc4d8
-void DecrementStat(unsigned short stat, float v);                            // 0x570810
-void Func_572f40(unsigned short stat, float v);                   // 0x572f40
-void RemoveAllFollowers(int group);                               // 0x617470
-void RemoveGroup(int group);                                      // 0x617430
-void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
-int GetScriptThingHandle_488ad0(int index, unsigned char type);          // 0x488ad0
-int FindFreeSequence(char missionCleanup);                        // 0x655200
-extern int gOpenSequence;                                         // 0x946bb8
-int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
-int RandomRange(int lo, int hi);                                  // 0x407320
 void DecrementStat(unsigned short stat, float v);                            // 0x570810
 #pragma inline_depth()
 
 // --- commands 0x5dc.. 0x638 (batch 1500_0): script thing, group and task helpers; placeholder names by address ---
 extern const int g_8ba7a8;                 // 0x8ba7a8
-extern float g_9484d4;               // 0x9484d4
-extern const int g_8bae24 = 50000; // 0x8bae24
-float g_94882c_15 = 0.5f; // 0x94882c
-void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
-void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0
-void Func_45df80(CVehiclePoolSlot* param_1);          // 0x45df80
-extern CPtrListDouble gListMovingEntityPtrs;                     // 0xc100cc
-void Func_61cb80(int index, char* out);                    // 0x61cb80 sprintf of a decision maker name
-int Func_6243d0(const char* name, unsigned char type, bool group);                 // 0x6243d0 -> index
-int Func_729fb0(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
-extern int gScrIds[0x40];                      // 0xcc5f10
-void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
-void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0

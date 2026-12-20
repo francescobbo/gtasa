@@ -10,6 +10,14 @@
 // the original reads 0.5f from a writable global (read here, never written)
 float g_94b9d0 = 0.5f; // 0x94b9d0
 
+float TRANSMISSION_FREE_ACCELERATION = 0.1f; // 0x94b9a8 name: Android TRANSMISSION_FREE_ACCELERATION (Transmission .data order)
+float TRANSMISSION_SMOOTHER_FRAC = 0.85f; // 0x94b9ac name: Android TRANSMISSION_SMOOTHER_FRAC
+float TRANSMISSION_AI_CHEAT_MULT = 1.2f; // 0x94b9b0 name: Android TRANSMISSION_AI_CHEAT_MULT
+float TRANSMISSION_NITROS_MULT = 2.0f; // 0x94b9b4 name: Android TRANSMISSION_NITROS_MULT
+float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f; // 0x94b9b8 name: Android TRANSMISSION_AI_CHEAT_INERTIA_MULT
+float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f; // 0x94b9bc name: Android TRANSMISSION_NITROS_INERTIA_MULT
+float gDriveSpeedLimitBand = 0.05f; // 0x94b9d4 (name from use)
+
 // 0x70a220
 CTransmission::CTransmission() {}
 // 0x70a230
@@ -60,14 +68,6 @@ void CTransmission::CalcGear(float speed, unsigned char& gear) {
         gear = gear - 1 < 0 ? 0 : gear - 1;
     }
 }
-
-float TRANSMISSION_FREE_ACCELERATION = 0.1f; // 0x94b9a8 name: Android TRANSMISSION_FREE_ACCELERATION (Transmission .data order)
-float TRANSMISSION_SMOOTHER_FRAC = 0.85f; // 0x94b9ac name: Android TRANSMISSION_SMOOTHER_FRAC
-float TRANSMISSION_AI_CHEAT_MULT = 1.2f; // 0x94b9b0 name: Android TRANSMISSION_AI_CHEAT_MULT
-float TRANSMISSION_NITROS_MULT = 2.0f; // 0x94b9b4 name: Android TRANSMISSION_NITROS_MULT
-float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f; // 0x94b9b8 name: Android TRANSMISSION_AI_CHEAT_INERTIA_MULT
-float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f; // 0x94b9bc name: Android TRANSMISSION_NITROS_INERTIA_MULT
-float gDriveSpeedLimitBand = 0.05f; // 0x94b9d4 (name from use)
 
 // 0x70a3d0
 float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, float*, float* speed,

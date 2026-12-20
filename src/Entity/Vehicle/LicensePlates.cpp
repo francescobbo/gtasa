@@ -298,6 +298,19 @@ void* gRoadSignFontPalette; // 0xccef14 its palette, locked (name: freed with Rw
 void* gPlateMaterial_ccef04; // 0xccef04
 unsigned char gPlateType_ccef08; // 0xccef08
 
+extern RwTexture* gPlateCharset;     // 0xcceee4
+extern void* gPlateCharsetPixels; // 0xccef00
+int FindTxdSlot(const char* name);       // 0x765ea0
+void RemoveTxd(int slot);                // 0x7664d0
+void SetWorkDir(const char* dir);                      // 0x548760
+FILE* FileOpen(const char* name, const char* mode);    // 0x5488a0
+char* LoadLine(FILE* f);                               // 0x547000
+int FileClose(FILE* f);                                // 0x548970
+extern short gWeatherRegion;                            // 0xd0d064: current level
+extern RwTexture* gRoadSignFont;           // 0xccef0c: "roadsignfont" texture (particle txd)
+extern void* gRoadSignFontPixels;          // 0xccef10: its raster, locked for reading
+bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
+
 // 0x7321d0
 void Func_7321d0() { CCredits::bCreditsGoing = 0; }
 
@@ -344,10 +357,6 @@ bool GeneratePlateText(char* s, int len) {
     return true;
 }
 
-extern RwTexture* gPlateCharset;     // 0xcceee4
-extern void* gPlateCharsetPixels; // 0xccef00
-int FindTxdSlot(const char* name);       // 0x765ea0
-void RemoveTxd(int slot);                // 0x7664d0
 // number plate textures released, the vehicle txd removed
 // name: Android CCustomCarPlateMgr::Shutdown (same body)
 // 0x7324c0
@@ -560,10 +569,6 @@ static void GetPlateCharCell_732560(char c, int* x, int* y) {
     *y = row;
 }
 
-void SetWorkDir(const char* dir);                      // 0x548760
-FILE* FileOpen(const char* name, const char* mode);    // 0x5488a0
-char* LoadLine(FILE* f);                               // 0x547000
-int FileClose(FILE* f);                                // 0x548970
 // reads "r g b" lines (';' comments) up to ";the end" from DATA\<name> as colours with alpha 0x80
 // 0x732970
 bool Func_732970(const char* name, unsigned* out) {
@@ -622,7 +627,6 @@ bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raste
     return true;
 }
 
-extern short gWeatherRegion;                            // 0xd0d064: current level
 // plate back texture by type (0xff: by level)
 // 0x732bd0
 void* SetPlateBack_732bd0(void* mat, unsigned char type) {
@@ -635,8 +639,6 @@ void* SetPlateBack_732bd0(void* mat, unsigned char type) {
     return mat;
 }
 
-extern RwTexture* gRoadSignFont;           // 0xccef0c: "roadsignfont" texture (particle txd)
-extern void* gRoadSignFontPixels;          // 0xccef10: its raster, locked for reading
 // a 64 x 16 plate texture with the text
 // 0x732c10
 RwTexture* CreatePlateTexture(const char* text, char type) {
@@ -658,8 +660,6 @@ RwTexture* CreatePlateTexture(const char* text, char type) {
     t->filterAddressing = (t->filterAddressing & 0xffffff00) | 1;
     return t;
 }
-
-bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
 
 // 0x732c90
 RpMaterial* ReplacePlateMaterialCB_732c90(RpMaterial* mat, void* geometry) {

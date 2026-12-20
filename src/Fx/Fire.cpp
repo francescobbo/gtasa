@@ -132,6 +132,23 @@ struct RwRect;
 
 
 
+unsigned char gFireGrid[1024]; // 0xbfee48 32 x 32 bytes
+// 0x89abe0 target: ??__EgStatic_89abe0@@YAXXZ
+// 0x89d6b0 target: ??__FgStatic_89abe0@@YAXXZ
+CStaticLifetimeAnchor gStatic_89abe0;
+// the object is not identifiable: its dtor is empty
+// 0x89abf0 target: ??__EgStatic_89abf0@@YAXXZ
+// 0x89d6c0 target: ??__FgStatic_89abf0@@YAXXZ
+CStaticLifetimeAnchor gStatic_89abf0;
+// 0x89ab30 target: ??__EgFireManager@@YAXXZ
+// 0x89d680 target: ??__FgFireManager@@YAXXZ
+CFireMgr gFireManager; // 0xbff250
+short NumberOfScriptSearchLights; // 0xb02d9c
+extern char gCutsceneRunning;            // 0xbd6f3d
+extern unsigned char gFireGrid[1024]; // 0xbfee48
+char gDoingCarCollisions; // 0xc100bb name: Android CWorld::bDoingCarCollisions (cleared in ReInitGameObjectVariables)
+extern int gScreenH;             // 0xca3db4
+
 // 0x548a80
 float Func_548a80(float f) { return ceil(f); }
 
@@ -161,7 +178,6 @@ void CFireMgr::Init() {
     m_nMaxGenerationsAllowed = 999999;
 }
 
-unsigned char gFireGrid[1024]; // 0xbfee48 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
 // the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
 // 0x548eb0
@@ -290,17 +306,6 @@ CFire::CFire() {
     this->m_RemovalDist = 0x3c;
 }
 
-// 0x89abe0 target: ??__EgStatic_89abe0@@YAXXZ
-// 0x89d6b0 target: ??__FgStatic_89abe0@@YAXXZ
-CStaticLifetimeAnchor gStatic_89abe0;
-// the object is not identifiable: its dtor is empty
-// 0x89abf0 target: ??__EgStatic_89abf0@@YAXXZ
-// 0x89d6c0 target: ??__FgStatic_89abf0@@YAXXZ
-CStaticLifetimeAnchor gStatic_89abf0;
-// 0x89ab30 target: ??__EgFireManager@@YAXXZ
-// 0x89d680 target: ??__FgFireManager@@YAXXZ
-CFireMgr gFireManager; // 0xbff250
-
 // 0x548ac0
 CVector2D CopyXY(const CVector& src) {
     return CVector2D(src.x, src.y);
@@ -426,12 +431,6 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
 }
 
 // ---- Rough first drafts for 41 unstarted functions in Pad.cpp ----
-
-short NumberOfScriptSearchLights; // 0xb02d9c
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern unsigned char gFireGrid[1024]; // 0xbfee48
-char gDoingCarCollisions; // 0xc100bb name: Android CWorld::bDoingCarCollisions (cleared in ReInitGameObjectVariables)
-extern int gScreenH;             // 0xca3db4
 
 // Thiscall targets of CGame::ReInitGameObjectVariables / CGame::Shutdown: the object each one takes in ecx is cast from the global.
 

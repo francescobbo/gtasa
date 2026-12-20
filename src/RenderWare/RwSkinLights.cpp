@@ -28,6 +28,16 @@
 
 extern float gAmbientCol2[3]; // 0xd13c1c
 extern float gAmbientCol[4]; // 0xd13c2c
+extern BoneTableEntry gRec_d137b0[64]; // 0xd137b0
+float gLightMult = 1.0f; // 0x94c614
+extern CVector gTimeCycVec;                                      // 0xc0f74c
+float Func_578d80();                                             // 0x578d80
+float Func_578da0();                                             // 0x578da0
+float Func_578dc0();                                             // 0x578dc0
+float GetAmbientRed_Obj();                                             // 0x578de0
+float GetAmbientGreen_Obj();                                             // 0x578df0
+float GetAmbientBlue_Obj();                                             // 0x578e00
+
 // 0x761e80
 void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm) {
     g_94d814_761 = useLtm;
@@ -59,7 +69,6 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
     sphere[1] = s4[1];
     sphere[2] = s4[2];
 }
-extern BoneTableEntry gRec_d137b0[64]; // 0xd137b0
 // repositions the bones of the clump's skinned atomic: each entry k transforms its point by its
 // matrix into the translation of matrix k+1 (the loop starts at matrix 1)
 // 0x762140
@@ -124,14 +133,6 @@ RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* atomic, void*) {
     return atomic;
 }
 
-float gLightMult = 1.0f; // 0x94c614
-extern CVector gTimeCycVec;                                      // 0xc0f74c
-float Func_578d80();                                             // 0x578d80
-float Func_578da0();                                             // 0x578da0
-float Func_578dc0();                                             // 0x578dc0
-float GetAmbientRed_Obj();                                             // 0x578de0
-float GetAmbientGreen_Obj();                                             // 0x578df0
-float GetAmbientBlue_Obj();                                             // 0x578e00
 // the ambient light colours from the time cycle (white while lightning flashes) and the directional
 // light's colour and orientation
 // 0x762380

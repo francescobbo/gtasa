@@ -20,6 +20,8 @@ extern short gPedGroupCounts[36];        // 0xc9bfd0 36 entries (see GameStartup
 extern int gTranslationArray[54];                   // 0x945cc0
 extern short gGroupCounts[60];             // 0xc9c018
 
+unsigned HashKeyUpper(const char* s); // 0x54d090
+
 // 0x406de0
 float Abs_406de0(float a0) { return fabs(a0); }
 
@@ -52,8 +54,6 @@ float CBaseModelInfo::Func_406f70() { return (m_fDrawDistance * gCamera.LODDistM
 
 // 0x406f90
 void CBaseModelInfo::Func_406f90(char a0) { m_nAlpha = a0; }
-
-unsigned HashKeyUpper(const char* s); // 0x54d090
 
 // 0x406fd0
 void CBaseModelInfo::SetModelName(const char* name) { m_nKey = HashKeyUpper(name); } // name: gta-reversed CBaseModelInfo::SetModelName (same behaviour)

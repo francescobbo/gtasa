@@ -19,6 +19,8 @@ CQuadTreePool* gQuadTreePool; // 0xc019b0
 // Keep the recursive destructor and pool Delete (0x5687b0) as separate calls.
 // MSVC otherwise emits the scalar deleting destructor or inlines the slot update.
 #pragma inline_depth(1)
+CPtrNode* PtrNodeSingleAlloc(size_t); // 0x567e30
+
 static inline void DeleteChild(CQuadTreeNode* child) {
     child->CQuadTreeNode::~CQuadTreeNode();
     gQuadTreePool->Delete(child);
@@ -76,7 +78,6 @@ CQuadTreeNode::CQuadTreeNode(const CRect& r, int d) : rect(r) { // items: the CP
     children[3] = 0;
 }
 
-CPtrNode* PtrNodeSingleAlloc(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
 __forceinline static void SectorRect_568(CRect& q, int sector) {
     switch (sector) {

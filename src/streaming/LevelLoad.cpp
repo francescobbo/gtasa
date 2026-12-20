@@ -132,6 +132,8 @@ unsigned HashKeyUpper(const char* s);                                           
 CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId);         // 0x4cfa80
 bool SetProcObjFlag(CBaseModelInfo* mi);                                                       // 0x5f7390
 
+CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
+
 // a streamed .col (after the first time): each entry reloads the col model of its model (found by
 // id, else by name within the slot's id range)
 // 0x5483f0
@@ -181,7 +183,6 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
     return true;
 }
 
-CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
 // inst line: "id model area x y z qx qy qz qw lod"
 // 0x548620
 CEntity* LoadObjectInstance(const char* l) {
