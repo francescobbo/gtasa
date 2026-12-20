@@ -6,7 +6,7 @@ no-ctor-names 0
 no-address-class-names 18
 class-in-header 2
 decls-top 4
-no-decl-in-source 11955
+no-decl-in-source 5910
 no-global-view 1
 no-pad-access 0
 no-raw-new 14
