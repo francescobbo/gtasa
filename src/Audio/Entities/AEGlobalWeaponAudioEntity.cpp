@@ -144,6 +144,30 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
     }
 }
 
+#ifdef GTA_PORT
+// Port: the distant gunfire and the fog horn were tried every 1024 frames, 5.5x more often at 165 fps (docs/fps S7).
+// True on the frames where a counter of 30 fps frames is a multiple of 1024 (m_FrameCounter itself at 30 fps or
+// slower). Statics, as the frame counter is global: the result is per frame.
+static bool PortAmbienceDue_4e9() {
+    static unsigned s_frame30;
+    static unsigned s_lastFrame = ~0u;
+    static bool s_due;
+    if (CTimer::m_FrameCounter != s_lastFrame) {
+        s_lastFrame = CTimer::m_FrameCounter;
+        if (PortK() == 1.0f) {
+            s_frame30 = CTimer::m_FrameCounter;
+            s_due = !(s_frame30 & 0x3ff);
+        } else if (Port30Tick()) {
+            ++s_frame30;
+            s_due = !(s_frame30 & 0x3ff);
+        } else {
+            s_due = false;
+        }
+    }
+    return s_due;
+}
+#endif
+
 // Ambience states at 0xbf098c are idle (0), gunfire (1), the two foghorns and their delay (2-4), and waterfall (5).
 // 0x4e9d60
 void CAEGlobalWeaponAudioEntity::Service() {
@@ -192,7 +216,11 @@ void CAEGlobalWeaponAudioEntity::Service() {
     switch (gAmbienceState) {
         case 0:
             if (gWeatherRegion == 1) {
+#ifdef GTA_PORT
+                if (!PortAmbienceDue_4e9()) // Port: docs/fps S7
+#else
                 if (CTimer::m_FrameCounter & 0x3ff)
+#endif
                     break;
                 ((CPlaceable*)PLANE)->SetPosnV(CamPos_4e9());
                 float a = RandomFloat(0.0f, TWO_PI);
@@ -203,7 +231,11 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 gAmbienceState = 1;
                 PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
             } else if (gWeatherRegion != 3) {
+#ifdef GTA_PORT
+                if (gWeatherRegion != 4 && gLowFog >= 0.5f && PortAmbienceDue_4e9()) { // Port: docs/fps S7
+#else
                 if (gWeatherRegion != 4 && gLowFog >= 0.5f && !(CTimer::m_FrameCounter & 0x3ff)) {
+#endif
                     fogDistanceSqr = (*CamPos_4e9() - gFogHornPosition).MagnitudeSqr();
                     if (fogDistanceSqr < gFogHornRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                         s.Initialise(0x11, 0xd, this, gFogHornPosition, gFogHornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);

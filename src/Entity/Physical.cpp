@@ -1425,7 +1425,13 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
         float msq = (tmp = CrossProduct(r, dir)).MagnitudeSqr();
         float eff = 1.0f / (msq / m_turnMass + 1.0f / m_mass);
         float imp = -speed * eff;
+#ifdef GTA_PORT
+        // Port: the rigid-body friction limit is an impulse per frame, with no time step (the 0x10 branch above has
+        // one) (docs/fps P6): scaled to the frame.
+        maxImpulse = -maxImpulse * PortK();
+#else
         maxImpulse = -maxImpulse;
+#endif
         if (imp < maxImpulse)
             imp = maxImpulse;
         ApplyFrictionForce(ScaleVectorByLocal(imp, dir), rel);

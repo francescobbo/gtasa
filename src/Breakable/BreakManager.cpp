@@ -9,6 +9,9 @@
 #include "BreakPiece.h"
 #include "BreakGeometry.h"
 #include "rw_min.h"
+#ifdef GTA_PORT
+#include "Timer.h"
+#endif
 #include "ColModel.h"
 #include "Object.h"
 #include "ObjectInfo.h"
@@ -299,14 +302,25 @@ void CBreakManager::Update(float t) {
                 if (p->pos.z - p->height < grp->groundZ)
                     grp->Func_5b48c0(p, t, &grp->normal, grp->groundZ);
             }
+#ifdef GTA_PORT
+            // Port: a piece's life (and its fade, alpha = life * 2) counted frames: debris vanished 5.5x sooner at
+            // 165 fps (docs/fps W3). It counts 30 fps ticks (one per frame at 30 fps).
+            if ((grp->pieces[i].life -= PortTicks30()) > 0)
+#else
             if (--grp->pieces[i].life > 0)
+#endif
                 done = false;
             else
                 grp->pieces[i].life = 0;
         }
         if (done)
             grp->ReleaseBreakPieces();
+#ifdef GTA_PORT
+        // Port: the spin phase (frames < 5) counts 30 fps ticks as well (docs/fps W3); the spin itself is scaled by t.
+        grp->frames += PortTicks30();
+#else
         grp->frames++;
+#endif
     }
 }
 

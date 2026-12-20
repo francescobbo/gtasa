@@ -743,7 +743,13 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTaskManager* manager = ped->m_intelligence->GetTaskManager();
     if (anim_block && !ped->IsPlayingHandSignalAnim() && !manager->GetTaskSecondary(4)) {
+#ifdef GTA_PORT
+        // Port: the gesture / hand-signal chance was rolled every frame (docs/fps T7). Rolled on 30 fps ticks only
+        // (every frame at 30 fps), -1 (no match) on the other frames.
+        int roll = Port30Tick() ? RandomRange(0, 200) : -1;
+#else
         int roll = RandomRange(0, 200);
+#endif
         if (roll >= 51 && roll < 56) {
             CTask* animation = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
             manager->SetTaskSecondary(animation, 4);
@@ -875,7 +881,12 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
             CVector distance = CVector(a->x - b->x, a->y - b->y, a->z - b->z);
             if (distance.MagnitudeSqr() < 64.0f) {
                 CTaskManager* manager = &ped->m_intelligence->m_TaskMgr;
+#ifdef GTA_PORT
+                // Port: per-frame gesture chance, rolled on 30 fps ticks only (docs/fps T7).
+                if (!manager->GetTaskSecondary(4) && Port30Tick() && RandomRange(0, 100) == 50) {
+#else
                 if (!manager->GetTaskSecondary(4) && RandomRange(0, 100) == 50) {
+#endif
                     CTask* gesture = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
                     manager->SetTaskSecondary(gesture, 4);
                 }
@@ -947,7 +958,13 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     }
     ScanForStuff(ped);
     if (ped->IsVisibleOnScreen()) {
+#ifdef GTA_PORT
+        // Port: the look-at, pass-object, held-object gesture and gesture / hand-signal chances were rolled every
+        // frame (docs/fps T7). They roll on 30 fps ticks only (every frame at 30 fps); no rand() on other frames.
+        if (!gIkMgr.IsLooking(ped) && Port30Tick()) {
+#else
         if (!gIkMgr.IsLooking(ped)) {
+#endif
             float f = (float)((rand() & 0xffff) * (1.0 / 32768.0));
             if ((int)(f * 100.0) > 0x5f) {
                 float time = (float)RandomRange(3000, 5000);
@@ -980,7 +997,11 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
                 else if (held->m_modelIndex == gModelId)
                     ped->Say(200, 0, 0.2f, 0, 0, 0);
                 if (!ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x4bb)) {
+#ifdef GTA_PORT
+                    if (Port30Tick() && RandomRange(0, 500) == 200) {
+#else
                     if (RandomRange(0, 500) == 200) {
+#endif
                         if (!(drink || smoke || drinkFat || smokeFat)) {
                             CPed* partner = FindGroupChatPartner(ped, m_Gang);
                             if (partner && !partner->GetHeldEntity() && !partner->GetActiveWeapon().GetWeaponType()) {
@@ -993,7 +1014,11 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
                                 return new CTaskComplexPassObject(partner, true);
                             }
                         }
+#ifdef GTA_PORT
+                    } else if (Port30Tick() && RandomRange(0, 100) == 0x32) {
+#else
                     } else if (RandomRange(0, 100) == 0x32) {
+#endif
                         CTask* f = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x133);
                         if (f)
                             ((CTaskSimpleHoldEntity*)f)->PlayAnim(ChooseStareGesture(ped, held), 0x34);
@@ -1001,7 +1026,11 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
                 }
             } else if (!ped->IsPlayingHandSignalAnim() &&
                        !ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4)) {
+#ifdef GTA_PORT
+                int r = Port30Tick() ? RandomRange(0, 500) : -1; // -1: no match on non-tick frames
+#else
                 int r = RandomRange(0, 500);
+#endif
                 if (r > 50 && r < 56)
                     ped->GetIntelligence()->GetTaskManager()->SetTaskSecondary(
                         new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0), 4);

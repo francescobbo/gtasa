@@ -2593,9 +2593,23 @@ void CPed::ProcessControl() {
     SetMoveAnim();
     m_nThirdPedFlags &= 0xfff0ffff;
     if (((m_nPedFlags & 0x40000) || m_nBleedingFrames) && BloodOn() && !(m_nPedFlags & 0x100)) {
+#ifdef GTA_PORT
+        // Port: the bleed counted frames (200 frames, 1.2 s at 165 fps instead of 6.7 s) and a blood pool came every
+        // 4th frame, 5.5x as many per second at 165 fps (docs/fps P9). Above 30 fps both count 30 fps ticks. The
+        // tick count is kept once per frame (keyed on the frame counter: every ped shares it, as the frame counter).
+        static unsigned s_bleedFrame, s_bleedTicks;
+        if (s_bleedFrame != CTimer::m_FrameCounter) {
+            s_bleedFrame = CTimer::m_FrameCounter;
+            s_bleedTicks += PortTicks30();
+        }
+        if (m_nBleedingFrames && Port30Tick())
+            m_nBleedingFrames--;
+        if (PortK() == 1.0f ? !(CTimer::m_FrameCounter & 3) : Port30Tick() && !(s_bleedTicks & 3)) {
+#else
         if (m_nBleedingFrames)
             m_nBleedingFrames--;
         if (!(CTimer::m_FrameCounter & 3)) {
+#endif
             CPlaceable* cam = &gCamera;
             CVector* c = cam->m_matrix ? &cam->m_matrix->pos : (CVector*)&cam->m_placement;
             CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;

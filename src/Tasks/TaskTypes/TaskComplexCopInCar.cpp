@@ -314,7 +314,14 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* pPed) {
                     CVector vVecToTargetCar = *PLACEABLE_POS(pTargetVehicle) - *PLACEABLE_POS(pPed);
 
                     CVector vTargetCarMoveSpeed = pTargetVehicle->m_vecMoveSpeed;
+#ifdef GTA_PORT
+                    // Port: this speed test is scaled by the frame step (original quirk), so the threshold rose
+                    // with the fps (docs/fps T5). Above 30 fps it uses the 30 fps step.
+                    float fMoveSpeedSqr = (PortK() == 1.0f ? gTimeStep : 50.0f / 30.0f) *
+                                          vTargetCarMoveSpeed.MagnitudeSqr() * 50.0f;
+#else
                     float fMoveSpeedSqr = gTimeStep * vTargetCarMoveSpeed.MagnitudeSqr() * 50.0f;
+#endif
                     if (fMoveSpeedSqr > 1.0f || vVecToTargetCar.MagnitudeSqr() > 100.0f) {
                         if (pSubTask->MakeAbortable(pPed, 1, 0)) {
                             field_30_b1 = false;
@@ -342,7 +349,14 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* pPed) {
                     CVector vVecToTargetCar = *PLACEABLE_POS(pTargetVehicle) - *PLACEABLE_POS(pPed);
                     float fDistToTargetCarSqr = vVecToTargetCar.MagnitudeSqr();
                     CVector vTargetCarMoveSpeed = pTargetVehicle->m_vecMoveSpeed;
+#ifdef GTA_PORT
+                    // Port: the speed test scaled by the frame step (original quirk) uses the 30 fps step above
+                    // 30 fps (docs/fps T5).
+                    float fMoveSpeedSqr = (PortK() == 1.0f ? gTimeStep : 50.0f / 30.0f) *
+                                          vTargetCarMoveSpeed.MagnitudeSqr() * 50.0f;
+#else
                     float fMoveSpeedSqr = gTimeStep * vTargetCarMoveSpeed.MagnitudeSqr() * 50.0f;
+#endif
                     if ((fMoveSpeedSqr > 1.0f || fDistToTargetCarSqr > 100.0f) && fDistToCopCarSqr < 16.0f &&
                         pSubTask->MakeAbortable(pPed, 1, 0)) {
                         pPed->m_intelligence->SetPedDecisionMakerType(6);

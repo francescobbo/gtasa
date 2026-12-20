@@ -586,7 +586,15 @@ restart:
                         break;
                     case 9: {
                         float r = (float)TimerRead() / (float)TimerFreq();
+#ifdef GTA_PORT
+                        // Port: a replay plays one record per frame, recorded at the frame limiter's 30 fps: the original
+                        // forces the limiter in replay mode, at gMaxFPS, which the port sets to the display's rate. A
+                        // replay is limited to 30 fps, so it plays at its recorded speed (docs/fps W6).
+                        if (gSubsystemEventSent && (!(gMenu.m_bPrefsFrameLimiter || gReplayMode == 1 || AudioEngine.IsBeatInfoPresent()) ||
+                                                    r > 1000.0 / (gReplayMode == 1 ? 30.0f : gMaxFPS)))
+#else
                         if (gSubsystemEventSent && (!(gMenu.m_bPrefsFrameLimiter || gReplayMode == 1 || AudioEngine.IsBeatInfoPresent()) || r > 1000.0 / gMaxFPS))
+#endif
                             RsEventHandler(0x1a, (void*)1);
                         break;
                     }

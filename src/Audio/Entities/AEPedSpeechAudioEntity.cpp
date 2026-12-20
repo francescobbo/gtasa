@@ -1596,7 +1596,29 @@ short CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, c
     if (gCamera.m_WideScreenOn && !IsGlobalContextPain(a1)) return -1;
     if (CGameLogic::GameState == 2) return -1;
     if (a1 == 0x2d) {
+#ifdef GTA_PORT
+        // Port: ped chat could start only every 64 frames, 5.5x more often at 165 fps (docs/fps S8). The window opens
+        // when a counter of 30 fps frames is a multiple of 64 (m_FrameCounter itself at 30 fps or slower); all peds
+        // still roll in the same open frame. Statics, as the frame counter is global: the result is per frame.
+        static unsigned s_chatFrame30;
+        static unsigned s_chatLastFrame = ~0u;
+        static bool s_chatOpen;
+        if (CTimer::m_FrameCounter != s_chatLastFrame) {
+            s_chatLastFrame = CTimer::m_FrameCounter;
+            if (PortK() == 1.0f) {
+                s_chatFrame30 = CTimer::m_FrameCounter;
+                s_chatOpen = !(s_chatFrame30 & 0x3f);
+            } else if (Port30Tick()) {
+                ++s_chatFrame30;
+                s_chatOpen = !(s_chatFrame30 & 0x3f);
+            } else {
+                s_chatOpen = false;
+            }
+        }
+        if (!s_chatOpen) return -1;
+#else
         if ((CTimer::m_FrameCounter & 0x3f)) return -1;
+#endif
         if (gPedConversationHappening) return -1;
         if (gPlayerConversationHappening) return -1;
     } else if (a1 == 0x165 && 0.5f > gUnderWaterness) return -1;

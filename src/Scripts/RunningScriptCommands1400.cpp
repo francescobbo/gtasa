@@ -294,7 +294,13 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(4);
             CObject* o = (CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
+#ifdef GTA_PORT
+            // Port: the turn speed (a rate per 1/50 s) was scaled by the frame's time step, so above 30 fps the
+            // object spun slower (docs/fps S5). Above 30 fps the step of a 30 fps frame (gTimeStep / PortK() = 50/30).
+            float ts = gTimeStep / PortK();
+#else
             float ts = gTimeStep;
+#endif
             CVector v = CVector(ts * f[1], ts * f[2], ts * f[3]);
             CVector r;
             v = *Multiply3x3_MV(&r, o->m_matrix, &v);

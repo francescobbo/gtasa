@@ -62,6 +62,9 @@
 #include "events/EventGlobalGroup.h"
 #include "TheZones.h"
 #include "GameLogic.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 #include "ScriptRoute.h"
 // the first record (type byte +2, model +0xc, chance in percent +0xe) of the entity's type and model wins a
 // percent roll and starts (0x4724f0); peds with flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000
@@ -223,7 +226,14 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7db: { // vehicle (handle): (x, y, z) * time step rotated by its matrix, applied by 0x45f520 / 50
             CollectParameters(4);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+#ifdef GTA_PORT
+            // Port: the turn speed (a rate per 1/50 s) was scaled by the frame's time step, so above 30 fps the
+            // vehicle spun slower (docs/fps S5). Above 30 fps the step of a 30 fps frame (gTimeStep / PortK() = 50/30).
+            float ts30 = gTimeStep / PortK();
+            CVector in = CVector(ts30 * PF_s0(1), ts30 * PF_s0(2), ts30 * PF_s0(3));
+#else
             CVector in = CVector(gTimeStep * PF_s0(1), gTimeStep * PF_s0(2), gTimeStep * PF_s0(3));
+#endif
             CVector t;
             CVector* r = Multiply3x3_MV(&t, v->m_matrix, &in);
             CVector p = *r;

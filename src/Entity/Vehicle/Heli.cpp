@@ -40,6 +40,9 @@
 #include "VehicleInput.h"
 #include "VisibilityPlugins.h"
 #include "Wanted.h"
+#ifdef GTA_PORT
+#include "Timer.h" // Port30Tick()
+#endif
 #include "WaterLevel.h"
 #include "WeaponProjectiles.h"
 #include "Weather.h"
@@ -936,7 +939,12 @@ unsigned char __fastcall SendDownSwat(CHeli* self) {
     if (self->field_9b9 == 0) return 0;
     if ((self->m_physicalFlags & 0x100) != 0) return 0;
     if (gStreamingInfo[285].loadState != 1) return 0;
+#ifdef GTA_PORT
+    // Port: the 1/128 chance to drop a SWAT member was rolled every frame (docs/fps V11): on 30 fps ticks only.
+    if (!Port30Tick() || (rand() & 0x7f) != 0) return 0;
+#else
     if ((rand() & 0x7f) != 0) return 0;
+#endif
 
     CMatrixLink* hp = self->m_matrix;
     float* src = (hp != 0) ? &hp->pos.x : &self->m_placement.x;
@@ -1240,6 +1248,10 @@ void CHeli::ProcessControl() {
     // offset; on its last frame its top gets the heli's speed at that offset (z cleared)
     for (int i = 0; i < 4; i++) {
         if (field_9ba[i]) {
+#ifdef GTA_PORT
+            // Port: the rope's 170 frames counted frames (docs/fps V10): 30 fps ticks; the rope still follows every frame.
+            if (Port30Tick())
+#endif
             field_9ba[i]--;
             CMatrix* mat = m_matrix;
             CVector world;

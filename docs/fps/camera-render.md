@@ -8,7 +8,7 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: HIGH (gameplay: fire spread, damage, mission fires)
 - Confidence: high (CFireMgr::Update runs once per frame, from GameStep.cpp:311; checked against the asm)
 - Fix: when gTimeStep < 50/30 only: keep the rand() call (same sequence of calls) and replace the test with a port-only random `rand01 < (1/128) * gTimeStep/(50/30)`. At gTimeStep >= 50/30 run the original test unchanged (the same rule as the particle gate).
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: FireUpdate.cpp:184, above 30 fps rand() kept, PortChance(PortK()/128)
 - Evidence: 0x54a836 cmp byte [esi+0x20],0; jle; 0x54a840 call rand (0x853e0c); 0x54a845 test al,0x7f; jne 0x54a986; then counts active fires (0x54a854-0x54a88a) and 0x54a88c cmp ecx,0x19 (25 cap); 0x54a97e call StartFireAt 0x54a170. No read of 0xc0fd50/0xc0fd4c in the block (the only gTimeStep reads are at 0x54a2a1, 0x54a3f2, 0x54a48f, 0x54a807, other branches); caller: CFireMgr::Update (0x54ac90) calls ProcessFire for every active record; gFireManager.Update() runs every game step from src/platform/GameStep.cpp:311
 
@@ -18,7 +18,7 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: HIGH (with #1)
 - Confidence: high (called once per frame from GameStep.cpp:309)
 - Fix: a port-only 30 fps tick counter (float, += gTimeStep/(50/30) per frame, seeded from m_FrameCounter); run the decay once for each whole tick passed, with the tick count as the cell index. At exactly 50/30 this is one call per frame with the same index sequence. (A gTimeMs window would not keep 30 fps exactly unchanged.) The same counter fits C14 and C18.
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: Fire.cpp:250, cell update runs PortTicks30() times on a port tick index (m_FrameCounter at 30 fps)
 - Evidence: 0x549960 mov ecx,[0xc0fd40]; and eax,0x1f / shr ecx,5; and ecx,0x1f; cell [0xbfee48+x*32+y]; 4 -> 0 (0x54998e), 5/6 -> dec (0x549989). No time step. StartFireAt (0x54a170) returns early while the cell is non-zero and sets it to 6; caller: called once per game step from src/platform/GameStep.cpp:309
 
@@ -28,7 +28,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: MED
 - Confidence: high (asm 0x54a9a9 `test al,0xf`)
 - Fix: chance (1/16) * gTimeStep/(50/30), only when gTimeStep < 50/30 (as C1).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: FireUpdate.cpp:212, merge chance scaled (as C1)
 - Evidence: 0x54a986 fld [0x8a1f38]=2.0; fcomp [esi+0x1c] (strength <= 2); 0x54a99a cmp byte [esi+0x20],0; 0x54a9a4 call rand; 0x54a9a9 test al,0xf; jne. No time step in the block; caller: same as C1 (ProcessFire per active fire, per game step)
 
 ### C4. src/Fx/FireUpdate.cpp:148 CFire::ProcessFire (0x54a290)
@@ -38,7 +39,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Confidence: high (asm 0x54a5f0 `test al,0x1f`)
 - Fix: chance (1/32) * gTimeStep/(50/30), only when gTimeStep < 50/30 (as C1).
 - Note: the `rand() & 3` object loop (line 169) is correct: its damage is `gTimeStep * 8`.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: FireUpdate.cpp:148, car-ignite chance scaled (as C1)
 - Evidence: 0x54a5eb call rand; 0x54a5f0 test al,0x1f; jne 0x54a75e; then the vehicle pool loop (0x54a5f8 mov eax,[0xc018ac], slot size 0xa18). No time step; caller: same as C1
 
 ### C5. src/Camera/Camera.cpp:2308 CHandShaker::Process (0x51a240) — twitch chance
@@ -47,7 +49,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: MED (visual, obvious in those cams)
 - Confidence: high
 - Fix: when gTimeStepNonClipped < 50/30: compute maxTwitch with the 30 fps value ms = 33 (frames = 33/33.333 = 0.99, as the original gets at 30 fps; NOT frames = 1, which gives 1/19 instead of 1/18), take p30 = the chance of `(int)(r*(maxTwitch-1))+1 == 2`, and kick with a port-only random `< p30 * gTimeStepNonClipped/(50/30)`. Keep the original code at >= 50/30. Note this function uses gTimeStepNonClipped, not gTimeStep.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: Camera.cpp:2321, above 30 fps the kick chance of a 30 fps frame (PortChance), scaled by gTimeStepNonClipped/(50/30)
 - Evidence: 0x51a453 fld [0xc0fd4c]; fdiv [0x8a1d38]=50.0; fmul [0x8a1ee0]=1000.0; fistp (ms, truncated); fdiv [0x8adb08]=33.3333; fild [esi+0x8c] (twitchFreq, int); fmul; _ftol; lea edi,[eax-1]; rand&0xffff*3.05e-5; fimul; _ftol; inc eax; 0x51a4c1 cmp eax,2; jne. Numbers rechecked: 30 fps ms=33, frames 0.99, maxTwitch=(int)19.8=19, p=1/18; 120 fps ms=8, maxTwitch 4, p=1/3; 165 fps ms=6, maxTwitch 3, p=1/2; twitchFreq 10/15 give maxTwitch 1/2 at 165 fps = never; caller: CCamera::Process (0x5397c0) -> ProcessShake -> ProcessShakeAtTime (Camera.cpp:6326, per frame while a shake runs); idle cam Camera.cpp:2703 and the handheld cam Camera.cpp:2410 call gHandShaker[0].Process every frame of those modes
 
 ### C6. src/Camera/Camera.cpp:2302 CHandShaker::Process (0x51a240) — per-frame random push
@@ -56,7 +59,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: MED (visual)
 - Confidence: high
 - Fix: scale d[] by gTimeStepNonClipped/(50/30) (the step this function already uses). Not by `frames`: that is 0.99 at 30 fps, so 30 fps would change.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: Camera.cpp:2303, restoring push *gTimeStepNonClipped/(50/30) above 30 fps
 - Evidence: 0x51a428 fld [esi+0x24]; fadd [ebp-0x3c]; fstp [esi+0x24]; 0x51a439 fld [esi+0x28]; fadd [ebp-0x38]; fstp; 0x51a44a fld [esi+0x2c]; fadd [ebp-0x34]; fstp: vel += d with no time factor; the first time-step read (0xc0fd4c) comes after it at 0x51a453; caller: same as C5
 
 ### C7. src/Camera/Camera.cpp:14777 CCamera::Process (0x5397c0)
@@ -65,7 +69,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: MED (visual, very obvious when drunk)
 - Confidence: high
 - Fix: `DrunkRotation += 5.0f * gTimeStep/(50/30)`.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: Camera.cpp:14836, DrunkRotation += 5*PortK()
 - Evidence: 0x53a815 fld [0xbfc06c]; fadd qword [0x8a1f28]=5.0; fstp [0xbfc06c]; no time-step read in the block; caller: CCamera::Process (0x5397c0), once per frame from the render/update loop, inside `if (gShakeStrength > 0)`
 
 ### C8. src/render/PostEffects.cpp:743 HeatHazeFX (0x740920)
@@ -74,7 +79,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: MED/LOW (visual)
 - Confidence: high
 - Fix: when gTimeStep < 50/30: per-frame move = (int)((50/30) * 0.5 * speed) * gTimeStep/(50/30), with the fraction kept in a port-only float side array (the truncated 30 fps rate, so the speed per second matches the original's; a plain float position of gTimeStep*0.5*speed would not truncate and would be faster than the original). Original code at >= 50/30.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: PostEffects.cpp:743, above 30 fps each block rises at the truncated 30 fps rate *PortK(), fraction kept per block
 - Evidence: 0x740ed8 fld [0xc0fd50]; fmul qword [0x8a1dd0]=0.5; 0x740f25 fimul [eax+0xcda798]; 0x740f3c call _ftol (0x853e30, truncation); 0x740f44 sub [ecx+0xcdaa68],eax; jns; caller: PostEffects screen-mode pass (PostEffects.cpp:1599-1613) calls HeatHazeFX every rendered frame while gHeatHazeFX is set or the weather heat-haze control is non-zero
 
 ### C9. src/Camera/Camera.cpp:3761 and :11512 Process_M16_1stPerson (0x51d100) / Process_AimWeapon (0x52ed00)
@@ -83,7 +89,8 @@ Step ratio used below: 30 fps step = 50/30 = 1.667; at 165 fps gTimeStep = 0.303
 - Impact: LOW/MED (mission-specific)
 - Confidence: high (per frame, no time step)
 - Fix: step * gTimeStep/(50/30) (keep the "close enough" test against the scaled step).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: Camera.cpp:3781/11552, heading step *PortK()
 - Evidence: 0x51d50a fld [0xabbe18] ... 0x51d577 fadd [esi+0xbc] / 0x51d585 fsubr [esi+0xbc]; fstp [esi+0xbc] (M16_1stPerson); 0x52f443 fld [0xabbe18] ... 0x52f4b4 fadd [esi+0xbc] / 0x52f4c2 fsubr [esi+0xbc] (AimWeapon). The step is added as is, no 0xc0fd50 read in either block; caller: CCam::Process (0x534e40) switch: modes 0x2d/0x2e -> Process_M16_1stPerson, 0x41 -> Process_AimWeapon (Camera.cpp:13428-13435), once per frame for the active cam
 
 ### C10. src/Camera/Camera.cpp:8806 (also 8811, 9277/9282, 9391/9396, 9503/9508, 9585/9590) Process_DW_* cams (0x528820, 0x5298b0, 0x529e00, 0x52a2b0, 0x52a750)

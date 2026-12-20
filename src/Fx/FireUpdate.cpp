@@ -143,7 +143,13 @@ void CFire::ProcessFire() {
         if (dz * dz + dx * dx + dy * dy < 1.2f)
             SetOnFireFromPlayerNear_54a2(this);
     }
+#ifdef GTA_PORT
+    // Port: a 1/32 chance per frame to set the cars within 2 m on fire, 5.5x sooner at 165 fps (docs/fps C4). The
+    // rand() call stays; above 30 fps a port-only draw with the chance scaled by the frame decides.
+    if (PortK() == 1.0f ? !(rand() & 0x1f) : (rand(), PortChance(PortK() * (1.0f / 32.0f)))) {
+#else
     if (!(rand() & 0x1f)) {
+#endif
         ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         for (int i = pool->size; i != 0;) {
             i--;
@@ -201,7 +207,14 @@ void CFire::ProcessFire() {
             StartFireAt(p, (unsigned char)(m_nNumGenerationsAllowed - 1), 0, m_flags >> 1 & 1, 10.0f);
         }
     }
+#ifdef GTA_PORT
+    // Port: a 1/16 chance per frame to merge a weak fire nearby, 5.5x as often at 165 fps (docs/fps C3). The rand()
+    // call stays; above 30 fps a port-only draw with the chance scaled by the frame decides.
+    if (m_Strength <= 2.0f && m_nNumGenerationsAllowed &&
+        (PortK() == 1.0f ? !(rand() & 0xf) : (rand(), PortChance(PortK() * (1.0f / 16.0f))))) {
+#else
     if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && !(rand() & 0xf)) {
+#endif
         float u = (float)((unsigned short)rand() * 3.0517578125e-05);
         CFire* o = &gFireManager.records[(int)(u * 60.0)];
         if (o != this && (o->m_flags & 1) && !(o->m_flags & 2) && o->m_Strength <= 1.0f) {

@@ -11,7 +11,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: HIGH (player movement, every ledge drop)
 - Confidence: med-high (logic and asm confirmed; in-game effect not seen)
 - Fix: tick gate the count: `if (Port30Tick()) ++m_nProcessCounter;` (the reset to 0 stays per frame). Not `GetTimeElapsedInMilliseconds()` vs 333 ms: with the port's ms carry (Timer.cpp) 30 fps frames are 33/34 ms, so 10 frames can pass 333 and the limit trips one frame early. A float sum of gTimeStep vs 10 * (50/30) has the same rounding risk.
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: TaskManager.cpp:172, ++m_nProcessCounter only on Port30Tick()
 - Evidence: 0x6acb48 fld [edi+0x4c] (move speed z); fld [0x948de4] (-0.05); fcompp; 0x6acb63 add [esi+0x28],1; cmp eax,[0x948de0] (=10); jle; or [edi+0x46c],1 (standing flag): a pure frame count, no read of 0xc0fd50/0xc0fd74 in the block; caller: CTaskSimpleInAir::ProcessPed (simple task, run every frame by the task manager while the ped is in the air)
 
@@ -21,7 +21,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED-HIGH (ambient AI and some mission or gang interactions)
 - Confidence: high (runs every frame in ControlSubTask; field_70 is never scaled)
 - Fix: tick gate the increment: `if (Port30Tick()) ++field_70;` (field_70 is a short at +0x70; no float fits there without a layout change). 30 fps unchanged.
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: TaskComplexPartner.cpp:750, ++field_70 only on Port30Tick()
 - Evidence: 0x6b06e0 inc word [esi+0x70]; mov ecx,0x96; cmp [esi+0x70],cx; jle (150 frames, no time step); caller: CTaskComplexPartner::ControlSubTask (complex-task ControlSubTask, run every frame)
 
@@ -31,7 +31,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED-HIGH (melee combat feel)
 - Confidence: high
 - Fix: scale the threshold, no extra rand(): `RandomFloat(0,100) < (2*skill/40) * k` (p * k; p is small; exact at k = 1). Or tick gate the roll.
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: TaskSimpleFightingControl.cpp:145, guard threshold *PortK()
 - Evidence: 0x64b4b9 cmp [edi+0x20],0; 0x64b4d0 call 0x41cc40 (RandomFloat 0..100 [0x8a24c8]); fld [0x946728] (2.0); fmul skill; fdiv [0x8a1bc8] (40.0); fcompp: per-frame roll, no 0xc0fd50; the guard hold (field_20) counts down in ms (0x64b518 call 0x41cbe0 GetTimeElapsedInMilliseconds), so only the roll is frame-bound; caller: CTaskSimpleFightingControl::ProcessPed (simple task, every frame while fighting)
 
@@ -41,7 +41,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (melee AI)
 - Confidence: high
 - Fix: tick gate the three rolls (on a non-tick frame treat them as failed and do not call rand()). An extra rand() against k would change the 30 fps sequence. A per-ped 33 ms timer would also work but needs a field.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: TaskComplexKillPedOnFoot.cpp:2340/2356, move rolls only on Port30Tick()
 - Evidence: 0x644f4e call 0x853e0c (rand); test al,0xf; 0x644fc9 call rand; test al,0x3f; 0x644fe0 call rand; test al,0x3f: no time step; caller: CTaskSimpleFightingControl::ProcessPed (src TaskSimpleFightingControl.cpp:167, when the combo set <= 1), every frame
 
 ### T5. src/Tasks/TaskTypes/TaskComplexCopInCar.cpp:317 and :345 CTaskComplexCopInCar::ControlSubTask (0x6bda60)
@@ -50,7 +51,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (police, wanted-level gameplay)
 - Confidence: high (asm confirmed)
 - Fix: use the 30 fps step: replace `gTimeStep` with `50.0f/30.0f` under GTA_PORT.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: TaskComplexCopInCar.cpp:317/352, speed test uses 50/30 for gTimeStep above 30 fps
 - Evidence: 0x6bdcf1 and 0x6bdf89 fmul [0xc0fd50]; fmul [0x8a1d38] (50.0); compared with [0x8a1dcc] (1.0) / fld1: the original scales a speed test by the frame step (original quirk, decomp correct); caller: CTaskComplexCopInCar::ControlSubTask, every frame
 
 ### T6. src/Tasks/TaskTypes/TaskGoToPoint.cpp:339 CTaskComplexGoToPointAiming::ControlSubTask (0x6921d0)
@@ -59,7 +61,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (AI combat damage)
 - Confidence: med (the anim cycle may limit the real fire rate)
 - Fix: tick gate the roll: `GetTaskType() == 0x385 && Port30Tick() && (rand() & 0x3f) == 0` (no rand() call on non-tick frames).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: TaskGoToPoint.cpp:339, fire roll only on Port30Tick()
 - Evidence: 0x69241a call [vtbl+GetTaskType]; 0x692423 call 0x853e0c (rand); test al,0x3f; then ControlGun(...,2 or 1) (0x6ad9d0/0x63db60 calls): per-frame 1/64 roll, no time step; caller: CTaskComplexGoToPointAiming::ControlSubTask, every frame
 
 ### T7. src/Tasks/TaskTypes/TaskComplexGangFollower.cpp:184, 203, 234, 256, 265 CTaskComplexGangFollower::ControlSubTask (0x68b4e0); TaskSocialInteractions.cpp:952-1010 CTaskComplexGangLeader::ControlSubTask (0x68add0); TaskSocialInteractions.cpp:747 CTaskGangHasslePed::ControlSubTask (0x688820); TaskSocialInteractions.cpp:879 CTaskComplexStareAtPed::ControlSubTask (0x688e00); TaskGangHassleVehicle.cpp:173, 195, 205 CTaskGangHassleVehicle::ControlSubTask (0x68c370)
@@ -68,7 +71,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (very visible and audible in gang areas)
 - Confidence: high (ControlSubTask runs every frame)
 - Fix: tick gate each roll (`Port30Tick() && RandomRange(...) == ...`); in the follower and leader the single `r = RandomRange(0, 500)` feeds both the gesture and the hand signal, so gate that one call. One global per-frame flag, not a per-call-site accumulator (a per-site accumulator shared by all peds would let only the first ped processed roll).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: TaskComplexGangFollower.cpp, TaskSocialInteractions.cpp, TaskGangHassleVehicle.cpp: each roll gated by Port30Tick()
 - Evidence: all through RandomRange 0x407320, none reads 0xc0fd50: follower 0x68b9ef push 0x7d0/0; cmp eax,0x1f4 (==500); 0x68bc56 push 0x1f4; cmp eax,0xc8 (==200); 0x68bdd8 cmp eax,0x32 (==50); 0x68be4f lea ecx,[eax-0x33]; cmp ecx,4 (51..55); 0x68bf14 cmp eax,0x64 (==100); hassle ped 0x688988 push 0xc8 (0..200); lea [eax-0x33]; cmp 4; stare 0x68900d push 0x64 (==50); leader 0x68b1de push 0x1f4; cmp 0xc8; 0x68b317 push 0x64; cmp 0x32; 0x68b38c push 0x1f4; lea [eax-0x33]; hassle vehicle 0x68c70c push 0x64; cmp eax,0x3c (>60); callers: the ControlSubTask of each complex task, every frame
 
 ### T8. src/Tasks/TaskTypes/TaskComplexPartner.cpp:400 CTaskComplexChat::ControlSubTask (0x6af4f0)
@@ -86,7 +90,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW-MED (audio, e.g. girlfriends and mission passengers)
 - Confidence: high
 - Fix: test only on tick frames and use a port tick counter (incremented with the tick flag, started equal to m_FrameCounter) in place of m_FrameCounter: `Port30Tick() && !((ped->m_randomSeed + gPort30Ticks) & 0x3fff)`. At 30 fps the counter equals m_FrameCounter, so the result is unchanged.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: DrivePointRouteAndSeatTasks.cpp:680, 30 fps frame counter (m_FrameCounter at 30 fps), test on Port30Tick()
 - Evidence: 0x669b49 movzx edx,word [esi+0x20] (random seed); add edx,[0xc0fd40] (m_FrameCounter); test edx,0x3fff; jne: frame-counter period; caller: CTaskSimpleCarDrive::ProcessPed, every frame while a ped sits in a car
 
 ### T10. src/Tasks/TaskTypes/TaskComplexFlee.cpp:610 CTaskComplexFleePoint::ControlSubTask (0x683220); TaskSimpleSitIdle.cpp:66 CTaskSimpleSitIdle::ProcessPed (0x65a780); TaskInterior.cpp:1001 CTaskInteriorSitInChair::ProcessPed (0x6a2250); TaskComplexPartner.cpp:968/975 CTaskComplexBeInCouple::ControlSubTask (0x6b1230); TaskGangHassleVehicle.cpp:161; CarDriveEnterLeaveTasks.cpp:353-357 CTaskSimpleCarDrive::TriggerIK (0x65fcf0)

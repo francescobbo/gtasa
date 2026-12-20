@@ -645,7 +645,24 @@ void HeatHazeFX(float intensity, bool mask) {
             ix[5] = (short)(n + 3);
             gNumTempIndices += 6;
             gNumTempVerts = n + 4;
+#ifdef GTA_PORT
+            // Port: the per-frame rise was truncated to whole pixels, so slow blocks froze above 30 fps (docs/fps
+            // C8). Above 30 fps each block rises at the truncated 30 fps rate scaled by the frame step, with the
+            // fraction kept in a port-only side array (one per block). At 30 fps or slower unchanged.
+            static float s_hazeRiseFrac[180];
+            if (PortK() == 1.0f) {
+                gD_cdaa68[i] -= (int)(gTimeStep * 0.5 * gD_cda798[i]);
+            } else {
+                float rise = (float)(int)((double)(50.0f / 30.0f) * 0.5 * gD_cda798[i]) * PortK() + s_hazeRiseFrac[i];
+                int px = (int)rise;
+                s_hazeRiseFrac[i] = rise - (float)px;
+                gD_cdaa68[i] -= px;
+            }
+            if (gD_cdaa68[i] < 0)
+                s_hazeRiseFrac[i] = 0.0f;
+#else
             gD_cdaa68[i] -= (int)(gTimeStep * 0.5 * gD_cda798[i]);
+#endif
             if (gD_cdaa68[i] < 0) {
                 gD_cdad38[i] = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (gRasterFrontBuffer->width - tw));
                 gD_cdaa68[i] = gRasterFrontBuffer->height - th;

@@ -338,7 +338,13 @@ CTask* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
                 if (!mgr->GetTaskSecondary(0)) {
                     mgr->SetTaskSecondary(new CTaskSimpleUseGun(m_aimAtEntity, m_aimPos, 1, 1, 0), 0);
                 } else if (intel->GetTaskUseGun()) {
+#ifdef GTA_PORT
+                    // Port: the fire-command chance was rolled every frame (docs/fps T6). Rolled on 30 fps ticks
+                    // only (every frame at 30 fps); no rand() on the other frames.
+                    if (GetTaskType() == 0x385 && Port30Tick() && (rand() & 0x3f) == 0)
+#else
                     if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
+#endif
                         ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->ControlGun(ped, m_aimAtEntity, 2);
                     else
                         ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->ControlGun(ped, m_aimAtEntity, 1);

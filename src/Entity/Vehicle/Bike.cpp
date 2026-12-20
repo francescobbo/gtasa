@@ -484,7 +484,12 @@ bool CBike::ProcessAI(int* flags) {
             }
             if (this->m_autoPilot.m_nCarCtrlFlags & 3)
                 vehicle->PlayCarHorn();
+#ifdef GTA_PORT
+            // Port: the honk counted frames (docs/fps V8, S12): 30 fps ticks.
+            if (hazardTimer && Port30Tick())
+#else
             if (hazardTimer)
+#endif
                 --hazardTimer;
             this->m_vehicleFlagBytes[3] &= 0xde;
             bikeFlags &= 0x7f;

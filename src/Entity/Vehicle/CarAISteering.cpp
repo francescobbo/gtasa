@@ -695,6 +695,11 @@ void TriggerDogFightMoves(CVehicle* veh, CVehicle* other) {
         dz = -(vp[2] - op[2]);
     if (dz >= 15.0)
         return;
+#ifdef GTA_PORT
+    // Port: the 4/256 chance of an evasive move was rolled every frame (docs/fps V20): on 30 fps ticks only.
+    if (!Port30Tick())
+        return;
+#endif
     switch ((unsigned char)rand()) {
         case 0xc:
             if (dot > 0.0f) {

@@ -673,7 +673,23 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         } else
             *(char*)&timer_set = 0;
     }
+#ifdef GTA_PORT
+    // Port: the passenger remarks came every 0x4000 frames, 5.5x more often at 165 fps (docs/fps T9). They count
+    // the frames of a 30 fps game instead (m_FrameCounter itself at 30 fps) and test on 30 fps ticks only. Statics,
+    // as the frame counter is global: updated once per frame, for every passenger processed in that frame.
+    static unsigned s_remarkFrame30;
+    static unsigned s_remarkLastFrame = ~0u;
+    if (CTimer::m_FrameCounter != s_remarkLastFrame) {
+        s_remarkLastFrame = CTimer::m_FrameCounter;
+        if (PortK() == 1.0f)
+            s_remarkFrame30 = CTimer::m_FrameCounter;
+        else if (Port30Tick())
+            ++s_remarkFrame30;
+    }
+    if (Port30Tick() && !((ped->m_randomSeed + s_remarkFrame30) & 0x3fff)) {
+#else
     if (!((ped->m_randomSeed + CTimer::m_FrameCounter) & 0x3fff)) {
+#endif
         CPed* drv = (*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
             if ((*veh)->m_vecMoveSpeed.Magnitude2D() > 0.7f)

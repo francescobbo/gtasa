@@ -1322,7 +1322,12 @@ common:
             }
         }
     }
+#ifdef GTA_PORT
+    // Port: the siren vehicle's random honk was rolled every frame (docs/fps V9): on 30 fps ticks only.
+    if ((veh->m_vehicleLowerFlagBytes[1] & 0x80) && Port30Tick() && (unsigned char)(veh->m_randomSeed ^ rand()) == 0xad)
+#else
     if ((veh->m_vehicleLowerFlagBytes[1] & 0x80) && (unsigned char)(veh->m_randomSeed ^ rand()) == 0xad)
+#endif
         veh->m_hornTimer = 0x2d;
     float target = 1.0f;
     if (veh->m_autoPilot.m_nCarMission == 1)

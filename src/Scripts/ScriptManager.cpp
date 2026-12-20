@@ -660,7 +660,23 @@ void ProcessScripts() {
         return;
     gCommandsExecuted = 0;
     gScriptsUpdated = 0;
+#ifdef GTA_PORT
+    // Port: the script timers (TIMERA/B, each script's local timers) dropped the fraction of a ms every frame, up to
+    // 13% slow above 30 fps (docs/fps S4). Above 30 fps the fraction is carried to the next frame, as Timer.cpp
+    // does for gTimeMs; at 30 fps or slower the original truncation.
+    static double s_scriptMsCarry;
+    int ms;
+    if (PortK() == 1.0f) {
+        s_scriptMsCarry = 0.0;
+        ms = (int)(unsigned)(gTimeStepNonClipped / 50.0 * 1000.0);
+    } else {
+        double msWithCarry = gTimeStepNonClipped / 50.0 * 1000.0 + s_scriptMsCarry;
+        ms = (int)(unsigned)msWithCarry;
+        s_scriptMsCarry = msWithCarry - (double)ms;
+    }
+#else
     int ms = (int)(unsigned)(gTimeStepNonClipped / 50.0 * 1000.0);
+#endif
     gScrB.UpdateTimers();
     gStuckCars.Process();
     MissionCleanUp.CheckCollisionLoaded();

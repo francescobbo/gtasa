@@ -181,8 +181,17 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         bit0 = 0;
     }
+#ifdef GTA_PORT
+    // Port: the gang-flag, look-at, pass-object, held-object gesture and gesture / hand-signal chances were rolled
+    // every frame (docs/fps T7). They roll on the frames of a 30 fps game only (every frame at 30 fps); no
+    // RandomRange call on the other frames.
+    if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && Port30Tick() &&
+        RandomRange(0, 2000) == 500)
+        bit1 = 1;
+#else
     if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange(0, 2000) == 500)
         bit1 = 1;
+#endif
     if (m_exhaleTimer.IsOutOfTime() && ped->m_rwObject) {
         RwMatrix* mat = &ped->m_rwObject->parent->modelling;
         if (mat) {
@@ -200,7 +209,12 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
     }
     if (!((CEntity*)ped)->IsVisibleOnScreen())
         return m_pSubTask;
+#ifdef GTA_PORT
+    // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T7).
+    if (!gIkMgr.IsLooking(ped) && Port30Tick() && RandomRange(0, 100) > 0x5f) {
+#else
     if (!gIkMgr.IsLooking(ped) && RandomRange(0, 100) > 0x5f) {
+#endif
         float t = (float)RandomRange(3000, 5000);
         float fi = (float)RandomRange(0, 8);
         CPedGroup* group = field_c;
@@ -231,7 +245,12 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
         }
         if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x4bb))
             return m_pSubTask;
+#ifdef GTA_PORT
+        // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T7).
+        if (Port30Tick() && RandomRange(0, 500) == 200) {
+#else
         if (RandomRange(0, 500) == 200) {
+#endif
             if (a1 || a2 || a3 || a4)
                 return m_pSubTask;
             CPed* partner = FindGroupChatPartner(ped, field_c);
@@ -253,7 +272,12 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
             partner->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
             return new CTaskComplexPassObject(partner, 1);
         }
+#ifdef GTA_PORT
+        // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T7).
+        if (Port30Tick() && RandomRange(0, 100) == 50) {
+#else
         if (RandomRange(0, 100) == 50) {
+#endif
             CTask* hs = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x133);
             if (hs)
                 ((CTaskSimpleHoldEntity*)hs)->PlayAnim(ChooseStareGesture(ped, held), 0x34);
@@ -262,7 +286,13 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
     }
     if (ped->IsPlayingHandSignalAnim() || ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4))
         return m_pSubTask;
+#ifdef GTA_PORT
+    // Port: one roll feeds the gesture (51..55) and the hand signal (100); rolled on 30 fps ticks only, -1 (no
+    // match) on the other frames (docs/fps T7).
+    int r = Port30Tick() ? RandomRange(0, 500) : -1;
+#else
     int r = RandomRange(0, 500);
+#endif
     if ((unsigned)(r - 51) <= 4) {
         ped->GetIntelligence()->GetTaskManager()->SetTaskSecondary(new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0), 4);
         if (ped->m_nMoveState == 1)

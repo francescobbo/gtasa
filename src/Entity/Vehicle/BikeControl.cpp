@@ -155,7 +155,12 @@ void __stdcall Func_6e46d0(CEntity* e) {
 
 // 0x6e4720
 void CBike::ReduceHornCounter() {
+#ifdef GTA_PORT
+    // Port: the honk counted frames (docs/fps V8, S12): 30 fps ticks.
+    if (m_hornTimer && Port30Tick()) {
+#else
     if (m_hornTimer) {
+#endif
         m_hornTimer = m_hornTimer - 1;
         return;
     }
@@ -335,6 +340,10 @@ void CBike::PlayCarHorn() {
     if (this->m_hornTimer)
         return;
     if (m_nCarHornTimer) {
+#ifdef GTA_PORT
+        // Port: the delay between honks / remarks counted frames (docs/fps V8): it counts 30 fps ticks.
+        if (Port30Tick())
+#endif
         m_nCarHornTimer--;
         return;
     }
@@ -1499,7 +1508,12 @@ void CBike::ProcessControl() {
                 m_wheelState[1] = 0;
             if ((m_typeStatus & 0xf8) == 0)
                 ProcessSirenAndHorn(1);
+#ifdef GTA_PORT
+            // Port: the honk counted frames (docs/fps V8, S12): 30 fps ticks.
+            else if (m_hornTimer != 0 && Port30Tick())
+#else
             else if (m_hornTimer != 0)
+#endif
                 --m_hornTimer;
         }
 

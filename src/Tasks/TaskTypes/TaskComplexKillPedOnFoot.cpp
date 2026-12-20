@@ -2337,7 +2337,14 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
         field_1c += (unsigned int)(gTimeStep / 50.0 * 1000.0);
         return 0;
     } else if ((m_target->m_type & 7) == 3) {
+#ifdef GTA_PORT
+        // Port: the step in/out and sidestep chances were rolled every frame (docs/fps T4). They roll on the
+        // frames of a 30 fps game only (every frame at 30 fps); no rand() call on the other frames.
+        bool tick30 = Port30Tick();
+        bool bNecessaryMoveFwd = tick30 && (rand() & 15) == 0;
+#else
         bool bNecessaryMoveFwd = (rand() & 15) == 0;
+#endif
         if (fRangeDiff - m_maxAttackRange > 0.1f) {
             return 3;
         } else if (fRangeDiff - m_maxAttackRange > -0.1f) {
@@ -2346,11 +2353,19 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
         } else if (fRangeDiff < 0.8f) {
             if (bNecessaryMoveFwd)
                 return 9;
+#ifdef GTA_PORT
+        } else if (tick30 && (rand() & 63) == 0) {
+            return 8;
+        } else if (tick30 && (rand() & 63) == 0) {
+            return 10;
+        }
+#else
         } else if ((rand() & 63) == 0) {
             return 8;
         } else if ((rand() & 63) == 0) {
             return 10;
         }
+#endif
     } else if ((m_target->m_type & 7) == 2) {
         CVector normals[4];
         float dists[4];

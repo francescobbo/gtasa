@@ -169,7 +169,13 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         return CreateNextSubTask(ped);
     char state = field_31;
     if (state == 0) {
+#ifdef GTA_PORT
+        // Port: the hassle rolls (fist shake, remark, gesture) ran every frame, 5.5x as often at 165 fps (docs/fps T7):
+        // rolled on 30 fps ticks only.
+        if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4) && Port30Tick() && RandomRange(0, 100) > 60)
+#else
         if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4) && RandomRange(0, 100) > 60)
+#endif
             ped->m_intelligence->m_TaskMgr.SetTaskSecondary(new CTaskSimpleShakeFist(), 4);
         if (distSq <= field_1c * field_1c)
             field_31 = 1;
@@ -191,7 +197,11 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         float current = ped->GetHeading();
         if (fabs(current - heading) >= 0.1f)
             field_31 = 1;
+#ifdef GTA_PORT
+        int say = Port30Tick() ? RandomRange(0, 3) : -1; // docs/fps T7
+#else
         int say = RandomRange(0, 3);
+#endif
         if (say == 0)
             ped->Say(0xfe, 0, 1.0f, 0, 0, 0);
         else if (say == 1)
@@ -200,7 +210,11 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             ped->Say(0x100, 0, 1.0f, 0, 0, 0);
         if (!m_bRemoveAnim || ped->GetMoveState() >= 6)
             return m_pSubTask;
+#ifdef GTA_PORT
+        if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4) && Port30Tick()) { // docs/fps T7
+#else
         if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4)) {
+#endif
             float r = RandomRange(0, 200);
             CTask* t;
             if (r > 166.0f)

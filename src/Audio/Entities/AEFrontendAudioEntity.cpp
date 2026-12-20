@@ -101,6 +101,18 @@ bool CAEFrontendAudioEntity::IsRadioTuneSoundActive() {
 // Matching: retain the inline word result before testing it; a direct field test becomes a memory compare.
 static inline short TwinInUse(CAETwinLoopSoundEntity* entity) { return entity->m_IsInUse; }
 
+#ifdef GTA_PORT
+// Port: bullet whizz-bys were rate-limited to one per 5 frames, 30 ms at 165 fps (docs/fps S13). Above 30 fps the
+// limit is 167 ms of game time (5 frames at 30 fps); at 30 fps or slower the original frame test. A static: the
+// frontend audio entity is a single global.
+static unsigned sPortLastBulletPassMs_4e8;
+static bool PortBulletPassBlocked_4e8(unsigned lastFrame) {
+    if (PortK() == 1.0f)
+        return CTimer::m_FrameCounter < lastFrame + 5;
+    return gTimeMs - sPortLastBulletPassMs_4e8 < 167;
+}
+#endif
+
 // 0x4e8030
 void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
     CVector front = CVector(0.0f, 1.0f, 0.0f), right = CVector(1.0f, 0.0f, 0.0f), left = CVector(-1.0f, 0.0f, 0.0f);
@@ -112,6 +124,26 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
 #define SND(bank, sfx, pos, a, b, c) s.Initialise(bank, sfx, this, pos, v, a, b, c, 0, 0, 0.0f, 0)
 #define REQ(flags) (s.m_Flags = (flags), sm.RequestNewSound(&s))
 #define REQS(flags) (s.m_Speed = speed, s.m_Flags = (flags), sm.RequestNewSound(&s))
+#ifdef GTA_PORT
+#define BULLET_PASS(evn, pos) \
+    if (!hw.IsSoundBankLoaded(this->m_BulletPassBank, 0x2a) || PortBulletPassBlocked_4e8(this->m_LastFrameBulletPass)) break; \
+    if (this->m_BulletPassCount > 10) { \
+        if (!sm.AreSoundsPlayingInBankSlot(0x2a)) { \
+            if (++this->m_BulletPassBank > 0x1f) this->m_BulletPassBank = 0x1c; \
+            hw.LoadSoundBank(this->m_BulletPassBank, 0x2a); \
+            this->m_BulletPassCount = 0; \
+        } \
+    } else { \
+        this->m_LastFrameBulletPass = CTimer::m_FrameCounter; \
+        sPortLastBulletPassMs_4e8 = gTimeMs; /* Port: docs/fps S13 */ \
+        s.Initialise(0x2a, RandomTrackIndex(0, 2), this, pos, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0); \
+        s.m_Event = evn; \
+        s.m_SpeedVariance = 0.03125f; \
+        REQ(7); \
+        this->m_BulletPassCount++; \
+    } \
+    break;
+#else
 #define BULLET_PASS(evn, pos) \
     if (!hw.IsSoundBankLoaded(this->m_BulletPassBank, 0x2a) || CTimer::m_FrameCounter < this->m_LastFrameBulletPass + 5) break; \
     if (this->m_BulletPassCount > 10) { \
@@ -129,6 +161,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         this->m_BulletPassCount++; \
     } \
     break;
+#endif
     switch (ev) {
         case 0:
             if (!hw.IsSoundBankLoaded(0x3b, 0)) break;

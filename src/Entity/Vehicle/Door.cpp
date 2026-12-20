@@ -119,6 +119,24 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         impulse = torque.z;
     }
     int vehicleType = automobile->m_nVehicleType;
+#ifdef GTA_PORT
+    // Port: the swing speed is per frame: it was damped by 0.98 / 0.92 / 0.97 per frame and added to the angle once
+    // per frame, with no time step (docs/fps V17). The speed stays in 30 fps frame units (so the clamp and the slam
+    // test below are unchanged): the decays are raised to the frame's scale and the angle moves by speed * PortK().
+    // The impulse is a change of velocity over the frame, so it already scales with the step (its dead band too).
+    float portK = PortK();
+    if (!(flags & 0x40)) {
+        if (fabsf(impulse) > 0.001f * portK || fabsf(speed) > 0.001f)
+            speed += impulse;
+        if (vehicleType == 5)
+            speed = (float)(speed * (portK == 1.0f ? (double)0.98f : pow((double)0.98f, (double)portK)));
+        else if (automobile->m_modelIndex == 0x220) {
+            speed = (float)(speed * (portK == 1.0f ? (double)0.92f : pow((double)0.92f, (double)portK)));
+            speed = (float)(speed - angle * (double)0.01f * step);
+        } else
+            speed = (float)(speed * (portK == 1.0f ? (double)0.97f : pow((double)0.97f, (double)portK)));
+    } else {
+#else
     if (!(flags & 0x40)) {
         if (fabsf(impulse) > 0.001f || fabsf(speed) > 0.001f)
             speed += impulse;
@@ -130,6 +148,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         } else
             speed = (float)(speed * (double)0.97f);
     } else {
+#endif
         bool reacts = !gCamera.m_WideScreenOn && (vehicleType != 0 || (char)vehicle->m_nNumContactWheels);
         speed = (float)(speed + impulse * (reacts ? (double)0.025f : 0.0));
         float damping = (float)pow((double)(reacts ? 0.98f : 0.95f), (double)step);
@@ -147,7 +166,11 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         speed = maxSpeed;
     else if (speed < -maxSpeed)
         speed = -maxSpeed;
+#ifdef GTA_PORT
+    angle += speed * portK; // Port: see above (docs/fps V17).
+#else
     angle += speed;
+#endif
     bool keepState = (flags & 0x80) != 0;
     if (!keepState)
         axisState = 0;

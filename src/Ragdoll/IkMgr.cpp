@@ -19,6 +19,9 @@
 #include "rw_api.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendAggregate.h"
+#ifdef GTA_PORT
+#include "Timer.h"
+#endif
 #include "RwHelpers.h"
 #include "World.h"
 
@@ -92,7 +95,19 @@ void IKChain_c::Func_635630() {
         if (!(d < 0.996999979019165))
             continue;
         float w = b->Func_634970();
+#ifdef GTA_PORT
+        // Port: the bone turned a fixed fraction (m_Speed * w) of the angle left per frame, so heads and arms reached
+        // their targets 5.5x faster at 165 fps (docs/fps P10). Above 30 fps the fraction of one 30 fps frame is
+        // spread over the frames: 1 - (1 - f)^k (f as is from 1 up).
+        float ang;
+        float frac = this->m_Speed * w;
+        if (PortK() != 1.0f && frac > 0.0f && frac < 1.0f)
+            ang = (acos(d) * (180.0f / PI) * (1.0f - powf(1.0f - frac, PortK())));
+        else
+            ang = (acos(d) * (180.0f / PI) * this->m_Speed * w);
+#else
         float ang = (acos(d) * (180.0f / PI) * this->m_Speed * w);
+#endif
         CVector axis;
         axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;

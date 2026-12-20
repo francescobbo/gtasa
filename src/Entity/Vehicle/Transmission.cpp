@@ -3,6 +3,10 @@
 #include "Transmission.h"
 #include "DataGlobals.h"
 #include "Vehicle.h"
+#ifdef GTA_PORT
+#include <math.h>
+#include "Timer.h" // PortK()
+#endif
 
 // Car transmission (handling +0x2c): 6 gears of 12 bytes {velocity, f4, f8}, gear count at
 // +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
@@ -134,6 +138,14 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
                 interval = range[1] - range[2];
             }
             float change = progress / interval - *shiftProgress;
+#ifdef GTA_PORT
+            // Port: the change of the in-gear speed fraction is since the last frame, smaller at a smaller step, and
+            // the 0.85 smoother below runs per frame (docs/fps V23): use the change of a 30 fps frame and raise the
+            // smoother to the frame's scale.
+            float portK = PortK();
+            if (portK != 1.0f)
+                change /= portK;
+#endif
             if (driveMode == 1)
                 change *= TRANSMISSION_AI_CHEAT_INERTIA_MULT;
             else if (driveMode == 2)
@@ -142,6 +154,10 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
             if (damping > 1.0f) damping = 1.0f;
             if (damping < 0.1f) damping = 0.1f;
             float blend = TRANSMISSION_SMOOTHER_FRAC;
+#ifdef GTA_PORT
+            if (portK != 1.0f)
+                blend = powf(blend, portK);
+#endif
             damping = (float)(blend * *shiftDamping + damping * (1.0 - blend));
             fAcceleration *= damping;
             *shiftDamping = damping;

@@ -1361,6 +1361,11 @@ void WaterCannonsUpdate() {
     CWaterCannon* r = gWaterCannons;
     int n = 3;
     int frame = 0;
+#ifdef GTA_PORT
+    // Port: a count of 30 fps ticks for the PushPeds gate below (docs/fps W2); one call per frame, so one static.
+    static unsigned s_cannonTicks;
+    s_cannonTicks += PortTicks30();
+#endif
     do {
         r->m_audio.Service();
         if (r->m_nId != 0) {
@@ -1400,8 +1405,16 @@ void WaterCannonsUpdate() {
             for (short k = 0; k < 32; k++, p++, a++)
                 if (*a)
                     gFireManager.Extinguish(*p, 2.0f, 0.5f);
+#ifdef GTA_PORT
+            // Port: PushPeds ran every 4th frame and pulls the peds by a fixed fraction per call, 5.5x as often at
+            // 165 fps (docs/fps W2). Above 30 fps it runs every 4th 30 fps tick (the frame counter at 30 fps).
+            if (PortK() == 1.0f ? ((frame + CTimer::m_FrameCounter) & 3) == 0
+                                : PortTicks30() > 0 && ((frame + s_cannonTicks) & 3) == 0)
+                r->PushPeds();
+#else
             if (((frame + CTimer::m_FrameCounter) & 3) == 0)
                 r->PushPeds();
+#endif
             short k;
             for (k = 0; k < 32; k++)
                 if (r->aPointsUsed[k])
@@ -1619,10 +1632,20 @@ void RenderRainStreaks() {
     double k = (64.0 - gFogReduction) * 0.015625;
     int target = (int)(k * (int)(gRain * 110.0));
     int n = gNumRainStreaks;
+#ifdef GTA_PORT
+    // Port: the streak count ramped by one per frame, 5.5x faster at 165 fps (docs/fps W5): once per 30 fps tick.
+    if (Port30Tick()) {
+        if (n < target)
+            n++;
+        if (n > target)
+            n--;
+    }
+#else
     if (n < target)
         n++;
     if (n > target)
         n--;
+#endif
     n = n < 0 ? 0 : n;
     gNumRainStreaks = n;
     if (n == 0 || WheelEffectsInterior() || PlayerNoRain() || gUnderWaterness > 0.0f || gCurrArea != 0)
@@ -1686,6 +1709,12 @@ void RenderRainStreaks() {
         gTempVerts[gNumTempVerts + 1].pos.z = t + bz + j.z;
         gNumTempIndices += 2;
         gNumTempVerts += 2;
+#ifdef GTA_PORT
+        // Port: each streak fell (an int z, so 1 m) and faded by a fixed step per frame, 5.5x faster at 165 fps
+        // (docs/fps W5). The steps run once per 30 fps tick (every frame at 30 fps); the lines are drawn every frame.
+        if (!Port30Tick())
+            continue;
+#endif
         gStreakZ[i] -= (float)(Rnd_75d() * 0.09000000171363354 + 0.009999999776482582);
         int a = RandomRange(2, 5);
         if (gStreakA[i] <= a)
@@ -1813,9 +1842,21 @@ void UpdateWeather() {
     // lightning
     if (IsType_75d(newT, 16, 8) && IsType_75d(oldT, 16, 8) && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness) &&
         gCurrArea == 0) {
+#ifdef GTA_PORT
+        // Port: the burst start (200/65536) and end (24/256) were chances per frame and the burst length was counted
+        // in frames, so at 165 fps strikes came 5.5x as often and bursts were 5.5x shorter (docs/fps W4). Above
+        // 30 fps the rand() calls stay, a port-only draw with the chance scaled by the frame decides, and the length
+        // is counted in 30 fps frames of game time (one weather, so one static for the start).
+        static unsigned s_lightningStartTick;
+#endif
         if (gLightningBurst) {
+#ifdef GTA_PORT
+            if (PortK() == 1.0f ? (rand() & 0xff) < 24 : (rand(), PortChance(PortK() * (24.0f / 256.0f)))) {
+                unsigned n = PortK() == 1.0f ? CTimer::m_FrameCounter - gLightningStart : gFlashFrame - s_lightningStartTick;
+#else
             if ((rand() & 0xff) < 24) {
                 unsigned n = CTimer::m_FrameCounter - gLightningStart;
+#endif
                 gLightningBurst = 0;
                 unsigned len = 20;
                 if (n <= 20)
@@ -1829,7 +1870,12 @@ void UpdateWeather() {
                 if (old != gLightningFlash)
                     gLightningFlashLastChange = gTimeMs;
             }
+#ifdef GTA_PORT
+        } else if (PortK() == 1.0f ? (rand() & 0xffff) < 200 : (rand(), PortChance(PortK() * (200.0f / 65536.0f)))) {
+            s_lightningStartTick = gFlashFrame;
+#else
         } else if ((rand() & 0xffff) < 200) {
+#endif
             gLightningBurst = 1;
             gLightningStart = CTimer::m_FrameCounter;
             gLightningFlash = 1;

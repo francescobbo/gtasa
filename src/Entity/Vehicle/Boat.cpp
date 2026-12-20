@@ -41,6 +41,9 @@
 #include "VehicleMissionInputs.h"
 #include "VisibilityPlugins.h"
 #include "WeaponProjectiles.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 
 
 CVehicle* gNearBoats[4]; // 0xca8944
@@ -516,7 +519,13 @@ void CBoat::ProcessControlInputs(int control) {
     if (pad > 3)
         m_PadNum = 3;
 
+#ifdef GTA_PORT
+    // Port: the brake pedal eased 10% toward the input per frame, with no time step (docs/fps V14).
+    m_brakePedal += (CPad::GetPad(pad)->GetBrake() / 255.0f - m_brakePedal) *
+                    (PortK() == 1.0f ? 0.1f : 1.0f - powf(0.9f, PortK()));
+#else
     m_brakePedal += (CPad::GetPad(pad)->GetBrake() / 255.0f - m_brakePedal) * 0.1f;
+#endif
     m_brakePedal = INPUT_MIN(INPUT_MAX(m_brakePedal, 0.0f), 1.0f);
     if (m_brakePedal < 0.05f) {
         m_brakePedal = 0.0f;
@@ -951,7 +960,12 @@ void CBoat::ProcessControl() {
 
     if (m_physicalFlags & 0x20000000) {
         if (m_buoyancyConstant > m_mass * 0.008f * 100.0f / 125.0f)
+#ifdef GTA_PORT
+            // Port: the sinking boat lost a fixed buoyancy step per frame, with no time step (docs/fps V19).
+            m_buoyancyConstant = (float)(m_buoyancyConstant - m_mass * 0.001f * 0.008f * PortK());
+#else
             m_buoyancyConstant = (float)(m_buoyancyConstant - m_mass * 0.001f * 0.008f);
+#endif
     }
 
     if (BoatWantedLevel(FindPlayerPed(-1)) > 0 && m_modelIndex == 0x1ae) {

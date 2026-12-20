@@ -1132,7 +1132,12 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(tVehicleAudioParams* params) {
     float vol = gRainAudioVolume;
     if (!(-100.0 < vol))
         return;
+#ifdef GTA_PORT
+    // Port: a rain drop sound every 3 frames, 5.5x more at 165 fps (docs/fps S11). Counts 30 fps frames instead.
+    m_RainDropCounter += (short)PortTicks30();
+#else
     m_RainDropCounter++;
+#endif
     vol = vol + gVehicleRainVolumeOffset;
     if (m_RainDropCounter < gVehicleRainEventInterval)
         return;
@@ -2840,7 +2845,13 @@ __declspec(noinline) float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(tVe
 // 0x501830
 bool CAEVehicleAudioEntity::JustFinishedAccelerationLoop() {
     if (m_FramesAgoACLooped < gEngineAccelerateLoopFrameLimit) {
+#ifdef GTA_PORT
+        // Port: the lock-out between audio gear steps was 10 frames, 60 ms at 165 fps (docs/fps S14). Counts 30 fps
+        // frames instead (333 ms).
+        m_FramesAgoACLooped += (short)PortTicks30();
+#else
         m_FramesAgoACLooped++;
+#endif
         return false;
     }
     if (m_ACPlayPositionThisFrame < 0 || m_ACPlayPositionLastFrame < 0 || !m_EngineSounds[4].Sound)
@@ -4783,6 +4794,13 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(tVehicleAudioParams* para
         params->WheelState = ((CBike*)v)->m_wheelState;
         params->PrevSpeed = ((CBike*)v)->m_PrevSpeed;
     }
+#ifdef GTA_PORT
+    // Port: the gear states compare the speed change of one frame (Speed - PrevSpeed) with fixed thresholds, so above
+    // 30 fps the change is smaller and "accelerating" was left too soon (docs/fps S10). The change is scaled to a
+    // 30 fps frame (the same as thresholds * K); PrevSpeed of params is only read by the compares below.
+    if (PortK() != 1.0f)
+        params->PrevSpeed = params->Speed - (params->Speed - params->PrevSpeed) / PortK();
+#endif
     if (m_IsSingleGear) {
         if ((char&)params->RealGear)
             gear = 1;
@@ -4858,12 +4876,21 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(tVehicleAudioParams* para
                             }
                             float rc, lim;
                             if (params->Speed <= params->PrevSpeed - gPlayerCruiseSpeedDecreaseThreshold) {
+#ifdef GTA_PORT
+                                // Port: the cruise count stepped -0.25 / +1 per frame (docs/fps S9).
+                                lim = (float)(m_CrzCount - 0.25 * PortK());
+#else
                                 lim = (float)(m_CrzCount - 0.25);
+#endif
                                 rc = 0.0f;
                                 if (!(lim <= 0.0f))
                                     rc = lim;
                             } else {
+#ifdef GTA_PORT
+                                lim = (float)(m_CrzCount + 1.0 * PortK()); // Port: docs/fps S9
+#else
                                 lim = (float)(m_CrzCount + 1.0);
+#endif
                                 rc = (float)gPlayerCruiseCountLimit;
                                 if (!(rc <= lim))
                                     rc = lim;

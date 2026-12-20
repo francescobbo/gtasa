@@ -914,6 +914,12 @@ int CountAircraft() {
     return n;
 }
 
+#ifdef GTA_PORT
+#include <math.h>
+// Port: a damaged control surface cut its input by (1 - cnt * 0.2) per frame, with no time step, while the recovery
+// toward the stick is time-scaled (docs/fps V15). The cut is the 30 fps frame's, raised to the frame's scale.
+static double PortPlaneDamageCut(double cut) { return (PortK() == 1.0f || cut <= 0.0) ? cut : pow(cut, (double)PortK()); }
+#endif
 // 0x700590
 void CPlane::ProcessFlyingCarStuff() {
     CPlane* s = this;
@@ -978,7 +984,12 @@ void CPlane::ProcessFlyingCarStuff() {
                     break;
                 }
                 case 0x10: {
+#ifdef GTA_PORT
+                    // Port: the yaw cut per frame (docs/fps V15).
+                    s->m_fLeftRightSkid = PortPlaneDamageCut(1.0f - (float)cnt * 0.20000000298023224) * s->m_fLeftRightSkid;
+#else
                     s->m_fLeftRightSkid = (1.0f - (float)cnt * 0.20000000298023224) * s->m_fLeftRightSkid;
+#endif
                     float lo3 = -gPlaneYawDamageVar;
                     float hi3 = gPlaneYawDamageVar;
                     float t = (float)rand() / 32767.0;
@@ -1002,7 +1013,12 @@ void CPlane::ProcessFlyingCarStuff() {
                 }
                 case 0x11:
                 case 0x12: {
+#ifdef GTA_PORT
+                    // Port: the pitch cut per frame (docs/fps V15).
+                    s->field_98c = PortPlaneDamageCut(1.0f - (float)cnt * 0.20000000298023224) * s->field_98c;
+#else
                     s->field_98c = (1.0f - (float)cnt * 0.20000000298023224) * s->field_98c;
+#endif
                     float lo3 = -gPlanePitchDamageVar;
                     float t = (float)rand() / 32767.0;
                     float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (gPlanePitchDamageVar - lo3)) * gTimeStep + s->field_98c;
@@ -1023,7 +1039,12 @@ void CPlane::ProcessFlyingCarStuff() {
                 }
                 case 0x13:
                 case 0x14: {
+#ifdef GTA_PORT
+                    // Port: the roll cut per frame (docs/fps V15).
+                    s->field_990 = PortPlaneDamageCut(1.0f - (float)cnt * 0.20000000298023224) * s->field_990;
+#else
                     s->field_990 = (1.0f - (float)cnt * 0.20000000298023224) * s->field_990;
+#endif
                     float lo3 = -gPlaneRollDamageVar;
                     float t = (float)rand() / 32767.0;
                     float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (gPlaneRollDamageVar - lo3)) * gTimeStep + s->field_990;

@@ -1070,7 +1070,13 @@ void CPlayerPed::ProcessControl() {
     if (!m_playerData->m_nCarDangerCounter)
         m_playerData->m_pDangerCar = 0;
     CPlayerPedData* pd = m_playerData;
+#ifdef GTA_PORT
+    // Port: the drunk level faded by one per frame (255 -> 0 in 8.5 s at 30 fps, 1.5 s at 165 fps) (docs/fps P8):
+    // by one per 30 fps tick (every frame at 30 fps).
+    if ((char)pd->m_nFadeDrunkenness && Port30Tick()) {
+#else
     if ((char)pd->m_nFadeDrunkenness) {
+#endif
         if ((int)pd->m_nDrunkenness - 1 <= 0) {
             pd->m_nDrunkenness = 0;
             Func_73b830();
@@ -1324,7 +1330,20 @@ void CPlayerPed::ProcessControl() {
         m_playerData->m_nWaterCoverPerc = 0;
     }
     // now and then a remark to the group, and its followers answer
+#ifdef GTA_PORT
+    // Port: the remark came every 128 frames, 5.5x as often at 165 fps (docs/fps P12). Above 30 fps it comes every
+    // 128 30 fps ticks. The tick count is kept once per frame (keyed on the frame counter: both players share it,
+    // as they share the frame counter).
+    static unsigned s_remarkFrame, s_remarkTicks;
+    if (s_remarkFrame != CTimer::m_FrameCounter) {
+        s_remarkFrame = CTimer::m_FrameCounter;
+        s_remarkTicks += PortTicks30();
+    }
+    if ((PortK() == 1.0f ? !(CTimer::m_FrameCounter & 0x7f) : Port30Tick() && !(s_remarkTicks & 0x7f)) &&
+        !FindPlayerVehicle(-1, false)) {
+#else
     if (!(CTimer::m_FrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
+#endif
         if (gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle) {
             int n = gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers();
             if (n > 0) {

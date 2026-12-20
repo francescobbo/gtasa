@@ -372,6 +372,10 @@ void CAutomobile::PlayCarHorn() {
     unsigned short h = this->m_nAlarmState;
     if ((h == 0 || h == 0xffff || (this->m_typeStatus & 0xf8) == 0x28) && !this->m_hornTimer) {
         if (this->m_nCarHornTimer) {
+#ifdef GTA_PORT
+            // Port: the delay between honks / remarks counted frames (docs/fps V8): it counts 30 fps ticks.
+            if (Port30Tick())
+#endif
             this->m_nCarHornTimer--;
         } else {
             unsigned char r = (rand() & 0x7f) - 106;
@@ -791,6 +795,10 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             double f = -0.002f * m_turnMass;
             float q = (float)(3000.0 / m_turnMass);
             float s = (float)(Min(1.0f, q) * f);
+#ifdef GTA_PORT
+            // Port: the burnout yaw impulse was applied per frame, with no time step (docs/fps V6).
+            s *= PortK();
+#endif
             CVector force = (this->m_steerAngle * s) * m_matrix->right;
             ApplyTurnForce(points[w1], force); // sic: argument order as the original
         } else if (!(this->m_nHandlingFlags & 0x80000) && gHandlingMgr.HasRearWheelDrive(hid)) { // 0x6cde70: drive type != 'F'
@@ -1322,8 +1330,15 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
                         fire = 2;
                 } else {
                     unsigned short model = m_modelIndex;
+#ifdef GTA_PORT
+                    // Port: the 3/250 explosion chance of a burning AI vehicle was rolled every frame (docs/fps V13):
+                    // on 30 fps ticks only.
+                    if (model != 0x1d0 && model != 0x1d1 && model != 0x1f5 && model != 0x1b9 && model != 0x234 &&
+                        Port30Tick() && RandomRange(0, 250) < 3)
+#else
                     if (model != 0x1d0 && model != 0x1d1 && model != 0x1f5 && model != 0x1b9 && model != 0x234 &&
                         RandomRange(0, 250) < 3)
+#endif
                         AddExplosion(this, field_928, 2, *PLACEABLE_POS(this), 0, 1, -1.0f, 0);
                 }
             }
@@ -3832,7 +3847,12 @@ void CAutomobile::ProcessControl() {
                 }
             }
             if ((m_fWheelsSuspensionCompression[0] < 1.0f || m_fWheelsSuspensionCompression[2] < 1.0f) && (m_fWheelsSuspensionCompression[1] < 1.0f || m_fWheelsSuspensionCompression[3] < 1.0f)) {
+#ifdef GTA_PORT
+                // Port: the gear-change pitch impulse was applied per frame, with no time step (docs/fps V7).
+                ApplyTurnForce(-0.008f * MinCar(m_turnMass, 2500.0f) * PortK() * GetMatrixRef().at, -1.0f * GetMatrixRef().up);
+#else
                 ApplyTurnForce(-0.008f * MinCar(m_turnMass, 2500.0f) * GetMatrixRef().at, -1.0f * GetMatrixRef().up);
+#endif
             }
         }
         float brakeForce = m_pHandling->m_fBrakeDeceleration * m_brakePedal * gTimeStep;
@@ -3932,7 +3952,12 @@ void CAutomobile::ProcessControl() {
             ((CVehicle*)this)->ProcessSirenAndHorn(!(m_nHandlingFlags & 0x20000) && !gCheatActive[28] && !(flags & 0x10));
         } else {
             unsigned short w = m_nAlarmState;
+#ifdef GTA_PORT
+            // Port: the 45-frame honk (and its pattern index) counted frames (docs/fps V8, S12): 30 fps ticks.
+            if ((w == 0 || w == 0xffff || status == 5) && m_hornTimer && Port30Tick())
+#else
             if ((w == 0 || w == 0xffff || status == 5) && m_hornTimer)
+#endif
                 m_hornTimer--;
         }
         if (m_modelIndex != 0x1d0)
@@ -4409,7 +4434,12 @@ flagsDone:
             m_wheelRotation[2] = v + m_wheelRotation[2];
             m_wheelRotation[3] = v + m_wheelRotation[3];
             PlayHornIfNecessary();
+#ifdef GTA_PORT
+            // Port: the honk counted frames (docs/fps V8, S12): 30 fps ticks.
+            if (m_hornTimer && Port30Tick())
+#else
             if (m_hornTimer)
+#endif
                 m_hornTimer--;
             m_vehicleFlagBytes[3] &= 0xde;
             return true;
@@ -4988,7 +5018,12 @@ bool CAutomobile::BurstTyre(unsigned char a0, bool a1) {
 
 // 0x6d05b0
 void CAutomobile::ReduceHornCounter() {
+#ifdef GTA_PORT
+    // Port: the honk counted frames (docs/fps V8, S12): 30 fps ticks.
+    if (m_hornTimer && Port30Tick()) {
+#else
     if (m_hornTimer) {
+#endif
         --m_hornTimer;
     }
 }

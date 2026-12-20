@@ -2296,6 +2296,16 @@ void CHandShaker::Process(float t) {
         d[1] *= -1.0;
     if (this->angZ > 0.0f)
         d[2] *= -1.0;
+#ifdef GTA_PORT
+    // Port: the random push back toward 0 was added every frame, with no time step (docs/fps C6). Above 30 fps it
+    // is scaled by this function's own step (gTimeStepNonClipped); at 30 fps or slower (33/34 ms frames) unchanged.
+    const float portKNC = gTimeStepNonClipped / (50.0f / 30.0f);
+    if (portKNC < 0.95f) {
+        d[0] *= portKNC;
+        d[1] *= portKNC;
+        d[2] *= portKNC;
+    }
+#endif
     // Matching only: the named pointer gives this add an older frame key (x87 order).
     float* px = &this->velX;
     px[0] = px[0] + d[0];
@@ -2304,8 +2314,25 @@ void CHandShaker::Process(float t) {
     unsigned ms = (unsigned)(int)(gTimeStepNonClipped / 50.0 * 1000.0);
     float frames = ((float)ms / 33.333332f);
     int maxTwitch = (int)(this->twitchFreq * frames);
+#ifdef GTA_PORT
+    // Port: the kick chance per frame grew with the fps (maxTwitch shrinks with the frame time: 1/18 a frame at
+    // 30 fps, 1/2 at 165 fps) (docs/fps C5). Above 30 fps: the chance of a 30 fps frame (ms = 33, as the original
+    // gets at 30 fps), scaled by the frame step, drawn with a port-only random. At 30 fps or slower unchanged.
+    bool portKick;
+    if (portKNC >= 0.95f) {
+        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+        portKick = (int)(r * (maxTwitch - 1)) + 1 == 2;
+    } else {
+        // r in [0, 1): (int)(r * m) == 1 has the chance 1/m for m >= 2, never for m < 2
+        int m30 = (int)(this->twitchFreq * ((float)33u / 33.333332f)) - 1;
+        float p30 = m30 >= 2 ? 1.0f / (float)m30 : 0.0f;
+        portKick = PortChance(p30 * portKNC);
+    }
+    if (portKick) {
+#else
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
     if ((int)(r * (maxTwitch - 1)) + 1 == 2) {
+#endif
         // a kick in [-+0x90, +0x90] on each axis
         float lz = -this->twitchVel, hz = this->twitchVel, gz = (float)(rand() / 32767.0);
         float ly = -this->twitchVel, hy = this->twitchVel, gy = (float)(rand() / 32767.0);
@@ -3743,6 +3770,22 @@ void CCam::Process_M16_1stPerson(CVector* param_2_v, float, float, float) {
             fVar2 = fVar2 + (float)6.2831854820251465;
         }
         fVar1 = (float)6.2831854820251465 - fVar2;
+#ifdef GTA_PORT
+        // Port: the scripted heading turn stepped a fixed angle per frame, with no time step (docs/fps C9). The step
+        // (and the "close enough" test against it) is scaled to the frame.
+        const float portStep = CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * PortK();
+        if (fVar2 < portStep) {
+            param_1->m_fHorizontalAngle = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0;
+        } else if (fVar1 < portStep) {
+            param_1->m_fHorizontalAngle = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0;
+        } else if (fVar2 <= fVar1) {
+            param_1->m_fHorizontalAngle = param_1->m_fHorizontalAngle - portStep;
+        } else {
+            param_1->m_fHorizontalAngle = portStep + param_1->m_fHorizontalAngle;
+        }
+#else
         if (fVar2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached) {
             param_1->m_fHorizontalAngle = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
             CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0;
@@ -3754,6 +3797,7 @@ void CCam::Process_M16_1stPerson(CVector* param_2_v, float, float, float) {
         } else {
             param_1->m_fHorizontalAngle = CTheScripts::fCameraHeadingStepWhenPlayerIsAttached + param_1->m_fHorizontalAngle;
         }
+#endif
     }
     CPad::GetPad(0);
     local_1c = gMouseCur.x;
@@ -11477,6 +11521,20 @@ void CCam::Process_AimWeapon(CVector* ThisCamsTarget, float TargetOrientation, f
 
         float fDiff2 = TWO_PI - fDiff;
 
+#ifdef GTA_PORT
+        // Port: the scripted heading turn stepped a fixed angle per frame, with no time step (docs/fps C9). The step
+        // (and the "close enough" test against it) is scaled to the frame.
+        const float portStep = CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * PortK();
+        if (fDiff < portStep || fDiff2 < portStep) {
+            m_fHorizontalAngle = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+        } else {
+            if (fDiff > fDiff2)
+                m_fHorizontalAngle += portStep;
+            else
+                m_fHorizontalAngle -= portStep;
+        }
+#else
         if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
             fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached) {
             m_fHorizontalAngle = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
@@ -11487,6 +11545,7 @@ void CCam::Process_AimWeapon(CVector* ThisCamsTarget, float TargetOrientation, f
             else
                 m_fHorizontalAngle -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
         }
+#endif
     }
 
     vecTargetCoords = *ThisCamsTarget;
@@ -14736,7 +14795,12 @@ void CCamera::Process() {
         side.Normalise();
         up = CrossProduct(side, front);
         up.Normalise();
+#ifdef GTA_PORT
+        // Port: the drunk camera sway turned 5 degrees per frame, with no time step (docs/fps C7).
+        DrunkRotation += 5.0f * PortK();
+#else
         DrunkRotation += 5.0f;
+#endif
     }
 
     right = CrossProduct(up, front);

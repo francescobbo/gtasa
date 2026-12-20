@@ -1309,8 +1309,17 @@ void UpdateProjectiles() {
             if (obj->m_elasticity > bounceThreshold && fabsf(velocity.x) < 0.05f &&
                 fabsf(velocity.y) < 0.05f && fabsf(velocity.z) < 0.05f)
                 obj->m_elasticity = 0.03f;
+#ifdef GTA_PORT
+            // Port: tear gas hurt the peds in 6 m with a chance of about 1/10 per frame, 5.5x as often at 165 fps
+            // (docs/fps P7). The rand() call stays; above 30 fps a port-only draw with the chance scaled by the frame
+            // decides (rand() is at most 0x7fff, so the original chance is 3277/32768).
+            if (r->type == 0x11 && gTimeMs > r->endTime - 17500 &&
+                (PortK() == 1.0f ? (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0) < 10
+                                 : (rand(), PortChance(PortK() * (3277.0f / 32768.0f))))) {
+#else
             if (r->type == 0x11 && gTimeMs > r->endTime - 17500 &&
                 (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0) < 10) {
+#endif
                 Func_57eaf0(EntPos_76d(obj)->x, EntPos_76d(obj)->y, EntPos_76d(obj)->z, 6.0f, r->owner);
             }
         }

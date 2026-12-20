@@ -7390,7 +7390,13 @@ LAB_00716d69:
         local_28.z = matx->up.z + pvVar13->z;
         ((CPhysical*)((intptr_t)this))->ApplyTurnForce(local_1c, local_28);
     }
+#ifdef GTA_PORT
+    // Port: the wave slam tests the immersion change since the last frame, smaller at a smaller step (docs/fps V16):
+    // the change of a 30 fps frame instead.
+    sVar10 = (short)((local_68 - *prevVolume) * 10000.0 / PortK());
+#else
     sVar10 = (short)((local_68 - *prevVolume) * 10000.0);
+#endif
     if (((boatGrounded == '\0') && (local_29 != 0)) && (0.0 < this->m_matrix->at.z)) {
         local_3c = (double)(int)sVar10;
         fVar2 = (float)(int)sVar10 * boat->m_fWaveAudioMult;
@@ -7424,6 +7430,12 @@ LAB_00716d69:
             local_1c.z = fVar2 * (local_1c.z + local_50.z);
             local_1c.x = fVar16;
             local_1c.y = fVar3;
+#ifdef GTA_PORT
+            // Port: the slam impulse was applied per frame, with no time step (docs/fps V16).
+            fVar16 *= PortK();
+            fVar3 *= PortK();
+            local_1c.z *= PortK();
+#endif
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(fVar16, fVar3, local_1c.z));
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(fVar16, fVar3, local_1c.z), local_74);
         }

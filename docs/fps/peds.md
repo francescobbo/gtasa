@@ -14,7 +14,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: HIGH (player cannot drown)
 - Confidence: high
 - Fix: port-only float accumulator that keeps 30 fps exact: `acc += (int)((50.0f/30.0f) * rate * 3.0) * k` with k = gTimeStep/(50/30); emit `(int)acc` as damage when >= 1 and keep the remainder. Note: at exactly 50/30 the original truncates 4.99999988 to 4 (120 HP/s); real 30 fps frames (33/34 ms) give 4 or 5. The formula above gives 4 per 30 fps frame; a plain `acc += loss*3` would give 5 (a change).
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: PlayerPedInfo.cpp:82, above 30 fps a float accumulator of (int)((50/30)*rate*3)*PortK(); damage sent when >= 1
 - Evidence: 0x627640 fld [0xc0fd50]; fmul [ebp+0xc] (loss = step*rate); damage path 0x6276c5 fld loss; fmul qword [0x8a2220]=3.0; call 0x853e30 (_ftol); call 0x76d6f0 (GenerateDamageEvent, weapon 0x35): integer damage per frame, no accumulator; caller: CPed::ProcessBuoyancy (0x5fdc70, from CPed::ProcessControl 0x6055ea) with rate 1.0, vehicle buoyancy (Automobile/Bike/Vehicle) and CTaskSimpleSwim::ProcessPed, all per frame
 
@@ -24,7 +24,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: HIGH (gameplay, obvious)
 - Confidence: high
 - Fix: port-only frame-equivalent counter `fc += gTimeStep/(50/30)` (exactly 1.0 per frame at 30 fps); run the block when `(int)(fc/32)` changes. (A gTimeMs/1067 gate is close but not exact at 30 fps.)
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: PlayerInfo.cpp:1005, port frame counter (m_FrameCounter at 30 fps, +1 per Port30Tick above); check when it reaches a multiple of 32
 - Evidence: 0x563b86 test byte [0xc0fd40],0x1f; jne skip; then at.z<0 (0x563bfe), |speed|<0.05 (0x563c3a, [0x8a1e28]=0.05), type 0/5, at.z<-0.5 ([0x8a22c0]) -> +2 else +1; caller: CWorld::Process 0x581770 calls CPlayerInfo::Process at 0x581d9d, per frame from CGame::Process
 
@@ -34,7 +34,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: HIGH (driving feel)
 - Confidence: high
 - Fix: `float t = pow(0.99f, gTimeStep / (50.0f/30.0f)); m_vecTurnSpeed *= t;` (exactly 0.99 per frame at 30 fps). Do not use `pow(0.99f, gTimeStep)`: it changes 30 fps (0.983 per frame).
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: Physical.cpp:1193, turn-speed decay powf(0.99, PortK())
 - Evidence: 0x555c07 second branch (m_airResistance <= 0.1 [0x8a1d10], or m_type==2): move speed *= pow(s, [0xc0fd50]) (0x555c76-0x555ca4), then 0x555caa fld qword [0x8ad5f0]=0.99; fmul into +0x50/+0x54/+0x58 (turn speed), no gTimeStep; caller: CPhysical::ProcessControl 0x559670 tail-jumps to it at 0x5596f1, per frame for every physical
 
@@ -44,7 +44,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: HIGH (ammo drain, fire spam)
 - Confidence: med-high (assumes the use-gun task calls Fire every frame for these, as the zero interval implies)
 - Fix: port-only, in the `!flag` branch for 0x25/0x29/0x2a: keep a float due time `due = max(due, gTimeMs) + 1000/30.0` and set `field_10 = (int)due - 1` (CWeapon::Update re-arms when `gTimeMs > field_10`, strict). Do NOT use `gTimeMs + 33`: at 30 fps a 33 ms frame does not pass `>` and the weapon would fire every other frame. Ammo, CShotInfo and the `(rand() & 3) == 2` fire roll then follow the shot rate.
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: WeaponProjectiles.cpp:4580, 0x25/0x29/0x2a fire on a 30 Hz grid of gTimeMs above 30 fps
 - Evidence: 0x775a48 call 0x771be0 (types 0x25/0x29/0x2a); 0x775a4f mov byte [ebp-1],0 (flag=false); 0x775c8f cmp [ebp-1],0 -> 0x775ce0 mov ecx,[0xc0fd74]; mov [edi+0x10],ecx (next shot time = now). CWeapon::Update (state 1 -> 0 when gTimeMs > field_10) re-arms it the next frame; caller: CTaskSimpleUseGun::SetPedPosition 0x645250 -> FireGun 0x63e6f0 -> Fire, with field_d set every frame in the loop part of the anim for weapon flag 10 (continuous) weapons
 
@@ -54,7 +54,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: HIGH (visible, also damage from chained explosions)
 - Confidence: high
 - Fix: same draw, scaled chance with k = gTimeStep/(50/30): cars `rand() < 1024 * k` (k=1: exactly `!(rand() & 0x1f)`), aircraft `(rand() & 0xffff) * 3.0517578125e-05 * 100.0 < 5 * k` (k=1: same set as `(int)(..) < 5`).
-- Status: FIXED (uncommitted)
+- Status: FIXED cc9802ba
 - Patch: WeaponProjectiles.cpp:1155/1183, same rand(), thresholds *PortK()
 - Evidence: 0x76a7d5 call 0x853e0c (rand); test al,0x1f; jne skip -> StartFireAt (types 4/5/6, victim set); 0x76a9be cmp type,7; call rand; and 0xffff; fmul [0x8a1cf8]=1/32768; fmul 100; _ftol; < 5 -> AddExplosion; no gTimeStep in either; caller: Func_76d670 calls 0x76a6d0 at 0x76d675, called from CGame::Process at 0x54bdcf (GameStep.cpp:318), per frame
 
@@ -64,7 +64,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED (physics feel)
 - Confidence: med-high
 - Fix: in the second branch use `maxImpulse * gTimeStep/(50/30)` (port-only; k=1 at 30 fps; keeps the 30 fps limit per second).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: Physical.cpp:1398, rigid-body impulse limit *PortK()
 - Evidence: only gTimeStep read is 0x556482 fld [0xc0fd50]; fdiv m_mass; fmul maxImpulse (flag-0x10 branch, ret 0x5564eb); rigid branch 0x556676 fld maxImpulse; fchs; fcom (clamp of -speed*eff) 0x556684, then ApplyFrictionForce 0x5566dd: limit unscaled; caller: CPhysical::ProcessCollisionSector (Physical.cpp:3038, :3298) with GetAdhesiveLimit(cp)/n, per frame per contact from ProcessCollision
 
 ### P7. src/Weapon/WeaponProjectiles.cpp:1292 UpdateProjectiles (0x76bc90), tear gas
@@ -73,7 +74,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED
 - Confidence: high
 - Fix: `(rand() & 0xffff) * 3.0517578125e-05 * 100.0 < 10 * k` with k = gTimeStep/(50/30) (k=1: same set as `(int)(..) < 10`).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: WeaponProjectiles.cpp:1307, tear gas chance PortChance(PortK()*3277/32768) above 30 fps
 - Evidence: 0x76bd7f cmp type,0x11; 0x76bd88 endTime-0x445c (17500) < [0xc0fd74]; 0x76bd99 call rand; and 0xffff; fmul 1/32768; fmul [0x8a2228]=100; _ftol; cmp 0xa; jge skip; 0x76be0a call 0x57eaf0 (radius [0x8a2460]); no gTimeStep; caller: Func_76d670 calls 0x76bc90 at 0x76d67a, per frame from CGame::Process
 
 ### P8. src/Entity/Ped/PlayerPedControl.cpp:1083 CPlayerPed::ProcessControl (0x62c1a0), drunk fade
@@ -82,7 +84,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED (mission feel)
 - Confidence: high
 - Fix: port-only float shadow of m_nDrunkenness, decremented by k = gTimeStep/(50/30) per frame; write back its integer part (k=1: one per frame).
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: PlayerPedControl.cpp:1082, drunk fade on Port30Tick() only
 - Evidence: 0x62c1d1 cmp byte [eax+0x41],0 (fade flag); 0x62c1d7 movzx [eax+0x40]; dec; jg -> 0x62c1f5 dec byte [eax+0x40] (one per frame), else 0 + call 0x73b830; caller: CPlayerPed::ProcessControl (vtable), per frame from CWorld::Process
 
 ### P9. src/Entity/Ped/Ped.cpp:2583-2598 CPed::ProcessControl (0x605200), bleeding
@@ -91,7 +94,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED (visual)
 - Confidence: high
 - Fix: port-only float shadow of m_nBleedingFrames decremented by k = gTimeStep/(50/30); pools on a frame-equivalent counter (`fc += k`, add a pool when `(int)fc / 4` changes) instead of `FrameCounter & 3`.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: Ped.cpp:2584, bleeding countdown and blood-pool gate on 30 fps ticks
 - Evidence: 0x605829 dec al; mov [esi+0x72f],al (m_nBleedingFrames, one per frame); 0x605831 test byte [0xc0fd40],3; jne skip -> AddPermanentShadow; caller: CPed::ProcessControl 0x605200, per frame from CWorld::Process
 
 ### P10. src/Ragdoll/IkMgr.cpp:95 IKChain_c::Func_635630 (0x635630), IK look-at / point chains
@@ -100,7 +104,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW-MED (visual)
 - Confidence: med (pose persists between frames; blend is time-based elsewhere)
 - Fix: fraction `f = m_Speed*w; f' = 1 - pow(1 - f, gTimeStep/(50/30))` (needs f < 1; use f directly when k == 1 to keep 30 fps bit-exact); `ang = acos(d)*57.2958*f'`.
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: IkMgr.cpp:99, turn fraction 1-(1-f)^PortK() above 30 fps
 - Evidence: 0x6357e4 call 0x854db0 (acos); fmul qword [0x8a3e88]=57.2958; fmul [edi+0x44] (m_Speed); fmul w (0x634970) -> RtQuatRotate pose.quat; no gTimeStep in 0x635630; pose.quat is set once at chain setup (0x6353c0) and kept between frames; caller: IKChain_c::Func_636250 0x636293 <- CIkMgr::Func_636460 0x6364c9 <- CWorld::Process 0x581d13 (gIkMgr.Func_636460(gTimeStep/50), the argument is not used for the step), per frame
 
 ### P11. src/Entity/Ped/PedIK.cpp:1077 CPedIK::Func_619950 (0x619950), arm aim MoveLimb
@@ -118,7 +123,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW-MED (audio spam)
 - Confidence: high
 - Fix: port-only frame-equivalent counter (`fc += gTimeStep/(50/30)`), run when `(int)(fc/128)` changes. (`gTimeMs / 4267` is close but not exact at 30 fps.)
-- Status: VALID
+- Status: FIXED (batch 2)
+- Patch: PlayerPedControl.cpp:1342, group remark every 128 30 fps ticks
 - Evidence: 0x62cfa0 test byte [0xc0fd40],0x7f; jne skip; FindPlayerVehicle; followers > 0; distance 20..100 m; 0x62d06e/0x62d075 push 0x9e/0x9d; call 0x60bd00 (Say); caller: CPlayerPed::ProcessControl 0x62c1a0, per frame
 
 ### P13. src/Entity/Object/Object.cpp:1370 CObject::ProcessControl (0x5b9320)
