@@ -14,12 +14,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "MenuMgr.h"
-extern short gOldWeather; // 0xd0d070
-extern short gNewWeather; // 0xd0d06c
-extern float gUnderWaterness; // 0xd0d07c
 extern float gInTunnelness; // 0xd0d084
-extern char gScriptsForceRain; // 0xd0d000
-extern char gCutsceneRunning; // 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
@@ -34,9 +29,6 @@ CColourSet gCurColours; // 0xc0f6a0 the current colours (no static initializer: 
 extern bool gNightVision;                     // 0xcdb1e6
 extern bool gInfraredVision;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760
-extern unsigned char gClockHours; // 0xbfd4c7
-extern unsigned char gClockMinutes; // 0xbfd4c6
-extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
 unsigned char gTimeCycleHours_940840[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24}; // 0x940840 the hours of the 8 time-cycle entries + 24 at [8]: 9 entries, the while loop in the time-cycle update stops at [cur + 1] <= 8 (time is clamped to 23.999)
 unsigned char gTable_940860[8] = {30, 30, 30, 50, 60, 60, 50, 35}; // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
 int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
@@ -46,20 +38,12 @@ extern float gInterp;                                                           
 extern float gLightMult;                                                                              // 0x94c614
 int gFogReduction; // 0xc0d060 name: Android CTimeCycle::m_FogReduction
 extern int gTimeCycleIndex; // 0xc0d064
-extern float gSunDirs[16][3];                                                                         // 0xc0fc58
-extern float gShadowDisplacementY[16]; // 0xc0d068
-extern float gShadowDisplacementX[16]; // 0xc0d0a8
-extern float gShadowSideY[16]; // 0xc0d0e8
-extern float gShadowSideX[16]; // 0xc0d128
-extern float gShadowFrontY[16]; // 0xc0d168
-extern float gShadowFrontX[16]; // 0xc0d1a8
 extern float gTcAmbBase[3]; // 0xc0d048
 extern float gExtraColourInter; // 0xc0d054
 extern int gExtraColourWeatherType; // 0xc0d058
 extern int gExtraColour; // 0xc0d05c
 extern int gExtraColourOn; // 0xc0f694
 extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
-extern float gTimeStep;                                                                               // 0xc0fd50
 // GameStartup.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
 extern unsigned char gTimeCyc[8][23]; // 0xc0f188
 extern unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0

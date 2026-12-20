@@ -25,10 +25,8 @@ class CPed;
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
 extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's offset in a clump
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 char g_ca21d4_636; // 0xca21d4
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 char gClampToJointLimits = 1; // 0x946362 clamp to the joint limits
 // 0x89bde0 target: ??__EgIkMgr@@YAXXZ
 // 0x89dcd0 target: ??__FgIkMgr@@YAXXZ

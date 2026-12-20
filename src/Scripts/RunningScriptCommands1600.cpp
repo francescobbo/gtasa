@@ -44,7 +44,6 @@
 #include "PedRelations.h"
 
 float GetStatValue(unsigned short a0);                 // 0x56f540
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
@@ -52,10 +51,6 @@ int GetScriptFxHandle(CFxSystem* fx);                                           
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 int RandomRange(int lo, int hi);                                                        // 0x407320
-extern tScriptCheckpoint gScrN[0x14]; // 0xabba00 (defined in ScriptSearchLights.cpp)
-extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0 (defined in ScriptSearchLights.cpp)
-extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
-extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 static int PedHandle_1600(CPed* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)

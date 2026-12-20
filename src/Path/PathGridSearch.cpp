@@ -78,7 +78,6 @@
 
 
 
-void ClearScanCodes();                                                // 0x57c660
 void LowerSearchGridIndex(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e00
 
 // 0x456e70

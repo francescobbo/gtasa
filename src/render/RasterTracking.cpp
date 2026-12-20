@@ -91,7 +91,6 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 
 #define RWALLOC(list) (gRwEngineInstance->memoryAlloc(list, 0x30411))
 
-RpAtomic* Fn_lit(RpAtomic* atomic, void* cb);                                // 0x4cf2e0
 RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
 void* GetFirstObject(void* frame);                                        // 0x761730 (RwHelpers.cpp)
 void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0

@@ -5,7 +5,6 @@
 #include "Fx.h"
 #include "FxManager.h"
 
-extern CFxManager gFxManager; // 0xb12650
 
 // name: Android CProjectileInfo::Shutdown
 // 0x76add0

@@ -41,11 +41,9 @@ void RequestModel(int id, int flags);       // 0x408b00
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
 void JoinCarWithRoadSystem(CVehicle* v);            // 0x4314d0
-void WorldAdd(CEntity* e);                        // 0x57c410
 CVector* FindPlayerCoors(CVector* out, int n); // 0x560ce0
 void SetModelIsDeletable(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
-void ClearScanCodes();                                                                                   // 0x57c660
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
 bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, void* a, void* b); // 0x419230 cdecl (the asm pushes the sphere three times)
 

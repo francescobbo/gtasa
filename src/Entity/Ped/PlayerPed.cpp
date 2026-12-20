@@ -30,15 +30,12 @@
 #include "AnimBlendHierarchy.h"
 #include "GameLogic.h"
 #include "WeaponEffects.h"
-bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 float g_945b18 = 5.0f; // 0x945b18
 void WorldRemove(CEntity* e); // 0x57c480
 void WorldAdd(CEntity* e);    // 0x57c410
 class CCamera;
 extern float gTimeScale; // 0xc0fd58
-void RemoveGroup(int i); // 0x617430
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
-extern float gTimeStep;            // 0xc0fd50 time step
 // Names and field order from Android PlayerPed.cpp. The four Steam rows agree.
 struct SprintControlData {
     float fTapAdd; // +0x0

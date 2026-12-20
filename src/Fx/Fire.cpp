@@ -103,29 +103,18 @@ class CPed;
 int RandomRange(int lo, int hi);                                                                                                                                             // 0x407320
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern float gTimeStep;        // 0xc0fd50
 
 
 struct RwRect;
@@ -144,10 +133,8 @@ CStaticLifetimeAnchor gStatic_89abf0;
 // 0x89d680 target: ??__FgFireManager@@YAXXZ
 CFireMgr gFireManager; // 0xbff250
 short NumberOfScriptSearchLights; // 0xb02d9c
-extern char gCutsceneRunning;            // 0xbd6f3d
 extern unsigned char gFireGrid[1024]; // 0xbfee48
 char gDoingCarCollisions; // 0xc100bb name: Android CWorld::bDoingCarCollisions (cleared in ReInitGameObjectVariables)
-extern int gScreenH;             // 0xca3db4
 
 // 0x548a80
 float Func_548a80(float f) { return ceil(f); }

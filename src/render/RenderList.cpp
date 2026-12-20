@@ -61,7 +61,6 @@
 
 // ---- externs and prototypes
 class CTimeInfo;
-extern CChain gChains[8];                                   // 0xc09ae0 (Chain.cpp)
 extern int gChainControl;                                   // 0xc09ad8
 extern CEntity* gEntity;                                    // 0xc07790
 extern CEntity* gListA[1008];                               // 0xc07b40
@@ -71,22 +70,16 @@ extern int gNumListB;                                       // 0xc077a0
 extern CEntity* gListD[160];                                // 0xc077c0 (up to 0x95)
 extern char** gLodRenderList;                               // 0xc0778c (write cursor into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodDontRenderList;                           // 0xc07788
-extern unsigned short gScanCode;                            // 0xc100c0
 extern int gMirrorsOn;                                      // 0xce9500
 extern unsigned char gbFirstPersonRunThisFrame;             // 0xbfc060
-extern char gReplayMode;                                    // 0xabaa48
 extern char gIplLoadingDisabled;                            // 0x95c796
 extern char gLoadingPriority;                               // 0xc07783
-extern int gNumRequests;                                    // 0x95c89c
 extern CEntity** gpEntityList;                              // 0xc09aa4
 
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 bool AddToRenderList(CEntity* e, float dist);               // 0x768c10
 CSector* GetSector(int x, int y);                           // 0x407410 (two lists; Streaming.cpp)
 void RequestModel(int id, int flags);                       // 0x408b00
-float LimitAngle(float angle);                              // 0x54ca40
-void ClearScanCodes();                                      // 0x57c660
-int CullZoneAttribs(CVector pos);                           // 0x760270 (zone flags of the point)
 void SetupMirrors();                                        // 0x753560
 void UpdateOccluders();                                     // 0x73e4f0
 void StartRenderEntities();                             // 0x409af0

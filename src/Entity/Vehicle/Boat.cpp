@@ -33,12 +33,10 @@
 #include <stdlib.h>
 #include "MouseState.h"
 #include "Plane.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
 CVehicle* gNearBoats[4]; // 0xca8944
 // Draft (haiku workflow): not matched yet.
-extern unsigned int gTimeMs;                              // 0x00c0fd74
 float gD_00ca88a8; // 0xca88a8
 float gD_00ca88ac; // 0xca88ac
 float gD_00ca88b0; // 0xca88b0
@@ -68,7 +66,6 @@ unsigned int gD_00ca893c; // 0xca893c
 unsigned int gD_00ca8940; // 0xca8940
 struct RwRaster;
 extern RwRaster* gWaterRaster; // 0xcbef38
-extern float gTimeStep;                                      // 0x00c0fd50
 float gWakeLifetime = 150.0f; // 0x94a624
 float g_94a628 = 0.4f; // 0x94a628
 float g_94a62c = 0.05f; // 0x94a62c
@@ -78,27 +75,18 @@ float g_94a62c = 0.05f; // 0x94a62c
 float gGameAccelerationConst_Boat = 0.0004f; // 0x94a600
 // 0x89c600 target: ??__EgGameAccelerationConstX10_Boat@@YAXXZ
 float gGameAccelerationConstX10_Boat = gGameAccelerationConst_Boat * 10.0; // 0xca88a0
-extern float gTimeStep; // 0xc0fd50
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
 short g_ca8954[4]; // 0xca8954
 short g_ca895c[4]; // 0xca895c
-extern float gWakeLifetime;           // 0x94a624
 extern float g_94a628;           // 0x94a628
 extern float g_94a62c;           // 0x94a62c
 float g_94a630 = 0.6f; // 0x94a630
-extern float gWakeCounterScale;           // 0xca8968
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
-void WorldAdd(class CEntity* e);              // 0x57c410
-void WorldRemove(class CEntity* e);              // 0x57c480
-extern float gTimeStep;  // 0xc0fd50
 void* GetFirstObject(void* frame);                                   // 0x761730
-void SetAtomicAlpha(void* atomic, int alpha);                        // 0x70caf0
-RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
 void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 const CVector* FindMapPlayerPosition(int player); // 0x560fe0
 float GetPercentageProgress();                        // 0x56f8c0
-unsigned GetTimeElapsedInMilliseconds();                     // 0x41cbe0
 class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
 float g_94a620 = 2.0f; // 0x94a620 (before gWakeLifetime 0x94a624, defined here)
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.

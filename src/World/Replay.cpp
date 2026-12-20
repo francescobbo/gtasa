@@ -60,22 +60,13 @@
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gReplayMode;          // 0xabaa48
 extern char gStatNameBuf[356]; // 0xbfe9b0 (Stats.cpp)
-extern int gScreenW; // 0xca3db0
-extern int gScreenH; // 0xca3db4
-extern float gUnderWaterness; // 0xd0d07c
 extern float gInterp; // 0xd0d05c
-extern short gNewWeather; // 0xd0d06c (the record keeps the low bytes)
 extern char gLiftCam; // 0xce94ea
 extern char gDebugReplayKeys;        // 0x914ac4
 
 extern unsigned char gbFirstPersonRunThisFrame;                           // 0xbfc060
 CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend); // 0x4e0820
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                                        // 0x4e08b0
-void FontSetScale(float w, float h);                         // 0x736c00
-void FontSetCentreSize(float a);                                   // 0x736d80
-void FontSetColor(CRGBA c);                           // 0x736ca0
-void PrintString(float x, float y, const char* s);           // 0x738180
-extern CText gText; // 0x949960
 extern CCamera* gReplaySavedCamera; // 0x9f74c4 (defined below)
 extern char gDebugReplayKeys;           // 0x914ac4
 
@@ -91,7 +82,6 @@ void FinishReplayPlayback();                                        // 0x463900 
 void InitReplay();                                        // 0x462c70
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
-extern unsigned char gPlayerIndex;                         // 0xc100bc
 void ClearReplayRecordedFlags();                                        // 0x4619f0 (below)
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 
@@ -99,8 +89,6 @@ void Func_462d80(); // 0x462d80 (the buffer is full)
 
 void DeleteClumpAssociationsByFlags(RwObject* clump, int flags); // 0x4e0730
 extern CPlayerInfo gReplayPlayerInfo; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
-extern float gTimeScale;          // 0xc0fd58
-extern float gTimeStep;          // 0xc0fd50
 extern unsigned gPPPPrevTimeInMs;       // 0xc0fd60
 extern int gPPrevTimeInMs;            // 0xc0fd68
 extern int gTimeInMsNonClipped;            // 0xc0fd70
@@ -120,7 +108,6 @@ void SetWorkDir(const char* dir);                                               
 void RequestModel(int model, int flags);                                                                                     // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
-void RebuildPlayerClothes(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 void* operator_new_852ef2(unsigned int sz);                                                                                         // 0x852ef2
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek);                                               // 0x53b260 (Camera.cpp)
 void LoadCollisionAroundCamera();                                                                                                         // 0x410790
@@ -128,7 +115,6 @@ void StreamingLoadScene(float* pos);                                            
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
 void ReleaseVehicleStencilShadowRecords();                                                                                                         // 0x75a5f0
-void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0_445();                                    // 0x775fc0
 void InitFxRecords_769590();                                    // 0x769590
@@ -149,13 +135,10 @@ void Func_4637d0();
 void Func_463850();
 void Func_463a40();
 unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned int* param_3);
-extern char gReplayMode;
 // names of the gReplay* globals: behaviour (Android has no replay code)
 int gReplayRecordOffset; // 0x9f7534 write offset of the record into gReplayRecordBuffer
 char* gReplayRecordBuffer; // 0x9f7538 the 100000-byte buffer being recorded
 char gDebugReplayKeys = 1; // 0x914ac4 (debug replay keys)
-extern short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
-extern char gVideoCam; // 0xce94e9
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
 int gReplayPedSlots[140]; // 0x9f7210 recorded ped pool index -> ped pool slot in playback

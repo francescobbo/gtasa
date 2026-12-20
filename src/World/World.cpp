@@ -62,25 +62,20 @@ unsigned short MI_FIRE_HYDRANT = 65535; // 0x93fe1c
 char gSecondShift; // 0xc100b4
 char gProcessCutsceneOnly; // 0xc100b5 name: Android CWorld::bProcessCutsceneOnly
 char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
-extern char gNoMoreCollisionTorque;             // 0xc100ba
 extern char gDoingCarCollisions;             // 0xc100bb
 void Func_405f90();               // 0x405f90
-extern CText gText;               // 0x949960
 float g_c100ac; // 0xc100ac
 char g_c100b7; // 0xc100b7
 extern char g_c100b8;             // 0xc100b8
 char g_c100b9; // 0xc100b9
 
-extern unsigned short gScanCode; // 0xc100c0 defined in WeaponProjectiles.cpp: a definition here changes the code of 0x57c580
 int CWorld::ms_iProcessLineNumCrossings; // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
-extern CPtrListDouble gListMovingEntityPtrs;     // 0xc100cc (defined below)
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (defined below)
 bool IsModelGarageDoor(int model); // 0x44bae0
 extern unsigned char gCurCamColVars;     // 0x93eb11 (placeholder: compared with 10)
 void RemovePedFromWorld(CEntity* e);   // 0x62e8f0
 bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* stored); // 0x57c8b0
-bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, char seeThrough, char shootThrough); // 0x415e40
 void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 // bit 5 of every vehicle's +0x42a set to on
 CColPoint gaTempSphereColPoints[32]; // 0xc2e588 (32 contact points, ColPoint.h)
@@ -98,21 +93,14 @@ void UpdateCarRecordings();         // 0x45ec20
 void Func_6cc840();                 // 0x6cc840
 void ProcessScriptedTaskRecords();                 // 0x624f50
 void ProcessPedGroups();            // 0x6184a0
-extern char gCutsceneRunning;                   // 0xbd6f3d
-extern char gSecondShift;                   // 0xc100b4
 extern char gProcessCutsceneOnly;                   // 0xc100b5
-extern char bForceProcessControl;       // 0xc100b6
-extern char gNoMoreCollisionTorque;                   // 0xc100ba
-extern float gTimeStep;                 // 0xc0fd50
 float gSpeedDampingBase = 0.707f; // 0x94089c (base of the per-step speed damping)
 float gFloat_9408d4 = 0.2f; // 0x9408d4
 float gFloat_9408d0 = 3000.0f; // 0x9408d0
-extern float gTimeStep;                                                                    // 0xc0fd50
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq);        // 0x410a70
-float DotProduct(const CVector& a, const CVector& b); // 0x410150
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
@@ -120,8 +108,6 @@ bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0 (visible on screen)
 char IsKeptCar(CVehicle* v); // 0x425660
 void Func_44d740(CVehicle* param_1);                             // 0x44d740
 void RemoveKeptCar(CEntity* v);                               // 0x425690
-void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
-extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fba0(CVector pos, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void RemoveAllProjectiles();                                        // 0x76cc60
@@ -165,11 +151,7 @@ void ShutdownIplStore();                    // 0x406060
 void ConvertAllObjectsToDummyObjects();                    // 0x634370
 void CheckPoolsEmpty();                    // 0x567550
 void DeleteCutsceneData();                    // 0x4e0060
-void DeleteAllTempObjects();                    // 0x5b8a00
-void DeleteAllMissionObjects();                    // 0x5b8a70
-bool TestSphereBox(const float* sphere, const float* box); // 0x4109f0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 bool IsTag(CEntity* e);                                                                                                                 // 0x4a3130
 unsigned char GetTagAlpha(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
 void SetTagAlpha(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it

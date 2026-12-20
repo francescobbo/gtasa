@@ -137,7 +137,6 @@ class CObject* CreateObject(int model, bool unused); // 0x5b9160 (Object.cpp; ev
 int IsPedTypeFemale(int pedType);           // 0x43cc30 (Conversations.cpp)
 extern int gLastRandomPedId; // 0xabf014
 extern int gOnAMissionFlag; // 0xabf01c
-extern char gScriptSpace[0x41ac8]; // 0xac12d0
 unsigned short g_c97e3c[20]; // 0xc97e3c
 int gScrPairs[32]; // 0xcc6010
 tScriptParam gScriptParams[32]; // 0xabb610
@@ -148,7 +147,6 @@ ObjectPool<CPed>* gPedPool; // 0xc018a8
 ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac
 ObjectPool<CCutsceneObject>* gObjectPool; // 0xc018b4
 unsigned short gGroupIds_c96758[8]; // 0xc96758
-extern char gCheatActive[0x5c];              // 0x9e0c58
 
 
 CStreamedScripts gStreamedScripts; // 0xabf4d0
@@ -164,7 +162,6 @@ extern float gExtraHospitalRestartHeading;                                      
 extern float gExtraPoliceStationRestartRadius;                                                                          // 0xabac00
 extern float gExtraPoliceStationRestartHeading;                                                                    // 0xababfc
 tUsedObject gUsedObjects[395]; // 0xabc4e0
-extern CFireMgr gFireManager;                                                                      // 0xbff250
 bool SetModelAnimFile(int model, const char* name);                                                // 0x47a0a0
 void AddModelAnim(int model, const char* name);                                                    // 0x47a000
 void SwitchOffMenu(unsigned char i);                                                                 // 0x59d750
@@ -172,12 +169,9 @@ char CheckForSelected(int a);                                                   
 int FindNearestEntryExit(const float* pos, float r, int area);                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                          // 0x4419a0
 void SetBlipEntryExit(int blip, CEntryExit* ee);                                                           // 0x5a10f0
-extern int gScreenH;                                                                // 0xca3db4
 void ClearConversationsForPed(CPed* p);                                            // 0x43cef0
 void AddCutsceneAnimNamePair(const char* a, const char* b);                                 // 0x4dff40
 char PedIsInPositionForConversation(CPed* ped, int a);                                             // 0x43d6d0
-int Func_5bbd20(int a);                                                             // 0x5bbd20
-extern CPlayerInfo gPlayerInfos[2];                                           // 0xc100d0
 CZone* FindSmallestZone(float* pos, char skipFlagged);                               // 0x585d70
 void Func_59ee00(unsigned char menu, unsigned char col, unsigned char row, const char* text, int n0, int n1); // 0x59ee00 menu item text
 void EnableConversation(CPed* ped, int a);                                             // 0x43d030
@@ -185,10 +179,7 @@ void ReleaseMissionObject(CObject* o);                                          
 void RpClumpForAllAtomics(void* c, void* cb, void* data);                    // 0x77e360
 RpAtomic* RenderCutsceneAtomic(RpAtomic* atomic);                                                        // 0x767e50 (passed by address as the callback's data)
 void Func_59f0e0_9db(unsigned char a, unsigned char b, unsigned short c); // 0x59f0e0
-int GetActualScriptThingIndex(int handle, unsigned char type);              // 0x488d00
 CVector* FindPlayerCentreOfWorld(int player);                             // 0x560f20
-extern CPlayerInfo gPlayerInfos[2];                                       // 0xc100d0
-extern unsigned char gPlayerIndex;                                 // 0xc100bc
 bool IsSkipPressed();                                                    // 0x4dfea0
 extern int gPopCycleCurrentZoneType;                                                     // 0xc98fdc
 void RemoveShopPriceModifier(int a);                                                 // 0x4a0c50
@@ -200,15 +191,11 @@ char HasShopItemBeenBought(int id);                                             
 void StoreShopVehicleMods();                                                      // 0x4a1210 (Fx/CFx.cpp)
 void RestoreShopVehicleMods();                                                  // 0x4a1350
 extern float gHelpBoxWidth;                                                   // 0x9409e8
-extern CAudioEngine AudioEngine;                                          // 0x93c998
 unsigned HashKeyUpper(const char* s);                                // 0x54d090
 void CreatePopulationAround();                                           // 0x633fc0
-extern CAudioEngine AudioEngine;                                          // 0x93c998
 extern char gTakePhoto;                                                    // 0xd16229
 extern char gPhotoFlag;                                                  // 0xcdb1fe
-void IncrementStat(unsigned short stat, float v);                 // 0x572cd0
 void SkipToNextAllowedStation(CTrain* v);                                               // 0x707630
-extern CText gText;                                                  // 0x949960
 void SetZoneName(const char* v, int force);                                      // 0x594c80
 void Func_59eca0(unsigned char menu, unsigned char row, char flag);      // 0x59eca0
 void DoneSettingUpConversation(int a);                                                 // 0x43d3e0
@@ -236,10 +223,7 @@ void SetCoordBlipAppearance(unsigned handle, char v); // 0x5a1030
 char IsHelpMessageActive();                                   // 0x594c10
 void ClearStreamedScriptFlag(int script);             // 0x4758c0
 short FindGarageIndex(const char* name);              // 0x44a550
-extern CAudioEngine AudioEngine;                       // 0x93c998
 int Func_5701b0();                                    // 0x5701b0
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-float FindGroundZFor2DCoord(float x, float y);        // 0x5829f0
 void SetActiveMenuItem(unsigned char a, unsigned char b);   // 0x59f150
 void Func_740300(char a0);                           // 0x740300
 int GetNavZoneIndexByName(const char* name, int type);         // 0x586840 navigation zone index by name
@@ -252,7 +236,6 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
                  char checkSpace, void* ignoreFx, void** outFx, CEntity** outEnt);                               // 0x61c5c0
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 extern char gUseMessageFormatting;                                                                                        // 0xabbe37
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);                    // 0x725b30
 unsigned short gScriptRectIndex; // 0xabc4cc
 // case 0x941 writes byte +1 of ScriptSearchLightArray[i] (0xb0c6c1 + i * 0x7c): tScriptSearchlight::m_bClipIfColliding
 void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot* veh, char arg7);                          // 0x445170
@@ -260,23 +243,16 @@ void ResetGameLogicState(char keep);                                            
 void RemoveScript(int script); // 0x40d3c0
 int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
 void SetEntryExitFlag(int i, unsigned short flag, char on);        // 0x441a40
-void SetStatValue(unsigned short stat, float v); // 0x570900
 int GetNavZoneIndexByName(const char* name, int type);         // 0x586840 navigation zone index by name
 extern CIdList gAppropriateCars;                     // 0xc9bd50
 char gFlag; // 0xabbe28
-extern CAudioEngine AudioEngine;                        // 0x93c998
 extern char gDrawOddJobTitleBeforeFade;                                            // 0xabb8f6
 int AddDiamond(float x, float y, float z, int a);                // 0x74d390
 void RemoveDiamond(int a);                                       // 0x74d450
-extern CText gText;                                            // 0x949960
 char IsHelpMessageActive();                                              // 0x594c10
-void GxtStrncpy(char* dst, const char* src, unsigned short n);   // 0x6cb690
-void ExpandKeyTokens(char* s);                                   // 0x6cbc50
 unsigned short GxtStrlen(const char* s);                                    // 0x6cb670
-bool GxtStrncmp(const char* a, const char* b, unsigned short n); // 0x6cb700
 int GetScriptThingHandle_488ad0(int index, unsigned char type);  // 0x488ad0
 CDecisionMakers* GetDecisionMakers();                            // 0x46d320
-extern CAudioEngine AudioEngine;                                                        // 0x93c998
 void SetUpConversationNode(const char* a, const char* b, const char* c, int d, int e, int f); // 0x43ce10
 extern char gFlag;                                                                      // 0xabbe28
 extern char gDisplayNonMiniGameHelpMessages;                                                                   // 0xabbe27
@@ -286,7 +262,6 @@ void SyncWater();               // 0x721d50
 void ResetStuffUponResurrection();               // 0x4457c0
 void Func_74eda0(int a, float b); // 0x74eda0
 extern float gHearingRangeOverride;            // 0x9158a4
-extern bool gNightVision;                                                                   // 0xcdb1e6
 extern char gDontCreateRandomCops;                                                                   // 0xc9d00c
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
@@ -311,12 +286,9 @@ void RequestObjectsInDirection(CVector* pos, float heading, int unused);        
 void StreamingLoadScene(float* pos);                                                      // 0x40fd60
 void StreamingEnableTimer();                                                            // 0x57a920
 char IsNextStationAllowed(CTrain* v);                                                          // 0x7075a0
-extern CAudioEngine AudioEngine;                                                         // 0x93c998
 unsigned char Func_59f330_a22(unsigned char a, unsigned char b); // 0x59f330
 void DisableAllPedSpeech();                                      // 0x4eed40
 void EnableAllPedSpeech();                                       // 0x4eed50
-int GangWarFightingGoingOn();                             // 0x446950
-extern CPlayerInfo gPlayerInfos[2];              // 0xc100d0
 // ---- commands 0x9c4.. (part 1 of 2): declarations (placeholder names, address-resolved)
 int ComputeTargetDoorToExit(CVehicle* veh, CPed* ped);                                                                                   // 0x675820 the ped's door
 void ClearVehicleTarget(CEntity* target);                                                                                // 0x57f360 (World.cpp)
@@ -331,14 +303,10 @@ void Func_465120(CVector v);                                                    
 float FontGetStringWidth(const char* s, bool full, bool scriptText);                         // 0x737a70
 void ChangeBlipDisplay(int handle, int display); // 0x5a0f00
 // pools and callees of commands 300-699 (placeholder names unless the codebase names them)
-extern tUsedObject gUsedObjects[395];          // 0xabc4e0
-extern CPlayerInfo gPlayerInfos[2];             // 0xc100d0
-float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void ForceWeatherNow(short t);                 // 0x75cb50
 void ReleaseWeather();                            // 0x75cb70 release weather
 void AddToListA(const CVector* pos, float r, int v);                                     // 0x465030
 void AddToListB(const CVector* pos, float r, int v);                                     // 0x465080
-void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);                 // 0x48bfe0
 void CleanUpThisPed(CPed* ped);                                                          // 0x48b840 char no longer needed
 void CleanUpThisVehicle(CVehicle* veh);                                                      // 0x48bba0 car no longer needed
 void ReleaseMissionObject(CObject* o);                                                  // 0x48bbe0 object no longer needed
@@ -350,19 +318,14 @@ void ChangeBlipScale(int blip, int scale);                                      
 void SetBlipSprite(int handle, int sprite);                                               // 0x5a0f50
 extern char gFadeInAfterMission; // 0xabb8f7
 // declarations for the commands written from the full linear decode (suffix _la)
-extern CText gText;               // 0x949960
-void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5,
-                 int n6); // 0x6cc080
 void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
                  char flag);                                          // 0x6cbfa0
 bool IsVehicleStopped(CVehicle* veh);                                       // 0x48b730
 __declspec(noinline) bool IsVehicleStopped(CVehicle* veh);                     // 0x48b730
 short FindGarageIndex(const char* name);                              // 0x44a550
 void ClearGarageFlag2(short garage);                                  // 0x44abc0
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 extern unsigned short gScriptRectIndex;                               // 0xabc4cc
 unsigned short gScriptTextIndex; // 0xabc4d8
-float FindGroundZFor2DCoord(float x, float y);                        // 0x5829f0
 void Func_5788f0(int v, char instant);                                            // 0x5788f0
 void Func_578940(char a0);                                                        // 0x578940
 void ChangeBlipColour(unsigned handle, int colour);                               // 0x5a0c80
@@ -371,18 +334,14 @@ int SetEntityBlip(int type, int handle, int colour, int display, const char* nam
 void ChangeBlipScale(int blip, int scale);                                            // 0x5a0ea0
 void StoreClock();                                                            // 0x53b130
 void Func_53b180();                                                               // 0x53b180
-extern CAudioEngine AudioEngine;                                                    // 0x93c998
-extern CAudioEngine AudioEngine;                                                   // 0x93c998
 bool IsPedStopped(CPed* ped);                                                  // 0x48b640
 extern char gCutsceneProcessing;                                                             // 0xbd6f3e
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);                   // 0x4e0780 the clump's anim association of that name
 extern int gNumAnimAssocDefinitions;                                                                                      // 0xbc6120
 void Func_57fb50(bool on);                                                                                // 0x57fb50
 void Func_57fba0(CVector pos, float radius);                                                // 0x57fba0
-CVector* FindPlayerCoors(CVector* out, int player);                                                // 0x560ce0
 int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50
 CUpsideDownCarCheck gScrB; // 0xac029c
-extern float gTimeScale;                                          // 0xc0fd58
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790 pos in the nav zone of that name
 void SetInfluencePosition(const CVector* pos, float radius);      // 0x4650d0
 void StoreShadowToBeRenderedKind(unsigned char kind, CVector* pos, float fx, float fy, float sx, float sy, short intensity,
@@ -390,23 +349,17 @@ void StoreShadowToBeRenderedKind(unsigned char kind, CVector* pos, float fx, flo
 void SetMaxWantedLevel(int level);       // 0x57afc0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0
 extern float gCarDensityMultiplier;                   // 0x9141a4
-extern CText gText;                   // 0x949960
 extern char gHelpFlag;                   // 0xabb9fa
 void ForceWeather(short a0);          // 0x75cb40 (Weather.cpp)
-extern tUsedObject gUsedObjects[395];      // 0xabc4e0
-float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-extern CPlayerInfo gPlayerInfos[2];                             // 0xc100d0
 void RequestModel(int id, int flags);                    // 0x408b00
 void ClearModelFlag4(int id);                                   // 0x40a130
 void RequestSpecialChar(int slot, const char* name, int flags); // 0x40c3c0 request special model (slot + 0x122)
 bool IsSpecialModelLoaded(int slot);                                     // 0x4081e0 special model loaded (Streaming.cpp)
-float RandomFloat(float lo, float hi);                          // 0x41cc40
 int RandomRange(int lo, int hi);                                // 0x407320
 void SetGangWeapons(short i, int a, int b, int c); // 0x5fa550 (cdecl)
 int Func_57d1a0(CPed* ped);                                     // 0x57d1a0 the player index
 void Func_465110();                 // 0x465110 clears byte 0xababfb
 void Func_57fea0();                 // 0x57fea0
-void Func_6ccd40(char* text, int time, unsigned short style); // 0x6ccd40
 void Func_44ab30(short a0, CVehiclePoolSlot* a1); // 0x44ab30
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
@@ -415,16 +368,11 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 short FindGarageIndex(const char* name); // 0x44a550
 void SetSpecialCharDeletable(int slot);  // 0x40c440 special model released
 void SetGarageFlag2(short i);            // 0x44aba0
-void SetStatValue(unsigned short stat, float v); // 0x570900
 // pools and callees of commands 700-999 (placeholder names unless the codebase names them)
-extern tUsedObject gUsedObjects[395];                                                             // 0xabc4e0
-float FindGroundZFor2DCoord(float x, float y);                                                    // 0x5829f0
 short FindGarageIndex(const char* name);                                                          // 0x44a550
 bool IsGarageDoorState1Or4(short i);                                                              // 0x44abf0
 void UpdateObjectList_486690(CEntity* obj, char remove);                                             // 0x486690
 void SetGarageType(short i, unsigned char type, int unused); // 0x44a5a0
-extern CText gText;                                                                            // 0x949960
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);               // 0x594cb0 help message
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void Func_6cc460(const char* text);                                                               // 0x6cc460
 void ClearArea(CVector* centre, float radius, bool a3);                                         // 0x583470 clear area
@@ -432,21 +380,14 @@ extern char gDisplayNonMiniGameHelpMessages;                                    
 extern char gFlag;                                                                                // 0xabbe28
 extern char gHelpFlag;                                                                            // 0xabb9fa
 extern unsigned short gScriptTextIndex;                                                           // 0xabc4d8
-extern CPlayerInfo gPlayerInfos[2];                                                                // 0xc100d0
 extern float gPedDensityMultiplier;                                                                            // 0x945cb0
 void LoadCutscene(const char* name);                                                               // 0x4e0010 (load cutscene)
 void Func_5cc460();                                                                               // 0x5cc460
 bool HasCutsceneFinished();                                                                               // 0x5cb480
 void DeleteCutsceneData();                                                                               // 0x4e0060
-void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);                           // 0x48bfe0
-extern CSurfaceInfos gSurfaceInfos;                                                               // 0xc0c750
 extern short gFlashItem;                                                                          // 0xc36300
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void SuspendCounter();                               // 0x57a7e0
-void ResumeCounter();                                // 0x57a810
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void Func_57fea0();                                  // 0x57fea0
-extern CAudioEngine AudioEngine;                       // 0x93c998
 int FindTxdSlot(const char* name);                   // 0x765ea0
 int AddTxdSlot(const char* name);                    // 0x7662c0
 bool LoadTxd(int slot, const char* path);            // 0x7666f0
@@ -456,27 +397,19 @@ void SetCurrentTxd(int slot);                        // 0x766020
 void PopCurrentTxd();                                // 0x765ce0
 void ReleaseScriptTxd();                                  // 0x46ab90 (the script txd released)
 extern CSprite2d gScriptSprites[128];                // 0xb0c4c0 (defined below)
-void RemoveThisPed(CPed* ped);                        // 0x48b780
-void RemoveReferencesToDeletedObject(CEntity* e);    // 0x57e7e0
-extern int gScreenH;                                 // 0xca3db4
 extern unsigned short gScriptRectIndex;              // 0xabc4cc
 void Func_57e170(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out); // 0x57e170
 // declarations of commands 0x2c0..0x31e (worker 700_0)
 char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a, bool water);                    // 0x4317b0
 bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
-float FindRoofZFor3DCoord(float x, float y, float z, bool* found);              // 0x582ad0
 unsigned int Func_5cb440();                                                               // 0x5cb440
 bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int a);      // 0x76cae0
 void Func_48bfc0(float x1, float y1, float z1, float x2, float y2, float z2);         // 0x48bfc0
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
 extern const char gDbgScriptAreas; // 0x8a3648 defined in CTaskSimpleNone.cpp
-float GetStatValue(unsigned short stat);                                              // 0x56f540
 extern char gStatsC[8];                                                                   // 0xc0bc28
 tScriptSphere gScriptSpheres[16]; // 0xb08bc0
-extern CPlayerInfo gPlayerInfos[2];    // 0xc100d0 (0x190 each)
-extern unsigned char gPlayerIndex; // 0xc100bc
-void ClearScriptTimers();              // 0x6cb870
 extern CEntity* gObjects[20]; // 0xabc350
 // commands 801-877 (some): callees by address
 extern char gRespraysAreFree;                                                                                                                      // 0x9e3a76
@@ -495,30 +428,21 @@ void ShowBigMessage(char* text, int time, short flags, const char* str, char bri
 void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x5825a0 (World.cpp)
 extern char gIplLoadingDisabled;                                                                                      // 0x95c796
 extern char gProcessCutsceneOnly;                                                                                      // 0xc100b5
-float GetATanOfXY(float x, float y);                                                                       // 0x54cbd0
 CVehicle* SlowVehicleAtPathNode(CVehicle* v);                                                                                 // 0x425790 (cdecl)
 bool IsField4dZero(short i);                                                                                 // 0x44ac20 garage record byte +0x4d is zero
 void RemoveVehiclesInBox(float x1, float y1, float z1, float x2, float y2, float z2);                              // 0x57f890 vehicles inside the box removed
 void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3);                                          // 0x4865d0
 int AddScriptSphere(intptr_t id, CVector coords, float radius);                                      // 0x488ea0 script sphere
 void JoinCarWithRoadSystem(CVehicle* v);                                                                   // 0x4314d0
-void WorldAdd(CEntity* e);                                                                                 // 0x57c410
 void RemoveBigMessage(char* text);                                                                              // 0x6cc5e0 big message of this text removed
-float FindGroundZFor2DCoord(float x, float y);                                                          // 0x5829f0
 void RenderIndicatorShadow(intptr_t id, int type, int a, CVector* pos, float f0, float f1, float f2, float f3, int b); // 0x74c740
-extern float gTimeStep;                       // 0xc0fd50
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-void RemoveReferencesToDeletedObject(CEntity* e);       // 0x57e7e0
-extern float gTimeStep;                                    // 0xc0fd50
 float gTimeStepMin; // 0xc0fd48
 void JoinCarWithRoadSystem(CVehicle* v);                               // 0x4314d0
-CTask* GetWanderTaskByPedType(CPed* ped);                               // 0x69ece0
 void RemoveKeptCar(CEntity* v);         // 0x425690
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 // SCM header (main.scm at 0xac12d0): each segment starts with a jump whose target is at +3; segment
 // data at target + 8 (the first jump's target is the dword at 0xac12d3)
 unsigned short gNumUsedObjects; // 0xabc4dc
-extern tUsedObject gUsedObjects[395];     // 0xabc4e0
 extern int gMainScriptSize;      // 0xabbe40
 extern int gLargestMissionScriptSize;      // 0xabbe3c
 extern short gNumberOfMissionScripts;       // 0xabbe38
@@ -527,23 +451,15 @@ extern int gLargestNumberOfMissionScriptLocalVariables;    // 0xabbe30
 int gMissionOffsets[200]; // 0xabbe48
 int gColPointsGuard_b0d040; // 0xb0d040 init guard of the function static below
 CColPoint gColPoints_b0cac0[32]; // 0xb0cac0 static col points (32 x 0x2c; peek: the next object the original refers to is 0xb0d040 = 0xb0cac0 + 32 * 0x2c)
-void FindObjectsInRange(CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies);                                                         // 0x581ea0
-void RemovePedFromWorld(CEntity* e);                                                                                                                      // 0x62e8f0
 void RemoveKeptCar(CEntity* v);                                                                                                                           // 0x425690
-void WorldRemove(class CEntity* e);                                                                                                                         // 0x57c480
 bool IsPedStopped(CPed* ped);                                                         // 0x48b640
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
 extern const char gDbgScriptAreas;                                                              // 0x8a3648
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 void HighlightImportantAngledArea(intptr_t id, float x1, float y1, float x2, float y2, float x3, float y3, float x4,
                                        float y4, float z);                                                       // 0x48b440
 void Func_48be80(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x48be80
 bool GetProjectilePos_48df(unsigned char i, CVector* out); // 0x76d0c0 (WeaponProjectiles.cpp; projectile i active: its position)
-void SetStatValue(unsigned short stat, float v); // 0x570900
-void SuspendCounter();                               // 0x57a7e0
-void ResumeCounter();                                // 0x57a810
 void SetDir(const char* dir);                        // 0x5486c0
 void SetWorkDir(const char* dir);                    // 0x548760
 void SetUserFilesWorkDir();                          // 0x548800
@@ -556,27 +472,19 @@ CRunningScript* StartNewScript_469cb0(char* ip);  // 0x469cb0 (Scripts/RunningSc
 extern short gNumExclusive;                          // 0xabbe34
 extern int gMissionOffsets[200];                    // 0xabbe48
 extern unsigned char gMissionPackGame;                       // 0xbffbe0
-extern char gStatNameBuf[356];                              // 0xbfe9b0
 extern char gMissionActive;                          // 0xabbe2a
 // callees of commands 1000-1399 (fork D)
-CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-void WorldRemove(class CEntity* e);                                  // 0x57c480
 void DeleteRwObjectsNotInArea(int area);                        // 0x409870
 extern char gMiscAbbe3a;                                    // 0xabbe3a
 extern CRunningScript* gActiveScripts;                      // 0xb02d98
 extern CRunningScript* gIdleScripts;                        // 0xac02cc
 extern int gCutsceneState;                                                                                 // 0xbd6f38 (2 running)
 extern char gCutsceneWasSkipped;                                                                                // 0xbd6f40
-extern CAudioEngine AudioEngine;                                                                      // 0x93c998
-CPed* AddPedInCar(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 bool IsMetric();                                                                                  // 0x54d740 language byte 0xc339bc != 0
-extern CText gText;                                                                              // 0x949960
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                 // 0x594cb0 help message
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s);    // 0x6cb890 add to brief
 extern char gDisplayNonMiniGameHelpMessages;                                                                                // 0xabbe27
 extern char gFlag;                                                                                   // 0xabbe28
 extern char gHelpFlag;                                                                               // 0xabb9fa
-extern CPlayerInfo gPlayerInfos[2];                                                                  // 0xc100d0
 void RequestAnim(int block, int flags);                                                              // 0x4072c0
 void ClearModelFlag4(int id);                                                                        // 0x40a130
 unsigned HashKeyUpper(const char* s);                                                            // 0x54d090
@@ -599,8 +507,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 intptr_t Func_56f430(CVector* pos);                           // 0x56f430
 void SetHelpMessageWithNumber(const char* text, int number, unsigned char a, char quick); // 0x594f60
-float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-extern CText gText;                 // 0x949960
 int GetActualBlipArrayIndex(int handle);                                                                         // 0x59f940 (result unused here, as in the original)
 int SetShortRangeCoordBlip(unsigned char type, CVector pos, int colour, int display, intptr_t scriptName); // 0x5a0af0 a radar blip at pos (handle)
 void SetBlipSprite(int handle, int sprite);                                                           // 0x5a0f50              // 0x93fe70
@@ -661,7 +567,6 @@ CSprite2d gScriptSprites[128]; // 0xb0c4c0
 // static initializer: 75 elements of 8 bytes, the inline ctor clears both fields
 // 0x899620 target: ??__EMissionCleanUp@@YAXXZ
 CMissionCleanup MissionCleanUp; // 0xb081a8
-float FindGroundZFor2DCoord(float, float);                                         // 0x5829f0
 void RenderIndicatorShadow(intptr_t id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b); // 0x74c740
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 extern float gTimeStepMin; // 0xc0fd48

@@ -51,7 +51,6 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
                  float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
                  const char* name); // 0x442610 (area: callers push a dword, the low byte is read)
 
-extern char* gStreamingBuffers[2];    // 0x95c890
 CObjectInfo gObjectData[160];         // 0xc41b18
 unsigned short g_93fe24 = 65535;      // 0x93fe24
 unsigned short gModel_93ff5c = 65535; // 0x93ff5c
@@ -150,9 +149,6 @@ extern unsigned short g_93ff48;                               // 0x93ff48
 extern unsigned short g_93ff4c;                               // 0x93ff4c
 unsigned short g_93ff68 = 65535;                              // 0x93ff68
 extern unsigned short MI_HARVESTERBODYPART1;                               // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
-extern unsigned short MI_HARVESTERBODYPART2;                        // 0x93ff70
-extern unsigned short MI_HARVESTERBODYPART3;                        // 0x93ff74
-extern unsigned short MI_HARVESTERBODYPART4;                        // 0x93ff78
 unsigned short gModelId_93ff98 = 65535;                       // 0x93ff98
 unsigned short g_93ffa0 = 65535;                              // 0x93ffa0
 unsigned short gModelId_93ffa8 = 0xffff;                      // 0x93ffa8
@@ -161,7 +157,6 @@ unsigned short gModelId_93ffd8 = 0xffff;                      // 0x93ffd8
 unsigned short g_93ffe8 = 65535;                              // 0x93ffe8
 // Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 void SetWorkDir(const char* dir); // 0x548760
-extern CFxManager gFxManager;     // 0xb12650
 void IncludeModelIndex_41b5b0(int slot, int id);      // 0x41b5b0
 void ColAccelAdd_5cd260(int colSlot, CColModel* col); // 0x5cd260
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
@@ -171,7 +166,6 @@ int gNumInstances;                                             // 0xc590f0
 void* gInstances[4096];                                        // 0xc590f8
 bool FileReadLine(FILE* f, char* buf, int size);   // 0x548950
 extern unsigned gCarColours[128];                  // 0xbc5bc0: palette, one RGBA dword per colour (r in the low byte)
-extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
 extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0
 struct RwRaster;
@@ -187,7 +181,6 @@ void PushCurrentTxd();              // 0x765cd0
 void PopCurrentTxd();               // 0x765ce0
 void SetCurrentTxd(int slot);       // 0x766020
 extern CDirectory* gExtraObjectsDir;                               // 0x95c4c8 directory entries without a model
-extern CStreamedScripts gStreamedScripts;                  // 0xabf4d0
 extern unsigned gImgPositions[6];                   // 0x95c874: same declaration as Streaming.cpp
 extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
 extern int gImgLastPos;                                    // 0x95c84c
@@ -210,7 +203,6 @@ void* gVehicleTxd_bc5dc4;                                 // 0xbc5dc4
 extern RwTexture* gVehicleLightsTexture;                  // 0xbc5dc8
 extern RwTexture* gVehicleLightsOnTexture;                // 0xbc5dcc
 extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
-extern CStreamedScripts gStreamedScripts;                 // 0xabf4d0
 extern CIdList gLoadedVehicles;                           // 0x95c80c
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
 extern CStreamingInfo* gLoadedList;                               // 0x95c848
@@ -262,7 +254,6 @@ float gGameAccelerationConst_FileLoader2 = 0.0004f;         // 0x943c30
 // 0x89b800 target: ??__EgGameAccelerationConstX10_FileLoader2@@YAXXZ
 float gGameAccelerationConstX10_FileLoader2 = gGameAccelerationConst_FileLoader2 * 10.0; // 0xc5d0f8
 void SetBaseModelInfoFlags(CBaseModelInfo*, unsigned int); // 0x5ce130
-void AddCarGenerator_547920(CFileCarGenerator* c, int ipl); // 0x547920
 
 // "Loading <file name>" on the loading screen
 // 0x5cddb0

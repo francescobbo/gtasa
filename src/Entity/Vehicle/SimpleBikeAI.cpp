@@ -60,7 +60,6 @@ float FindMaxSteerAngle(CVehicle* v);  // 0x429a70 the vehicle's steer limit
 float GetFactor(char v);  // 0x425920
 CVehicle* SlowVehicleAtPathNode(CVehicle* vehicle);  // 0x425790
 char ShouldCarStopForBridge(CVehicle* v);  // 0x4a38e0
-float GetATanOfXY(float x, float y);  // 0x54cbd0
 int RandomRange(int lo, int hi);  // 0x407320
 extern char gZoneGangStrengthSum;  // 0xc98fcc
 extern char gUseCarAI[16];  // 0x9f50c0 per car recording slot: AI stays on while set

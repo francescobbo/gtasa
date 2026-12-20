@@ -29,7 +29,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 #include "PedSlots.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)

@@ -31,8 +31,6 @@ void RwTextureDestroy(void* tex); // 0x828060
 // Unit 0x756aa0-0x7587d0 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
 void GxtStrcpy(const char* src, char* dst);                              // (Font.cpp)
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
-extern int gScreenH;                                                     // 0xca3db4
 void FontSetScale(float x, float y);                                     // (Font.cpp)
 void FontSetColor(CRGBA c);                                       // (Font.cpp)
 void FontSetFontStyle(unsigned char a);                                       // (Font.cpp)
@@ -42,7 +40,6 @@ void FontSetEdge(unsigned char edge);                                    // (Fon
 void FontSetOrientation(unsigned char a);                                       // (Font.cpp)
 void PrintString(float x, float y, const char* s);                       // (Font.cpp)
 extern CIm2DVertex gQuadVerts[1536];                                     // 0xd012a8 1536 entries (see SpriteDraw.cpp)
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
 CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
@@ -52,7 +49,6 @@ int gSprite2dNextBufferIndex; // 0xd0bab0 name: Android CSprite2d::nextBufferInd
 int gSprite2dNextBufferVertex; // 0xd0bab4 name: Android CSprite2d::nextBufferVertex
 
 static const float kTexelBias = 0.0009765625f; // 1/1024
-int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
 void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
 void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
                  float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x756e80
@@ -62,7 +58,6 @@ void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, fl
                             const CRGBA& c4); // 0x756d00
 // circle as a triangle fan around the centre (sin/cos from the 256-entry table)
 // draft: constants read from the exe (pi, 180, 256, 2*pi, 64, 0.5); ROUND approximated
-extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)
 extern int gNumTempVerts;            // 0xced22c
 

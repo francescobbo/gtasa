@@ -63,8 +63,6 @@
 void ProcessScripts();                                               // 0x46ef30
 void Sprite2dInitPerFrame();   // 0x756aa0
 void ProcessScripts();                          // 0x46ef30
-extern char gCutsceneRunning;                           // 0xbd6f3d
-extern float gTimeStep;                      // 0xc0fd50
 class CEntity;
 class CPed;
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
@@ -72,36 +70,21 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
 void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern int gScreenH;             // 0xca3db4
 
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
-extern float gTimeStep;        // 0xc0fd50
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
 bool IsPlayerInSpecialArea();                                         // 0x4449a0
-float RandomFloat(float lo, float hi);                                // 0x41cc40
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
-                       float drawDist, char temporary, float upDist); // 0x74b1d0
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,

@@ -40,8 +40,6 @@
 // Unit 0x738350-0x73b280 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): lights.
 float gCentersWithTriangle[10]; // 0xcd20c8 name: Android glass.cpp CentersWithTriangle
 float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
-extern float gTimeStep;                                                      // 0xc0fd50
-extern CAudioEngine AudioEngine;                                                  // 0x93c998
 void* gList_cd20f0[31]; // 0xcd20f0
 unsigned gCount_cd2170; // 0xcd2170
 // appends to the list (at most 31)
@@ -60,11 +58,9 @@ int gNumIndices_cd20bc; // 0xcd20bc
 void Func_738840();                                                      // 0x738840
 void Func_7388d0();                                                      // 0x7388d0
 unsigned char Func_738760(const CVector* n);                             // 0x738760
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 CFallingGlassPane* Func_738710();                                        // 0x738710
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
-extern CSurfaceInfos gSurfaceInfos;        // 0xc0c750
 void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 void ClearScanCodes();                          // 0x57c660
 unsigned gLastGlassHit_cd3528; // 0xcd3528

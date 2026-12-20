@@ -103,7 +103,6 @@ char gEverythingRemoved; // 0xbd6f42 name: Android CutsceneMgr.cpp static bEvery
 // 10 / 0x10 bytes of shorts: quat * 4096, time * 60, translation * 1024).
 int gNumAnimations; // 0xbc6124
 unsigned HashKeyUpper(const char* s);        // 0x54d090
-extern int gPluginAnim;                                 // 0xbd6f4c
 // static (as pFrameDataFound in the Android source): with external linkage 0x4e04c0 loads the clump before the plugin offset
 static CAnimBlendFrameData* gFoundFrame_bd6f50; // 0xbd6f50
 __declspec(noinline) void CreateClumpAnimData_4e0100(RwObject* clump);
@@ -111,7 +110,6 @@ int ConvertPedNode2BoneTag(int node);                   // 0x4dfa10
 void* GetFirstAtomic(void* clump);                // 0x761690
 void GetSkinBonePositions(RwObject* clump, float* out);   // 0x7621d0
 __declspec(noinline) void InitClumpAnimData(RwObject* clump); // 0x4e0da0
-extern int gNumAnimAssocDefinitions;                             // 0xbc6120
 RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
 CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
@@ -128,7 +126,6 @@ static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData*
 void* GetFirstAtomic(void* clump);                                         // 0x761690
 void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list);        // 0x4dd470 (frames flag 0x40)
 void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
-extern int gPluginAnim; // 0xbd6f4c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

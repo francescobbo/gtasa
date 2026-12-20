@@ -48,15 +48,11 @@ extern char gRadarZoomValue; // 0xabbe23
 extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
-extern int gScreenW; // 0xca3db0
-extern int gScreenH; // 0xca3db4
 // Script commands 1800-1899 (CRunningScript::ProcessCommands1800To1899 at 0x472860).
 // Boundary: the dispatcher is one function; the object boundary before it is unproven (the brain
 // code before it is in src/Scripts/Brains.cpp). Placeholder names; fields by offset.
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
-extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
-extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
 void RequestModel(int id, int flags);  // 0x408b00
 
@@ -69,16 +65,10 @@ int GetActualBlipArrayIndex(int handle);                                 // 0x59
 int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 CPS2Keyboard g_c019a8_lb8; // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
-void StartSettingUpConversation(CPed* ped);                   // 0x43cde0
-void DoneSettingUpConversation(int a);                           // 0x43d3e0
-void LoadShopPrices(const char* name); // 0x4a1850
-void LoadShop(char* name);           // 0x4a1b80
-int GetShopPrice(int key);               // 0x4a0cd0
 void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies);                           // 0x582770 (World.cpp)
-bool IsGlassModel(CEntity* e);                                       // 0x46f6c0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                      // 0x6758b0
 void DisableCopBikes(char a0); // 0x407fb0
 void AddToSuppressedCarModelArray(int value); // 0x4705e0

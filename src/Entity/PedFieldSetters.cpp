@@ -58,13 +58,9 @@ extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 
 
 float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
-float GetPercentageProgress();                                        // 0x56f8c0
 extern const int gStandStillTime;                    // 0x8b89c4
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
-void IncrementStat(unsigned short stat, float v);    // 0x572cd0
-float GetStatValue(unsigned short a0);                       // 0x56f540
-void SetStatValue(unsigned short stat, float v);            // 0x570900
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth()
@@ -72,8 +68,6 @@ void SetStatValue(unsigned short stat, float v);            // 0x570900
 void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
-extern float gTimeStep;                                                                                              // 0xc0fd50
-CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
 

@@ -56,7 +56,6 @@ CConversationNode gConversationNodes[50]; // 0x9e1078
 int gAwkwardSayStatus; // 0x9e0cd4 name: Android CConversations::m_AwkwardSayStatus
 
 // externs and prototypes used by this unit (declared in headers where one exists)
-extern CAudioEngine AudioEngine; // 0x93c998
 
 
 char gSettingUpConversation; // 0x9e0cc2 (CConversations::m_SettingUpConversation)

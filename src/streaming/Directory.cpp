@@ -74,12 +74,8 @@
 #include "AccidentManager.h"
 
 // Boundary: CDirectory (0x541ba0-0x541de0); CRecordBuffer::SaveToFile (0x541d20) sits inside the run (unproven).
-int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
 extern CHandShaker gHandShaker[6];                  // 0xbfc0c0: six CHandShaker entries (see 0x51a240; the static initializer's count)
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);     // 0x5488f0
-int FileClose(FILE* f);                             // 0x548970
 unsigned HashKeyUpper(const char* s); // 0x54d090 (crc of the uppercased name)
 
 // 0x541ba0 target: ??0CDirectory@@QAE@XZ

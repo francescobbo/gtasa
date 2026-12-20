@@ -45,12 +45,9 @@ char gSaveSlotDates[8][0x46]; // 0xca2ed0
 
 C_PcSave gPcSave; // 0xca3da0
 DWORD GetTimeMsPrecise(); // 0x779260 (platform/unit_778fa0.cpp)
-FILE* FileOpen(const char* name, const char* mode);                                       // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);                                               // 0x5488f0
 bool FileSeek(FILE* f, int off, int origin);                                           // 0x548930
-int FileClose(FILE* f);                                                                   // 0x548970
 bool Func_5ecb70(int slot, const char* path);                                             // 0x5ecb70: check a save file
-extern CText gText;                                                                       // 0x949960
 extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
 RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
 void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
@@ -64,7 +61,6 @@ float gGameAccelerationConstX10_SaveFiles = gGameAccelerationConst_SaveFiles * 1
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
 extern char gJustLoadedDontFadeInYet;                           // 0xca3c74
 extern char gStillToFadeOut;                           // 0xca3c75
-extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
 extern char gGangWarsTrainingMission;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(CVector* pos);                   // 0x40ff50

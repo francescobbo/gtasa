@@ -91,28 +91,19 @@ bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
 float FindPercDependingOnDistToLink(CBmx* v, unsigned short link);                                                                                                                                             // 0x423a40
 void FindIntersection2Lines(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
 void ClipTargetOrientationToLink(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
-void FlyAIPlaneInCertainDirection(CVehicle* v);                                                                                                                                                                   // 0x424610
-void FlyAIHeliToTarget_FixedOrientation(CHeli* vehicle, float orientation, CVector target, int slowDownAtTarget); // 0x425080
 char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a3, bool a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* target, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
 void SteerTowardDestination(CVehicle* v, CEntity* target, float x, float y, float* steer, float* gas, float* brake, char* handbrake);                                                                                // 0x435500
 void StopPlaybackRecordedCarInSlot(int slot);                                                                                                                                                                   // 0x45dd00
 char ShouldCarStopForBridge(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
-float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
-CVector* FindPlayerCoors(CVector* out, int player);                                                                                                                                                  // 0x560ce0
-CPhysical* FindPlayerEntity(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCentreOfWorld(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 void SlowCarOnRailsDownForTrafficAndLights(CVehicle* v);               // 0x436c40
 bool PickNextNodeAccordingStrategy(CVehicle* v);               // 0x434cd0
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 CVehicle* SlowVehicleAtPathNode(CVehicle* veh); // 0x425790
 bool PickNextNodeToFollowPath(CVehicle* vehicle_);
 void TriggerDogFightMoves(CVehicle* veh, CVehicle* other);                // 0x42aeb0
-void TestWhetherToFirePlaneGuns(CVehicle* veh, CEntity* target);                // 0x42b0f0
-void PossiblyFireHSMissile(CVehicle* veh, CEntity* target);                // 0x42b1d0
-void FlyAIHeliInCertainDirection(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 void GetAIPlaneToAttackPlayer(CVehicle* veh);
 void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0

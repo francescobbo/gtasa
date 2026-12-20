@@ -76,14 +76,11 @@
 
 // Boundary: CControllerConfig (0x53b320-0x541470); the controller binding tables and helpers, contiguous run.
 CKeyboardState gNewKeyState; // 0xc00530
-extern CText gText;         // 0x949960
-int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin); // 0x548930
 void GxtStrcpy(const char* src, char* dst);                        // 0x735c40
 void GxtStrncpy(char* dst, const char* src, unsigned short n); // 0x6cb690
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-extern CText gText; // 0x949960
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 char g_bfe7cc[0x20]; // 0xbfe7cc
 unsigned char ToGameChar(unsigned char c);                                                    // 0x736be0
@@ -92,9 +89,6 @@ char gKeyName_bfe80c[0x32]; // 0xbfe80c
 char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
 extern char g_bfe7cc[0x20];                                                            // 0xbfe7cc
 void SendShiftKeyEvents(LPARAM* key, int down); // 0x77bd20
-extern char gDebugKeyboardPad;                 // 0xc007a0
-int FileRead(FILE* f, void* buf, int size);     // 0x5488f0
-float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
 
 // store from the original (layout not reconstructed), not matched.
 // 0x89aa00 target: ??__EgControls@@YAXXZ

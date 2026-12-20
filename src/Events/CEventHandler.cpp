@@ -47,14 +47,12 @@ CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
-extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
 int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
-extern float gTimeStep;                      // 0xc0fd50
 
 
 int RandomRange(int low, int high); // 0x407320
@@ -65,7 +63,6 @@ float LimitAngle(float a);                                                      
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
-bool Func_4c5680(CPed* p, CEntity* other, CEvent* e);
 float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold = 1.0f; // 0x9484d4
 float CTaskComplexSmartFleeEntity::ms_fSafeDistance = 60.0f; // 0x9484d0
 

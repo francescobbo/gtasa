@@ -48,10 +48,6 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
-extern tScriptCheckpoint gScrN[0x14]; // 0xabba00 (defined in ScriptSearchLights.cpp)
-extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0 (defined in ScriptSearchLights.cpp)
-extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
-extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 bool IsPointWithinSearchLight(CVector* p, int idx); // 0x498c60
 void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)

@@ -7,7 +7,6 @@
 
 extern CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
 void SetSpriteVertices(const CRect& rc, const CRGBA& bl, const CRGBA& br, const CRGBA& tl, const CRGBA& tr); // 0x756b70
-int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
 
 // Untextured rectangle (vertex alpha on unless opaque).
 // 0x757690

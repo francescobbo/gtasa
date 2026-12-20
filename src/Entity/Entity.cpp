@@ -60,7 +60,6 @@ void AddTag(CEntity* e);       // 0x4a30d0
 
 void* GetFirstAtomic(void* clump);               // 0x761690
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
-extern float gTimeStep;                            // 0xc0fd50
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data); // 0x5426f0
 class CBuilding;
 bool IsBuildingPointerValid(CBuilding* p);      // 0x4040f0
@@ -69,13 +68,9 @@ bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
 bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
 CPtrNode* PtrNodeSingleAlloc(size_t);             // 0x567e30
-CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);             // 0x567e70
 void PtrNodeSingleFree(CPtrNode* n);              // 0x567e40
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
-void PtrNodeDoubleFree(CPtrNodeDouble* n); // 0x567e80
 RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
-extern unsigned char gClockHours;                                                          // 0xbfd4c7
-extern unsigned char gClockDay;                                                            // 0xbfd4c8
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic*, void*);                                         // 0x762330
@@ -87,7 +82,6 @@ extern int gNumBuildingsWithRw;                                                 
 bool IsTag(CEntity* e);                                                   // 0x4a3130
 void ResetTagAlpha(CEntity* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
-CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
 void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10

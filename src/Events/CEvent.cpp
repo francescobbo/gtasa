@@ -46,7 +46,6 @@
 #include "CarEnterExit.h"
 #include "TheScripts.h"
 #include "Weather.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float CPedAcquaintanceScanner::ms_fThresholdDotProduct; // 0xc97e7c (a facing threshold)
 float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f; // 0x9158ac the original reads it as a float (fld dword at 0x4bcef4); it was a double made of these 4 bytes and the next 4
@@ -56,7 +55,6 @@ int RandomRange(int lo, int hi);                                // 0x407320 rand
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
-extern float gRain;     // 0xd0d074
 void FlushInformFriendsEvents();        // 0x4b3a70
 void FlushInformGroupEvents();        // 0x4b3c00
 
@@ -71,10 +69,7 @@ float GetStatModifier(int which);                                               
 int RandomRange(int lo, int hi);                                                                                                             // 0x407320
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
-float RandomFloat(float lo, float hi); // 0x41cc40
 bool PoliceDontCareAboutCrimesAgainstPedType(int pedType); // 0x625400
-int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                     // 0x60fa40
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 // 0x899a70 target: ??__EgDelayedEvents@@YAXXZ
 // 0x89d3b0 target: ??__FgDelayedEvents@@YAXXZ

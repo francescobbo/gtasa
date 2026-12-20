@@ -26,7 +26,6 @@ RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 
 // --- 0x6ce1a0: hydraulics ---
                               // lowered) then four pump values (+0x18..+0x24, set by script 0x7f5)
-extern float gTimeStep; // 0xc0fd50
 float g_94a4a8 = 0.025f; // 0x94a4a8
 float g_94a4ac = 0.05f; // 0x94a4ac
 float g_94a4b0 = 0.05f; // 0x94a4b0

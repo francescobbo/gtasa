@@ -34,7 +34,6 @@ struct Obj_70a910 {
 extern float gfLaRiotsLightMult; // 0x943ff0
 void RestoreVehicleMaterials(RwObject*);  // 0x4d2780
 void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level); // 0x5f1b40
-extern unsigned char gChosenExtras[2]; // 0xbc5b34 (the two chosen extras, see VehicleModelInfo.cpp)
 void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
 
 // 0x70a910

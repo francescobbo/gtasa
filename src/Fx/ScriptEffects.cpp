@@ -67,26 +67,15 @@ extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
 int Get2dfxEntryCount(RpGeometry* geo);
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
-extern unsigned char gClockHours;
-extern float gTimeStep;
-extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
-float RandomFloat(float lo, float hi);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
-extern int gNumTempVerts;
-extern int gNumTempIndices;
 __declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 extern void* gCloudMaskedTex;
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 void Func_74e580();
 extern CRGBAGlobal gFogCol;
-void InitSpriteBuffer();
-void FlushSpriteBatch();
 bool Func_54c250();
-extern unsigned short gClockSeconds;
-extern unsigned char gClockMinutes;
 extern float gWeatherA;
 extern int gMoonSize;
 extern char gCloudData_ccb778[0x15e];
@@ -102,8 +91,6 @@ CVector* FindPlayerCoors(CVector* out, int n);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
-extern float gSunGlare;
-extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
 extern RwTexture* gPlateCharset;
@@ -237,7 +224,6 @@ extern float gFogBallSize_ccc940[0x15e];
 extern float gFogBallAlpha_ccceb8[0x15e];
 extern float gFogBallMaxAlpha_ccd430[0x15e];
 extern float gFogBallSpeed_ccd9b4[0x15e];
-extern float gLowFog;
 extern float gLowFogFade_94c400;
 extern float gCloudAmount_94c000;
 extern float gCloudWindScale_94c004;
@@ -258,7 +244,6 @@ extern CLensFlareDef gHeadLightsFlareDef[27];
 extern float gHeadLightsSpectrum;
 extern int gCamChangedFrames_ccdfcc;
 extern unsigned gCamState_cceed8;
-extern float gSunDirs[16][3];
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
@@ -280,7 +265,6 @@ int gNumBirds; // 0xcc9edc name: Android CBirds::NumberOfBirds
 void* gCloudTex; // 0xcca0a8 name: Android gpCloudTex[0] (CClouds::Shutdown)
 void* gCloudHighTex; // 0xccb5e8
 void* gCoronaTextures[10]; // 0xccdf98
-extern unsigned char gSunBlockedByClouds; // 0xccdfc8
 RwGlobals* gRwEngineInstance; // 0xd23664
 int g2dfxTxd_94beac = -1; // 0x94beac (-1 until looked up)
 char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
@@ -300,11 +284,7 @@ int Get2dfxEntryCount(RpGeometry* geo);             // 0x4ce2e0 number of entrie
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds[0x40];              // 0xcc5f10
 // birds (6 records of 0x44 at 0xcc9ee0; their count 0xcc9edc), layout from the code below
-extern unsigned char gClockHours;                                                          // 0xbfd4c7
-extern float gTimeStep;                                                                        // 0xc0fd50
-extern short gWeatherRegion;                                                                   // 0xd0d064
 int RandomRange(int lo, int hi);                                                               // 0x407320
-float RandomFloat(float lo, float hi);                                                         // 0x41cc40
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 
 // 0x7296c0

@@ -65,8 +65,6 @@ int RandomRange(int lo, int hi); // 0x407320
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
 // the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
-void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                               bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // behavioural: a timer at now + random 0..3000 ms, the rest cleared
 // ---- collision events (0x620a50)
 float gHardHitSoundImpact = 3.0f;                                                                        // 0x9459b0

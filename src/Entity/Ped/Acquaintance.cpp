@@ -27,7 +27,6 @@
 // Declarations the other pieces of the old Entity/Ped/PedScriptedTaskRecordData.cpp had at file level.
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FindPedType(const char* name);
-extern CDecisionMakers* gDecisionMakers; // 0xc97e78
 CAcquaintance* gPedTypes; // 0xc98f80 name: Android CPedType::ms_apPedTypes
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
@@ -45,8 +44,6 @@ bool Func_620010(CPed* ped, CPed* other);                               // 0x620
 bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60
 __declspec(noinline) int GetPedTypeBit(int a0);                         // 0x6251d0
 CPedSlots* GetPedSlots();            // 0x639950
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 // ped relationships (0x14 per ped type at 0xc98f80): respect +0, like +4, neutral +8, dislike +0xc,
 // hate +0x10, each a mask of ped types
 char* LoadLine(FILE* f);                                // 0x547000

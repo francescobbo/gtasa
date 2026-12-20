@@ -21,7 +21,6 @@
 #include "PedSlots.h"
 // Declarations the other pieces of the old Entity/Ped/PotentialCollisionScanner.cpp had at file level.
 extern unsigned char gDecisionMakerTypes[20]; // 0xc97e28 (defined in Decision.cpp)
-extern char gCheatActive[0x5c]; // 0x9e0c58
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)

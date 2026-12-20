@@ -68,7 +68,6 @@
 #include "Streaming.h"
 #include "VisibilityPlugins.h"
 // Globals used by this unit (defined in CarCtrl.cpp, PedPopulation.cpp and others)
-extern CIdList gSpecialCars;  // 0xc9bcf0
 extern float gPopCycleNumGangsCars;  // 0xc98fa8
 extern float gPopCycleNumDealersCars;  // 0xc98fac
 extern float gPopCycleNumCopsCars;  // 0xc98fa4
@@ -77,16 +76,11 @@ extern char gbLARiots;  // 0xbffc14
 extern int gPopCycleCurrentZoneType;  // 0xc98fdc
 
 // Functions of other units
-CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
 float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y);  // 0x4114d0
 void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);  // 0x42ef00
 int GangWarFightingGoingOn();  // 0x446950
 bool FewerCars();  // 0x7608a0
 float FindCarMultiplierMotorway();  // 0x62f560
-bool IsPlayerInSpecialArea();  // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest);  // 0x425a60
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies);  // 0x581ea0
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy);  // 0x43ef00
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);  // 0x585e90
 bool IsBoatModel(int id);  // 0x4cfad0
 int CreatePoliceChase(CVehicle* leader, int carRating, unsigned fromNode);  // 0x42e0f0

@@ -38,9 +38,6 @@ void UpdatePads();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
 void LoadingScreen(const char* title, const char* text, const char*);              // 0x54e240
 int gQuitFlag; // 0xca3dbc wait-loop done flag
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int FileClose(FILE* f);                             // 0x548970
 
 // 0x7657e0
 void Func_7657e0(int* a, int* b, int* c, int* d) {

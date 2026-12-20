@@ -67,30 +67,22 @@
 // of +0x140) are skipped
 // Script commands 2000-2099 (CRunningScript::ProcessCommands2000To2099 at 0x477b70).
 // Boundary: the dispatcher is one function; the object boundary is unproven.
-extern unsigned short gModel; // 0x93fff8 (defined in StreamedScripts.cpp)
 
-extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
-extern int gZonesCurrLevel;                         // 0xc3099c
 int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void SetShopItemBought(int id);                    // 0x4a15a0
 void RemoveLoadedShopPrices();                          // 0x4a0db0
 void Func_53b1c0(int param_1);               // 0x53b1c0
 void Func_45e6d0(int param_1);               // 0x45e6d0 (unit_458e20.cpp)
-extern unsigned char gClockMonth;            // 0xbfd4c9
-extern unsigned char gClockDay;              // 0xbfd4c8
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
-void WorldRemove(class CEntity* e);                                  // 0x57c480
-void WorldAdd(class CEntity* e);                                     // 0x57c410
 void Func_578940(char a0); // 0x578940
 struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                   // 0x585d70
 bool ScriptGenerateOneEmergencyServicesCar(int modelIndex, CVector pos);                                                                // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
-void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                             // 0x449450
 int Func_446930();                                                                                             // 0x446930
@@ -98,10 +90,8 @@ int SetEntityBlip(int type, int entity, int unused, int display, const char* unu
 void ChangeBlipScale(int handle, int scale);                                                                  // 0x5a0ea0
 int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                     // 0x4367a0
-float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
 extern int gOpenSequence; // 0x946bb8 (defined in StreamedScripts.cpp)
 // declarations of the 2100-2199 region of the original object (used by the 2000 dispatcher)
-extern unsigned char gClockDayOfWeek;                       // 0xbfd4c3
 void Func_5a10a0(int handle, char on);                      // 0x5a10a0
 int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 int GetScriptThingHandle_488ad0(int index, unsigned char type);    // 0x488ad0
@@ -112,23 +102,17 @@ extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current scrip
 extern int gChainControl;                                                    // 0xc09ad8
 extern char gDisplayHud;                                                        // 0xabbe20
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
-float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
 void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);     // 0x48bfe0
-extern float gTimeStep;                                                      // 0xc0fd50
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 bool HasModelCdSize(int model);                              // 0x407a10 (Streaming.cpp)
 void RemoveOilInArea(float x0, float x1, float y0, float y1); // 0x746ac0 (cdecl, sorted box)
 unsigned int Func_625390(int a, int b);                      // 0x625390
 int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped type's bit
 void SetCheckpointPosition(int id, CVector* p);                        // 0x74ed20
 void TellCarToFollowOtherCar(CVehicle* a, CVehicle* b, float f);         // 0x41d800
-extern CText gText;         // 0x949960
-extern float gSnookerTableBounds[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
 bool IsBoatModel(int id);  // 0x4cfad0 (Models/ModelInfoClasses.cpp)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
 bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)
-extern CPatrolRoute gScriptPatrolRoute; // 0xca6508
 void SetObjectLod(int a, int b); // defined in StreamedScripts.cpp
 void AddObjectPair_4761a0(CObject* a, CObject* b); // defined in StreamedScripts.cpp
 

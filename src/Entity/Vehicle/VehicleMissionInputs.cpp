@@ -75,23 +75,12 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
 CVector* FindPlayerCoors(CVector* out, int player);
 void JoinCarWithRoadAccordingToMission(CVehicle* v);
 float FindMaxSteerAngle(CVehicle* v);
-extern char gUseCarAI[16];
-extern float gTimeStep;
-void SteerAIHeliTowardsTargetCoors(CHeli* veh); // 0x42c2f0
 void SetPlaneHeadingToDestination(CVehicle* param_1); // 0x424ea0
 void GetAIHeliToAttackPlayer(CHeli* veh); // 0x4312e0
 void GetAIPlaneToAttackPlayer(CVehicle* param_1); // 0x42b390
-void FlyAIPlaneInCertainDirection(CVehicle* obj);
 void Func_424f10(CVehicle* param_1); // 0x424f10
-void GetAIHeliToFlyInDirection(CHeli* p0); // 0x42c410
-void SteerAIHeliToFollowEntity(CHeli* veh);
-void SteerAIHeliAsPoliceHeli(CHeli* veh); // 0x42c820
-void SteerAIHeliFlyingAwayFromPlayer(CVehicle* param_1); // 0x42ca30
-void SteerAIHeliToLand(CHeli* veh); // 0x42cad0
-void SteerAIHeliToKeepEntityInView(CHeli* veh); // 0x42cc60
 void Func_424fb0(CPlane* p0); // 0x424fb0
 void Func_425020(CHeli* p0); // 0x425020
-void GetAIPlaneToDoDogFight(CHeli* veh);
 void GetAIPlaneToDoDogFightAgainstPlayer(CVehicle* param_1); // 0x431280
 void SteerAICarParkPerpendicular(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
 void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
@@ -102,39 +91,18 @@ void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* veh_, float* steer, fl
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
 CVector* FindPlayerSpeed(int player);
 CPhysical* FindPlayerEntity(int player);
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
 void SteerAICarParkParallel(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
 extern void (*gCheatFunctions[0x5c])();
-extern char gCheatActive[0x5c];
 extern char gCutsceneRunning;
 extern char gCheated;
 unsigned GetUppercaseKey(const char* s);
-extern CText gText;
 void IncrementStat(unsigned short stat, float v);
 void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
-void RebuildPlayerClothes(CPed*, char);
-void RequestModel(int, int);
-void ResortCarLists();
-void SetModelIsDeletable(int);
 int GetPedTypeBit(int a0);
 void SetStatValue(unsigned short stat, float v);
-extern char gOnlyCreateRandomGangMembers;
-extern float gRain;
-extern float gWind;
-extern unsigned short gModel_93fe44;
-extern CAudioEngine AudioEngine;
-void RequestModel(int model, int flags);
-void LoadAllRequestedModels(bool onlyPriority);
-void SetModelIsDeletable(int model);
-void SetModelTxdIsDeletable(int model);
-extern int gAwkwardSayStatus;
-void ReleasePlayerConversation();
-extern unsigned char gClockHours;
 float GetStatValue(unsigned short stat);
-int RandomRange(int lo, int hi);
-bool RequestPlayerConversation(CPed* ped);
 void StrUpper(char* key);
 extern char gStatNameBuf[356];
 extern const unsigned short gYesSuffixWord;

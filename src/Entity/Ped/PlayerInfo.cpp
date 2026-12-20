@@ -64,49 +64,30 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
 void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern float gTimeStep;        // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gInvertControls;            // 0xc007a2
-extern int gScreenH;             // 0xca3db4
 void StreamingDisableTimer();              // 0x57a8b0
 void SetModelIsDeletable(int id); // 0x40a060
-extern int gScreenH;              // 0xca3db4
 float GetStatModifier(int which); // 0x570260
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void TakeRemoteControlledCarFromPlayer(unsigned char a);                       // 0x45f3e0
 class CObject;
 
-extern unsigned char gPlayerIndex; // 0xc100bc: current player index
-float GetATanOfXY(float x, float y); // 0x54cbd0
-extern unsigned short gScanCode;                 // 0xc100c0
 void ClearScanCodes();                           // 0x57c660
-extern unsigned char gPlayerIndex; // 0xc100bc
 extern char gNumMenusInUse;                                 // 0xc3647b
-extern char gCutsceneRunning;                                 // 0xbd6f3d
-extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
 char g_c017fc; // 0xc017fc
 unsigned char g_c017fd; // 0xc017fd
-extern CText gText;                                   // 0x949960
 float GetStatValue(unsigned short a0);                // 0x56f540
 void DecrementStat(unsigned short stat, float v);                // 0x570810
-extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fea0();                                        // 0x57fea0
 void StopPadsShaking();                                        // 0x552b40
 void Func_57fb50(bool on);                                 // 0x57fb50
@@ -115,16 +96,13 @@ void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void RemoveAllProjectiles();                                        // 0x76cc60
 void Func_45f6b0();                                        // 0x45f6b0
 void Func_45f6c0();                                        // 0x45f6c0
-extern float gTimeStep;                  // 0xc0fd50
 extern char gInvertControls;                    // 0xc007a2
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
-unsigned GetTimeElapsedInMilliseconds();               // 0x41cbe0
 void RequestModel(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
 void RwTextureDestroy(void* tex); // 0x828060
-extern unsigned short gScanCode;                                           // 0xc100c0
 void IncrementScanCode();                                                  // 0x4074a0
 bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
 bool LiesInsideBoundingBox(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700

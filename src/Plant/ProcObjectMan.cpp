@@ -24,7 +24,6 @@
 // Ownership inferred from monotone .bss order between surrounding globals.
 unsigned short gNumTempObjects; // 0xc41b10
 char g_c41b12_p2;           // 0xc41b12
-extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                            // 0x547000
 int FileClose(FILE* f);                             // 0x548970

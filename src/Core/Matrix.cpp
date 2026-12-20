@@ -23,12 +23,8 @@ void PhoneAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x458260
 void Func_458160(CAnimBlendAssociation* assoc, void* data); // 0x458160
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data); // 0x5b3470
 void Func_5fba50(CAnimBlendAssociation* assoc, void* data); // 0x5fba50
-void DefaultAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x4db9e0
 void FinishRunAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x639f60
 void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63f4b0
-void FinishAnimGetUpCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3770
-void FinishFallAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3de0
-void FinishAnimLaunchCB(CAnimBlendAssociation* assoc, void* data); // 0x6a5740
 void DieAnimFinishCallback(CAnimBlendAssociation* assoc, void* data); // 0x651e20
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66adc0
 void OpenLockedDoorAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b190
@@ -37,7 +33,6 @@ void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* data); /
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b830
 void ShuffleAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b9d0
 void SlowDragAnimFinished_66d250(CAnimBlendAssociation* assoc, void* data); // 0x66d250
-void FinishAnimLandCB(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
 extern AnimBlendCallback gAnimBlendCallbacks[45];
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
@@ -46,7 +41,6 @@ extern AnimBlendCallback gAnimBlendCallbacks[45];
 // +0x0/+0x54, a second list at +0xa8/+0xfc, free head/tail at +0x150/+0x1a4, the array at +0x1f8.
 // matrix links and their list: include/Placeable.h
 extern "C" int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
-extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
 // bits 3-4 the first axis: K. Shoemake's encoding, Graphics Gems IV; the tables give the axis sequence)
 extern const unsigned char gEulSafe_8b1c00[4] = {0, 1, 2, 0}; // 0x8b1c00

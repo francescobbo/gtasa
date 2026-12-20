@@ -53,9 +53,6 @@ void Func_5cb3c0();          // 0x5cb3c0
 // ---- the cutscene manager's data (statics at 0xc4ede0-0xc510a0; layout from 0x5cb4b0 / 0x5cc1d0 / 0x5cc740)
 // CTaskSimpleCarSetPedOut (include/tasks/TaskSimpleClasses.h; that header clashes with this unit's placeholders)
 char gCutsceneName_c50f7c[12]; // 0xc50f7c (12: gap to 0xc50f88)
-extern char gCutsceneRunning;               // 0xbd6f3d cutscene running
-void SuspendCounter();              // 0x57a7e0
-void ResumeCounter();               // 0x57a810
 CCutParticle gCutParticles_c4ede0[8]; // 0xc4ede0 (8: gap to 0xc4f140 = 864 = 8 * 0x6c)
 int gNumCutParticles_c5106c; // 0xc5106c
 CCutRemove gCutRemoves_c4f140[50]; // 0xc4f140 (50: gap to 0xc4f9d8 = 2200 = 50 * 0x2c)
@@ -242,8 +239,6 @@ CCutAudioEntry gCutAudio_9436e8[152] = { // 0x9436e8 (cutscene name -> audio tra
     {"DATE6b", 669},
     {0, 0},
 };
-extern CAudioEngine AudioEngine;                         // 0x93c998
-extern unsigned char gPlayerIndex;                             // 0xc100bc
 CDirectory* gCutDir; // 0xbd62b4
 void StreamingRemoveModel(int id);                               // 0x408cd0
 unsigned HashKeyUpper(const char* s);                          // 0x54d090
@@ -289,7 +284,6 @@ void ClearPrints(bool keep);  // 0x6cb810
 extern char gCutsceneProcessing;     // 0xbd6f3e
 char gCutsceneUseLodMultiplier; // 0xbd6f3f name: Android CCutsceneMgr::ms_useLodMultiplier
 char g_91c1f0 = 1; // 0x91c1f0
-void WorldRemove(CEntity* e); // 0x57c480
 void Func_4de060();           // 0x4de060
 void ClearIplExtraPos();                       // 0x404620
 void EnableAllPedSpeech();                     // 0x4eed50
@@ -319,12 +313,9 @@ int g_c51050; // 0xc51050
 bool Func_5f8ea0(CVector* cam);                      // 0x5f8ea0 (render/CustomPipelines.cpp)
 void StopPadsShaking();                                  // 0x552b40
 void* GetAnimHierarchy(void* clump); // 0x4dbc50 the clump's first animation (assoc)
-void WorldAdd(CEntity* e);           // 0x57c410
 void StreamingEnableTimer();         // 0x57a920
 void SetIplExtraPos(const CVector* pos);                                       // 0x4045f0
-extern CAudioEngine AudioEngine;                                         // 0x93c998
 void DisableAllPedSpeech();                                                    // 0x4eed40
-extern CText gText;                                                            // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(RwObject* clump, int model);                                      // 0x5cb0b0
 bool IsSkipPressed();                                                          // 0x4dfea0

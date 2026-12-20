@@ -49,7 +49,6 @@ void SetBigMessage(char* text, unsigned short slot);                            
 int Func_56f630();                                            // 0x56f630
 const char* Func_570ae0();                                    // 0x570ae0 the criminal rating text
 void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the stat-change message
-extern CText gText;                                   // 0x949960
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
 struct PoolSlot_564930;

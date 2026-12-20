@@ -37,8 +37,6 @@
 #include "Fire.h"
 #include "CollisionTests.h"
 #include "World.h"
-extern CDecisionMakers* gDecisionMakers; // 0xc97e78
-extern CAcquaintance* gPedTypes; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
@@ -55,8 +53,6 @@ bool Func_620010(CPed* ped, CPed* other);                               // 0x620
 bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60
 __declspec(noinline) int GetPedTypeBit(int a0);                         // 0x6251d0
 CPedSlots* GetPedSlots();            // 0x639950
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 const char* gPedTypeNames_945a60[32] = {"PLAYER1", "PLAYER2", "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE", "CIVFEMALE", "COP", "GANG1", "GANG2", "GANG3", "GANG4", "GANG5", "GANG6", "GANG7", "GANG8", "GANG9", "GANG10", "DEALER", "MEDIC", "FIREMAN", "CRIMINAL", "BUM", "PROSTITUTE", "SPECIAL", "MISSION1", "MISSION2", "MISSION3", "MISSION4", "MISSION5", "MISSION6", "MISSION7", "MISSION8"}; // 0x945a60 "PLAYER1" ... "MISSION8"
 // 0x89dc50 target: ??__Fms_scriptedTasks@@YAXXZ
 CPedScriptedTaskRecordData ms_scriptedTasks[128]; // 0xc98580

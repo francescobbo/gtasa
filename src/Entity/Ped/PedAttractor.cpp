@@ -37,11 +37,8 @@ extern std::vector<CTask*> gAttractorTasks; // 0xc9671c
 // (MSVC 2010: first, last, end, then the empty allocator at +0xc).
 extern Vec3Vector g_c9672c; // 0xc9672c
 int IsWanderPathClear(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                                        // 0x54ca40
 // the shelter's places: 5 random points within 2 of the centre, at least 1 apart (made on first use)
 __declspec(noinline) CVector* Func_60b1c0(int i);
 // static initializers (.text$yc 0x898fa0-) and the globals they set

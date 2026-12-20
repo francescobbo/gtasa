@@ -63,30 +63,18 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
 void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern float gTimeStep;        // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gInvertControls;            // 0xc007a2
-extern int gScreenH;             // 0xca3db4
 void StreamingDisableTimer();              // 0x57a8b0
-extern char gCutsceneRunning;                                 // 0xbd6f3d
-extern float gTimeStep;                  // 0xc0fd50
 extern char gInvertControls;                    // 0xc007a2
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
@@ -96,11 +84,9 @@ void StreamingDisableTimer();             // 0x57a8b0
 void StreamingEnableTimer();              // 0x57a920
 class CVehicle;
 class CObject;
-extern unsigned char gPlayerIndex; // 0xc100bc: current player index
 extern char g_9e0c01; // 0x9e0c01
 // the aiming overlay: for each of 5 trail levels (colour halved per level) 3 rings x 4 sprites around the
 // stored crosshair position; the trail arrays are [player][5] (time, y, x), shifted down each call
-extern int gScreenH;              // 0xca3db4
 void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
 

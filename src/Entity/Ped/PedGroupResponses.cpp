@@ -18,7 +18,6 @@
 #include "events/EventClasses.h"
 
 int RandomRange(int lo, int hi); // 0x407320
-CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0
 
 static const CVector& GroupPedPosition_6159(CPed* ped) {
     return ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();

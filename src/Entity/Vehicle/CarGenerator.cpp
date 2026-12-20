@@ -52,33 +52,21 @@
 // Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
 
 extern int gCarCounts[7];
-extern unsigned char gPlayerIndex;
 CVector* FindPlayerCentreOfWorld(int player);
-CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
-CVector* FindPlayerCoors(CVector* out, int player);
-extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
 void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
-float FindGroundZFor2DCoord(float x, float y);
-void WorldAdd(class CEntity* e);
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char gCutsceneProcessing;
-extern float gTimeStep;
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
-extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
-float LimitAngleDegrees(float param_1);
 
-int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
 void InitCarGenerators();
 void Process_6f5240();
@@ -92,10 +80,7 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
 extern float gDoorMaxSpeed_6f5;
 extern float gDoorOpenThreshold_6f5;
-extern CBuoyancy gBuoyancy;
-extern CHandlingMgr gHandlingMgr;
 extern float gDamageGroupFactor[7];
-extern float gGameAccelerationConst_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
 extern float g_94a6bc;
@@ -111,22 +96,14 @@ int gNumCarGenerators; // 0xca8974
 unsigned gStaticGuard_cac900; // 0xcac900
 CVector gStaticOffs_cac8f4; // 0xcac8f4
 
-extern unsigned char gPlayerIndex;             // 0xc100bc
 CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
-CVector* FindPlayerSpeed(int player);          // 0x560d60
 CVehicle* Func_560e30(int player);                 // 0x560e30
 bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 // ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
-CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
-extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern CIdList gAppropriateCars;            // 0xc9bd50
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
 void RequestModel(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
-float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
 int RandomRange(int lo, int hi);            // 0x407320

@@ -90,7 +90,6 @@ CShotInfo g_d150f8[100]; // 0xd150f8
 CObject* gProjectiles[32]; // 0xd14b98 name: Android CProjectileInfo::ms_apProjectile
 float gShotRandTab_d150a0[20]; // 0xd150a0
 
-extern float gTimeStep;           // 0xc0fd50
 extern char g_c100b7;              // 0xc100b7
 char g_c100b8; // 0xc100b8
 // Defined here, not in World.cpp (its users): a definition in World.cpp turns 0x57c580's `mov dx, [gScanCode]`
@@ -100,41 +99,29 @@ extern char g_c100b9;              // 0xc100b9
 void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir);                 // 0x76d6f0
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                           // 0x541920
-bool BloodOn();                                                                                                // 0x54d750
 float BlendLightingNibbles(unsigned char packed, float scale);     // 0x5b5f80
 void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
 unsigned char TestSniperCollision(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)
 CVector gSniperFrom_d14254; // 0xd14254
 CVector gSniperTo_d143c0; // 0xd143c0
 // the explosion records (gta-reversed CExplosion), callees of AddExplosion
-extern CFxManager gFxManager;                                                           // 0xb12650 keep extern: the class has a constructor, its initializer is not written yet
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                         // 0x582a50
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
                                  float f); // 0x5847d0
 void IncrementStat(unsigned short stat, float v);       // 0x572cd0
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
-extern CFxManager gFxManager;         // 0xb12650
 void ClearBlip(unsigned type, int entity); // 0x5a52d0
-void WorldRemove(CEntity* e);                // 0x57c480
 void RequestModel(int id, int flags);                                             // 0x408b00
-float LimitAngle(float a);                                                               // 0x54ca40
-void WorldAdd(CEntity* e);                                                               // 0x57c410
 int SetEntityBlip(int type, int handle, int colour, int display, const char* name);      // 0x5a0b70
 void ChangeBlipScale(int blip, int scale);                                               // 0x5a0ea0
 void ChangeBlipColour(unsigned handle, int colour);                                      // 0x5a0c80
-extern unsigned short g_93ffe8;                                                          // 0x93ffe8 the flare's model
-extern float gTimeStep;                              // 0xc0fd50
 int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade);              // 0x57ee60
-extern CAudioEngine AudioEngine;                                             // 0x93c998
 void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator);      // 0x57ecd0
 void Func_584990(float x, float y, float z, float radius);                        // 0x584990
 void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
                                  float f);                                  // 0x5847d0
 void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator);   // 0x57e8f0
-float RandomFloat(float lo, float hi);                                      // 0x41cc40
 char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
-extern CFxManager gFxManager;                   // 0xb12650
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by); // 0x57eaf0
 float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector* dir, float a, char b, CEntity* c);
 float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
@@ -150,16 +137,11 @@ void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0
 // draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
 void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-extern int gScreenH;                          // 0xca3db4
 float gPelletSpreadScale = 1.3f; // 0x94d9d4 scales the shotgun pellet spread radius (name from behaviour)
 void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 void Func_57c3b0();                       // 0x57c3b0
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-extern unsigned char gPlayerIndex;                             // 0xc100bc
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
@@ -190,24 +172,15 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
                     float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
-extern int gScreenH;                                                          // 0xca3db4 (screen height)
-extern float gTimeStep;         // 0xc0fd50
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
 char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
 void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
-extern int gScreenW;                                                          // 0xca3db0 (screen width)
 // ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
 void* GetAnimHierarchyFromSkinClump(void* clump);                                                     // 0x761890
 // ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
 // fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
 float GetPercentageProgress();               // 0x56f8c0
 void* GetAnimHierarchyFromSkinClump(void* clump);                                      // 0x761890
-bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, float* minT); // 0x411500
-CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                                              // 0x5b1b70
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                      // 0x5b3320
-void ColModelGetTrianglePlanes(class CColModel* col);                                         // 0x417100
 bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_); // 0x412580
-extern CSurfaceInfos gSurfaceInfos;                                                           // 0xc0c750
 // ---- 0x772e30: callees and data, named by address (one name per address in this unit)
 bool TestLineAgainstWater(CVector from, CVector to, CVector* out);                                                     // 0x720900
 void Func_57c3b0();                                                                                           // 0x57c3b0
@@ -215,17 +188,12 @@ extern float g_c100ac;                                                          
 float g_94d9c8 = 0.05f, g_94d9c0 = 5.0f, g_94d9bc = 0.75f, g_94d9c4 = 0.0062831854f;                                                              // 0x94d9c8 / c0 / bc / c4 (.data tunables)
 int g_94d9cc = 15, g_94d9d0 = 8;                                                                                    // 0x94d9cc / d0 (line counts)
 unsigned char gFlashToggle = 0;                                                                                    // 0xd16260 (flash toggle)
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
-                                bool objects, bool dummies, bool checkTime); // 0x5831a0
-unsigned char IsCrossHairLockedOn(int index); // 0x775f00
 // Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
 extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
 extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a2228; // qword reads
-extern float gTimeStep;                                                   // 0xc0fd50
 float Func_76de70(CEntity* hit, CEntity* owner);                                                                        // 0x76de70
 int _ftol2_sse();                                                                                               // 0x853e30
 void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
-extern char gCheatActive[0x5c]; // 0x9e0c58 (the byte at +0x48 is 0x9e0ca0)
 
 // clears an owner reference (ped, type 3) once that ped is no longer alive
 static inline void ForgetDeadOwner_76(CEntity*& owner) {

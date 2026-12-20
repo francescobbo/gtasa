@@ -36,12 +36,9 @@ __int64 gCounterStart; // 0xc0fd30 , total counter ticks spent suspended
 bool g_counterSuspendEnabled; // 0xc0fd38
 
 extern float gTimeScale;              // 0xc0fd58
-extern float gTimeStep;               // 0xc0fd50
 extern float gTimeStepMin;            // 0xc0fd48
 float gSlowMotionScale; // 0xc0fd54
 float gGameFPS; // 0xc0fd44
-extern unsigned char gUserPause;       // 0xc0fd3a
-extern unsigned char gCodePause;      // 0xc0fd39
 char gSlowMotionActive; // 0xc0fd7c
 extern int gPPPrevTimeInMs;                  // 0xc0fd64
 extern int gPPrevTimeInMs;                  // 0xc0fd68
@@ -53,7 +50,6 @@ __int64 GetMillisecondTime();                // 0x57a590: fallback counter (no p
 
 float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
 extern char gSnapShotActive;          // 0xce94eb
-extern unsigned char gPlayerIndex;                    // 0xc100bc
 CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void SetZoneName(const char*, int); // 0x594c80
 DWORD RsTimer(); // 0x637260: time in ms

@@ -37,11 +37,9 @@ class CTrain;
 extern char gbLARiots;         // 0xbffc14 (read by 0x443e60's area test)
 extern int gCutsceneState;                                     // 0xbd6f38 (2 running)
 extern char gAllowEmergencyServicesToBeCreated;                                // 0x9141ac
-extern tUsedObject gUsedObjects[395];                    // 0xabc4e0
 void RequestVehicleUpgrade(int id, int flags);           // 0x409010
 bool HasVehicleUpgradeLoaded(int id);                    // 0x407a30
 void ClearModelFlag4(int id);                            // 0x40a130
-extern CUpgradeLinks gUpgradeLinks;                      // 0xbc5e00
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void Func_45e380(CVehiclePoolSlot* vehicle, float dist);             // 0x45e380
 void RemoveMissionTrains();                                                                                                 // 0x706ce0 (over the vehicle pool)
@@ -52,7 +50,6 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
 extern int g_945740;         // 0x945740
 extern int gOpenSequence;                                                                       // 0x946bb8
-extern CFireMgr gFireManager;                                                                       // 0xbff250
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                         // 0x488ad0
 void Func_61cba0(int index, char* out);                                                             // 0x61cba0
 int Func_6243d0(const char* name, unsigned char type, bool group);                                  // 0x6243d0
@@ -72,7 +69,6 @@ void RemoveScriptCheckpoint(int handle);                                        
 void ReleaseMissionTrains();                                                                                                                       // 0x706e20
 void RemoveAllTrains();                                                                                                                       // 0x706d60
 CTrain* FindCaboose(CTrain* param_1);                                                                                                         // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
-float FindGroundZFor2DCoord(float x, float y);                    // 0x5829f0
 void Func_45de70(CVehiclePoolSlot* vehicle, float value);                       // 0x45de70
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
 void SetTagAlphaInArea(float* rect, unsigned char flag);                // 0x4a3460

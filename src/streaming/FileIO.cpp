@@ -104,25 +104,13 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern float gTimeStep;        // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern int gScreenH;             // 0xca3db4
 
 char* GetUserFilesDir();        // 0x778fa0 (Entity/Vehicle/VehicleRender.cpp)
 

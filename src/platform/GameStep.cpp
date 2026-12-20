@@ -114,28 +114,17 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void InitFontPerFrame();          // 0x737110
 void UpdatePads();          // 0x552d70
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
 void ProcessGameStep();                   // 0x54bc50
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern int gScreenH;             // 0xca3db4
 void Func_548680();                        // 0x548680
 void Func_406c40(int channels); // 0x406c40 (Core/Rect.cpp): file/stream setup
 void Func_552b60();             // 0x552b60
@@ -144,7 +133,6 @@ void Func_7785f0();             // 0x7785f0 (empty)
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
-extern float gTimeStep;        // 0xc0fd50
 void FreeLoadingSprites_54b(int unused);                // 0x59c820
 void ShutdownHud();                              // 0x5948b0
 void FreeFontSprites_54b(bool buttonsOnly);             // 0x7360e0
@@ -160,7 +148,6 @@ extern RwMatrix* gTmpMatrixB;                              // 0xbffbf4
 void FreeSharedCollision();                 // 0x41c650
 void FreeTextureDictionaryPool();           // 0x766640
 void FreePedStats();                        // 0x6251f0
-extern CText gText;                         // 0x949960
 void CloseStreamChannels();                 // 0x4063f0
 void Func_7646e0(int n);                                             // 0x7646e0
 void Func_764920(int n);                                             // 0x764920
@@ -198,7 +185,6 @@ void UpdateFireGridCell();                             // 0x549960
 void UpdateSetPieces();                             // 0x4a0890
 void UpdatePopulation(char generate);                // 0x6345c0
 void Func_76d670();                             // 0x76d670
-extern char gCutsceneRunning;                           // 0xbd6f3d
 void Process_6f5240();                          // 0x6f5240
 void Func_6f52e0();                             // 0x6f52e0
 void Func_72b400();                             // 0x72b400
@@ -230,15 +216,12 @@ void UpdateCoronas();                          // 0x72f7f0
 void UpdatePermanentShadows();                          // 0x74c2a0
 bool UpdatePlantMgr(CVector* pos);              // 0x5f8f00
 void Func_5f3b40();                          // 0x5f3b40
-extern float gShadowFrontX[16];                          // 0xc0d1a8
-extern float gShadowFrontY[16];                   // 0xc0d168
 bool SetNormalisedDir(CVector* v);           // 0x759800
 bool UpdateStencilShadows(CVector* pos);     // 0x75ad60
 void GenerateRandomCars();                   // 0x4366a0
 void GenerateRoadBlocks();                          // 0x467280
 void RemoveDistantCars();                          // 0x42eb80
 void RemoveCarsIfThePoolGetsFull();                          // 0x4344a0
-extern float gTimeStep;                      // 0xc0fd50
 void PreRenderWater();                          // 0x725bc0
 unsigned int gDraft_bffbb4; // 0xbffbb4
 void* RwMemoryMove(void* a0); // 0x778760

@@ -44,15 +44,12 @@
 #include "PedObstacleRouting.h"
 #include "PedPopulation.h"
 #include "Weather.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
-extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
-extern float gRain;     // 0xd0d074
 void FlushInformFriendsEvents();        // 0x4b3a70
 void FlushInformGroupEvents();        // 0x4b3c00
 

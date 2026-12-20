@@ -45,7 +45,6 @@ int PickRiotRoadBlockCar();                                                     
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
 void JoinCarWithRoadSystem(CVehicle* v);                                                    // 0x4314d0
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (World.cpp)
 
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done

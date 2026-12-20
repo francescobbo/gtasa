@@ -30,7 +30,6 @@ int gPlugin_94d868 = -1; // 0x94d868
 
 // The growable int array of 0x764510 / 0x7645b0 / 0x764db0 (see GrowableIntArray.h).
 
-extern int gScreenH;                                       // 0xca3db4: height
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
 // square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 // (D3DTextureBuffer.h; entry 0 of the table holds the textures of any format and size)

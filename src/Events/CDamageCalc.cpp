@@ -45,8 +45,6 @@
 #include "PedPopulation.h"
 #include "Weather.h"
 
-extern char gCheatActive[0x5c]; // 0x9e0c58
-extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
@@ -57,7 +55,6 @@ void FlushInformGroupEvents();
 int AreFriends(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
 
-extern float gRain;     // 0xd0d074
 
 // This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.
 inline CEventDamage::~CEventDamage() {

@@ -33,7 +33,6 @@
 // Declarations the other pieces of the old Entity/Ped/PotentialCollisionScanner.cpp had at file level.
 bool IsPlayerInSpecialArea(); // 0x4449a0
 bool Func_620010(CPed* param_1, CPed* param_2); // 0x620010
-extern char gCheatActive[0x5c]; // 0x9e0c58
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)

@@ -43,25 +43,20 @@ FILE* FileOpen(const char* name, const char* mode);
 int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
-extern unsigned char gClockHours;
 void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle);
-extern float gRain;
 extern float gWeatherA;
 extern float gWeatherB;
 void WorldRemove(class CEntity* e);
 void RenderPlaneTrails();
 extern char gDeletingObjects;
 void ClearSomething_73eab0();
-extern float gTimeStep;
 void WorldAdd(CEntity* e);
 void FlushSpriteBuffer_756b20();
 void FlushSpriteBatch();
 unsigned char FontMapChar(unsigned char c, char mode);
 float FontCharWidth(unsigned char c);
-float FontGetStringWidth(const char* s, bool full, bool scriptText);
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
 void RenderFontBuffer();
-extern int gScreenH;
 int FindTxdSlot(const char* name);
 void RemoveTxdSlot(int slot);
 extern unsigned char gFontNewLine;
@@ -85,13 +80,11 @@ void ShutdownEscalators();
 void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
-void GxtStrcpy(const char* src, char* dst);
 char* GxtStrcat(char* dst, const char* s);
 char* CopyGxtStringAtOffset(char* dst, const char* src, int offset);
 unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src);
 void Func_735da0(unsigned char* s);
 int GxtCharStrlen(const char* s);
-void StrUpper(char* s);
 float GlyphWidth_735dd0(unsigned char c);
 bool LoadFontValues();
 void PrintChar_736170(float x, float y, unsigned char c);
@@ -101,46 +94,22 @@ void UpperGxtStr(char* s);
 unsigned char FontMapChar(unsigned char c, char mode);
 unsigned char ToGameChar(unsigned char c);
 void FreeFontSprites_54b(bool buttonsOnly);
-void FontSetScale(float x, float y);
-void FontSetScaleForLanguage(float x, float y);
 void Func_736c70(float a, float b);
-void FontSetSlant(float a);
-void FontSetColor(CRGBA c);
-void FontSetFontStyle(unsigned char a);
-void FontSetWrapx(float a);
-void FontSetCentreSize(float a);
-void FontSetRightJustifyWrap(float a);
-void FontSetAlphaFade(float a);
-void FontSetDropColor(CRGBA c);
-void FontSetDropShadowPosition(unsigned char a);
-void FontSetEdge(unsigned char edge);
-void FontSetProportional(unsigned char a);
-void FontSetBackground(unsigned char a, unsigned char b);
-void FontSetBackgroundColor(CRGBA c);
-void FontSetJustify(unsigned char a);
-void FontSetOrientation(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
 float ScriptTextCharWidth(unsigned char c);
 float FontCharWidth(unsigned char c);
 void InitFontPerFrame();
 void RenderFontBuffer();
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-float FontGetStringWidth(const char* s, bool full, bool scriptText);
-void FontRender();
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
-short FontGetNumberLines(float x, float y, const char* s);
 void Func_738080(float x, float y, const char* s);
 void FontGetTextRect(CRect* r, float x, float y, const char* s);
-void PrintString(float x, float y, const char* s);
-void FontPrintStringFromBottom(float x, float y, const char* s);
 
 extern unsigned short gCharRemap_94cf70[0x80];
 extern bool gFontsLoaded;
 extern float gGameAccelerationConst_PlaneTrail;
 extern CStaticLifetimeAnchor gStatic_89cae0;
 extern CStaticLifetimeAnchor gStatic_89caf0;
-extern CSprite2d gFontSprites[2];
-extern CSprite2d gButtonSprites[15];
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 bool gFontsLoaded; // 0xcd1c56
@@ -159,14 +128,12 @@ unsigned char gFontToken; // 0xcd1c54 icon of the current token
 unsigned char gFontNewLine; // 0xcd1c55
 float g_ccef48 = gGameAccelerationConst_PlaneTrail * 10.0; // 0xccef48
 
-extern unsigned char gClockHours;                                                     // 0xbfd4c7
 void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 void WorldRemove(class CEntity* e);    // 0x57c480
-extern float gRain;         // 0xd0d074
 extern float gWeatherA;        // 0xd0d050
 extern float gWeatherB;        // 0xd0d054
 void RenderPlaneTrails(); // 0x734590

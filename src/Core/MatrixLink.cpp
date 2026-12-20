@@ -18,9 +18,7 @@
 #include "Wanted.h"
 #include "Object.h"
 #include "EntryExitManager.h"
-extern unsigned char gPlayerIndex; // 0xc100bc
 
-extern unsigned char gPlayerIndex; // 0xc100bc: current player index
 static inline CVector* PosOf_560a(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }

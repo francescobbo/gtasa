@@ -52,8 +52,6 @@ tRadarTrace gRadarTraces[175]; // 0xc36858 name: Android CRadar::ms_RadarTrace
 int gRadarTxds[12*12]; // 0xc365f8
 
 // Unit 0x59f8b0-0x5a6240 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): radar.
-extern unsigned char gPlayerIndex; // 0xc100bc: current player index
-extern unsigned char gPlayerIndex; // 0xc100bc
 
 // radar blips (175 of 0x28 at 0xc36858; names ours): +0 colour, +4 entity handle, +8 position,
 // +0x14 generation (ushort), +0x18 scale, +0x1c short, +0x20, +0x24 byte, +0x25 flags (bit 1 in use,
@@ -143,7 +141,6 @@ void PushCurrentTxd();                               // 0x765cd0
 void SetCurrentTxd(int slot);                        // 0x766020
 void PopCurrentTxd();                                // 0x765ce0
 
-extern int gScreenH;                                          // 0xca3db4
 void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
 static void RadarRenderState(int state, uintptr_t value);     // render state via ((char*)gRwEngineInstance) (+0x20)
 void StreamingRemoveModel(int id);       // 0x408cd0
@@ -160,7 +157,6 @@ float gRadarRange; // 0xc36494
 unsigned char gAirstripLocation; // 0xc36480 name: Android CRadar::airstrip_location (uint8)
 int gAirstripBlip; // 0xc36484 name: Android CRadar::airstrip_blip
 extern float gRadarRange;            // 0xc36494
-extern int gScreenH;                                                                              // 0xca3db4
 void Func_5a55a0();                                                                               // 0x5a55a0
 void RadarToScreen(float* screen, float* radar);                                                    // 0x5a0620: radar -> screen
 void Func_5a04b0(float* x, float* y);                                                             // 0x5a04b0
@@ -176,7 +172,6 @@ float gRadarTransformSin; // 0xc3648c radar rotation sin (name: Android Radar.cp
 float gRadarAngle; // 0xc36490 radar angle
 extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
 extern float gSpriteNearZ;                                                     // 0xd0bab8
-int Im2DRenderPrimitive(int type, void* verts, int count);                     // 0x761d00
 void SetSpriteMaskVertices_757430(int count, const float* positions, float z); // 0x757430
 void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv,
                                       CRGBA color); // 0x757010
@@ -187,7 +182,6 @@ float gRadarTileRight_5a1 = -1000000.0f; // 0x943374
 float gRadarTileBottom_5a1 = 1000000.0f; // 0x943378
 void SetSpriteVertices(const CRect& rect, const CRGBA& bl, const CRGBA& br,
                        const CRGBA& tl, const CRGBA& tr); // 0x756b70
-extern CZone gNavigationZoneArray[380]; // 0xc309a0
 bool IsZoneInfoListed(CZoneInfo* info); // 0x446e80
 float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
 unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
@@ -201,7 +195,6 @@ void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3,
 char gMapPlayerBlink_94337c = 1; // 0x94337c the player marker shown (blinks: 500 ms on, 200 ms off)
 unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 extern CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840: legend colours of the blip markers (by -legend id)
-extern CText gText;                              // 0x949960
 void PrintString(float x, float y, const char* text); // 0x738180
 unsigned char gRadarLegendPhase; // 0xc384b8
 unsigned gRadarLegendPhaseTime; // 0xc384bc
@@ -211,7 +204,6 @@ unsigned gRunwayApproachLast_5a4; // 0xc384dc
 short gRunwayApproachMark_5a4; // 0xc384e0 (function static)
 short gRunwayApproachDist_5a4; // 0xc384e4 (function static)
 unsigned gRunwayApproachInit_5a4; // 0xc384e8 the two statics' guard bits
-int GetActualScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

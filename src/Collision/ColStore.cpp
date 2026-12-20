@@ -69,8 +69,6 @@ void RequestModel(int id, int flags); // 0x408b00
 extern char gIplLoadingDisabled;       // 0x95c796
 CVector gCollisionPosn; // 0x9e0568 name: Android ColStore.cpp static gCollisionPosn
 void StreamingRemoveModel(int id); // 0x408cd0
-void SuspendCounter();                               // 0x57a7e0
-void ResumeCounter();                                // 0x57a810
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void StoreColBounds(CColDef d);         // 0x5cd400
 void LoadColBounds(CColDef* d);         // 0x5cd490

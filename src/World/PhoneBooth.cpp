@@ -76,8 +76,6 @@
 #include "GameLogic.h"
 
 
-extern int gScreenW; // 0xca3db0
-extern int gScreenH; // 0xca3db4
 extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
 extern int gCarsCollected;             // 0x9e3a94
 extern int gBankVansCollected;             // 0x9e3a90
@@ -86,7 +84,6 @@ extern int gCarTypesCollected[4];          // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4]; // 0x9e2668 (defined below)
 extern unsigned gGarageMsgStart;                                                                             // 0x9e3ab0
 extern unsigned gGarageMsgEnd;                                                                               // 0x9e3aac
-extern CText gText;                                                                                  // 0x949960
 void FontSetScale(float w, float h);                                                                        // 0x736c00
 void FontSetCentreSize(float a);                                                                                  // 0x736d80
 void FontSetColor(CRGBA c);                                                                          // 0x736ca0
@@ -100,16 +97,13 @@ extern unsigned gGarageMsgEnd;   // 0x9e3aac
 extern int gMsgNum1;                    // 0x9e3aa0
 extern int gMsgNum2;                    // 0x9e3a9c
 
-void WorldAdd(class CEntity* e);                        // 0x57c410
 void RequestModel(int id, int flags);     // 0x408b00
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
 extern char gNoResprays;              // 0x9e3a75
 
-extern float gTimeStep; // 0xc0fd50
 
-extern unsigned char gPlayerIndex; // 0xc100bc
 
 int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-unit inlining)
 
@@ -120,18 +114,15 @@ extern char gNoBombCharge;                                                      
 extern char gRespraysAreFree;                                                // 0x9e3a76 (resprays don't charge)
 extern char gNoResprays;                                                               // 0x9e3a75
 extern int gLastResprayGarage;                                                      // 0x9e3a6c
-extern unsigned char gPlayerIndex;                                            // 0xc100bc
 extern unsigned gCarColours[128];                                                   // 0xbc5bc0 (RGBA)
 CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
 void IncrementStat(unsigned short stat, float v);                                   // 0x572cd0
 float GetStatValue(unsigned short stat);                                            // 0x56f540
 void SetStatValue(unsigned short stat, float v);                                    // 0x570900
 void RequestModel(int id, int flags);                                           // 0x408b00
-float RandomFloat(float lo, float hi);                                              // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                       // 0x57fcb0
 void DestroyVehicleAndDriverAndPassengers(CVehicle* v);                                                      // 0x70c3a0
 bool CanBeResprayed_44a890(CVehicle* v);                                                // 0x44a890
-void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                                                        // 0x44b530
 int StoredCarsIndex_44b9c0(int type);                                               // 0x44b9c0
 int Func_44d460(char type);                                                         // 0x44d460
@@ -141,7 +132,6 @@ void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short m
 
 extern char gCamShouldBeOutside;                // 0x9e3a74
 
-extern float gTimeStep;            // 0xc0fd50
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 void RequestModel(int id, int flags);    // 0x408b00
@@ -149,13 +139,10 @@ static int ClampPathCoordinate_4511(float coordinate);
 
 void StreamingRemoveModel(int id); // 0x408cd0
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
-extern unsigned gPrevTimeInMs; // 0xc0fd6c
-extern unsigned gTimeMs; // 0xc0fd74
 CVector* FindPlayerCoors(CVector* out, int player);                         // 0x560ce0
 void RequestModel(int id, int flags);                                       // 0x408b00
 void StreamingRemoveModel(int id);                                                       // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
 
 extern CNodeAddress g_9ea710[5000]; // 0x9ea710 (defined below) nodes whose distance (+0xe) to reset to 0x7ffe
 void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
@@ -163,19 +150,15 @@ void PrintMessageNow(const char* text, int time, short style, char brief); // 0x
 extern unsigned int gGarageMsgEnd;    // 0x9e3aac
 extern unsigned int gGarageMsgStart;    // 0x9e3ab0
 
-extern ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0 (0x38-byte slots; include/Pools.h declares it with the other pools)
 extern unsigned int g_9e69e4;     // 0x9e69e4
 extern char gStatNameBuf[356];           // 0xbfe9b0
 extern unsigned int g_9ef5f4;     // 0x9ef5f4
 
 extern unsigned int _ftol2_sse();                                      // 0x853e30
 extern float __CIatan2();                                     // 0x8547ea
-void SuspendCounter();                                                // 0x57a7e0
-void ResumeCounter();                                                // 0x57a810
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);            // 0x4e07c0
 void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);        // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data); // 0x458160
-extern float GetATanOfXY(float a0, float a1);                      // 0x54cbd0
 CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
 unsigned char gD44a_9ef5ec; // 0x9ef5ec
 char g_9ef5ed; // 0x9ef5ed

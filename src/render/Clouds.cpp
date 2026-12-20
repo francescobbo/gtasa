@@ -70,26 +70,15 @@ extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
 int Get2dfxEntryCount(RpGeometry* geo);
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
-extern unsigned char gClockHours;
-extern float gTimeStep;
-extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
-float RandomFloat(float lo, float hi);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
-extern int gNumTempVerts;
-extern int gNumTempIndices;
 __declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 extern void* gCloudMaskedTex;
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 void Func_74e580();
 extern CRGBAGlobal gFogCol;
-void InitSpriteBuffer();
-void FlushSpriteBatch();
 bool Func_54c250();
-extern unsigned short gClockSeconds;
-extern unsigned char gClockMinutes;
 extern float gWeatherA;
 extern int gMoonSize;
 extern char gCloudData_ccb778[0x15e];
@@ -105,8 +94,6 @@ CVector* FindPlayerCoors(CVector* out, int n);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
-extern float gSunGlare;
-extern float gRain;
 bool IsPlayerInSpecialArea();
 extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
@@ -195,19 +182,7 @@ unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
 static inline CVector* CamPos_72b();
-void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                   short intensity, float rhw, unsigned char a); // 0x755310
 void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short intensity, float rhw, float angle, unsigned char a);
-extern char g_cc6090[64];
-extern float gScrPos[0x40];
-extern int gC2dEffectPluginOffset;
-extern char gScriptAttractors[64][0x40];
-extern int gNumBirds;
-extern void* gCloudTex;
-extern void* gCloudHighTex;
-extern void* gCoronaTextures[10];
-extern unsigned char gSunBlockedByClouds;
-extern RwGlobals* gRwEngineInstance;
 extern int g2dfxTxd_94beac;
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
@@ -240,7 +215,6 @@ extern CLensFlareDef gHeadLightsFlareDef[27];
 extern float gHeadLightsSpectrum;
 extern int gCamChangedFrames_ccdfcc;
 extern unsigned gCamState_cceed8;
-extern float gSunDirs[16][3];
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
@@ -253,7 +227,6 @@ extern float gGameAccelerationConst_CoronaB;
 extern float gGameAccelerationConstX10_CoronaB;
 extern float gGameAccelerationConst_Corona;
 extern float gGameAccelerationConstX10_Corona;
-extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 // Ownership inferred from monotone .bss order between surrounding globals.
@@ -300,7 +273,6 @@ float gFogBallSize_ccc940[0x15e]; // 0xccc940
 float gFogBallAlpha_ccceb8[0x15e]; // 0xccceb8
 float gFogBallMaxAlpha_ccd430[0x15e]; // 0xccd430
 float gFogBallSpeed_ccd9b4[0x15e]; // 0xccd9b4
-extern float gLowFog; // 0xd0d04c
 unsigned char Func_41cae0();
 extern RwTexture* gPlateCharset;
 float gLowFogFade_94c400 = 1.0f; // 0x94c400
@@ -314,18 +286,9 @@ extern char gCloudData_ccb778[0x15e]; // 0xccb778
 extern float gCloudScroll_ccd9a8[3];  // 0xccd9a8
 extern void* gCloudMaskedTex;  // 0xcca0ac
 extern float gCloudShift;      // 0xcca0a0
-extern float gTimeStep; // 0xc0fd50
-void InitSpriteBuffer();      // 0x753b70 sprite batch setup
-void FlushSpriteBatch(); // 0x753ae0
-void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                   short intensity, float rhw, unsigned char a); // 0x755310
 void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
                    short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 bool Func_54c250();                                                                                 // 0x54c250
-extern unsigned short gClockSeconds;       // 0xbfd4c4
-extern unsigned char gClockMinutes;        // 0xbfd4c6
-extern unsigned char gClockHours;       // 0xbfd4c7
 extern float gWeatherA;                       // 0xd0d050
 extern int gMoonSize;                  // 0x94c71c
 extern float gUnderWaterLevel;           // 0x94d274
@@ -335,9 +298,7 @@ void SaveRenderStates();                 // 0x73fe40
 void SetRenderStates();                  // 0x73ff00
 void RestoreRenderStates();              // 0x73ffa0
 CVector* FindPlayerCoors(CVector* out, int n);       // 0x560ce0
-float RandomFloat(float lo, float hi);                  // 0x41cc40
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gLowFog; // 0xd0d04c
 
 static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {
     out[0] = fx * 30.0f + cam->x;

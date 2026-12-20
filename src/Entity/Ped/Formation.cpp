@@ -19,7 +19,6 @@
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

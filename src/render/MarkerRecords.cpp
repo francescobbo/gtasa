@@ -61,24 +61,12 @@ int FindTxdSlot(const char* name);
 void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
-extern float gTimeStep;
 CVector* FindPlayerCoors(CVector* out, int player);
 CVector* FindPlayerCentreOfWorld(int player);
 extern char gSnapShotActive;
-extern int gScreenH;
-extern float gTimeScale;
 extern char gStatNameBuf[356];
-void FontSetScale(float a, float b);
-void FontSetBackground(unsigned char a, unsigned char b);
-void FontSetProportional(unsigned char a);
-void FontSetOrientation(unsigned char a);
-void FontSetColor(CRGBA c);
-void FontSetFontStyle(unsigned char a);
-extern int gNumTempVerts;
-extern int gNumTempIndices;
 void LittleTest();
 void ShutdownMarkers3d();
-extern CAudioEngine AudioEngine;
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel(int id, int flags);
@@ -93,12 +81,10 @@ CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic);
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);
 void DirectionArrowsDraw_74d5a0();
 bool HasCollisionLoaded(float* pos, int area);
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
-extern int gMirrorsOn;
 extern char gLiftCam;
 extern void* gFinishFlagTex;
 extern RwRaster* gMirrorRaster;
@@ -111,7 +97,6 @@ void RenderQueuedQuads();
 void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
-bool CanUseStencilShadows();
 void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
@@ -119,7 +104,6 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p);
 void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
 extern float gfLaRiotsLightMult;
 void DrawQuad_752(const CVector* q);
 C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
@@ -150,7 +134,6 @@ void Func_750400();
 void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz);
 void RenderFrameRecs();
 void RenderTimedLines();
-void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz, float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36, unsigned char b37);
 void RenderQueuedMarkers();
 void RenderQueuedQuads();
 RpClump* MakeMarkerClump_751(const char* model);
@@ -176,22 +159,13 @@ void DrawMirror();
 void RenderSkidmarks();
 void SetQuadIndices(short* idx, short base);
 
-extern CQueuedQuad gQueuedQuads_cea020[32];
-extern CSkidmark gSkidmarks[32];
-extern CBulletTrace gBulletTraces[16];
-extern CRegisteredMotionBlurStreak gMotionBlurStreaks[4];
-extern CQueuedMarker gQueuedMarkers_ce9920[32];
-extern tUser3dMarker gUser3dMarkers[5];
-extern tDirectionArrow gDirectionArrows[5];
 extern void* gSkidTexture;
 extern short gSkidIndices_ce67c8[96];
 extern float gMarkerPhase;
 extern char gSnapShotActive;
-extern float gTimeScale;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 extern int gMirrorFlags;
-extern int gMirrorsOn;
 extern CIm3DVertex gStreakVertices[4];
 extern short gStreakIndexList[12];
 extern int gNumBrightLights;
@@ -215,7 +189,6 @@ extern float gGameAccelerationConst_C3dMarker;
 extern float gGameAccelerationConstX10_C3dMarker;
 extern float gGameAccelerationConst_C3dMarkerB;
 extern float gGameAccelerationConstX10_C3dMarkerB;
-extern C3dMarker gMarkerArray[32];
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gNumActiveMarkers; // 0xce94bc
@@ -238,15 +211,7 @@ float gMarkerDirectional_ced1fc[4]; // 0xced1fc
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerCentreOfWorld(int player); // 0x560f20
 extern char gSnapShotActive;                    // 0xce94eb
-extern int gScreenH;                     // 0xca3db4
-extern float gTimeScale;                 // 0xc0fd58
 extern char gStatNameBuf[356];                  // 0xbfe9b0
-void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
-void FontSetBackground(unsigned char a, unsigned char b);          // 0x736e90
-void FontSetProportional(unsigned char a);                           // 0x736e80
-void FontSetOrientation(unsigned char a);                           // 0x736ef0
-void FontSetColor(CRGBA c);                              // 0x736ca0 (font colour)
-void FontSetFontStyle(unsigned char a);                           // 0x736d30
 extern "C" int __cdecl printf(const char*, ...);
 void ShutdownMarkers3d();    // 0x74eb10
 extern int gNumActiveMarkers;                 // 0xce94bc

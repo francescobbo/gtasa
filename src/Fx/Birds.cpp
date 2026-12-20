@@ -67,26 +67,15 @@ extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
 int Get2dfxEntryCount(RpGeometry* geo);
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
-extern unsigned char gClockHours;
-extern float gTimeStep;
-extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
-float RandomFloat(float lo, float hi);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
-extern int gNumTempVerts;
-extern int gNumTempIndices;
 __declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 extern void* gCloudMaskedTex;
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 void Func_74e580();
 extern CRGBAGlobal gFogCol;
-void InitSpriteBuffer();
-void FlushSpriteBatch();
 bool Func_54c250();
-extern unsigned short gClockSeconds;
-extern unsigned char gClockMinutes;
 extern float gWeatherA;
 extern int gMoonSize;
 extern char gCloudData_ccb778[0x15e];
@@ -102,8 +91,6 @@ CVector* FindPlayerCoors(CVector* out, int n);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
-extern float gSunGlare;
-extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
 extern RwTexture* gPlateCharset;
@@ -192,16 +179,6 @@ unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
 
-extern char g_cc6090[64];
-extern float gScrPos[0x40];
-extern int gC2dEffectPluginOffset;
-extern char gScriptAttractors[64][0x40];
-extern int gNumBirds;
-extern void* gCloudTex;
-extern void* gCloudHighTex;
-extern void* gCoronaTextures[10];
-extern unsigned char gSunBlockedByClouds;
-extern RwGlobals* gRwEngineInstance;
 extern int g2dfxTxd_94beac;
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
@@ -246,7 +223,6 @@ extern float gFogBallSize_ccc940[0x15e];
 extern float gFogBallAlpha_ccceb8[0x15e];
 extern float gFogBallMaxAlpha_ccd430[0x15e];
 extern float gFogBallSpeed_ccd9b4[0x15e];
-extern float gLowFog;
 extern float gLowFogFade_94c400;
 extern float gCloudAmount_94c000;
 extern float gCloudWindScale_94c004;
@@ -267,7 +243,6 @@ extern CLensFlareDef gHeadLightsFlareDef[27];
 extern float gHeadLightsSpectrum;
 extern int gCamChangedFrames_ccdfcc;
 extern unsigned gCamState_cceed8;
-extern float gSunDirs[16][3];
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
@@ -280,7 +255,6 @@ extern float gGameAccelerationConst_CoronaB;
 extern float gGameAccelerationConstX10_CoronaB;
 extern float gGameAccelerationConst_Corona;
 extern float gGameAccelerationConstX10_Corona;
-extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 
@@ -296,15 +270,11 @@ extern float gWeatherA; // 0xd0d050
 extern float gCloudScroll_ccd9a8[3]; // 0xccd9a8
 
 extern float gWind;                                               // 0xd0d040 (weather wind, 0x75df20)
-extern float gTimeStep;                                           // 0xc0fd50
 bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0 (the line's two points, the sphere's centre and radius)
 extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
 void Func_74e580();                      // 0x74e580 renders the buffered triangles
-extern int gNumTempVerts;                                                                                                                                                                                                                                                     // 0xced22c
-extern int gNumTempIndices;                                                                                                                                                                                                                                                   // 0xced2a0
 __declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2); // 0x72b4a0
 extern void* gCloudMaskedTex;                                                                       // 0xcca0ac
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void Func_74e580();                                                                                 // 0x74e580 (renders the buffered triangles)
 
 // 0x72a1f0

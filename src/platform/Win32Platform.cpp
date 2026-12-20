@@ -52,7 +52,6 @@ extern volatile bool gLoadingInited;             // 0xc36428 volatile as in menu
 int RsEventHandler(int msg, void* arg);    // 0x637a10: event dispatcher
 void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
 RwMemoryFunctions gMemoryFunctions = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (name: psGetMemoryFunctions returns it) (passed to 0x8279b0 by 0x637b20)
-extern int gScreenH;                 // 0xca3db4: window height
 extern const char* gWindowClassName; // 0x94db28
 extern const GUID gIID_IDirectDraw7 = {0x15e65ec0, 0x3b9c, 0x11d2, {0xb9, 0x2f, 0x00, 0x60, 0x97, 0x97, 0xea, 0x5b}}; // 0x8a2edc: IID_IDirectDraw7 {15e65ec0-3b9c-11d2-b92f-00609797ea5b}
 typedef HRESULT(WINAPI* DirectDrawCreateExFn)(GUID* guid, void** dd, REFIID iid, IUnknown* outer);
@@ -79,13 +78,11 @@ extern int gUseDefaultVideoMode;                                 // 0x94db14: in
 bool gMode32Bit; // 0xd1dc28 32-bit mode
 extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
 extern int gVideoMode;        // 0x94db24: current video mode
-extern int gScreenH;          // 0xca3db4
 int gAppActive; // 0xd1dc4c name by behaviour: IsAppActive's flag, set while WinMain runs the foreground loop
 void Func_54d6a0();           // 0x54d6a0 (Pad.cpp)
 void SetNormalGame();           // 0x54d6c0
 void SetFrenchGame();           // 0x54d6e0
 void Func_54d700();           // 0x54d700
-extern CText gText;           // 0x949960
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

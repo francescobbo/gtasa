@@ -74,7 +74,6 @@ void Func_762be0(); // 0x762be0
 void Func_762b10(); // 0x762b10
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
 CVector gParachuteOffset_94d8b4 = CVector(0.1f, -0.15f, 0.0f); // 0x94d8b4
-extern CVector gAxisY;                                // 0x9456e8
 CVector gLeftGunAxis_94d8a8 = CVector(1.0f, 0.0f, 0.0f);       // 0x94d8a8
 CVector gLeftGunOffset_94d89c = CVector(0.04f, -0.05f, 0.0f);  // 0x94d89c
 // static initializers (.text$yc 0x898fa0-) and the globals they set

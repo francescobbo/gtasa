@@ -83,14 +83,11 @@ int FreeVideoModeNames();                                         // 0x779ad0
 void ShutdownMemoryMgr();                                               // 0x778600 (empty)
 
 // ---- Globals ----
-extern CAudioEngine AudioEngine;
-extern int gScreenH;      // 0xca3db4 (height?)
 int gMaxFPS; // 0xca3db8 (fild) name: Android skeleton RsGlobal.maxFPS (RsInitialize sets 30)
 extern int gQuitFlag;      // 0xca3dbc quit flag
 extern int gUseDefaultVideoMode;
 extern int gWindowActive;
 extern int gVideoMode;
-extern char gReplayMode; // 0xabaa48 (Replay.cpp)
 extern bool gAnisotropySupported; // 0xd1400c (TxdStreamRead.cpp)
 extern int gWinMainState; // state machine
 extern bool gMode32Bit; // 0xd1dc28 32-bit mode (Win32Platform.cpp)
@@ -99,13 +96,10 @@ extern int gSubsystemEventSent;
 extern int gAppActive; // 0xd1dc4c (Win32Platform.cpp)
 extern int gMultipleSubSystems;
 
-extern char gCutsceneRunning; // 0xbd6f3d (RealTimeShadow.cpp)
-extern unsigned char gCodePause; // 0xc0fd39 set while waiting for the audio DVD (AERadioTrackManager.cpp)
 extern bool gGammaSaved; // 0xd1dc29 (Pad.cpp)
 int gWindowResizeAdjusted; // 0xd1dfb4 (bss; defined nowhere else)
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028 SetGammaRamp on deactivation (Pad.cpp)
 extern D3DGAMMARAMP gGammaRamp; // 0xd19628 SetGammaRamp on activation (PlatformHelpers.cpp)
-extern char gDebugKeyboardPad; // 0xc007a0 (Pad.cpp)
 extern float gPadRX; // 0xd18b10 (PlatformHelpers.cpp)
 extern float gPadRY; // 0xd18b14
 extern float gPadLX; // 0xd18b18

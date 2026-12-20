@@ -60,9 +60,6 @@
 bool Func_54c250(); // 0x54c250
 bool IsPlayerInSpecialArea(); // 0x4449a0
 unsigned char Func_41cae0(); // 0x41cae0 (returns false)
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
-                       float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
-                       float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 
 // Globals defined in other units
 extern float gLightMult; // 0x94c614 (screen flare strength)

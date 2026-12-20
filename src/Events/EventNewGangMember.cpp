@@ -11,7 +11,6 @@
 #include "Ped.h"
 #include "DataGlobals.h"
 // Fragment of the old Events/EventNewGangMember.cpp: objmap ties 0x625f00 to the event classes above (one object 0x624f50-0x62d160).
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // 0x625a00
 CEventNewGangMember::CEventNewGangMember(CEntity* ref) : m_member(ref) {

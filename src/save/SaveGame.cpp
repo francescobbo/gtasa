@@ -80,7 +80,6 @@
 #include "GameLogic.h"
 #include "Shopping.h"
 #include "GangWars.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
@@ -89,8 +88,6 @@ extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 extern int gOnAMissionFlag; // 0xabf01c
 unsigned short gNumLevelZones; // 0xc2eb08
-extern unsigned char gCarGenProcessCounter; // 0xca8971
-extern unsigned char gGeneratorsForced; // 0xca8970
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from Collision/BoxOwner.cpp; start: medium objmap boundary).
 bool Func_5eccb0(void* data, int size); // 0x5eccb0
@@ -190,22 +187,14 @@ void ResetCheats();                // 0x43a850
 void UpdatePads();                // 0x552d70
 void UpdatePads_552df0();          // 0x552df0 (a wrapper of 0x552d70: the original calls the wrapper here)
 void DoGameSpecificStuffAfterSucessLoad();                // 0x636c70
-extern CPlayerInfo gPlayerInfos[2];    // 0xc100d0
-extern unsigned char gPlayerIndex; // 0xc100bc
 char gStatsC[8]; // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned char gMissionPackGame;                   // 0xbffbe0
-extern CText gText;                              // 0x949960
 void GxtStrcpy(const char* src, char* dst);      // 0x735c40: ASCII to GXT
 void GxtCopy(char* out, const char* in); // 0x6cd2e0 GXT string copy
 int GxtCharStrlen(const char* s);             // 0x735ce0
 int gCurrLevel; // 0xbffbdc name: Android CGame::currLevel (saved after bMissionPackGame)
 extern int gMsPerGameMinute;                             // 0xbfd4d0
 extern int gClockLastTick;                             // 0xbfd4cc
-extern unsigned char gClockMonth;                // 0xbfd4c9
-extern unsigned char gClockDay;                  // 0xbfd4c8
-extern unsigned char gClockHours;                // 0xbfd4c7
-extern unsigned char gClockMinutes;              // 0xbfd4c6
-extern unsigned char gClockDayOfWeek;            // 0xbfd4c3
 unsigned char gStoredGameClockMonths; // 0xbfd4c2 name: Android CClock::ms_Stored_nGameClockMonths
 char gStoredGameClockDays; // 0xbfd4bf name: Android CClock::ms_Stored_nGameClockDays
 char gStoredGameClockHours; // 0xbfd4be name: Android CClock::ms_Stored_nGameClockHours
@@ -213,7 +202,6 @@ unsigned char gStoredGameClockMinutes; // 0xbfd4bd name: Android CClock::ms_Stor
 char gClockHasBeenStored; // 0xbfd4bc name: Android CClock::bClockHasBeenStored
 extern char gCheated;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
-extern float gTimeStep;                           // 0xc0fd50
 extern short gForcedWeatherType;                           // 0xd0d068
 extern float gInterp;                            // 0xd0d05c
 extern int gWeatherCycleIndex;                   // 0xd0d060
@@ -304,12 +292,7 @@ int gStatsB[32]; // 0xc0c0b8 (0x80 bytes)
 extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
 extern int gTimesMissionAttempted[100];                         // 0xc0bef0 (400 bytes)
 extern CStatDisplayEntry gStatMessages[0x80]; // 0xc0b428 (the shown byte of each is saved)
-CWeaponInfo* GetWeaponInfo(int type, char skill); // 0x7771e0
 ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0
-extern ObjectPool<CDummy>* gDummyPool;           // 0xc018b8
-int GetPedRef(CPed* ped);                      // 0x565160 the ped's pool handle
-int GetVehicleRef(CVehicle* v);                    // 0x5651c0 the vehicle's pool handle
-int GetObjectRef(CObject* o);                     // 0x565220 the object's pool handle
 void ConvertToDummyObject(CEntity* obj);                  // 0x632470 the object turned back into its dummy
 extern unsigned gLastMissionPassedTime; // 0xabf018 unsigned: jb/jbe compares at 0x4f0568-0x4f0598
 CEntity* gObjects[20]; // 0xabc350 invisible entities

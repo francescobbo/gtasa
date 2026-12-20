@@ -16,9 +16,7 @@
 #include "AnimBlock.h"
 #include "StreamChannel.h"
 #include "Camera.h"
-extern short gPedGroupCounts[36];        // 0xc9bfd0 36 entries (see GameStartup.cpp)
 extern int gTranslationArray[54];                   // 0x945cc0
-extern short gGroupCounts[60];             // 0xc9c018
 
 unsigned HashKeyUpper(const char* s); // 0x54d090
 

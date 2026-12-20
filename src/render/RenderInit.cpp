@@ -113,7 +113,6 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
-extern int gScreenH;                                                   // 0xca3db4
 void RenderSky();                                   // 0x72bc60
 void Func_569a80();                                 // 0x569a80
 void RenderCoronaReflections();                     // 0x730110
@@ -136,14 +135,8 @@ void RenderWeaponEffects();    // 0x776040
 void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
 void RenderFogEffect(); // 0x73f370
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern float gTimeStep;        // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern int gScreenH;             // 0xca3db4
 extern char gRenderingMirror;            // 0xce9504
 RwImage* RsGrabScreen(RwCamera* camera);     // 0x637980
 float CalcHorizonCoors();                       // 0x755250
@@ -173,19 +166,14 @@ int Func_763ca0();  // 0x763ca0
 void FontSetAlphaFade(float a);                             // 0x736da0
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void DefinedState();         // 0x7612a0
 void RenderSkyBackdrop();   // 0x72c930
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
 
 // name: Android Terminate3D (ShutdownRenderWare + RsRwTerminate)
 // 0x54dc90

@@ -44,17 +44,14 @@
 #include "AnimManager.h"
 #include "DataGlobalsC.h"
 
-void WorldRemove(class CEntity* e); // 0x57c480
 float gGameAccelerationConst_InteriorManager1 = 0.0004f;           // 0x9433dc
 float gGameAccelerationConst_InteriorManager2 = 0.0004f;           // 0x9433f0
-void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 int RandomRange(int lo, int hi);   // 0x407320
 extern unsigned char gFlag_c40ee0;
 extern int g_c40ee8;
 void StreamSpecialPeds(int a0);                        // 0x40cc20
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 int PickGangToCreateMembersOf();                // 0x62d160
-int ChooseGangOccupation(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
 int GetLoadedPedModel(int start); // 0x4082b0
 extern unsigned int gBranchDraft_9433f8;
 int GetLoadedPedModel(int start); // 0x4082b0
@@ -63,7 +60,6 @@ void WorldAdd(void* ent);         // 0x57c410
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
 void RequestModel(int id, int flags);                                                                                                                                         // 0x408b00
-void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 extern float gArse1; // 0x945314
 // 0x89b4b0 target: ??__EgGameAccelerationConstX10_InteriorManager1@@YAXXZ
 float gGameAccelerationConstX10_InteriorManager1 = gGameAccelerationConst_InteriorManager1 * 10.0; // 0xc3c780

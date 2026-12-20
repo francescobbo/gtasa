@@ -39,7 +39,6 @@ void TransformEntryExitPosition(CVector* pos); // 0x441c00
 CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void SetZoneName(const char* a, int b);              // 0x594c80
 void SetVehicleName(const char* a0);                     // 0x595080
-extern CText gText; // 0x949960
 extern int gMaxChaos;                             // 0x940884
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 extern int gMaxChaos; // 0x940884

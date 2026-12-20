@@ -87,19 +87,13 @@ int gNumPlayBackFiles; // 0x9f7030
 int ms_PickUpsCollected[20]; // 0x9f0040
 char gPickupDisplayHelpMessage = 10; // 0x914870 name: Android CPickups::DisplayHelpMessage
 extern int ms_PickUpsCollected[20];             // 0x9f0040
-extern char gCutsceneRunning;                           // 0xbd6f3d
 char Func_54d7c0();                             // 0x54d7c0
 bool GermanGame();                             // 0x54d720
 char Func_76dd30(int a);                        // 0x76dd30
 unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
 extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-void FontSetScale(float w, float h);                                                                          // 0x736c00
-void FontSetCentreSize(float a);                                                                                    // 0x736d80
-void FontSetColor(CRGBA c);                                                                            // 0x736ca0
-extern unsigned char gClockHours;              // 0xbfd4c7
 unsigned char gPickupColours_459[0x36][8] = {128, 128, 128, 0, 0, 0, 128, 63, 128, 128, 128, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 128, 255, 128, 0, 0, 0, 128, 63, 100, 100, 255, 0, 0, 0, 128, 63, 255, 255, 100, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63}; // 0x9148d8 54 rows: index 0x35 is used (line 391); row 54 at 0x914a88 is float data (0x39a3d70a), not a colour row (every row has 00 00 80 3f at +4)
-extern CText gText;                        // 0x949960
 bool PickupSpecialCoronaZone();                // 0x742760
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
                      bool checkNear); // 0x7539f0
@@ -111,10 +105,7 @@ extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
 CObject* CreateObject(int model, bool unused);          // 0x5b9160 (Object.cpp)
 int g_9f505c; // 0x9f505c
 int g_9f5058; // 0x9f5058
-extern unsigned char gPlayerIndex;              // 0xc100bc
-extern float gTimeStep;                               // 0xc0fd50
 extern unsigned short gDefaultAmmo_914878[48];                                                                // 0x914878: per weapon type
-extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
 extern int g_9f505c; // 0x9f505c
 extern int g_9f5058; // 0x9f5058
 char g_9f0038_45b; // 0x9f0038
@@ -123,7 +114,6 @@ CVector g_9f5064_45b; // 0x9f5064
 unsigned g_9f0030_45b; // 0x9f0030
 CVector g2PlayerStartLocation; // 0x9e244c name: Android CGameLogic::vec2PlayerStartLocation
 float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartHeading
-char IsHelpMessageActive();                                                                                         // 0x594c10
 int Func_458cd0(int slot);                                                                                  // 0x458cd0
 char Func_54d7c0();                                                                                         // 0x54d7c0
 CVector* FindPlayerCoors(CVector* out, int player);                                                  // 0x560ce0
@@ -157,10 +147,7 @@ bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
 void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0 (RealTimeShadow.cpp)
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
 void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0

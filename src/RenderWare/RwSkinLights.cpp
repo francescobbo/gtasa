@@ -26,9 +26,6 @@
 #include "BoneTableEntry.h"
 #include "RwHelpers.h"
 
-extern float gAmbientCol2[3]; // 0xd13c1c
-extern float gAmbientCol[4]; // 0xd13c2c
-extern BoneTableEntry gRec_d137b0[64]; // 0xd137b0
 float gLightMult = 1.0f; // 0x94c614
 extern CVector gTimeCycVec;                                      // 0xc0f74c
 float Func_578d80();                                             // 0x578d80

@@ -52,7 +52,6 @@ float PathLengthEstimate(const float* p, const float* q, float ax, float ay, flo
 
 bool ColAccelIsCached(); // 0x5cd100
 
-extern float gTimeStep; // 0xc0fd50
 
 // 0x41c750
 bool CPathFind::Func_41c750(unsigned short link) {

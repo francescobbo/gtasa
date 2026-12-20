@@ -52,33 +52,21 @@
 // Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
 
 extern int gCarCounts[7];
-extern unsigned char gPlayerIndex;
 CVector* FindPlayerCentreOfWorld(int player);
-CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
-CVector* FindPlayerCoors(CVector* out, int player);
-extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
 void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
-float FindGroundZFor2DCoord(float x, float y);
-void WorldAdd(class CEntity* e);
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char gCutsceneProcessing;
-extern float gTimeStep;
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
-extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
-float LimitAngleDegrees(float param_1);
 
-int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
 void InitCarGenerators();
 void Process_6f5240();
@@ -90,16 +78,9 @@ bool Func_6f89f0(short a0);
 void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
-extern unsigned char gGeneratorsForced;
-extern unsigned char gCarGenProcessCounter;
-extern CSpecialPlateHandler gSpecialPlateHandler;
-extern CCarGenerator gCarGenerators[500];
 extern int gNumCarGenerators;
 extern unsigned gStaticGuard_cac900;
 extern CVector gStaticOffs_cac8f4;
-extern CBuoyancy gBuoyancy;
-extern CHandlingMgr gHandlingMgr;
-extern float gGameAccelerationConst_Door;
 extern float g_94b358_6f3;
 
 float gDoorMaxSpeed_6f5 = 0.5f; // 0x94a6b4
@@ -112,13 +93,9 @@ float gPanelDamping = 0.95f; // 0x94a6b8
 float gDamageGroupFactor[7] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f}; // 0x94a684 (read by the damage routine below; moved here from Buoyancy.cpp)
 float gConstsAfterBoatDamping[3] = {0.0003125f, 0.02f, 27.777779f}; // 0x94a7ac (follows CBuoyancy::BOAT_BUOYANCY_DAMPING; owner unknown)
 
-extern float gTimeStep;              // 0xc0fd50
 // Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
 // Samples count points along the segment; each point is fed to the fx system and the audio object.
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
-float LimitAngleDegrees(float param_1);                              // 0x54c9d0
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 
 // 0x6f5330
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2) {

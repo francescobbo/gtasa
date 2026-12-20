@@ -16,7 +16,6 @@
 
 extern int gPedTypeGroups[30];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
 extern int gCurrentWorldZone;                             // 0xc9d014
-extern short gGroupCounts[60];                     // 0xc9c018
 void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
 int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
 // static initializers (.text$yc 0x898fa0-) and the globals they set

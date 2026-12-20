@@ -47,24 +47,17 @@
 #include "rw_api.h"
 #include "Font.h"
 #include "GameLogic.h"
-extern char gGxtBuf [552];
-extern CHudColours gHudColours;
-extern int gScreenW;
-extern unsigned gTime2;
 bool CHud::m_Wants_To_Draw_Hud; // 0xc3552a
 
 // gHudDontDisplay*/gHudForceDisplayWithCounters: Android CHud::bScript* (opcodes 0x9ba, 0x9b9, 0x9ee, 0x581);
 // gWantsToDraw3dMarkers, gHudVehicleName, gHudMessage: Android CHud::m_Wants_To_Draw_3dMarkers, m_pVehicleName,
 // m_Message; the help-message names are from behaviour (SetHelpMessage 0x594cb0, the help box drawing)
 char gHudDontDisplayAreaName; // 0xc354bb
-extern unsigned short gCounterFlashFrames [4];
 char gHudDontDisplayVehicleName; // 0xc354d2
 char gHudForceDisplayWithCounters; // 0xc354d3
-extern float gBigMessageInUse [7];
 char gHudDontDisplayRadar; // 0xc35528
 unsigned char gWantsToDraw3dMarkers; // 0xc35529
 char gHelpMessagePermanent; // 0xc3552b
-extern const char* gVehicleNameToPrint;
 const char* gHudVehicleName; // 0xc35588
 short gHelpMessageStatMax; // 0xc35594
 char gHelpMessageQuick; // 0xc35596
@@ -72,9 +65,7 @@ short gHelpMessageStatId; // 0xc35598
 char gHelpMessageToPrint[0x190]; // 0xc355a8
 char gLastHelpMessage[0x190]; // 0xc35738
 char gHelpMessage[0x190]; // 0xc358c8
-extern char gBigMessage[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
 char gHudMessage[0x190]; // 0xc36168
-extern const char* gHudZoneNameNext;
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -82,11 +73,7 @@ int gHelpState; // 0xc3559c
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 // ---- merged from the exe bring-up (build/exe/pending) ----
-extern CAudioEngine AudioEngine;          // 0x93c998
-extern CText gText;                 // 0x949960
 #define gTime2 gTime2
-extern unsigned char gPlayerIndex;
-extern float gTimeStep;                          // 0xc0fd50
 extern unsigned char gClockShownLastFrame;
 unsigned char gCounterOnLastFrame[4]; // 0xc354c4 name from behaviour: counter i shown last frame (flash on first display)
 extern unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
@@ -130,7 +117,6 @@ extern short gOddJob2On;
 extern float gHelpMessageStatValue;            // 0xc35590
 extern float gHelpLines;          // 0xc3558c
 extern CSprite2d gFistSprite[6];                       // 0xc3630c
-extern int gScreenH;
 extern int gLoadingScreenIndex;
 extern bool gLoadingFading;
 int AddTxdSlot(const char* name);                      // 0x7662c0
@@ -147,34 +133,16 @@ int FindTxdSlot(const char* name);        // 0x765ea0
 bool LoadTxd(int slot, const char* file); // 0x7666f0
 // sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
 __declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
-void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
-void FontSetProportional(unsigned char a);                  // 0x736e80
-void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
-void FontSetWrapx(float a);                          // 0x736d70: wrap x
-void FontSetRightJustifyWrap(float a);                          // 0x736d90
-void FontSetCentreSize(float a);                          // 0x736d80
-void FontSetFontStyle(unsigned char a);                  // 0x736d30: font style
-void FontSetScale(float x, float y);                // 0x736c00: scale
-void FontSetScaleForLanguage(float x, float y);                 // 0x736c20: scale (language adjusted)
-void FontSetEdge(unsigned char a);                  // 0x736e60: edge
-void FontSetColor(CRGBA c);                  // 0x736ca0: colour
-void FontSetDropColor(CRGBA c);                   // 0x736db0: drop colour
-void PrintString(float x, float y, const char* s);  // 0x738180
-void FontSetDropShadowPosition(unsigned char a);                                                            // 0x736e40
-void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 void WorldToRadar(float* radar, float* world);        // 0x5a06c0
 float LimitRadarPoint(float* radar);                     // 0x5a0420
 void RadarToScreen(float* screen, float* radar);       // 0x5a0620
-void MenuSystemProcess(int sprite);                        // 0x59f6f0
-void FontSetDropShadowPosition(unsigned char enable);              // 0x736e40
 char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align);                                         // 0x59f3d0
 void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
                  const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
                  const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
 void RemoveTxdSlot(int slot);                    // 0x766310
-extern char gCutsceneRunning;                                                                             // 0xbd6f3d
 void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
@@ -182,14 +150,7 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
 char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
 extern char gCutsceneProcessing;                   // 0xbd6f3e
-unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
-void FontSetJustify(unsigned char a);                                                            // 0x736ee0
 float GetStatValue(unsigned short stat);   // 0x56f540
-void DrawArmourBar(int player, int x, int y);              // 0x5951d0
-void DrawBreathBar(int player, int x, int y);              // 0x5952f0
-void DrawVitalStats();           // 0x595890
-void DrawFecTskBox();           // 0x596520
-void MenuSystemProcess(int a);      // 0x59f6f0
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 extern CMenuPanel* gScriptMenuPanels [2];
 void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
@@ -198,15 +159,11 @@ unsigned short GxtStrlen(const char* s); // 0x6cb670
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
 int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 extern char gStatNameBuf[356];                             // 0xbfe9b0
 float GetStatModifier(int which); // 0x570260
 struct CWeaponInfo;
-float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
 struct CTask;
-void DrawHealthBar(int player, int x, int y);              // 0x595410
-void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 
 static void RenderLoadingFrame() {
     if (!RwCameraBeginUpdate(gRwCamera))

@@ -30,19 +30,12 @@
 #include "PedRelations.h"
 #include "CarEnterExit.h" // 0x674f20 CCarEnterExit::GetPositionToOpenCarDoor
 
-extern float gTimeStep;             // 0xc0fd50
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 float Func_578d80();                                                                      // 0x578d80
 float Func_578da0();                                                                      // 0x578da0
 float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-extern CAudioEngine AudioEngine; // 0x93c998
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
 extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
-float LimitAngle(float);                      // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;

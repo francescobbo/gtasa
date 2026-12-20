@@ -103,25 +103,15 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void UpdatePads();          // 0x552d70
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern float gTimeStep;        // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gInvertControls;            // 0xc007a2
-extern int gScreenH;             // 0xca3db4
 bool IsVideoModeExclusive();                       // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/PlatformHelpers.cpp)
 void Func_552b60();             // 0x552b60
@@ -139,7 +129,6 @@ class CEntity;
 char gField_c007a1; // 0xc007a1
 HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 CControllerState gReconState; // 0xc00a50 name: Android CPad::ReconcileTwoControllersInput static ReconState
-extern char gCutsceneRunning;               // 0xbd6f3d
 short g_c00a80; // 0xc00a80
 short g_c00a84; // 0xc00a84
 short g_c00a88; // 0xc00a88
@@ -150,7 +139,6 @@ char gInvertControls; // 0xc007a2 (invert) name: behaviour: toggled by menu acti
 // Behaviourally equal, not matched.
 int g_c00a98_551; // 0xc00a98 a counter
 HRESULT PollJoystick(int pad); // 0x77c950: poll joystick
-extern float gTimeStep; // 0xc0fd50
 class CPed;
 char gDebugKeyboardPad; // 0xc007a0
 

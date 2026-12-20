@@ -106,7 +106,6 @@ extern char gStillToFadeOut; // 0xca3c75
 extern unsigned g_ca3c78_54e; // 0xca3c78
 unsigned g_946378_54e = 1750; // 0x946378 1750
 short gDeadCode_bfff20; // 0xbfff20
-extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 class CPed;
 DWORD TimerRead();                                       // 0x57a890
@@ -117,16 +116,12 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void InitFontPerFrame();          // 0x737110
 void UpdatePads();          // 0x552d70
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
 void Func_54e9a0();                                    // 0x54e9a0
 void DrawAfterFade();                                    // 0x599b80
@@ -135,19 +130,12 @@ void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
 extern int gQuitFlag;                                   // 0xca3dbc
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
 void LoadingScreenStep();                                        // 0x59d660
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
 void DrawMirror();                                                                                                                        // 0x7527d0
 void Func_54e2b0();                                                                                                                       // 0x54e2b0
 void RenderPedWeapons();                                                                                                                  // 0x7676a0
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern float gTimeStep;        // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern int gScreenH;             // 0xca3db4
 extern char gRenderingMirror;            // 0xce9504
 
 
@@ -210,7 +198,6 @@ void RenderPostEffects();      // 0x743b00
 const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
 void DisplayReplayText();                    // 0x460870
 void DeadCode_62d150();                          // 0x62d150
-extern int gScreenH;                         // 0xca3db4
 void DrawHud();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
 void PrintGarageMessages();               // 0x44a660

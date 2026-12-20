@@ -58,7 +58,6 @@ unsigned char g_9e22f3; // 0x9e22f3
 CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
 extern char gLoadingPriority;                                // 0xc07783
-extern CText gText;           // 0x949960
 void SetIplExtraPos(const CVector* pos); // 0x4045f0
 void SetPopulationEnabled(char on); // 0x407cd0
 void ClearStreamingFlags(unsigned char mask); // 0x407ce0
@@ -80,14 +79,9 @@ extern void SetCamPositionForFixedMode(void* pos, void* look);                  
 extern void TakeControlNoEntity(void* pos, int a, int b);                                                                                                          // 0x519060 (gta-reversed, by behaviour)
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 void Func_54c2f0(int unused, bool flush); // 0x54c2f0
-extern float LimitAngle(float angle);                                                                                                                     // 0x54ca40
-extern float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                                                                                            // 0x54cae0
 void Func_5788f0(int v, char instant); // 0x5788f0
 extern void Func_578940(char a);                                                                                                                           // 0x578940
 float Func_57a4c0(CVector pos); // 0x57a4c0 (TimeCycle.cpp; the callers copy a CVector)
-extern void SuspendCounter();                                                                                                                                 // 0x57a7e0
-extern void ResumeCounter();                                                                                                                                 // 0x57a810
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 extern void SetZoneName(const char* text, int v);                                                                                                                // 0x594c80
 extern void Func_5bc2b0(CPed* ped);                                                                                                                     // 0x5bc2b0
 extern void RemoveAllRandomPeds();                                                                                                                                 // 0x62fd70

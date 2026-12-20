@@ -47,8 +47,6 @@
 
 extern unsigned int gUnprovenDraftRecords[]; // keep extern: no use in our source, count not proven (peek: the original also refers to 0xcef2c4) // 0xcef2c0 (9-word records)
 
-int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached,
-               int timeOffset); // 0x56d120
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -56,8 +54,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
-bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
-                  char invisible); // 0x769940
 
 bool CHeli::bPoliceHelisAllowed = 1; // 0x94b360 name: Android CHeli::bPoliceHelisAllowed
 

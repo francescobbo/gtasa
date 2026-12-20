@@ -24,18 +24,14 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 class CAnimBlendAssociation;
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 float gBmxHopPhase_94a5e0 = 1.5707964f; // 0x94a5e0
 float gBmxHop_94a5e4 = 0.3f; // 0x94a5e4
 float gBmxLean_94a5e8 = 0.07f; // 0x94a5e8
 float gBmxHop510_94a5ec = 0.087f; // 0x94a5ec
 float gBmxLean510_94a5f0 = 0.02f; // 0x94a5f0
 float gBmxLeanPhase_ca889c; // 0xca889c
-void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
-extern float gTimeStep;                                                             // 0xc0fd50
 // the player's pad (0x6260e0); its stick / button readers (Pad.cpp)
 float GetStatModifier(int kind);      // 0x570260
-extern float gTimeStep;                  // 0xc0fd50
 float GetStatModifier(int kind);         // 0x570260
 void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
 void MoveSimpleBike(CVehicle* bike);     // 0x438c50

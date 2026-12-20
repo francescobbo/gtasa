@@ -28,8 +28,6 @@ short gLineIndices_94d11c[38] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1
 CIm2DVertex gLine2D_cd41b8[2]; // 0xcd41b8 two 2d vertices
 struct RwIm2DVertex;
 int RwIm2DRenderLine(RwIm2DVertex* vertices, int numVertices, int vert1, int vert2); // 0x761d30 Im2D line (rw_api.h's SDK prototype)
-extern float gTimeScale; // 0xc0fd58
-extern int gScreenH;        // 0xca3db4
 
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280

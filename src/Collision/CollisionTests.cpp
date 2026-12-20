@@ -52,7 +52,6 @@ float CCollision::relVelCamCollisionVehiclesSqr = 0.010000001f; // 0x914120
 unsigned char gTopSphereCastTest; // 0x9dd15d
 CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
 bool TestLineBox(const float*, const float*); // 0x411720
-void ColDataFreePlanes(CColData*);               // 0x414ab0
 
 // Unit 0x40ff50-0x419b40 (split from Core/Rect.cpp; start: low objmap boundary, behaviour agrees):
 // collision helpers (box, line, plane link lists); most of the range is unwritten.
@@ -73,25 +72,17 @@ int g_9dd108; // 0x9dd108
 int g_9dd10c; // 0x9dd10c
 int g_9dd110; // 0x9dd110
 int g_9dd114; // 0x9dd114
-extern unsigned short gScanCode;           // 0xc100c0
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 float gGameAccelerationConst_CollisionTests = 0.0004f; // 0x914130
-extern unsigned short gScanCode;             // 0xc100c0
 bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
-extern CSurfaceInfos gSurfaceInfos;                                                                                                       // 0xc0c750
 unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
 bool ProcessLineBox(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
 bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
-CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260 rotation only
-CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
-extern CSurfaceInfos gSurfaceInfos;                                                                                                        // 0xc0c750
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
-CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
-CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260
 struct CColTriangle;
 int gSweepListCount; // 0x9dd150 records in the sweep list
 char g_9dd15c_4196; // 0x9dd15c
@@ -107,7 +98,6 @@ extern int g_9dd114; // 0x9dd114
 extern int gSweepListCount;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
 CVector* FindPlayerSpeed(int player);                                  // 0x560d60
-void ClearScanCodes();                                                 // 0x57c660
 CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
 extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 float gSweepEpsilon_914118 = 0.001f; // 0x914118

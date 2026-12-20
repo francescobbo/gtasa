@@ -72,25 +72,17 @@
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gMissionLocals[0x400];         // 0xac02d0
-extern tUsedObject gUsedObjects[395]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
 extern tScriptSphere gScriptSpheres[16];           // 0xb08bc0 (0x18 each)
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
 extern char gHelpFlag;                          // 0xabb9fa
-extern unsigned gLastMissionPassedTime; // 0xabf018
 extern unsigned short gScriptTextIndex;    // 0xabc4d8 (declared the same in Font.cpp)
 extern unsigned short gNumUsedObjects;            // 0xabc4dc
 extern unsigned short gScriptRectIndex;            // 0xabc4cc
 extern unsigned char gMissionPackGame;            // 0xbffbe0
 extern char gStatNameBuf[356];                   // 0xbfe9b0
-extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
-extern CText gText;                                 // 0x949960 (the GXT text table; CText::Load 0x6cdba0)
 extern CSprite2d gScriptSprites[0x80];          // 0xb0c4c0
 void SetUserFilesWorkDir();                         // 0x548800
-void SetWorkDir(const char* dir);                   // 0x548760
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int n);            // 0x5488f0
-int FileClose(FILE* f);                             // 0x548970
 int FindTxdSlot(const char* name);                  // 0x765ea0
 void RemoveTxd(int slot);                           // 0x7664d0
 void ReadUsedObjects();                             // 0x48bc30
@@ -115,7 +107,6 @@ void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
-void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void CamShakeNoPos(CCamera* camera, float strength);              // 0x517000 (cdecl)
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
@@ -123,21 +114,14 @@ extern int gOpenSequence;                      // 0x946bb8
 
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260 (Camera.cpp)
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
-extern CText gText;                                                     // 0x949960
-extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
-extern tUsedObject gUsedObjects[395]; // 0xabc4e0
 CObject* CreateObject(int model, bool unused); // 0x5b9160 (Object.cpp; the callers push 0 as a 2nd argument)
 typedef CVector CVec_46e2;
-extern CText gText;                                                       // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void ClearPrints(bool keep);                                                   // 0x6cb810
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   // 0x53afb0
-extern unsigned char gClockHours; // 0xbfd4c7
-extern unsigned char gClockMinutes; // 0xbfd4c6
 CVehicle* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
-void RemoveThisPed(CPed* ped_);                                                // 0x48b780
 void WorldRemove(class CEntity* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(CEntity* e);                              // 0x57e7e0
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
@@ -151,8 +135,6 @@ class CBoat;
 // mission cleanup (0x4b entries of type, handle): the game state a mission may have changed reset
 // (fade back in, wanted / traffic / camera / hud / pad / player state), then every registered
 // entity released by type, and the ped-type relationships 24..31 cleared
-extern CAudioEngine AudioEngine;                                 // 0x93c998
-extern CFireMgr gFireManager;                               // 0xbff250
 void DisableRandomTrains(char a0);                                  // 0x706060
 void ReleaseMissionTrains();                                         // 0x706e20
 void SwitchAmbientPlanes(bool on);                                  // 0x701af0
@@ -171,9 +153,7 @@ void Func_465150();                                         // 0x465150
 void CleanUpThisVehicle(CVehicle* veh);                      // 0x48bba0
 void CleanUpThisPed(CPed* ped);                             // 0x48b840
 void ReleaseMissionObject(CObject* o);                         // 0x48bbe0
-int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 void RemoveDecisionMaker(int i);                            // 0x624030
-void RemoveGroup(int group);                                // 0x617430
 void RemoveScriptSearchLight(int h);                                    // 0x498b20
 void RemoveScriptCheckpoint(int h);                                    // 0x4990c0
 void ReleaseScriptTxd();                                         // 0x46ab90
@@ -207,7 +187,6 @@ extern char gShowUpdateStats;                       // 0x940296
 extern float gHearingRangeOverride;                 // 0x9158a4
 extern float gHelpBoxWidth;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
-extern unsigned char gPlayerIndex;          // 0xc100bc
 void DrawScriptSpheres();                      // 0x486570
 void ProcessAllSearchLights();                   // 0x4994b0
 void ProcessWaitingForScriptBrain();           // 0x472670

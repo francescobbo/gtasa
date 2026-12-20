@@ -69,26 +69,15 @@ extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
 int Get2dfxEntryCount(RpGeometry* geo);
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
-extern unsigned char gClockHours;
-extern float gTimeStep;
-extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
-float RandomFloat(float lo, float hi);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
-extern int gNumTempVerts;
-extern int gNumTempIndices;
 __declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 extern void* gCloudMaskedTex;
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 void Func_74e580();
 extern CRGBAGlobal gFogCol;
-void InitSpriteBuffer();
-void FlushSpriteBatch();
 bool Func_54c250();
-extern unsigned short gClockSeconds;
-extern unsigned char gClockMinutes;
 extern float gWeatherA;
 extern int gMoonSize;
 extern char gCloudData_ccb778[0x15e];
@@ -104,8 +93,6 @@ CVector* FindPlayerCoors(CVector* out, int n);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
-extern float gSunGlare;
-extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
 extern RwTexture* gPlateBacks[3]; // 0xcceee8
@@ -195,16 +182,6 @@ unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
 
-extern char g_cc6090[64];
-extern float gScrPos[0x40];
-extern int gC2dEffectPluginOffset;
-extern char gScriptAttractors[64][0x40];
-extern int gNumBirds;
-extern void* gCloudTex;
-extern void* gCloudHighTex;
-extern void* gCoronaTextures[10];
-extern unsigned char gSunBlockedByClouds;
-extern RwGlobals* gRwEngineInstance;
 extern int g2dfxTxd_94beac;
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
@@ -259,7 +236,6 @@ extern float gFogBallSize_ccc940[0x15e];
 extern float gFogBallAlpha_ccceb8[0x15e];
 extern float gFogBallMaxAlpha_ccd430[0x15e];
 extern float gFogBallSpeed_ccd9b4[0x15e];
-extern float gLowFog;
 extern float gLowFogFade_94c400;
 extern float gCloudAmount_94c000;
 extern float gCloudWindScale_94c004;
@@ -280,7 +256,6 @@ extern CLensFlareDef gHeadLightsFlareDef[27];
 extern float gHeadLightsSpectrum;
 extern int gCamChangedFrames_ccdfcc;
 extern unsigned gCamState_cceed8;
-extern float gSunDirs[16][3];
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
@@ -290,7 +265,6 @@ extern float gGameAccelerationConst_CoronaB;
 extern float gGameAccelerationConstX10_CoronaB;
 extern float gGameAccelerationConst_Corona;
 extern float gGameAccelerationConstX10_Corona;
-extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 
@@ -306,7 +280,6 @@ void SetWorkDir(const char* dir);                      // 0x548760
 FILE* FileOpen(const char* name, const char* mode);    // 0x5488a0
 char* LoadLine(FILE* f);                               // 0x547000
 int FileClose(FILE* f);                                // 0x548970
-extern short gWeatherRegion;                            // 0xd0d064: current level
 extern RwTexture* gRoadSignFont;           // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels;          // 0xccef10: its raster, locked for reading
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial); // 0x761c50

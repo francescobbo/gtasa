@@ -6,7 +6,6 @@
 #include "FrontendRect.h"
 
 extern unsigned gTime2; // 0xc0fd78
-extern CText gText; // 0x949960
 extern const int gFootBindingLabels_8b0318[28]; // 0x8b0318
 extern const int gVehicleBindingLabels_8b0388[25]; // 0x8b0388
 unsigned gControlsBlinkTime_c3549c; // 0xc3549c

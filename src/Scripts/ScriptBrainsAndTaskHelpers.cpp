@@ -65,30 +65,21 @@ int gVehicleModelsBlockedByScript[0x14]; // 0xabc260
 void RequestModel(int id, int flags); // 0x408b00
 static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 extern int gOpenSequence;       // 0x946bb8
-extern CStreamedScripts gStreamedScripts; // 0xabf4d0
-extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
 int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
 int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
-void StoreShopClothesState();                         // 0x4a1190
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
-extern CAudioEngine AudioEngine;                  // 0x93c998
 int GetNavZoneIndexByName(const char* name, int type); // 0x586840 navigation zone index by name
-unsigned int GetShopExtraInfo(int a, int b);                   // 0x4a0d60
-unsigned char* GetShopNameTag(int key);                      // 0x4a0d20
-void BuyShopItem(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
-void RestoreShopClothesState();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
 extern int g_945740;              // 0x945740
 // declarations for commands 0x770-0x7a6 (part 1)
 void RemoveIplAndIgnore(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 class CTrain* FindCarriage(class CTrain* veh, unsigned char b); // 0x706190
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
 class CEntity* GetNearestTag(float* pos);                  // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)

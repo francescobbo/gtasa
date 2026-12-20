@@ -44,7 +44,6 @@ extern char bForceProcessControl;            // 0xc100b6
 CVector gBikeAngularDamping_94a578 = CVector(0.9995f, 0.9f, 0.95f); // 0x94a578
 float GetStatModifier(int kind);             // 0x570260
 bool MapCouldMoveInThisArea(float x, float y);          // 0x4258f0
-extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
 extern float gWetRoads;                      // 0xd0d058
 extern float gGameAccelerationConstX10_Bike;       // 0xca8898
 int gBikeWheelStates_6e[2]; // 0xca82fc
@@ -54,8 +53,6 @@ float gBikeWheelieLean_94a5d8 = -0.1f; // 0x94a5d8
 float gBikeWheelieMoveScale_94a5dc = 0.01f; // 0x94a5dc
 void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
-extern CVector gAxisX;                                                                  // 0x9456dc
-extern CVector gAxisY;                                                                // 0x9456e8
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 CVector gBmxGripRight_94a590 = CVector(0.25f, 0.29f, 0.525f);  // 0x94a590 (model 510)
 CVector gMtbGripRight_94a59c = CVector(0.25f, 0.21f, 0.69f);   // 0x94a59c (model 509)

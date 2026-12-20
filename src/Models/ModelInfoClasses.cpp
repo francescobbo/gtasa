@@ -39,7 +39,6 @@ void SetVehicleAtomicPipeline(RpAtomic*);                 // 0x5f18a0
 void* GetFirstAtomic(void* clump);                // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);        // 0x761960
 
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
@@ -135,9 +134,7 @@ float gGameAccelerationConstX10_ModelInfoClasses = gGameAccelerationConst_ModelI
 // ---- bulk pass (slice 3)
 extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 FILE* FileOpenWrite(const char* name);            // 0x5488b0
-int FileRead(FILE* f, void* buf, int size);       // 0x5488f0
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-int FileClose(FILE* f);                           // 0x548970
 
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780

@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 
-char* LoadLine(FILE* f); // 0x547000
 extern float gWetRoads; // 0xd0d058 road wetness
 
 // 0x573f40

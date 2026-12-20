@@ -74,7 +74,6 @@
 #include "AccidentManager.h"
 
 // Boundary: unproven: game clock and time of day (0x53ae90-0x53b260), named by the clock globals it uses (gClockHours, gClockMinutes, ...); contiguous run between the camera and the controller config.
-extern char gCheatActive[0x5c]; // 0x9e0c58
 extern unsigned char gStoredGameClockMinutes; // 0xbfd4bd
 extern char gStoredGameClockHours;          // 0xbfd4be
 extern char gStoredGameClockDays;          // 0xbfd4bf
@@ -91,9 +90,6 @@ unsigned short gClockSeconds; // 0xbfd4c4
 unsigned char gClockDayOfWeek; // 0xbfd4c3
 extern int gClockLastTick;            // 0xbfd4cc
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-extern unsigned char gClockDayOfWeek; // 0xbfd4c3
-extern unsigned char gClockDay; // 0xbfd4c8
-extern unsigned char gClockMonth; // 0xbfd4c9
 
 // name: Android CClock::Initialise
 // 0x53ae90

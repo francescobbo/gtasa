@@ -39,30 +39,17 @@
 #include "TagManager.h"
 #include "StuntJump.h"
 #include "GangWars.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
-extern unsigned short MI_OBJECTFORMAGNOCRANE1;
-extern unsigned short MI_OBJECTFORMAGNOCRANE2;
-extern unsigned short MI_OBJECTFORMAGNOCRANE3;
-extern unsigned short gModel_93ff60;
 
 // references, stats (messages, reactions, values), surface infos; likely several objects.
 int gTimesMissionAttempted[100]; // 0xc0bef0 name: Android CStats::TimesMissionAttempted
 float gStatTypesFloat[0x52]; // 0xc0c5a8 name: Android CStats::StatTypesFloat
 extern int gStatTypesInt[0xdf]; // 0xc0c228 the int stats, stat 0x78 and up
-extern unsigned short gClockSeconds; // 0xbfd4c4
-extern unsigned char gClockMinutes;  // 0xbfd4c6
-extern unsigned char gClockHours;    // 0xbfd4c7
 void Func_762b10();                  // 0x762b10
 void Func_762be0();                  // 0x762be0
 void Func_768040();                  // 0x768040
 extern float gExtraColourInter;               // 0xc0d054
 extern int gExtraColourOn;                 // 0xc0f694
 extern int gChainControl;
-extern CChain gChains[8]; // 0xc09ae0 (defined below)
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileClose(FILE* f);                             // 0x548970
-void SetWorkDir(const char* dir);                   // 0x548760
-void SetWorkDir(const char* dir); // 0x548760
 extern CReference gNodes_c019b8 [3000];
 extern CReference* gFreeReferences_568;
 // chains the 3000 nodes into the free list
@@ -105,23 +92,19 @@ void StoreCarLightShadows();                   // 0x747730
 void RequestModel(int id, int flags);   // 0x408b00
 extern char** gLodRenderList; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodDontRenderList;
-int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
 extern float gLodListZShift; // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;
 class CTimeInfo;
-extern unsigned short gScanCode;             // 0xc100c0
 extern float gStreamRange;
 extern CVector gStreamPos;                   // 0xc09aac
 extern int gStreamingFlags;
 void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
 extern unsigned char gbFirstPersonRunThisFrame; // 0xbfc060
-extern char gReplayMode; // 0xabaa48
 extern CEntity* gListD[160];                           // 0xc077c0 (up to 0x95)
 extern int gNumLodList;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
 extern char gLoadingPriority; // 0xc07783
-extern int gNumRequests;                            // 0x95c89c
 extern char gInTheSky;
 extern char gRenderTunnels;
 extern char gRenderOutsideTunnels;
@@ -131,7 +114,6 @@ extern float gCamHeading;
 extern CEntity* gEntity;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
 void Func_768be0();                                                           // 0x768be0
-void ClearScanCodes();                                                        // 0x57c660
 void ScanSectorList(int x, int y);                                               // 0x56a9b0
 void ScanBigBuildingList(int x, int y);                                               // 0x56acc0
 extern char gCameraBarelyMoved;
@@ -154,13 +136,8 @@ extern int gNumLodList; // 0xc07798
 extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
 extern float gCamHeading;                                           // 0xc077a8 (the camera heading)
-extern CChain gChains [8];
-void WorldAdd(CEntity* e);      // 0x57c410
 extern unsigned short gLineIndices [70];
 void DefinedState();                                               // 0x7612a0
-extern CAudioEngine AudioEngine;                                       // 0x93c998
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-extern float gTimeStep;                                                                                         // 0xc0fd50
 extern int gChainControl;                                                                                       // 0xc09ad8 which of the types 4-7 the player controls (1-4)
 extern char gChainUp;
 extern char gChainDown;
@@ -177,8 +154,6 @@ int gRadioStats[14]; // 0xc0c080
 char* LoadLine(FILE* f); // 0x547000
 float g_94083c = -99.0f; // 0x94083c
 float g_940838 = -99.0f; // 0x940838
-char IsHelpMessageActive();                                                                           // 0x594c10
-extern CText gText;                                                                           // 0x949960
 char gShowUpdateStats = 1; // 0x940296 name: Android CStats::bShowUpdateStats (script 0x8f8 SHOW_UPDATE_STATS)
 extern char gCutsceneProcessing;                                                                         // 0xbd6f3e
 extern char gNumMenusInUse;                                                                         // 0xc3647b
@@ -237,28 +212,20 @@ float g_94082c = 50.0f; // 0x94082c
 float g_940830 = -0.4f; // 0x940830
 float g_940834 = 200.0f; // 0x940834
 void CheckStatMessages_56fed0(); // 0x56fed0
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void SetHelpMessageStatUpdate(char plus, short a, float b, float time);           // 0x594e20
 int gStatTypesInt[0xdf]; // 0xc0c228 name: Android CStats::StatTypesInt
-extern unsigned char gPlayerIndex;            // 0xc100bc
 int GetPercentageTagged();                            // 0x4a3220
 unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
 extern int gStatTypesInt[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
 unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
-extern CAudioEngine AudioEngine;                      // 0x93c998
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
-extern unsigned char gPlayerIndex;      // 0xc100bc
 void Func_573e70(int n);                // 0x573e70
 unsigned gLungStatTime_573; // 0xc0c734
 unsigned char gExerciseMessage_573; // 0xc0c748
-extern float gTimeStep;                    // 0xc0fd50
 __declspec(noinline) void IncrementStat(unsigned short stat, float v);
 __declspec(noinline) void DisplayStatUpdate(int how, unsigned stat, float value);
-extern float gTimeStep;                         // 0xc0fd50
-unsigned GetTimeElapsedInMilliseconds();                               // 0x41cbe0
 extern unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
 extern unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
 extern unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
@@ -322,21 +289,16 @@ unsigned int gBranchDraft_c0c730; // 0xc0c730
 unsigned int gBranchDraft_c0c738; // 0xc0c738
 unsigned int gBranchDraft_c0c73c; // 0xc0c73c
 int GetSkillStatIndex(int);                                           // 0x777250
-void ClearScanCodes();                                                     // 0x57c660
-CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2);               // 0x5b3320
 char* GxtToAnsi(const char* text, unsigned char skip);                            // 0x6cd190
 bool IsMetric();                                                           // 0x54d740
 bool GermanGame();                                                         // 0x54d720
 char* CopyGxtString(char* dst, const char* src);                               // 0x735cb0
 void UpperGxtStr(char* dst);                                               // 0x736ab0
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
-extern CAudioEngine AudioEngine;                                                // 0x93c998
 extern CEntity** gpEntityList;
-extern float gTimeStep;               // 0xc0fd50
 extern unsigned short gLineIndices[70]; // 0x940160
 char gStatNameBuf[356]; // 0xbfe9b0
 char gStatValBuf_bfe850[352]; // 0xbfe850
-extern unsigned char gPlayerIndex;       // 0xc100bc
 extern char gCheated;                 // 0x9e0cb4
 extern char gGxtBuf2[552]; // 0xca7a20
 short gCurrStatId; // 0xc0c6f4
@@ -598,7 +560,6 @@ CStatLineEntry gStatCat7_940768[13] = { // 0x940768 13 entries: first 0xff9d end
 };
 extern int gTerritoryCounts_446[3];    // 0x9e25cc the top 3 gangs' territory counts (stats 0x14b-0x14d)
 extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
-int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached, int timeOffset);
 
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }

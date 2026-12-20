@@ -28,9 +28,6 @@
 #include "rw_api.h"
 #include "WaterLevel.h"
 
-extern class CPlantColEntEntry* gUnusedColEntListHead; // 0xc908e8
-extern class CPlantColEntEntry* gCloseColEntListHead; // 0xc908ec
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 extern CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
 extern CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
 

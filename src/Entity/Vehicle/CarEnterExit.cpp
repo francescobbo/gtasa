@@ -48,19 +48,13 @@ char gSeatOffsetsDone_ca6410; // 0xca6410
 extern float gSeatOffset_ca6418[3];             // 0xca6418
 float gSitOffset_ca6424[3]; // 0xca6424
 extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 float gGameAccelerationConst_CarEnterExit1 = 0.0004f; // 0x9479c0
 float g_947f40 = 500.0f; // 0x947f40 (read from a writable global in the original, never written)
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
-                     bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                          // 0x81fdd0 (RenderWare)
 void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
-float LimitAngle(float a);                                                                    // 0x54ca40
-extern float gTimeStep;                                                                       // 0xc0fd50
 // 0x89c020 target: ??__EgGameAccelerationConstX10_CarEnterExit1@@YAXXZ
 float gGameAccelerationConstX10_CarEnterExit1 = gGameAccelerationConst_CarEnterExit1 * 10.0; // 0xca640c
 float gGameAccelerationConst_CarEnterExit2 = 0.0004f; // 0x947f50

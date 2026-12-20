@@ -67,7 +67,6 @@ extern int gOsType;                        // 0xd18ac8
 extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 extern unsigned gXInputButtonMasks[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
 // 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
-extern CText gText; // 0x949960
 float gPadRX; // 0xd18b10
 float gPadRY; // 0xd18b14
 float gPadLX; // 0xd18b18

@@ -27,15 +27,11 @@ extern char gRadarZoomValue; // 0xabbe23
 extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
-extern int gScreenW; // 0xca3db0
-extern int gScreenH; // 0xca3db4
 // CBrains: start / request of script brains, and the waiting-for-brain list, at 0x4724f0-0x472670 (class proven by the names).
 // Boundary: unproven: the object boundary is not known; this is the address run before the
 // commands 1800-1899 dispatcher (src/Scripts/RunningScriptCommands1800.cpp). Placeholder names; fields by offset.
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
-extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
-extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
 void RequestModel(int id, int flags);  // 0x408b00
 

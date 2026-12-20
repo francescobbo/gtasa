@@ -41,7 +41,6 @@ void* gCrossHairTex; // 0xd16270 name: Android gpCrossHairTex
 void* gCrossHairLockonTex; // 0xd16268 name: Android gpCrossHairTexFlight[0] ("lockon")
 void* gCrossHairLockonFireTex; // 0xd1626c name: Android gpCrossHairTexFlight[1] ("lockonFire")
 void RwTextureDestroy(void* texture); // 0x828060
-extern int gScreenH;                                                                                // 0xca3db4
 float gCrosshairExtra_d162e0[2]; // 0xd162e0 per record ring growth
 char gCrosshairPulse_94da04[2] = {1, 1}; // 0x94da04
 float gLockonOffX_d162dc; // 0xd162dc
@@ -55,7 +54,6 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
 void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
-CWeaponInfo* GetWeaponInfo(int type, char skill);                                             // 0x7771e0
 CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

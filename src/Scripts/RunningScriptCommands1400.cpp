@@ -57,21 +57,15 @@ extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 
 
 float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
-float GetPercentageProgress();                                        // 0x56f8c0
 extern const int gStandStillTime;                    // 0x8b89c4
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
-void IncrementStat(unsigned short stat, float v);    // 0x572cd0
-float GetStatValue(unsigned short a0);                       // 0x56f540
-void SetStatValue(unsigned short stat, float v);            // 0x570900
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth(1)
 void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
-extern float gTimeStep;                                                                                              // 0xc0fd50
-CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 
@@ -83,16 +77,12 @@ int g_945740 = 6; // 0x945740
 int gOpenSequence = -1; // 0x946bb8
 extern const int g_8b9668 = 20000;    // 0x8b9668 the original holds 0x4e20 here (it was 10000)
 extern const unsigned short g_8bbd8c = 20000; // 0x8bbd8c
-void SetStatValue(unsigned short stat, float v);              // 0x570900
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
 bool IsPlaybackGoingOnForCar(CVehicle* veh);                         // 0x45dd80
-float GetATanOfXY(float x, float y);                              // 0x54cbd0
 int GetActualScriptThingIndex(int handle, unsigned char type);          // 0x488d00
 extern unsigned short gScriptTextIndex;                           // 0xabc4d8
 void DecrementStat(unsigned short stat, float v);                            // 0x570810
 void Func_572f40(unsigned short stat, float v);                   // 0x572f40
-void RemoveAllFollowers(int group);                               // 0x617470
-void RemoveGroup(int group);                                      // 0x617430
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
 int GetScriptThingHandle_488ad0(int index, unsigned char type);          // 0x488ad0
 int FindFreeSequence(char missionCleanup);                        // 0x655200

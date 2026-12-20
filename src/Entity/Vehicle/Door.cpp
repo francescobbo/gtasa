@@ -50,32 +50,20 @@
 #include "Placeable.h"
 #include "World.h"
 extern int gCarCounts[7];
-extern unsigned char gPlayerIndex;
 CVector* FindPlayerCentreOfWorld(int player);
-CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
-CVector* FindPlayerCoors(CVector* out, int player);
-extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
 void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
-float FindGroundZFor2DCoord(float x, float y);
-void WorldAdd(class CEntity* e);
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char gCutsceneProcessing;
-extern float gTimeStep;
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
-extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
-float LimitAngleDegrees(float param_1);
-int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
 void InitCarGenerators();
 void Process_6f5240();
@@ -86,17 +74,11 @@ bool IsThisCarBeingTargettedByAnyCrane(CVehicle*);
 bool Func_6f89f0(short a0);
 void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-extern unsigned char gGeneratorsForced;
-extern unsigned char gCarGenProcessCounter;
-extern CSpecialPlateHandler gSpecialPlateHandler;
-extern CCarGenerator gCarGenerators[500];
 extern int gNumCarGenerators;
 extern unsigned gStaticGuard_cac900;
 extern CVector gStaticOffs_cac8f4;
 extern float gDoorMaxSpeed_6f5;
 extern float gDoorOpenThreshold_6f5;
-extern CBuoyancy gBuoyancy;
-extern CHandlingMgr gHandlingMgr;
 extern float gDamageGroupFactor[7];
 extern float g_94a6c0;
 extern float g_94a6bc;
@@ -106,7 +88,6 @@ extern float gPanelDamping;
 float gGameAccelerationConst_Door = 0.0004f; // 0x94b354 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
 float g_94b358_6f3 = 0.00555556f; // 0x94b358
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 
 // Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
 float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); } // helper of CPanel::ProcessPanel (DamageMgr.cpp calls it too)

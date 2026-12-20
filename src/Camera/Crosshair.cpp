@@ -57,9 +57,6 @@ unsigned gAimTrailTime[2][5]; // 0xc01804
 float gAimTrailY[2][5];       // 0xc0182c
 float gAimTrailX[2][5];       // 0xc01854
 extern void* gCoronaTextures[10]; // 0xccdf98
-extern int gScreenW;              // 0xca3db0
-extern int gScreenH;              // 0xca3db4
-extern float gTimeStep;                  // 0xc0fd50
 extern char gInvertControls;                    // 0xc007a2
 void CamShakeNoPos(CCamera* cam, float f); // 0x517000
 void RwTextureDestroy(void* tex); // 0x828060

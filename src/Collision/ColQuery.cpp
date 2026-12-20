@@ -106,10 +106,7 @@ void StartTestScript();                                                  // 0x46
 void ProcessScripts();                                               // 0x46ef30
 void Sprite2dInitPerFrame();   // 0x756aa0
 void ProcessScripts();                          // 0x46ef30
-extern char gCutsceneRunning;                           // 0xbd6f3d
-extern float gTimeStep;                      // 0xc0fd50
 void* RwMemoryMove(void* a0); // 0x778760
-extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 void* RwMemoryMove(void* a0);                            // 0x778760
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
@@ -117,24 +114,13 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
-extern int gScreenH;             // 0xca3db4
 void ClearSkidmarks();                     // 0x74c940
 void DisableCopBikes(char a0);                                                                                                                                                   // 0x407fb0
 void InitCarCtrl();                        // 0x4225b0
@@ -182,7 +168,6 @@ extern char gDoingCarCollisions; // 0xc100bb
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
-extern float gTimeStep;        // 0xc0fd50
 bool Func_54bfe0(CColTriangle** param_1); // 0x54bfe0 (ColTriangleMove.cpp)
 
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

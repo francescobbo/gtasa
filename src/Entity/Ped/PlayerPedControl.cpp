@@ -50,21 +50,15 @@
 extern unsigned char gGangColR[12]; // 0x944164
 extern unsigned char gGangColG[12]; // 0x944170
 extern unsigned char gGangColB[12]; // 0x94417c
-extern char gCheatActive[0x5c]; // 0x9e0c58
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
-void WorldAdd(class CEntity* e);             // 0x57c410
 int gPlayerIdleAnimBlock_c98f94; // 0xc98f94
-int AddPedGroup();                                                                            // 0x6173e0
 float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
-extern float gTimeScale;                                                                                                                                   // 0xc0fd58
 float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
 void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                                                                                                                 // 0x5fba50 anim delete callback (ResetTurnSpeed)
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 CAnimBlendAssociation* BlendAnimation_b_627(RwObject* clump, int group, int id, float delta); // 0x4de870 (second name: the original keeps two calls, MSVC merges them)
-CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 // Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
@@ -82,7 +76,6 @@ float __fastcall Func_7772e0(CWeaponInfo* info);                                
 void Func_73b830();                      // 0x73b830
 void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
 void* EventNew(int size);                // 0x4bd3d0
-extern float gTimeScale;                                      // 0xc0fd58
 bool IsTag(CEntity* e); // 0x4a3130
 // ---- for 0x62a550 / 0x62adb0
 class CTask;
@@ -95,19 +88,13 @@ void Func_73b7e0(float f);                                                      
 float GetStatModifier(int stat);                                                     // 0x570260
 int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
 void Func_4255a0(CVehicle* veh);                                                       // 0x4255a0
-bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
-float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
 int RandomRange(int lo, int hi);                                                 // 0x407320
 char WeAreInInteriorTransition();                                                              // 0x440df0
-float LimitAngle(float a);                                                       // 0x54ca40
-extern float gTimeStep;                                                          // 0xc0fd50 time step
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
 // Constants are the original's float/double literals (names unproven).
-CVector* FindPlayerCoors(CVector*, int);                       // 0x560ce0
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
 // to take over, plays the short event branch. Callee roles are inferred from their use only.
-void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
 int Func_5701b0();                                     // 0x5701b0
 float GetStatValue(unsigned short a0);                           // 0x56f540
 void IncrementStat(unsigned short stat, float v);                          // 0x572cd0
@@ -120,14 +107,10 @@ void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 // weapon test 0x628f80, scored by the heading difference to `angle`. Ghidra types param_2 as float;
 // it is used as a pointer here. Scoring and the weight formula are reconstructed from the asm shape.
 float gAngNorm_945afc = 140.0f; // 0x945afc
-float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);               // 0x54ca40
 float g_945af8_627 = 90.0f; // 0x945af8
 float g_945b00_627 = 3.0f; // 0x945b00
 extern char g_9e2365; // 0x9e2365
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 // The random range 0x62e760 / 0x631af0 (Entity/Ped/PedPopulation.cpp) loads from memory: named constants defined outside that
 // unit. Owner inferred from the .rdata position (after this unit's data, before Entity/Ped/PedPopulation.cpp's), not proven.
 extern const int gPedGroupPlacerMinGangSize = 1; // 0x8b7348

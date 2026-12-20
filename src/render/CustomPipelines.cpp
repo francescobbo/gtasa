@@ -176,7 +176,6 @@ RwRGBA g_lit_944060 = {0xff, 0xff, 0xff, 0xff}; // 0x944060
 float gMaterial_944010[17] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}; // 0x944010 a D3DMATERIAL9: diffuse, ambient, specular, emissive, power
 float gAmbient_959d58[3]; // 0x959d58 the ambient light colour
 int Func_5f68d0(CPPTriPlant* plants, int count, RpAtomic** atomics, int a3); // 0x5f68d0
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
 extern CPlantLocTri gPlantLocTris[256];            // 0xc90998 (defined below)
 extern CPlantColEntEntry gPlantColEntries[40];        // 0xc95d98 (defined below)
@@ -199,7 +198,6 @@ CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
 void Func_5f6fd0();                                                         // 0x5f6fd0
 // ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
-void* GetFirstAtomic(void* clump);                                                       // 0x761690
 void MakeSpaceFor(unsigned size);                                                        // 0x40f2e0: make streaming space
 void ImGonnaUseStreamingMemory();                                                                      // 0x407e80
 void IHaveUsedStreamingMemory();                                                                      // 0x407e90
@@ -214,7 +212,6 @@ void SetWorkDir(const char* dir);                                               
 FILE* FileOpen(const char* name, const char* mode);                                      // 0x5488a0
 char* LoadLine(FILE* f);                                                                 // 0x547000
 int FileClose(FILE* f);                                                                  // 0x548970
-extern CSurfaceInfos gSurfaceInfos;                                              // 0xc0c750
 int gNumPlantSurfs; // 0xcc5dcc
 void** gGrassTexSets_c90930[4]; // 0xc90930
 void** gGrassAtomicSets_c90980[4]; // 0xc90980
@@ -222,7 +219,6 @@ static void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si (file-static: 0x5f9030
 __declspec(noinline) bool Func_5f6890(int a0, void** a1);  // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
 __declspec(noinline) void Func_5f6e80(CPPTriPlant* plant, int set); // 0x5f6e80
-extern unsigned short gScanCode; // 0xc100c0
 void ClearScanCodes();           // 0x57c660
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
 bool TestSphereBox(const float* s, const float* b); // 0x4109f0 (the sphere's centre and radius, the box's min and max)

@@ -45,8 +45,6 @@ void FontSetFontStyle(unsigned char a);                                         
 void PrintString(float x, float y, const char* c);                            // 0x738180
 void FontRender();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
-extern CText gText; // 0x949960
-extern int gScreenH;              // 0xca3db4: timer tick (int)
 
 // 0x765890
 void Func_765890(int a, int b, const char* c) {

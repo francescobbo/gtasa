@@ -50,7 +50,6 @@ CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0); // 0x4e09e0
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 void* GetFirstObject(void* frame);            // 0x761730
-void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
 unsigned short gFlashDuration = 10000; // 0x944198 flash duration
 int gFlashAlphaScale = 350; // 0x94507c flash alpha scale
 float GetStatValue(unsigned short a0); // 0x56f540
@@ -58,15 +57,12 @@ void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 char g_945080 = 1; // 0x945080 (halves the first angle)
 void WorldAdd(class CEntity* e); // 0x57c410
 void WorldRemove(CEntity* entity); // 0x57c480
-void PedIntelligenceDelete(CPedIntelligence*);                // 0x623b00
 int GetAnimHierarchy(int);              // 0x4dbc50
 int GetNextAnim(int);              // 0x4e09e0
 // this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
 // and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
 extern unsigned short gFlashDuration;                                              // 0x944198
-extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
 float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
-float LimitAngle(float a);                               // 0x54ca40
 // The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
 // offset table through the attached matrix while the skin is not updated.
 extern CVector aStdBonePosisions[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)

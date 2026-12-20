@@ -50,7 +50,6 @@
 #include "rw_api.h"
 #include "RwHelpers.h"
 #include "Game.h"
-extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 class CPed;
 void ResetGameLogicState(char keep);                                                                                                                                         // 0x4441f0
@@ -66,30 +65,19 @@ void Sprite2dInitPerFrame();                                           // 0x756a
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
-extern int gScreenH;                                                   // 0xca3db4
-void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
-extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern int gScreenH;                                             // 0xca3db4
-extern CAudioEngine AudioEngine;                          // 0x93c998
-extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char gCutsceneRunning;               // 0xbd6f3d
-extern float gTimeStep; // 0xc0fd50
-extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gGameTxdSlot;             // 0xbffbb8
 extern int gCurrLevel;             // 0xbffbdc
 extern unsigned char gMissionPackGame;   // 0xbffbe0
 extern std::vector<CTask*> gAttractorTasks; // 0xc9671c (the attractor code's task list, Entity/Ped/PedAttractor.cpp)
 extern int gDeadPedWalkingTimer;             // 0xc97e80
-extern int gScreenH;             // 0xca3db4
 extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 extern CColData gStrikeColData;   // 0xca508c its data
 extern CPtrListDouble gList; // 0xca3e04
@@ -172,7 +160,6 @@ struct RwRect;
 
 
 
-extern float gTimeStep;        // 0xc0fd50
 
 // 0x54c280
 CPtrIter* CPtrIter::Func_54c280(char* a0, int a1) {

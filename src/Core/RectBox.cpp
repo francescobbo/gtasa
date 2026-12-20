@@ -7,7 +7,6 @@
 #include "Rect.h"
 #include "Box.h"
 #include "ControllerCameraDrafts.h"
-extern CQuadTreePool* gQuadTreePool; // 0xc019b0
 
 
 // child index containing pos, or -1 in a leaf

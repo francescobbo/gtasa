@@ -66,57 +66,19 @@
 #include "Stats.h"
 #include "Font.h"
 #include "GameLogic.h"
-extern int gSaveSlotState [8];
-extern char gGxtBuf [552];
-extern CMouseControllerState gMouseCur;
-extern CMouseControllerState gMouseOld;
-extern CHudColours gHudColours;
-extern CGammaControl gGammaControl;
-extern int gScreenW;
-extern unsigned gTime2;
-extern char gHudDontDisplayAreaName;
-extern unsigned short gCounterFlashFrames [4];
-extern char gHudDontDisplayVehicleName;
-extern char gHudForceDisplayWithCounters;
-extern float gBigMessageInUse [7];
-extern char gHudDontDisplayRadar;
-extern unsigned char gWantsToDraw3dMarkers;
-extern char gHelpMessagePermanent;
-extern const char* gVehicleNameToPrint;
-extern const char* gHudVehicleName;
-extern short gHelpMessageStatMax;
-extern char gHelpMessageQuick;
-extern short gHelpMessageStatId;
-extern char gHelpMessageToPrint [0x190];
-extern char gLastHelpMessage [0x190];
-extern char gHelpMessage [0x190];
-extern char gBigMessage[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
-extern char gHudMessage [0x190];
-extern const char* gHudZoneNameNext;
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
 extern int gHelpState;
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
-extern bool g_counterSuspendEnabled;  // 0xc0fd38
 // ---- merged from the exe bring-up (build/exe/pending) ----
-extern CAudioEngine AudioEngine;          // 0x93c998
 extern MenuPage gMenuPages[44];
 extern unsigned char gMissionPackGame;
-extern CText gText;                 // 0x949960
 extern char gField_c33931;
-float FontGetStringWidth(const char* s, bool a, bool b); // 0x737a70: string width
-extern CText gText;      // 0x949960
 #define gTime2 gTime2
-extern CAudioEngine AudioEngine;           // 0x93c998
-extern unsigned char gPlayerIndex;
-extern float gTimeScale;                         // 0xc0fd58
-extern float gTimeStep;                          // 0xc0fd50
 extern float gTimeStepMin;                       // 0xc0fd48
 extern float gGameFPS;                          // 0xc0fd44
-extern unsigned char gUserPause;
-extern unsigned char gCodePause;                 // 0xc0fd39
 extern unsigned gPPPPrevTimeInMs;            // 0xc0fd60
 extern int gPPPrevTimeInMs;                             // 0xc0fd64
 extern int gPPrevTimeInMs;                             // 0xc0fd68
@@ -124,11 +86,8 @@ extern int gPrevTimeInMsNonClipped;                             // 0xc0fd5c
 extern int gTimeInMsNonClipped;                             // 0xc0fd70
 extern __int64 (*g_pfnReadCounter)();            // 0xc0fd20
 extern __int64 gCounterStart;                    // 0xc0fd30
-int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin); // 0x548930
-void SetWorkDir(const char* dir);                // 0x548760
 void SetUserFilesWorkDir();                      // 0x548800
-extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned char gClockShownLastFrame;
 extern unsigned char gCounterOnLastFrame [4];
 extern unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
@@ -182,14 +141,12 @@ extern int gVehNameState;         // 0xc35578
 void Sprite2dInitPerFrame();                           // 0x756aa0
 extern CSprite2d gLoadingSprites[7];                   // 0xc36454
 extern CSprite2d gFistSprite[6];                       // 0xc3630c
-extern int gScreenH;
 extern int gLoadingScreenIndex;
 extern bool gLoadingFading;
 extern bool gLoadingScreenFading;
 extern bool gField_c3642f;
 extern bool gField_c36432;
 extern unsigned char gLoadingAlpha;
-void SetWorkDir(const char* dir);                      // 0x548760
 int AddTxdSlot(const char* name);                      // 0x7662c0
 bool LoadTxd(int slot, const char* path);              // 0x7666f0
 void AddTxdRef(int slot);                              // 0x766060
@@ -210,7 +167,6 @@ extern unsigned char gLoadingAlpha;      // 0xc36430
 extern char gSnapShotActive;             // 0xce94eb
 void UpdateTimerVariables(float ticks);    // (Timer.cpp)
 void StreamingEnableTimer();      // (Timer.cpp)
-extern int gScreenH;                      // 0xca3db4: screen height
 void StreamingDisableTimer();             // 0x57a8b0
 void MakeSpaceFor(unsigned size);         // 0x40f2e0: make streaming space
 void ImGonnaUseStreamingMemory();                       // 0x407e80
@@ -230,14 +186,12 @@ int RandomTrackIndex(int lo, int hi);                  // 0x4e4240: random int
 void ClearBlipByHandle(int p);                               // 0x5a5520
 void Func_572640(int a);                               // 0x572640
 __declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
-extern CAudioEngine AudioEngine;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
 extern char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
 extern tSpriteNameMask gFrontendSprites3[2];
 void SetNormalGame(); // 0x54d6c0
 void SetFrenchGame(); // 0x54d6e0
 extern float gMouseSensitivityMin_9409a8;
-extern CAudioEngine AudioEngine; // 0x93c998
 void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
 void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
 void LoadRequestedModels();         // 0x40f5b0
@@ -246,24 +200,7 @@ void Func_764920(int a);       // 0x764920
 void Func_7646e0(int a);       // 0x7646e0
 extern int gLastCountedPage;
 extern unsigned char gLastPageEntryCount;
-void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
-void FontSetProportional(unsigned char a);                  // 0x736e80
-void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
-void FontSetWrapx(float a);                          // 0x736d70: wrap x
-void FontSetRightJustifyWrap(float a);                          // 0x736d90
-void FontSetCentreSize(float a);                          // 0x736d80
-void FontSetFontStyle(unsigned char a);                  // 0x736d30: font style
-void FontSetScale(float x, float y);                // 0x736c00: scale
-void FontSetScaleForLanguage(float x, float y);                 // 0x736c20: scale (language adjusted)
-void FontSetEdge(unsigned char a);                  // 0x736e60: edge
-void FontSetColor(CRGBA c);                  // 0x736ca0: colour
-void FontSetDropColor(CRGBA c);                   // 0x736db0: drop colour
-void PrintString(float x, float y, const char* s);  // 0x738180
-void FontSetDropShadowPosition(unsigned char a);                                                            // 0x736e40
-short FontGetNumberLines(float x, float y, const char* s);                                 // 0x738050
-void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern CAudioEngine AudioEngine;    // 0x93c998
 extern char gInvertControls;                     // 0xc007a2
 void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
 bool IsVideoModeExclusive();                                                           // 0x779d00: exclusive video mode
@@ -292,8 +229,6 @@ void DrawRadarTerritories(int map);           // 0x5a3a80
 void DrawBlips();                                  // 0x5a59f0
 bool GetCurrentZoneLockedOrUnlocked(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
-void MenuSystemProcess(int sprite);                        // 0x59f6f0
-void FontSetDropShadowPosition(unsigned char enable);              // 0x736e40
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
 extern char gMapTilesVisible;
 extern unsigned gMapTilesStart;
@@ -309,13 +244,9 @@ bool LoadSlot(int slot);                         // 0x5ecdb0: load slot
 bool __stdcall DeleteSlot(char s);                 // 0x636ec0: delete slot
 char __stdcall SaveSlot(char s);                 // 0x636e50: save slot
 void SetUserFilesWorkDir();                         // 0x548800
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileClose(FILE* f);                             // 0x548970
 extern char g_c35478;
 extern char g_c35479;
 extern char g_c3547a;
-extern char gStatNameBuf[356];                             // 0xbfe9b0
-short FontGetNumberLines(float x, float y, const char* s); // 0x738050
 int GxtCharStrlen(const char* s);                          // 0x735ce0
 char* GxtStrcat(char* dst, const char* s);             // 0x735c70
 char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
@@ -323,9 +254,7 @@ char* SaveSlotName(int slot);                                 // 0x5ec940
 char* SaveSlotDate(int slot);                          // 0x636ae0
 char** GetVideoModeNames();                                   // 0x779b40
 void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (MemoryMgr.cpp: RwUInt32 hint)
-void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
-void FontSetAlphaFade(float a);             // 0x736da0
 void Sprite2dInitPerFrame();           // 0x756aa0
 void InitFontPerFrame();                    // 0x737110
 void SetDefaultRenderStates();                    // 0x7615a0
@@ -340,7 +269,6 @@ extern char g_9409c6;
 int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
 void SetRecipNearClip();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
-extern CUserTracks gUserTracks; // 0xbfaf34
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
 extern const int gSettingsVersion_8b0308;
 extern char g_9409d0;
@@ -363,12 +291,10 @@ void InsertMenu(unsigned char menu, unsigned char col, const char* head, const c
                  const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
 int* GetJustPressedKey(int* key); // 0x551ef0: keyboard key pressed now
 void ApplyVideoMode();                     // 0x743af0: apply the video mode
-int FileGetSize(FILE* f); // 0x548980
 int RsEventHandler(int event, void* param); // 0x637a10
 extern unsigned gBindingPromptTime_c35490;
 extern bool gBindingPromptVisible_c3548d;
 extern unsigned gHelpTextFadeTime_c35494;
-void FontPrintStringFromBottom(float x, float y, const char* s); // 0x738290
 extern const int gFootBindingLabels_8b0318[28];
 extern const int gVehicleBindingLabels_8b0388[25];
 extern unsigned gControlsBlinkTime_c3549c;
@@ -376,7 +302,6 @@ extern bool gControlsBlink_c35498;
 extern unsigned gBindingRepeatTime_c354a0;
 void RemoveTxdSlot(int slot);                    // 0x766310
 extern int gZoneState;     // 0xc35a58
-extern char gCutsceneRunning;                                                                             // 0xbd6f3d
 extern int gHelpState;                                                                            // 0xc3559c (permanent)
 extern float gHelpMessageStatValue;                                                                            // 0xc35590
 void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
@@ -387,7 +312,6 @@ extern char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots o
 extern float gOddJob2OffTimer;            // 0xc354c8
 extern short gOddJob2On;            // 0xc36304
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
-extern char gStatNameBuf[356];                               // 0xbfe9b0
 extern char gTakePhoto;                   // 0xd16229
 extern char gCutsceneProcessing;                   // 0xbd6f3e
 extern char gDrawSubtitlesBeforeFade;                   // 0xabb8eb
@@ -403,18 +327,11 @@ extern int gZoneNameTimer;                    // 0xc35a60: time shown (ms)
 extern char gDisplayHud;
 extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
-extern int gScreenH;                    // 0xca3db4
-unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
-void FontSetSlant(float a);              // 0x736c90
 void DrawRadarMap();                 // 0x5a3fb0: radar map
 void DrawBlips();                 // 0x5a59f0: radar blips
 extern int gVehNameFade;                // 0xc3557c (0..1000)
 extern int gVehNameTime;                // 0xc35580: time shown (ms)
-extern float gTimeStep;                // 0xc0fd50
 float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
-void FontSetJustify(unsigned char a);                                                            // 0x736ee0
-void FontSetBackgroundColor(CRGBA c);                                                             // 0x736eb0: background colour
-void FontSetDropShadowPosition(unsigned char a);                                                            // 0x736e40: drop shadow
 void DrawScriptSprites(char beforeFade);                                                      // 0x469980 (script rectangles / sprites of this pass)
 extern int gHelpState;                     // 0xc3559c: 0 off, 1 shown, 2 fade in, 3 fade out, 4 fade to the next
 extern int gHelpTime;                      // 0xc355a4 (ms shown)
@@ -423,19 +340,12 @@ extern float gHelpLines;                   // 0xc3558c (lines + 3: seconds to sh
 extern float gHelpMessageStatValue;                     // 0xc35590
 extern float gHelpBoxWidth;                     // 0x9409e8 (box width, 200 by default)
 extern float gHelpYOff;                    // 0x9409ec
-extern float gTimeStep;                    // 0xc0fd50
-extern char gCutsceneRunning;                      // 0xbd6f3d
-extern char gStatNameBuf[356];                    // 0xbfe9b0
-void FontSetAlphaFade(float a);                 // 0x736da0
-float GetStatValue(unsigned short stat);   // 0x56f540
-extern char gCutsceneRunning;           // 0xbd6f3d
 extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char gUseMessageFormatting;           // 0xabbe37 (script-set subtitle position)
 extern char gDrawingVitalStats; // 0xc36302 (a wider HUD element shown)
 extern float gBigMessageX0; // 0xc354f0 (slide position)
 extern float gBigMessageAlpha0; // 0xc354d4 (alpha)
 extern float gBigMessageAlpha2; // 0xc354dc (text alpha)
-extern float gTimeStep;    // 0xc0fd50
 extern char gDrawOddJobTitleBeforeFade;                  // 0xabb8f6 (which pass draws the style 3 text)
 extern float gBigMessageX1; // 0xc354f4 (slide position)
 extern float gBigMessageAlpha1; // 0xc354d8 (alpha)
@@ -443,7 +353,6 @@ unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 extern char gStarsShown;
 struct CTask;
-extern unsigned char gClockHours;   // 0xbfd4c7
 extern int gWeaponState;                                           // 0xc35534 weapon
 extern int gWeaponFadeTimer;                                           // 0xc35538
 extern int gWeaponTimer;                                           // 0xc3553c
@@ -462,7 +371,6 @@ void DrawBreathBar(int player, int x, int y);              // 0x5952f0
 void DrawWeaponIcon(CPed* ped, int x, int y, float alpha); // 0x599ee0
 extern char gDrawingVitalStats;         // 0xc36302
 extern char gDisplayedHelperTextForTripSkip;
-extern char gNumMenusInUse;
 void DrawCrossHairs();           // 0x59a7f0
 void DrawPlayerInfo();           // 0x59b2f0
 void DrawWanted();           // 0x59a0f0
@@ -472,10 +380,8 @@ void DrawVitalStats();           // 0x595890
 void DrawRadar();           // 0x5966f0
 void DrawFecTskBox();           // 0x596520
 void DrawBlipMarkers();       // 0x5a2f10
-void MenuSystemProcess(int a);      // 0x59f6f0
 void DrawHelpText();           // 0x597b40
 void DrawSuccessFailedMessage();           // 0x598c10
-bool SkipCanBeActivated();           // 0x444250
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 extern char gLoadingTitle_c363d8 [0x50];
 extern char gLoadingText_c36388 [0x50];
@@ -505,13 +411,10 @@ extern float gGameAccelerationConst_MenuMgr1;
 extern float gGameAccelerationConst_MenuMgr2;
 extern float gGameAccelerationConst_MenuMgr3;
 extern float gGameAccelerationConst_MenuMgr4;
-extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
-void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void ProcessWindowMessages();     // 0x77aa40
 void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
 unsigned short GxtStrlen(const char* s); // 0x6cb670
-unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
@@ -532,9 +435,7 @@ extern unsigned gBriefArrowTime_c35464;
 extern unsigned char gStatsPage_9409c4;
 extern float gStatsScroll_9409c0;
 extern unsigned gStatsScrollTime_c35458;
-float GetStatValue(unsigned short stat);  // 0x56f540 a stat's value
 int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 // 0x89b1a0 target: ??__EgHudColours@@YAXXZ
 // 0x89d850 target: ??__FgHudColours@@YAXXZ
@@ -546,12 +447,9 @@ extern tSpriteNameMask gFrontendSprites1_9408e0[13];
 extern tSpriteNameMask gFrontendSpritesPc_940998[2];
 // 0x940948 (FRONTEN2.TXD)
 extern tSpriteNameMask gFrontendSprites2[8];
-extern char gStatNameBuf[356];               // 0xbfe9b0
-float GetStatModifier(int which); // 0x570260
 struct CWeaponInfo;
 extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
-extern unsigned char gClockMinutes; // 0xbfd4c6
 void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 
 static void RenderLoadingFrame() {

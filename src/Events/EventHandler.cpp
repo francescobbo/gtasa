@@ -43,17 +43,10 @@
 #include "TheScripts.h"
 
 // Functions and data of other units used here (no header declares them yet).
-unsigned char BuildObjectDetour(CPed* ped, CEntity* other, void* targetPoint, void* pts, int flags); // 0x611710
-int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 char GetTaskMoveState(CTask* t); // 0x6c7c70 (a move state from the task's type)
 bool Func_4bacc0(CEntity* building); // 0x4bacc0
-bool CanPedTargetPed(CEntity* entity, CPed* ped, char facing); // 0x60da60
 int RandomRange(int lo, int hi); // 0x407320
-bool ComputeEntityBoundingBoxCorners(float z, CVehicle* entity, CVector* corners); // 0x60f530
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances); // 0x60f550
-void ComputeMoveDirToAvoidEntity(CEntity* ped, CEntity* entity, CVector* direction); // 0x60f5f0
 CVector* ComputeEvasiveStepMoveDir(CVector* out, CPed* ped, CEntity* vehicle); // 0x67a1a0 (Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp)
-unsigned char CTaskComplexFallToDeath_CalcFall(CPed* ped, int* outAnim, unsigned char* outFlag); // 0x6a4e50
 
 
 int CTaskComplexGangFollower::ms_nUseClimbing = 1; // 0x9484d8

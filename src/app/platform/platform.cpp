@@ -24,7 +24,6 @@ RwBool RsRwInitialize(HWND hWnd);             // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see SingleInstance.cpp); names from usage only.
 extern const char* gWindowTitle; // 0xca3dac
-extern int gScreenH;             // 0xca3db4 (height?)
 extern int gMaxFPS;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
 extern int gQuitFlag;             // 0xca3dbc quit flag
 int gKeyboardInputDeviceType; // 0xca3dc4 name: Android RsInitialize RsGlobal.keyboard.inputDeviceType (= rsKEYBOARD 0)

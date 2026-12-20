@@ -34,10 +34,8 @@ int gNumCoverPoints; // 0xca3df4 name: Android CCover::m_NumPoints
 extern CPtrListDouble gList; // 0xca3e04
 CCoverPoint gCoverPoints[100]; // 0xca3e08
 class CTask;
-extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-char* ClearTaskFlags(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
 CPedSlots* gPedSlots_ca48f8; // 0xca48f8
