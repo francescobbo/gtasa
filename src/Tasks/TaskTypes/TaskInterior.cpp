@@ -532,7 +532,6 @@ CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, int a2
 // 0x6a1d10 target: ??_GCTaskInteriorUseInfo@@UAEPAXI@Z
 
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x6a15a0
 bool CTaskInteriorSitAtDesk::MakeAbortable(CPed* ped, int priority, CEvent* event) {

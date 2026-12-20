@@ -195,6 +195,10 @@ float gHdrConst0004x10_vehicle1 = gHdrConst0004_vehicle1 * 10.0; // 0xcb9220
 float gHdrConst0004_vehicle2 = 0.0004f; // 0x94bb2c
 // 0x89c850 target: ??__EgHdrConst0004x10_vehicle2@@YAXXZ
 float gHdrConst0004x10_vehicle2 = gHdrConst0004_vehicle2 * 10.0; // 0xcb9320
+// global collision models (static initializers)
+// 0x89c870 target: ??__E?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
+// 0x89de80 target: ??__F?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
+CColModel CVehicle::m_aSpecialColModel[4]; // 0xcb9338
 // 0x89c8a0 target: ??__EgTestBladeCol@@YAXXZ
 // 0x89dea0 target: ??__FgTestBladeCol@@YAXXZ
 CColModel gTestBladeCol; // 0xcb93f8
@@ -3887,10 +3891,6 @@ CVector CVehicleAnimGroup::GetDoorEntryPoint(int index) {
     return *p;
 }
 
-// global collision models (static initializers)
-// 0x89c870 target: ??__E?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
-// 0x89de80 target: ??__F?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
-CColModel CVehicle::m_aSpecialColModel[4]; // 0xcb9338
 
 // 0x70a970 target: ??0CRideAnimData@@QAE@XZ
 CRideAnimData::CRideAnimData() {

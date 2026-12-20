@@ -78,7 +78,7 @@ int FindTxdSlot(const char* name);
 void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
-extern int gScreenH;
+extern int gScreenH;  // 0xca3db4
 extern RwRaster* gRasterFrontBuffer;
 void SaveRenderStates();
 void SetRenderStates();
@@ -160,8 +160,8 @@ CVector* FindPlayerCoors(CVector* out, int player);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void AddWaveToResultAtGrid(int x, int y, float* z, float a, float b);
 float DistToLine(const CVector* a, const CVector* b, const CVector* p);
-extern float g_94d1e0;
-extern int g_94d224;
+extern float g_94d1e0;  // 0x94d1e0
+extern int g_94d224;  // 0x94d224
 
 void ClearSomething_73eab0();
 float Func_73fd10(float a0);
@@ -1221,14 +1221,11 @@ float CColTrianglePlane::Func_7463a0() { return (float)(normalY * 0.000244140625
 
 // 0x89cbd0 target: ??__Eg_cd8bd4@@YAXXZ
 // 0x89cbf0 target: ??__Eg_cdb218@@YAXXZ
-extern float g_94d1e0;            // 0x94d1e0
 // 0x89cc10 target: ??__EgNightVisionSwitchOnFXCount@@YAXXZ
 // 0x89cc20 target: ??__Eg_cdb220@@YAXXZ
-extern int gScreenH;                    // 0xca3db4
 // 0x89cc40 target: ??__Eg_cdb224@@YAXXZ
 // 0x89cc60 target: ??__Eg_cdb228@@YAXXZ
 // 0x89cc80 target: ??__Eg_cdb22c@@YAXXZ
-extern int g_94d224;                    // 0x94d224
 // 0x89cca0 target: ??__Eg_cdb230@@YAXXZ
 // 0x89ccb0 target: ??__EgRadW@@YAXXZ
 // 0x89ccc0 target: ??__EgRadH@@YAXXZ

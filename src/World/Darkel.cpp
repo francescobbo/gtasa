@@ -73,6 +73,7 @@ int CDarkel::KillsNeeded;                            // 0x9e21dc
 int CDarkel::ModelToKill[4];                         // 0x9e21e0
 unsigned int CDarkel::WeaponType;                    // 0x9e21f0
 
+extern unsigned char gPlayerIndex;          // 0xc100bc
 // rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
 // 0x440ac0
 CVector2D Subtract2D(const CVector2D& a, const CVector2D& b) {
@@ -80,7 +81,6 @@ CVector2D Subtract2D(const CVector2D& a, const CVector2D& b) {
 }
 
 // 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
-extern unsigned char gPlayerIndex;          // 0xc100bc
 // the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
 // 0x43f700
 void CDarkel::DrawMessages() {

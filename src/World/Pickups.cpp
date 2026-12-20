@@ -163,6 +163,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
+void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0
 
 // 0x458e20
 void CPickups::Init() {
@@ -1923,7 +1924,6 @@ void Func_45e6d0(int param_1) {
 
 // ---- Drafted unstarted functions (22) ----
 
-void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0
 
 // The matrix is re-checked before every store (the original inlines the lazy allocation each time).
 #define MATRIX_459220(e)                              \

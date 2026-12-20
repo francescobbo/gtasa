@@ -146,6 +146,11 @@ CSector gSectors[14400]; // 0xc103f0
 // 0x89aec0 target: ??__EgRepeatSectors@@YAXXZ
 // 0x89d7b0 target: ??__FgRepeatSectors@@YAXXZ
 CRepeatSector gRepeatSectors[256]; // 0xc2c5f0
+// 0x440de0 target: ??0CPtrList@@QAE@XZ
+// 0x440b70 target: ??1CPtrList@@QAE@XZ
+// 0x89aef0 target: ??__EgLodLists@@YAXXZ
+// 0x89d730 target: ??__FgLodLists@@YAXXZ
+CPtrList gLodLists[900]; // 0xc2d1f0
 // names from gta-reversed's CWorld::ms_listMovingEntityPtrs and ms_listObjectsWithControlCode
 // 0x89af20 target: ??__EgListMovingEntityPtrs@@YAXXZ
 // 0x89d750 target: ??__FgListMovingEntityPtrs@@YAXXZ
@@ -171,6 +176,7 @@ void SetTagAlpha(CEntity* e, unsigned char a);                                  
 short gAlphaStep = 8; // 0x9408a0 alpha step
 void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
                  bool a6, float a7); // 0x580a90
+CSector* GetSector(int x, int y); // 0x407410 (clamps x, y to 0..119)
 
 // 0x57c310
 CEntity* Func_57c310(int a0) { return gCutsceneObjects[a0]; }
@@ -1766,7 +1772,6 @@ void ClearArea(CVector* centre, float radius, bool a3) {
 #pragma function(floor)
 static inline int SectorOf_583(float f) { return (int)floor((float)(f / 50.0 + 60.0)); }
 #pragma intrinsic(floor)
-CSector* GetSector(int x, int y); // 0x407410 (clamps x, y to 0..119)
 // The line walk is written out in both line tests, as one flat function per test like the original (a
 // shared template scores worse: it inlines to 15 visits with one col line slot per visit, frame 0x238
 // against 0x3c). The original has 17 sector visits per test: 5 call GetSector (the single sector and
@@ -2156,11 +2161,6 @@ const char* CZone::Func_585a00() { return gText.Get(label); }
 
 // 0x57d240
 CSector::CSector() {} // the members' constructors, inlined
-// 0x440de0 target: ??0CPtrList@@QAE@XZ
-// 0x440b70 target: ??1CPtrList@@QAE@XZ
-// 0x89aef0 target: ??__EgLodLists@@YAXXZ
-// 0x89d730 target: ??__FgLodLists@@YAXXZ
-CPtrList gLodLists[900]; // 0xc2d1f0
 
 // 0x57c320
 CSector::~CSector() {} // the members' destructors flush the lists

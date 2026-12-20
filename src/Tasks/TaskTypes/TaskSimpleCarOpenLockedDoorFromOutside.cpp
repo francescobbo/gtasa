@@ -8,6 +8,7 @@
 #include "AnimBlendAssoc.h"
 #include "CarEnterExit.h"
 #include "PedPlacement.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 #pragma inline_depth(0)
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
@@ -22,7 +23,6 @@ CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, C
 }
 #pragma inline_depth()
 
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
 // 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCVehicle@@HPAVCDriveTarget@@@Z

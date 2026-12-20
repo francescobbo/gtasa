@@ -74,6 +74,9 @@ bool IsGangAnimBlockWanted();                            // 0x686ed0
 float LimitAngle(float);                      // 0x54ca40
 float GetRadianAngleBetweenPoints(float, float, float, float); // 0x54cae0
 void RequestModel(int, int);                    // 0x408b00
+bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
+extern "C" void SetTargetAlias_68c200(); // 0x687a90
+void IncrementStat(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
 extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
 
@@ -83,7 +86,6 @@ inline CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
     m_Gang = g;
 }
 // 0x4db9e0 DefaultAnimCB (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
-bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
 
 // 0x686480 target: ??0CEntitySeekPosCalculatorXYOffset@@QAE@ABUCVector@@@Z
 // 0x6864b0 target: ??1CEntitySeekPosCalculatorXYOffset@@QAE@XZ
@@ -766,7 +768,6 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
     return m_pSubTask;
 }
 
-extern "C" void SetTargetAlias_68c200(); // 0x687a90
 #pragma comment(linker, "/alternatename:_SetTargetAlias_68c200=?SetTarget@CTaskSimpleGoTo@@QAEXMMM@Z")
 // 0x68c200
 CTask* CTaskComplexTrackEntity::ControlSubTask(CPed* p) {
@@ -1860,7 +1861,6 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
 }
 
 // 0x551c60 is CPad::ConversationNoJustDown (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
-void IncrementStat(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
 // 0x68ff70
 // Draft, partial: the top-level flow (timer, slot dispatch, the 0x2d5 and 0x38b/0x2bc branches) follows the asm.

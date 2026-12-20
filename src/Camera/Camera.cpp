@@ -372,15 +372,15 @@ CIdleCam gIdleCam = { // 0x93f2d0 (.data holds the constants: Init 0x51b090's de
     0,                                  // m_Cam
 };
 
-// inline random-in-range as the DW cams use it (rand() / 32767.0 widened, then rounded to float)
-static inline float CamRandomInRange(float lo, float hi) {
-    return lo + (float)(rand() / 32767.0) * (hi - lo);
-}
-
 // 0x89a8e0 target: ??__EgCamera@@YAXXZ
 // 0x89d670 target: ??__FgCamera@@YAXXZ
 // 0x520e20 target: ??_GCCamera@@UAEPAXI@Z
 CCamera gCamera; // 0xbfc448
+
+// inline random-in-range as the DW cams use it (rand() / 32767.0 widened, then rounded to float)
+static inline float CamRandomInRange(float lo, float hi) {
+    return lo + (float)(rand() / 32767.0) * (hi - lo);
+}
 
 // keeps row (x, y, z) at last when it moved less than r, then stores it as last
 static void SnapCameraRow(float* row, float* last, float r2) {

@@ -181,6 +181,8 @@ unsigned gImgSize; // 0x95c850
 unsigned gImgPositions[6]; // 0x95c874 current read position per image (-1 unused)
 int gDvdDualLayer; // 0xbfee40
 unsigned gDvdLayerStart; // 0xbfee44
+char gMemoryRwStream[36]; // 0x95c4a4 the memory RwStream
+int gDesiredNumVehiclesLoaded = 12; // 0x914078 name: Android CStreaming::desiredNumVehiclesLoaded
 
 // 0x407200
 char CStreamingRequestTable::GetEntryFirstByte(int index) { return field_4[index].field_0; }
@@ -877,7 +879,6 @@ void RemoveAnimations(int block) { StreamingRemoveModel(block + 25575); }
 void RemoveScript(int script) { StreamingRemoveModel(script + 26230); }
 
 // 0x95c93c = gStreamingInfo[7].loadState: used through the array (one name, no alias assumption)
-char gMemoryRwStream[36]; // 0x95c4a4 the memory RwStream
 // 0x409010
 void RequestVehicleUpgrade(int id, int flags) {
     RequestModel(id, flags);
@@ -1733,7 +1734,6 @@ void StreamVehiclesAndPeds_Always(CVector* posn) {
 }
 
 // 0x95ea0c / 0x95eef8 / 0x95ea84 / 0x95ea70 = gStreamingInfo[427 / 490 / 433 / 432].loadState (one name)
-int gDesiredNumVehiclesLoaded = 12; // 0x914078 name: Android CStreaming::desiredNumVehiclesLoaded
 // models that depend on the wanted level (0x1ab/0x11d, 0x1ea/0x11e, 0x1b0/0x1b1/0x11f, 0x1f1/0x1e8), one model
 // of group 0x945e10 chosen by zone flags, more cars when few are loaded, and the four models of 0x93ff6c
 // 0x40c670

@@ -266,10 +266,6 @@ extern char gStoreVehicleWasRandom;
 extern int gStoreVehicleIndex;
 char gMissionActive; // 0xabbe2a
 
-static CPed* PedAt_46ad(int h) {
-    return gPedPool->GetAtRef(h);
-}
-
 CommandFn_46e gCommandHandlers_914bb0[27] = {
     // 0x914bb0 27 handlers: index cmd / 100 (ProcessCommandsNtoN); peek: 27 entries, then a .rdata pointer at +0x6c
     &CRunningScript::ProcessCommands0To99,
@@ -300,6 +296,10 @@ CommandFn_46e gCommandHandlers_914bb0[27] = {
     &CRunningScript::ProcessCommands2500To2599,
     &CRunningScript::ProcessCommands2600To2699,
 };
+
+static CPed* PedAt_46ad(int h) {
+    return gPedPool->GetAtRef(h);
+}
 
 // Read through a cursor reference so the same helpers work on ip and on a lookahead copy.
 static inline unsigned short ReadWord(char*& p) {

@@ -182,6 +182,21 @@ extern CPlantLocTri gPlantLocTris[256];            // 0xc90998 (defined below)
 extern CPlantColEntEntry gPlantColEntries[40];        // 0xc95d98 (defined below)
 float Func_5f70c0();                                                        // 0x5f70c0
 void Func_5f72d0(CPlantLocTri** from, CPlantLocTri** to, CPlantLocTri* r); // 0x5f72d0
+struct PoolSlot_5f4b80;
+struct PoolSlot_5f4bc0;
+struct PoolSlot_5f4c00;
+struct PoolSlot_5f4ca0;
+struct PoolSlot_5f4dd0;
+struct PoolSlot_5f4f00;
+struct PoolSlot_5f49d0;
+struct PoolSlot_5f4a60;
+struct PoolSlot_5f4af0;
+// ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
+// next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
+// 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
+CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
+// 0x5f6f90-0x5f76c0: Plant/PlantRecords.cpp
+void Func_5f6fd0();                                                         // 0x5f6fd0
 // ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
 void* GetFirstAtomic(void* clump);                                                       // 0x761690
@@ -1099,15 +1114,12 @@ template void ObjectPool<CustomSpecMapPipeMaterialData>::SetIdAt(int i, unsigned
 
 // Pool constructors (all slots free; the name is unused).
 // 0x5f4b80 target: ?Flush@?$ObjectPool@UPoolSlot_5f4b80@@@@QAEXXZ
-struct PoolSlot_5f4b80;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4b80)
 
 // 0x5f4bc0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4bc0@@@@QAEXXZ
-struct PoolSlot_5f4bc0;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4bc0)
 
 // 0x5f4c00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4c00@@@@QAEXXZ
-struct PoolSlot_5f4c00;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4c00)
 
 // 0x5f4c40
@@ -1125,7 +1137,6 @@ CustomEnvMapPipeMaterialDataPool::CustomEnvMapPipeMaterialDataPool(int n, const 
 
 // pool New (see include/Pool.h)
 // 0x5f4ca0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4ca0@@@@QAEXXZ
-struct PoolSlot_5f4ca0;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4ca0)
 
 // 0x5f4ce0 target: ?New@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEPAVCustomEnvMapPipeMaterialData@@XZ
@@ -1149,7 +1160,6 @@ CustomEnvMapPipeAtomicDataPool::CustomEnvMapPipeAtomicDataPool(int n, const char
 
 // pool New (see include/Pool.h)
 // 0x5f4dd0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4dd0@@@@QAEXXZ
-struct PoolSlot_5f4dd0;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4dd0)
 
 // 0x5f4e10 target: ?New@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEPAUCustomEnvMapPipeAtomicData@@XZ
@@ -1173,7 +1183,6 @@ CustomSpecMapPipeMaterialDataPool::CustomSpecMapPipeMaterialDataPool(int n, cons
 
 // pool New (see include/Pool.h)
 // 0x5f4f00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4f00@@@@QAEXXZ
-struct PoolSlot_5f4f00;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4f00)
 
 // 0x5f4f40 target: ?New@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEPAUCustomSpecMapPipeMaterialData@@XZ
@@ -1960,14 +1969,6 @@ void CBaseModelInfo::Func_5f6f20(int a0) {
     }
     m_nFlags &= 65023;
 }
-
-// ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
-// next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
-// 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
-CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
-
-// 0x5f6f90-0x5f76c0: Plant/PlantRecords.cpp
-void Func_5f6fd0();                                                         // 0x5f6fd0
 
 // draws the four plant lists: each visible placement (3 plant kinds of its surface, 0x28 each from
 // +4) as a 0x5c-byte batch entry, coloured by the record's day/night light byte (+0x47) and 0x943ff0
@@ -2926,15 +2927,12 @@ template ObjectPool<CustomEnvMapPipeAtomicData>* ObjectPool<CustomEnvMapPipeAtom
 template ObjectPool<CustomSpecMapPipeMaterialData>* ObjectPool<CustomSpecMapPipeMaterialData>::ScalarDeleting(char flags);
 
 // 0x5f49d0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5f49d0@@@@QAE_NH@Z
-struct PoolSlot_5f49d0;
 template bool ObjectPool<PoolSlot_5f49d0>::IsFreeAt(int i);
 
 // 0x5f4a60 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5f4a60@@@@QAE_NH@Z
-struct PoolSlot_5f4a60;
 template bool ObjectPool<PoolSlot_5f4a60>::IsFreeAt(int i);
 
 // 0x5f4af0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5f4af0@@@@QAE_NH@Z
-struct PoolSlot_5f4af0;
 template bool ObjectPool<PoolSlot_5f4af0>::IsFreeAt(int i);
 
 // ---- Drafted functions (26 unstarted functions) ----

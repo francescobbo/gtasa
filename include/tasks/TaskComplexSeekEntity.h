@@ -12,6 +12,7 @@
 #include "EntitySeekPosCalculator.h"
 #include "tasks/TaskSimpleClasses.h" // CTaskSimpleCarDriveTimed
 #include "tasks/TaskComplexClasses.h" // CTaskComplexLeaveCar
+#include "tasks/TaskTimer.h"
 
 // the go-to's position: the entity's own position (0x470330)
 class CEntitySeekPosCalculatorStandard : public CEntitySeekPosCalculator { // vtable 0x8a3750
@@ -19,7 +20,6 @@ public:
     void Compute(CPed* ped, CEntity* e, CVector* out); // 0x470330
 };
 
-#include "tasks/TaskTimer.h"
 typedef CTaskTimer CSeekEntityTimer;
 
 // the members are explicitly instantiated per unit: the other unit's members are declared only

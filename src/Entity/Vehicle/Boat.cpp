@@ -1149,7 +1149,6 @@ void CBoat::ProcessControl() {
 // Draft (haiku workflow, 0x6f3290 / 0x6f3640 / 0x6f3a90): not matched yet. Calls and field
 // stores follow the original's order; the SEH frame, the x87 branch details and the pushed
 // argument blocks of the 0x769940 / 0x4408d0 calls are approximate.
-extern float gWakeLifetime;
 
 // the position block of a vehicle-like object: its frame's +0x30 when it has one, else own +4
 static CVector* Pos_6f3290(CPlaceable* p) {

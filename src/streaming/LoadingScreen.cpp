@@ -98,9 +98,9 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "Game.h"
-extern char gClearColours[8];
 #include "Credits.h"
 #include "Heli.h"
+extern char gClearColours[8];
 extern char gJustLoadedDontFadeInYet; // 0xca3c74
 extern char gStillToFadeOut; // 0xca3c75
 extern unsigned g_ca3c78_54e; // 0xca3c78

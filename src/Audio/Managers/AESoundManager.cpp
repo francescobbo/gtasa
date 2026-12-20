@@ -14,6 +14,9 @@
 #include "Timer.h"
 #include "Camera.h"
 float gSlowMotionFrequencyScale = 0.5f; // 0x93bd68
+// 0x89a1a0 target: ??__EAESoundManager@@YAXXZ
+// 0x89d5b0 target: ??__FAESoundManager@@YAXXZ
+CAESoundManager AESoundManager; // 0xbf2278
 
 static __forceinline bool IsSoundManagerPaused(CAESoundManager* m) { return gUserPause || gCodePause || m->m_bManuallyPaused; }
 static inline void FollowSoundEntity(CAESound* s) {
@@ -459,6 +462,3 @@ void CAESoundManager::Service() {
 
 // Default constructor emitted for the sound manager's embedded array.
 // 0x449ec0 target: ??0CAESound@@QAE@XZ
-// 0x89a1a0 target: ??__EAESoundManager@@YAXXZ
-// 0x89d5b0 target: ??__FAESoundManager@@YAXXZ
-CAESoundManager AESoundManager; // 0xbf2278

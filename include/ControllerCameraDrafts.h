@@ -1,11 +1,11 @@
 #pragma once
-class CPhysical;
 #include "Vector.h"
 #include "ColPoint.h"
 #include "DataGlobals.h"
 #include <math.h>
 #include <stdio.h>
 #include "World.h"
+class CPhysical;
 static inline float DBitsF(unsigned int b) {
     union {
         unsigned int u;

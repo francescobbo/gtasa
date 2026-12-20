@@ -163,6 +163,9 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 CFx gFx; // 0xb125e0
 // 0x8998c0 target: ??__EgSavedClothes@@YAXXZ
 CClothes gSavedClothes; // 0xb12040
+// static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
+// 0x899880 target: ??__E?aSetPieces@CSetPieces@@2PAVCSetPiece@@A@@YAXXZ
+CSetPiece CSetPieces::aSetPieces[210]; // 0xb0d068 name: Android CSetPieces::aSetPieces
 
 // name: Android CSetPieces::Init, 210 = NUM_SETPIECES, ShutDownForRestart order
 // 0x49f480
@@ -2350,9 +2353,6 @@ void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle) {
 // 0x4a81c0 target: ??_UCFxParticle@@SAPAXI@Z
 void* CFxParticle::operator new[](size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
 
-// static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
-// 0x899880 target: ??__E?aSetPieces@CSetPieces@@2PAVCSetPiece@@A@@YAXXZ
-CSetPiece CSetPieces::aSetPieces[210]; // 0xb0d068 name: Android CSetPieces::aSetPieces
 
 
 // 0x4a0a30

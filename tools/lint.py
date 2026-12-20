@@ -584,7 +584,7 @@ def file_statements(lines):
                     stack.append("ns")
                     text, start = "", None
                     continue
-                if TYPE_HEAD.match(t):
+                if TYPE_HEAD.match(t) and "(" not in t:  # `class X* F(...) {` is a function
                     kind = "type"
                 elif "(" in t and "=" not in re.sub(r"\boperator\s*[^\w\s(]+", "operator", t).split("(")[0]:
                     kind = "func"

@@ -17,6 +17,7 @@ int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
 extern float g_9479b0_66e;
 extern float g_9479ac_66e;
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0
 CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {
@@ -24,7 +25,6 @@ CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {
 }
 #pragma inline_depth()
 
-extern char gCheatActive[0x5c]; // 0x9e0c58
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
     return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
 }

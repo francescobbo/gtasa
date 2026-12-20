@@ -136,6 +136,7 @@ float DotProduct(const CVector& a, const CVector& b);                          /
 // 0x899250 target: ??__Eg_9e0bac@@YAXXZ
 float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
 float GetATanOfXY(float, float); // 0x54cbd0
+int GetLoadedCopCar(int noFifth); // 0x407ef0
 
 // 0x4224e0
 void Func_4224e0() {
@@ -882,7 +883,6 @@ bool IsModel454Or484(int model) {
 }
 
 // 0x95ea0c, 0x95def4, 0x95eef8, 0x95df08, 0x95ea70, 0x95ea84, 0x95df1c: load states of the models below
-int GetLoadedCopCar(int noFifth); // 0x407ef0
 // the police car model for the wanted level: 0x1ab (1 in 3) at 4 stars, 0x1ea at 5, 0x1b0 / 0x1b1 at 6
 // when loaded, else a normal cop car
 // 0x422b70

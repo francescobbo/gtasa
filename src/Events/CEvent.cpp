@@ -95,6 +95,10 @@ float g_915f00 = 0.0004f; // 0x915f00
 // 0x899ad0 target: ??__Eg_b12808@@YAXXZ
 float g_b12808 = g_915f00 * 10.0; // 0xb12808
 
+// noinline: the original calls it at both 0x4bd620 sites. MSVC inlined the second copy's body there
+// (extra IsThreatenedBy / IsFriendlyWith calls at 0x4bd620), while the two smaller callers call it.
+__declspec(noinline) int ComputeEventSourceType(CEvent* e, void* ped); // 0x4c0da0
+
 static __forceinline bool IsPreferredGroupEvent_4b59(int type) {
     return type == 0x36 || type == 0x37 || type == 0x39 || type == 0x47 ||
            type == 0x4c || type == 7 || type == 0x4d;
@@ -143,10 +147,6 @@ static float* PosOf_4bc(CEntity* o) {
 static char CallVt34_4bc(CPed* obj) { // (*(code**)(*obj + 0x34))(0)
     return obj->TestCollision(0);
 }
-
-// noinline: the original calls it at both 0x4bd620 sites. MSVC inlined the second copy's body there
-// (extra IsThreatenedBy / IsFriendlyWith calls at 0x4bd620), while the two smaller callers call it.
-__declspec(noinline) int ComputeEventSourceType(CEvent* e, void* ped); // 0x4c0da0
 
 #define IN_VEHICLE(p) (((((CPed*)(p))->m_nPedFlags) >> 8) & 1)
 

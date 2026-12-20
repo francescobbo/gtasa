@@ -36,6 +36,17 @@
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
+void SetUserFilesWorkDir();              // 0x548800
+extern const GUID gShellLinkClass_8d484c = {0x00021401, 0x0000, 0x0000, {0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}}; // 0x8d484c (CLSID_ShellLink)
+UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
+void* operator_new_852ef2(unsigned int sz); // 0x852ef2
+bool FileSeek(FILE* file, int offset, int origin); // 0x548930
+int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
+CUserTracks gUserTracks; // 0xbfaf34
+namespace std {
+__declspec(noreturn) void __cdecl _Xlength_error(const char* msg); // 0x853034
+}
+
 // 0x4ffc80
 unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
     unsigned cap = (unsigned)(end - first);
@@ -47,7 +58,6 @@ unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
 }
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-void SetUserFilesWorkDir();              // 0x548800
 
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
@@ -93,10 +103,7 @@ bool CUserTracks::LoadUserTracks() {
     return true;
 }
 
-extern const GUID gShellLinkClass_8d484c = {0x00021401, 0x0000, 0x0000, {0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}}; // 0x8d484c (CLSID_ShellLink)
-UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 
-void* operator_new_852ef2(unsigned int sz); // 0x852ef2
 // 0x4ff520
 char* CUserTracks::ResolveShortcut(const char* path) {
     IShellLinkA* link;
@@ -134,7 +141,6 @@ int CUserTracks::GetDecoder(const char* path) {
     return 0;
 }
 
-bool FileSeek(FILE* file, int offset, int origin); // 0x548930
 
 // 0x4ff470
 char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
@@ -370,9 +376,6 @@ void CUserTrackEntryVector::ReleaseStorage() {
 
 // the C++ library's vector<T> length check (libcpmt xthrow.cpp: throws length_error; the code at 0x853034
 // builds exception(const char* const&) and stores the length_error vtable 0x8d4be8)
-namespace std {
-__declspec(noreturn) void __cdecl _Xlength_error(const char* msg); // 0x853034
-}
 
 
 // 0x4ffe30
@@ -446,7 +449,6 @@ void CUserTrackEntryVector::PushBack(UserTrackEntry* const* value) {
     ++last;
 }
 
-int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
 
 
 // Write the packed path and index files in the same traversal order.
@@ -616,7 +618,6 @@ void CUserTracks::StopScan_4ff6c0() {
 
 // false while bank slot 0x28 holds the +0xde bank and the vehicle (params) idles in neutral
 
-CUserTracks gUserTracks; // 0xbfaf34
 
 // Shared audio state storage.
 

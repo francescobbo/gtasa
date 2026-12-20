@@ -18,6 +18,11 @@ float g_c015ac = g_940078 * 10.0; // 0xc015ac
 float g_9400e8 = 0.0004f; // 0x9400e8
 // 0x89aca0 target: ??__Eg_c01888@@YAXXZ
 float g_c01888 = g_9400e8 * 10.0; // 0xc01888
+// The six head/tail links are built at compile time (their constructor only stores zeros); the initialiser only
+// registers the destructor. ~CMatrixLinkList is implicit: it destroys the six links.
+// 0x89ac90 target: ??__EgMatrixLinks@@YAXXZ
+// 0x89d700 target: ??__FgMatrixLinks@@YAXXZ
+CMatrixLinkList gMatrixLinks; // 0xc01600
 
 // 0x5601a0
 CPlaceable::CPlaceable() {
@@ -154,9 +159,4 @@ void CPlaceable::AllocateMatrix() {
 
 // 0x5605e0 target: ??_GCPlaceable@@UAEPAXI@Z
 
-// The six head/tail links are built at compile time (their constructor only stores zeros); the initialiser only
-// registers the destructor. ~CMatrixLinkList is implicit: it destroys the six links.
-// 0x89ac90 target: ??__EgMatrixLinks@@YAXXZ
-// 0x89d700 target: ??__FgMatrixLinks@@YAXXZ
 // 0x55f9b0 target: ??1CMatrixLinkList@@QAE@XZ
-CMatrixLinkList gMatrixLinks; // 0xc01600

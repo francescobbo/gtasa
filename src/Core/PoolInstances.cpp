@@ -68,6 +68,23 @@ struct PoolSlot_564b60;
 struct PoolSlot_564bd0;
 struct PoolSlot_564c40;
 struct PoolSlot_564cb0;
+struct PoolSlot_564d20;
+struct PoolSlot_564d60;
+struct PoolSlot_564da0;
+struct PoolSlot_564de0;
+struct PoolSlot_564e20;
+struct PoolSlot_564e60;
+struct PoolSlot_564ea0;
+struct PoolSlot_564ee0;
+struct PoolSlot_564f20;
+struct PoolSlot_564f60;
+struct PoolSlot_564fa0;
+struct PoolSlot_564fe0;
+struct PoolSlot_565020;
+struct PoolSlot_565060;
+struct PoolSlot_5650a0;
+struct PoolSlot_5650e0;
+struct PoolSlot_565120;
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 // Draft pool helpers (object pool, slot size 0x19c), first pass.
@@ -145,71 +162,54 @@ template void ObjectPool<PoolSlot_564cb0>::SetFreeAt(int i, bool v);
 template void ObjectPool<PoolSlot_564cb0>::SetIdAt(int i, unsigned char id);
 
 // 0x564d20 target: ?Flush@?$ObjectPool@UPoolSlot_564d20@@@@QAEXXZ
-struct PoolSlot_564d20;
 template void ObjectPool<PoolSlot_564d20>::Flush();
 
 // 0x564d60 target: ?Flush@?$ObjectPool@UPoolSlot_564d60@@@@QAEXXZ
-struct PoolSlot_564d60;
 template void ObjectPool<PoolSlot_564d60>::Flush();
 
 // 0x564da0 target: ?Flush@?$ObjectPool@UPoolSlot_564da0@@@@QAEXXZ
-struct PoolSlot_564da0;
 template void ObjectPool<PoolSlot_564da0>::Flush();
 
 // 0x564de0 target: ?Flush@?$ObjectPool@UPoolSlot_564de0@@@@QAEXXZ
-struct PoolSlot_564de0;
 template void ObjectPool<PoolSlot_564de0>::Flush();
 
 // 0x564e20 target: ?Flush@?$ObjectPool@UPoolSlot_564e20@@@@QAEXXZ
-struct PoolSlot_564e20;
 template void ObjectPool<PoolSlot_564e20>::Flush();
 
 // 0x564e60 target: ?Flush@?$ObjectPool@UPoolSlot_564e60@@@@QAEXXZ
-struct PoolSlot_564e60;
 template void ObjectPool<PoolSlot_564e60>::Flush();
 
 // 0x564ea0 target: ?Flush@?$ObjectPool@UPoolSlot_564ea0@@@@QAEXXZ
-struct PoolSlot_564ea0;
 template void ObjectPool<PoolSlot_564ea0>::Flush();
 
 // 0x564ee0 target: ?Flush@?$ObjectPool@UPoolSlot_564ee0@@@@QAEXXZ
-struct PoolSlot_564ee0;
 template void ObjectPool<PoolSlot_564ee0>::Flush();
 
 // 0x564f20 target: ?Flush@?$ObjectPool@UPoolSlot_564f20@@@@QAEXXZ
-struct PoolSlot_564f20;
 template void ObjectPool<PoolSlot_564f20>::Flush();
 
 // 0x564f60 target: ?Flush@?$ObjectPool@UPoolSlot_564f60@@@@QAEXXZ
-struct PoolSlot_564f60;
 template void ObjectPool<PoolSlot_564f60>::Flush();
 
 // 0x564fa0 target: ?Flush@?$ObjectPool@UPoolSlot_564fa0@@@@QAEXXZ
-struct PoolSlot_564fa0;
 template void ObjectPool<PoolSlot_564fa0>::Flush();
 
 // 0x564fe0 target: ?Flush@?$ObjectPool@UPoolSlot_564fe0@@@@QAEXXZ
-struct PoolSlot_564fe0;
 template void ObjectPool<PoolSlot_564fe0>::Flush();
 
 // 0x565020 target: ?Flush@?$ObjectPool@UPoolSlot_565020@@@@QAEXXZ
-struct PoolSlot_565020;
 template void ObjectPool<PoolSlot_565020>::Flush();
 
 // 0x565060 target: ?Flush@?$ObjectPool@UPoolSlot_565060@@@@QAEXXZ
-struct PoolSlot_565060;
 template void ObjectPool<PoolSlot_565060>::Flush();
 
 // 0x5650a0 target: ?Flush@?$ObjectPool@UPoolSlot_5650a0@@@@QAEXXZ
-struct PoolSlot_5650a0;
 template void ObjectPool<PoolSlot_5650a0>::Flush();
 
 // 0x5650e0 target: ?Flush@?$ObjectPool@UPoolSlot_5650e0@@@@QAEXXZ
-struct PoolSlot_5650e0;
 template void ObjectPool<PoolSlot_5650e0>::Flush();
 
 // 0x565120 target: ?Flush@?$ObjectPool@UPoolSlot_565120@@@@QAEXXZ
-struct PoolSlot_565120;
 template void ObjectPool<PoolSlot_565120>::Flush();
 
 // 0x5656e0 target: ??1?$GamePool@UCVehiclePoolSlot@@@@QAE@XZ

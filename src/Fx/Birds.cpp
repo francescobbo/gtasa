@@ -50,6 +50,7 @@
 #include "rw_api.h"
 #include "World.h"
 #include "SpriteDraw.h"
+#include "Credits.h"
 // Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
 
 void* Func_729820(void* obj, RwInt32, RwInt32);
@@ -105,7 +106,6 @@ extern float gSunGlare;
 extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-#include "Credits.h"
 extern RwTexture* gPlateCharset;
 extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);

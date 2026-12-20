@@ -263,15 +263,15 @@ int g_9e25f0; // 0x9e25f0
 CVehicle* g_9e25c8_d; // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
 CVector gOffensiveStartPos; // 0x9e2648 the player's position when the offensive gang war started (0x448f50)
 
-static CVector* PosOf_445(CPed* e) {
-    CMatrixLink* m = e->m_matrix;
-    return m ? &m->pos : e->m_placement.GetPos();
-}
-
 // gang wars (CGangWars::Update-like; name unproven): state 0x9e2604 (attack waves 1..6 against the zone
 // 0x9e2628), 0x9e25ec (the player's own attack: 1 driving there, 2 fighting), timers 0x9e2600 / 0x9e25f4 /
 // 0x9e25e4 / 0x9e25e8, the zone blip 0x9e2638
 int gGangWaveBase; // 0x9e25f8 wave base
+
+static CVector* PosOf_445(CPed* e) {
+    CMatrixLink* m = e->m_matrix;
+    return m ? &m->pos : e->m_placement.GetPos();
+}
 
 // a message both shown now and added to the brief (the brief gets `brief`)
 static void GangMessage_4495(const char* key, const char* brief) {

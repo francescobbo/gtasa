@@ -131,6 +131,29 @@ float gHdrConst0004x10_InAir1 = gHdrConst0004_InAir1 * 10.0; // 0xca66ac
 float gHdrConst0004_InAir2 = 0.0004f;         // 0x948e74
 // 0x89c190 target: ??__EgHdrConst0004x10_InAir2@@YAXXZ
 float gHdrConst0004x10_InAir2 = gHdrConst0004_InAir2 * 10.0; // 0xca66b8
+// global collision models (static initializers)
+
+// 0x89c1b0 target: ??__E?ms_ClimbColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+
+// 0x89c1d0 target: ??__E?ms_StandupColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+
+// 0x89c1f0 target: ??__E?ms_VaultColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+
+// 0x89c210 target: ??__E?ms_FindEdgeColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+
+// 0x89ddc0 target: ??__F?ms_ClimbColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+CColModel CTaskSimpleClimb::ms_ClimbColModel; // 0xca6c40 name: Android CTaskSimpleClimb::ms_ClimbColModel (22 spheres, radius 2.02)
+
+// 0x89ddd0 target: ??__F?ms_StandupColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+CColModel CTaskSimpleClimb::ms_StandupColModel; // 0xca6c70 name: Android CTaskSimpleClimb::ms_StandupColModel
+
+// 0x89dde0 target: ??__F?ms_VaultColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+CColModel CTaskSimpleClimb::ms_VaultColModel; // 0xca6ca0 name: Android CTaskSimpleClimb::ms_VaultColModel
+
+// 0x89ddf0 target: ??__F?ms_FindEdgeColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
+CColModel CTaskSimpleClimb::ms_FindEdgeColModel; // 0xca6cd0 name: Android CTaskSimpleClimb::ms_FindEdgeColModel
+#pragma intrinsic(_ReadWriteBarrier)
+extern "C" void _ReadWriteBarrier(void);
 const float CTaskComplexFallToDeath::ms_PedChestHeightOffset = 0.375f; // 0x948df0
 
 // This unit inlines the ctor (0x6a3e00 is its out-of-line copy, in TaskFall.cpp): it saw an inline definition.
@@ -1489,8 +1512,6 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) {
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
-#pragma intrinsic(_ReadWriteBarrier)
-extern "C" void _ReadWriteBarrier(void);
 static inline CEntity* JumpHasPedFoundEdge(CTaskSimpleJump* t) { return t->m_pClimbEntity; }
 static inline bool JumpHasPedJumped(CTaskSimpleJump* t) { return t->field_23 != 0; }
 static inline bool JumpHasPedHitHead(CTaskSimpleJump* t) { return t->field_21 != 0; }
@@ -2348,26 +2369,5 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* p) {
     return false;
 }
 
-// global collision models (static initializers)
-
-// 0x89c1b0 target: ??__E?ms_ClimbColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-
-// 0x89c1d0 target: ??__E?ms_StandupColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-
-// 0x89c1f0 target: ??__E?ms_VaultColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-
-// 0x89c210 target: ??__E?ms_FindEdgeColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-
-// 0x89ddc0 target: ??__F?ms_ClimbColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-CColModel CTaskSimpleClimb::ms_ClimbColModel; // 0xca6c40 name: Android CTaskSimpleClimb::ms_ClimbColModel (22 spheres, radius 2.02)
-
-// 0x89ddd0 target: ??__F?ms_StandupColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-CColModel CTaskSimpleClimb::ms_StandupColModel; // 0xca6c70 name: Android CTaskSimpleClimb::ms_StandupColModel
-
-// 0x89dde0 target: ??__F?ms_VaultColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-CColModel CTaskSimpleClimb::ms_VaultColModel; // 0xca6ca0 name: Android CTaskSimpleClimb::ms_VaultColModel
-
-// 0x89ddf0 target: ??__F?ms_FindEdgeColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
-CColModel CTaskSimpleClimb::ms_FindEdgeColModel; // 0xca6cd0 name: Android CTaskSimpleClimb::ms_FindEdgeColModel
 
 // 0x89de00 target: ??__Fmat@?1??CTaskSimpleClimb_ScanToGrabSectorList@@YAPAVCEntity@@PAVCPtrList@@PAVCPed@@PAUCVector@@PAMPAEDDD@Z@YAXXZ

@@ -66,6 +66,7 @@ extern const int g_8ba7b8; // 0x8ba7b8
 
 
 int CTaskComplexGangFollower::ms_nUseClimbing = 1; // 0x9484d8
+float CTaskComplexFleeEntity::ms_fSafeDistance = 60.0f; // 0x9484c8
 // a second thiscall name for CEventHandler::HandleEvent (0x4cd450): the original keeps all three
 // calls, MSVC merges the two identical ones into a shared tail (matching-patterns.md, 0x7771e0)
 class CEventHandlerAlias {
@@ -78,7 +79,6 @@ static CVector* EntityPos(CPlaceable* p) {
 }
 // task ctors the responses call (thiscall on the new task's storage); classes in
 // tasks/TaskComplexClasses.h, abstract there
-float CTaskComplexFleeEntity::ms_fSafeDistance = 60.0f; // 0x9484c8
 #define TASK_NEW(sz) CTask* t = (CTask*)CTask::operator new(sz)
 static CTask* NewSmartFleeEntity(CEntity* other) {
     CTask* t = new CTaskComplexSmartFleeEntity(other, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);

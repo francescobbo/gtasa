@@ -983,7 +983,6 @@ C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float siz
     return m;
 }
 
-void Func_762ae0();                           // 0x762ae0 (lights back)
 // a marker with the alpha divided by 3, rotation rate 1 and no normal
 // fenv_access: the only setting that keeps `a / 3.0f` a float divide by the float literal (fdiv DWORD 0x8a1d44, 0x752277);
 // under the default /fp:precise MSVC widens it to a double divide (fdiv QWORD)
@@ -1318,4 +1317,3 @@ void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter) {
 
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
-void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha); // 0x74fb10

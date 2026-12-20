@@ -33,6 +33,16 @@ float FormationHeaderConst2 = 0.0004f; // 0x94973c
 // 0x89c350 target: ??__EFormationHeaderConst2Scaled@@YAXXZ
 float FormationHeaderConst2Scaled = FormationHeaderConst2 * 10.0; // 0xca6e70
 
+// 0x89c370 target: ??__E?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
+// 0x89de20 target: ??__F?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
+CPointList CFormation::m_Destinations; // 0xca6e78
+// 0x89c3a0 target: ??__E?m_DestinationPeds@CFormation@@2VCPedList@@A@@YAXXZ
+// 0x89de30 target: ??__F?m_DestinationPeds@CFormation@@2VCPedList@@A@@YAXXZ
+CPedList CFormation::m_DestinationPeds; // 0xca6fb8
+// 0x89c450 target: ??__E?m_Peds@CFormation@@2VCPedList@@A@@YAXXZ
+// 0x89de40 target: ??__F?m_Peds@CFormation@@2VCPedList@@A@@YAXXZ
+CPedList CFormation::m_Peds; // 0xca7038
+
 static inline CVector V3(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -174,15 +184,6 @@ void CPointList::AddPoint(CVector p) {
     }
 }
 
-// 0x89c370 target: ??__E?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
-// 0x89de20 target: ??__F?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
-CPointList CFormation::m_Destinations; // 0xca6e78
-// 0x89c3a0 target: ??__E?m_DestinationPeds@CFormation@@2VCPedList@@A@@YAXXZ
-// 0x89de30 target: ??__F?m_DestinationPeds@CFormation@@2VCPedList@@A@@YAXXZ
-CPedList CFormation::m_DestinationPeds; // 0xca6fb8
-// 0x89c450 target: ??__E?m_Peds@CFormation@@2VCPedList@@A@@YAXXZ
-// 0x89de40 target: ??__F?m_Peds@CFormation@@2VCPedList@@A@@YAXXZ
-CPedList CFormation::m_Peds; // 0xca7038
 
 // 0x6c7ea0
 void CFormation::ReturnTargetPedForPed(CPed* ped, CPed** out) {

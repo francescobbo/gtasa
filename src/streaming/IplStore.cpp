@@ -68,6 +68,8 @@ float g_914058 = 0.0004f; // 0x914058
 // 0x898fa0 target: ??__Eg_95bb00@@YAXXZ
 float g_95bb00 = g_914058 * 10.0; // 0x95bb00
 
+struct PoolSlot_405a60;
+
 // an extra position whose IPLs are kept required (0x405270)
 // 0x4045f0
 void SetIplExtraPos(const CVector* pos) {
@@ -558,7 +560,6 @@ CIplPool::CIplPool(int n, const char*) {
 
 template struct ObjectPool<CIplDef>;
 // 0x405a60 target: ?Flush@?$ObjectPool@UPoolSlot_405a60@@@@QAEXXZ
-struct PoolSlot_405a60;
 template void ObjectPool<PoolSlot_405a60>::Flush();
 
 // 0x405aa0 target: ?New@?$ObjectPool@VCIplDef@@@@QAEPAVCIplDef@@XZ

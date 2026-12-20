@@ -85,6 +85,8 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
+void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its
@@ -311,7 +313,6 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     return count;
 }
 
-void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
 
 
 
@@ -410,7 +411,6 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
 
 #undef BIKE_AT
 
-void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {

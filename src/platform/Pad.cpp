@@ -151,18 +151,18 @@ char gInvertControls; // 0xc007a2 (invert) name: behaviour: toggled by menu acti
 int g_c00a98_551; // 0xc00a98 a counter
 HRESULT PollJoystick(int pad); // 0x77c950: poll joystick
 extern float gTimeStep; // 0xc0fd50
+class CPed;
+char gDebugKeyboardPad; // 0xc007a0
 
 static CVector* CameraPos_54b() {
     return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
 }
 
 
-class CPed;
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #define DIRECTINPUT_VERSION 0x0800
 
 // 0x134-byte records (CPad), two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
-char gDebugKeyboardPad; // 0xc007a0
 // 0x54f8d0
 CPad::~CPad() {}
 

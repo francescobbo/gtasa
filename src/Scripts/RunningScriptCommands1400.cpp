@@ -113,6 +113,8 @@ int Func_729fb0(float radius);                             // 0x729fb0 a free sc
 extern int gScrIds[0x40];                      // 0xcc5f10
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
+void DecrementStat(unsigned short stat, float v);                            // 0x570810
+extern const int g_8ba7a8;                 // 0x8ba7a8
 
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {
@@ -827,8 +829,6 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     return -1;
 }
 
-void DecrementStat(unsigned short stat, float v);                            // 0x570810
 #pragma inline_depth()
 
 // --- commands 0x5dc.. 0x638 (batch 1500_0): script thing, group and task helpers; placeholder names by address ---
-extern const int g_8ba7a8;                 // 0x8ba7a8

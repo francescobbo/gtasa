@@ -126,6 +126,7 @@
 #include "TagManager.h"
 #include "RoadBlocks.h"
 #include "TheScripts.h"
+#include "Credits.h"
 char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align); // 0x59f3d0 (menu/MenuMgr.cpp: a menu)
 void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
@@ -664,6 +665,7 @@ float FindGroundZFor2DCoord(float, float);                                      
 void RenderIndicatorShadow(intptr_t id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b); // 0x74c740
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 extern float gTimeStepMin; // 0xc0fd48
+void Func_7321d0();                                                           // 0x7321d0
 
 // 0x47a1c0
 char CRunningScript::ProcessCommands2200To2299(int command) {
@@ -7921,8 +7923,6 @@ bool CRunningScript::Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5)
     return false;
 }
 
-void Func_7321d0();                                                           // 0x7321d0
-#include "Credits.h"
 // 0x48ee20
 char CRunningScript::ProcessCommands1000To1099(int command) {
     bool result;

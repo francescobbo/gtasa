@@ -296,6 +296,7 @@ char gPlayerIsOffTheMap; // 0xabbe24 name: Android CTheScripts::bPlayerIsOffTheM
 char gRiotIntensity; // 0xabbe25 name: Android CTheScripts::RiotIntensity (the six statics sit in reverse declaration order)
 char gPlayerHasMetDebbieHarry; // 0xabbe26 name: Android CTheScripts::bPlayerHasMetDebbieHarry (the six statics sit in reverse declaration order)
 char gStoreVehicleWasRandom; // 0xabbe36
+int gStoreVehicleIndex;  // 0xabbe44
 
 static CVector* EntityPos_46a(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
@@ -308,7 +309,6 @@ static CPhysical* PoolAt_46a3(P* p, int h) {
     return (CPhysical*)&p->objects[i];
 }
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
-int gStoreVehicleIndex;  // 0xabbe44
 
 // 0x468620
 void Func_468620(char a0) { gEntryExitsDisabled = a0; }

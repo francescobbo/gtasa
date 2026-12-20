@@ -77,6 +77,8 @@ float gPlaneYawDamageVar = 0.05f; // 0x94b498 name: Android PLANE_YAW_DAMAGE_VAR
 float gPlaneThrottleDamageMult = 0.2f; // 0x94b49c name: Android PLANE_THROTTLE_DAMAGE_MULT
 int gPlaneThrottleWavePeriod = 2500; // 0x94b4a0 name: Android PLANE_THROTTLE_WAVE_PERIOD
 float gPlaneThrottleDamageVar = 0.8f; // 0x94b4a4 name: Android PLANE_THROTTLE_DAMAGE_VAR
+float gPlaneTiltSpeedLimit = 0.3f;  // 0x94b470
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -263,7 +265,6 @@ void CPlane::ProcessControl() {
     }
 }
 
-float gPlaneTiltSpeedLimit = 0.3f;  // 0x94b470
 // the original's clamp macros: the argument is evaluated again in every expansion
 #define PL_MIN(a, b) ((a) <= (b) ? (a) : (b))
 #define PL_MAX(a, b) ((b) <= (a) ? (a) : (b))

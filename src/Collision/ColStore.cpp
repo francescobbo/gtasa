@@ -118,6 +118,9 @@ CColModel gColModelBodyPart2; // 0x9e0b20
 // 0x89d250 target: ??__FgColModelWeapon@@YAXXZ
 CColModel gColModelWeapon; // 0x9e0b50: weapon models' col model (0x5ce640)
 
+struct PoolSlot_41b3a0;
+struct PoolSlot_41bd90;
+
 // streaming ids 25000.. are the col files
 // 0x41b080
 void RequestCol_41b080(int slot, int flags) { RequestModel(slot + 25000, flags); }
@@ -233,7 +236,6 @@ template void ObjectPool<CColDef>::SetIdAt(int i, unsigned char id);
 
 // a streamed .col: the first time it also sets the slot's model id range; marks the slot loaded
 // 0x41b3a0 target: ?Flush@?$ObjectPool@UPoolSlot_41b3a0@@@@QAEXXZ
-struct PoolSlot_41b3a0;
 template void ObjectPool<PoolSlot_41b3a0>::Flush();
 
 // 0x41b3e0
@@ -524,7 +526,6 @@ CColPool::CColPool(int n, const char*) {
 template struct ObjectPool<CColDef>;
 
 // 0x41bd90 target: ?Flush@?$ObjectPool@UPoolSlot_41bd90@@@@QAEXXZ
-struct PoolSlot_41bd90;
 template void ObjectPool<PoolSlot_41bd90>::Flush();
 
 // 0x41bdd0 target: ?New@?$ObjectPool@UCColDef@@@@QAEPAUCColDef@@XZ

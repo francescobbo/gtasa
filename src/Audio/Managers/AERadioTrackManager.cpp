@@ -54,6 +54,8 @@ bool ForecastWeather(int weather, int a); // 0x75cbf0 is weather type `weather` 
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 // 0x89a130 target: ??__Eg_bf1364@@YAXXZ
 float g_bf1364 = g_938dd8 * 10.0; // 0xbf1364
+// 0x89a150 target: ??__Eg_bf226c@@YAXXZ
+float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
 
 // name: Android CPad::RadioTrackSkipJustDown (m_bRadioTrackSkip new && !old)
 // 0x4f3260
@@ -1553,8 +1555,6 @@ service:
 // 0x4f7890
 void CAESound::SetPlayTime(short value) { m_PlayTime = value; }
 
-// 0x89a150 target: ??__Eg_bf226c@@YAXXZ
-float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
 
 // The radio manager owns the empty atexit destructor.
 // 0x89a170 target: ??__EAERadioTrackManager@@YAXXZ

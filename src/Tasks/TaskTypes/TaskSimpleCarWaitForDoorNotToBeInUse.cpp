@@ -13,6 +13,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);                       // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675820
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // emits the out-of-line copy of CTaskSimpleCarWaitForDoorNotToBeInUse::CTaskSimpleCarWaitForDoorNotToBeInUse for 0x66bc00 (the header inline; some callers inline it)
 CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CVehicle* a0, int a1, int a2) {
@@ -20,7 +21,6 @@ CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CVehicle* a0, int a1, int
 }
 #pragma inline_depth()
 
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // 0x66bc00 target: ??0CTaskSimpleCarWaitForDoorNotToBeInUse@@QAE@PAVCVehicle@@HH@Z
 

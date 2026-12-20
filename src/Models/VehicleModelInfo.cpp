@@ -101,6 +101,7 @@ CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId); // 
 bool GeneratePlateText(char* s, int len);                                  // 0x7322a0
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
 unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
+RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -901,7 +902,6 @@ template void ObjectPool<CVehicleStructure>::SetFreeAt(int i, bool v);
 template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
 #include "VehicleModelInfoFrameIds.inc" // gVehicleFrameIds_917730 and the tables it points to (0x916458-0x917730)
-RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
 // splits the clump by the frame table: extras taken out, upgrade and dummy positions recorded, doors
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
 // 0x4d31e0

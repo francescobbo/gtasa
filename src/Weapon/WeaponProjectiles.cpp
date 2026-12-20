@@ -153,6 +153,7 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
 extern int gScreenH;                          // 0xca3db4
 float gPelletSpreadScale = 1.3f; // 0x94d9d4 scales the shotgun pellet spread radius (name from behaviour)
 void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
+void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 void Func_57c3b0();                       // 0x57c3b0
 void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
@@ -2987,7 +2988,6 @@ bool CWeapon::HasWeaponAmmoToBeUsed() {
 }
 
 // 0x76de00 (a wrapper around ProcessLineOfSight; the owner is unknown)
-void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
 // 0x76de00
 void Func_76de00(CVector* a, CVector* b, CColPoint* c, CEntity** d, int e, int f, int g, int h, int i, int j, int k, int l, int m) {
     Func_72b260(*a, *b);
@@ -3031,7 +3031,6 @@ bool CWeapon::Func_771290() {
 
 // ---- 0x770fe0 / 0x7715e0 (draft): callees and constants not yet resolved, names are placeholders.
 // 0x73f180 (args not checked; the original's constants are placeholders below)
-void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 
 // name: Android FireOneInstantHitRound(CVector*, CVector*, int)
 // 0x770fe0

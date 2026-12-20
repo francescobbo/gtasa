@@ -47,6 +47,7 @@ float gAmb_93c644 = 0.1f; // 0x93c644
 float gAmb_93c648 = 0.1f; // 0x93c648
 float gAmbTableLow_93c65c[6] = {0.0f, 0.0f, 0.3f, 0.4f, 1.0001f, 0.5f}; // 0x93c65c
 float gAmbTableHigh_93c674[6] = {0.0f, 0.5f, 0.3f, 1.0f, 1.0001f, 1.0f}; // 0x93c674
+float gAmbVol_bfb080 = 0;                 // 0xbfb080
 
 // two thunder pairs at (-0.906, 0.423, 0) / (0.906, 0.423, 0): the first silent (events 1), the second
 // at the volume of the frontend's 0x8d plus 20 log10 of the flash length (at most 0 dB; events 2)
@@ -434,4 +435,3 @@ fade:
 // the weapon fire sounds by weapon type (0x16-0x2d); +0x84 / +0x88 / +0x8c: the time a looped one was last fed
 
 // Owned settings / state (original initial image).
-float gAmbVol_bfb080 = 0;                 // 0xbfb080

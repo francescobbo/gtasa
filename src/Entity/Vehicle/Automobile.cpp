@@ -142,6 +142,7 @@ float gForkliftCollisionForceMult = 2.0f; // 0x94a4b8 (name from use: force scal
 float gRearSteerReturnRate = 0.9f; // 0x94a530 (name from use: decay of m_f2ndSteerAngle)
 float gRearSteerSmoothing = 0.9f; // 0x94a534 (name from use: blend of m_f2ndSteerAngle toward the steer angle)
 float gSteerInputSquared; // 0xca82a8 (name from use: signed square of m_fRawSteerAngle)
+typedef int (*RSGet_6d0)(int, void*);
 
 // 0x6cfd20
 float CAutomobile::GetMovingCollisionOffset() {
@@ -251,7 +252,6 @@ void CAutomobile::ProcessControlCollisionCheck(int applyVelocity) {
 }
 
 // --- 0x6d0760: render ---
-typedef int (*RSGet_6d0)(int, void*);
 // RpAtomicRender of the frame's first atomic (the macro evaluates its argument twice)
 #define RENDER_FIRST_6d0(frame) (((RpAtomic*)GetFirstObject(frame))->renderCallBack((RpAtomic*)GetFirstObject(frame)))
 

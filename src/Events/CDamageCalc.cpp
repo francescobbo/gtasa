@@ -60,16 +60,17 @@ void FlushInformGroupEvents();
 int AreFriends(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
 
+extern const int g_8b764c;                                      // 0x8b764c
+extern float gRain;     // 0xd0d074
+
 // This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.
 inline CEventDamage::~CEventDamage() {
     if (m_pSourceEntity) m_pSourceEntity->CleanUpOldReference(&m_pSourceEntity);
 }
 
-extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
-extern float gRain;     // 0xd0d074
 
 // 0x4b4bf0 target: ??0CDamageCalc@@QAE@PAVCEntity@@MHH_N@Z
 CDamageCalc::CDamageCalc(CEntity* a0, float a1, int a2, int a3, bool a4) {

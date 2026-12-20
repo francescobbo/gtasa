@@ -38,6 +38,11 @@ float gPlayerBicyclePreviousCrankAngle; // 0xbfb074
 // Vehicle audio entity and its emitted inline helpers.
 // Shared v3.0 layouts; original object ownership of inline helpers remains provisional.
 
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// 0x89a180 target: ??__EgVehicleUnitHeaderScale@@YAXXZ
+float gVehicleUnitHeaderScale = gVehicleUnitHeaderScaleBase * 10.0; // 0xbf2270
+
 // 0x89a1e0 target: ??__EgVehicleAudioInitialScale@@YAXXZ
 float gVehicleAudioInitialScale = gVehicleAudioInitialScaleBase * 10.0; // 0xbfafb8
 // 0x89a200 target: ??__EgDummyIdleFrequencyRange@@YAXXZ
@@ -150,6 +155,7 @@ float gAircraftSevereDamageVolumeOffset = -12.0f;               // 0x93c150
 float gAircraftModerateDamageSpeedFactor = 0.9f; // 0x93c154
 float gAircraftModerateDamageVolumeOffset = -9.0f;              // 0x93c158
 float gAircraftLightDamageSpeedFactor = 0.95f;     // 0x93c15c
+float gAircraftLightDamageVolumeOffset = -6.0f;                 // 0x93c160
 
 // 0x5005e0
 int CVehicle::HasActiveAlarm() {
@@ -2731,11 +2737,6 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params
 #undef TRAIN_SPEED_MIN_ONE
 #undef TRAIN_SPEED_ABS
 
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89a180 target: ??__EgVehicleUnitHeaderScale@@YAXXZ
-float gVehicleUnitHeaderScale = gVehicleUnitHeaderScaleBase * 10.0; // 0xbf2270
-
 // 0x89a2a0
 void InitPlayerAcceleratorMidpoint() {
     gPlayerAcceleratorMidpoint = (short)(int)(gPlayerAcceleratorRange * 0.5 + (short)gVehicleAudioPackedSettings.Word);
@@ -5135,8 +5136,6 @@ void CAEVehicleAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         m_ACPlayPositionThisFrame = pos;
     }
 }
-
-float gAircraftLightDamageVolumeOffset = -6.0f;                 // 0x93c160
 
 // Keep the owned data in this original object file.
 #include "AEVehicleAudioEntityData.inc"

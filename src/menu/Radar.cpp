@@ -234,6 +234,9 @@ float g_c3c778 = g_9433b4 * 10.0; // 0xc3c778
 float g_9433c8 = 0.0004f; // 0x9433c8
 // 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
 float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
+// 0x89b2f0 target: ??__EgBlipLegendColours@@YAXXZ
+// 0x89d890 target: ??__FgBlipLegendColours@@YAXXZ
+CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840
 // 0x89b320 target: ??__EgRadarSprites@@YAXXZ
 // 0x89d8b0 target: ??__FgRadarSprites@@YAXXZ
 CSprite2d gRadarSprites[64]; // 0xc383b8
@@ -2114,9 +2117,6 @@ void DrawBlips() {
 }
 
 // 0x468200 target: ??0CRGBAOutOfLine@@QAE@XZ
-// 0x89b2f0 target: ??__EgBlipLegendColours@@YAXXZ
-// 0x89d890 target: ??__FgBlipLegendColours@@YAXXZ
-CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840
 
 // 0x5a0740
 void Func_5a0740(float* param_1, float* param_2) {

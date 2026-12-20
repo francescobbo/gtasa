@@ -89,6 +89,7 @@ CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260 rota
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
 extern CSurfaceInfos gSurfaceInfos;                                                                                                        // 0xc0c750
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
+CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
 CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260
 struct CColTriangle;
@@ -1433,9 +1434,7 @@ bool ProcessSphereTriangle(const float* s, const char* verts, const CColTriangle
     return true;
 }
 
-CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
-bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 // 0x415ae0
 bool TestLineSphere(const float* line, const float* sphere) {
     const float* s = sphere;

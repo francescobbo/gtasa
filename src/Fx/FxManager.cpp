@@ -19,6 +19,9 @@
 extern float gfLaRiotsLightMult; // 0x943ff0 (0..1, darkens the effects)
 unsigned HashKeyUpper(const char* s); // 0x54d090
 void RemoveTxdSlot(int);                  // 0x766310
+// 0x899970 target: ??__EgFxManager@@YAXXZ
+// 0x89d340 target: ??__FgFxManager@@YAXXZ
+CFxManager gFxManager; // 0xb12650
 
 // emits the vector deleting dtor of CFxParticle (nothing calls it; the original's `delete[] m_particles` was dropped).
 // Not matching: the original's scalar path calls ~CFxListItem (0x4b02d0), ours drops the empty base dtor call.
@@ -287,9 +290,6 @@ inline CFxManager::CFxManager() {
     m_particles = 0;
 }
 
-// 0x899970 target: ??__EgFxManager@@YAXXZ
-// 0x89d340 target: ??__FgFxManager@@YAXXZ
-CFxManager gFxManager; // 0xb12650
 #pragma auto_inline(on)
 
 

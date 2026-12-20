@@ -834,17 +834,6 @@ CSprite2d gFistSprite[6]; // 0xc3630c
 // 0x89d7d0 target: ??__FgMenu@@YAXXZ
 CMenuMgr gMenu; // 0xc33938
 
-static void RenderLoadingFrame() {
-    if (!RwCameraBeginUpdate(gRwCamera))
-        return;
-    SetDefaultRenderStates();
-    RwRenderStateSet(0xc, 1);
-    DrawLoadingScreen();
-    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
-        DrawLoadingBar();
-    RwCameraEndUpdate(gRwCamera);
-    ShowFrame(gRwCamera);
-}
 // 0x9408e0: texture name, mask name ("" = no mask) (FRONTEN1.TXD)
 tSpriteNameMask gFrontendSprites1_9408e0[13] = {
     {"arrow", "arrowA"},
@@ -866,6 +855,31 @@ tSpriteNameMask gFrontendSpritesPc_940998[2] = {
     {"mouse", "mousea"},
     {"crosshair", "crosshaira"},
 };
+extern char gStatNameBuf[356];               // 0xbfe9b0
+// 0x8b0318: binding labels on foot
+extern const int gFootBindingLabels_8b0318[28] = {0,  2,  3,  12, 13, 11, 10, 4,  5,  6,  7,  14, 15, 16,
+                                                  22, 23, 24, 26, 27, 28, 29, 34, 36, 37, 38, 39, 42, 1};
+// 0x8b0388: binding labels in a vehicle
+extern const int gVehicleBindingLabels_8b0388[25] = {0,  1,  4,  5,  6,  7,  8,  9,  16, 10, 17, 18, 19,
+                                                     20, 21, 22, 25, 34, 35, 36, 37, 30, 31, 32, 33};
+float GetStatModifier(int which); // 0x570260
+struct CWeaponInfo;
+extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
+extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
+extern unsigned char gClockMinutes; // 0xbfd4c6
+void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
+
+static void RenderLoadingFrame() {
+    if (!RwCameraBeginUpdate(gRwCamera))
+        return;
+    SetDefaultRenderStates();
+    RwRenderStateSet(0xc, 1);
+    DrawLoadingScreen();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        DrawLoadingBar();
+    RwCameraEndUpdate(gRwCamera);
+    ShowFrame(gRwCamera);
+}
 __forceinline static void LoadFrontendSprites(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
     PushCurrentTxd();
     int slot = FindTxdSlot(slotName);
@@ -881,7 +895,6 @@ __forceinline static void LoadFrontendSprites(const char* slotName, const char* 
     PopCurrentTxd();
 }
 static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
-extern char gStatNameBuf[356];               // 0xbfe9b0
 #define SW gScreenW
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
@@ -897,20 +910,11 @@ static __forceinline void ProjectMapCursor(float x, float y, float (&screen)[2])
 __forceinline static bool IsSliderAction(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
-// 0x8b0318: binding labels on foot
-extern const int gFootBindingLabels_8b0318[28] = {0,  2,  3,  12, 13, 11, 10, 4,  5,  6,  7,  14, 15, 16,
-                                                  22, 23, 24, 26, 27, 28, 29, 34, 36, 37, 38, 39, 42, 1};
-// 0x8b0388: binding labels in a vehicle
-extern const int gVehicleBindingLabels_8b0388[25] = {0,  1,  4,  5,  6,  7,  8,  9,  16, 10, 17, 18, 19,
-                                                     20, 21, 22, 25, 34, 35, 36, 37, 30, 31, 32, 33};
-float GetStatModifier(int which); // 0x570260
 #define CURRENT_WEAPON_SLOT(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
-struct CWeaponInfo;
 static CVector* PlaceablePosPtr(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 #define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
-extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     FontSetBackground(0, 0);
     FontSetJustify(0);
@@ -924,7 +928,6 @@ static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsi
     FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
-extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
 #define SetRectEdges(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define ACTIVE_CAM_MODE (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int PlayerWeaponType(CPlayerPed* p) {
@@ -932,8 +935,6 @@ static inline int PlayerWeaponType(CPlayerPed* p) {
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
 }
 #define PLAYER_WEAPON_TYPE(p) PlayerWeaponType(p)
-extern unsigned char gClockMinutes; // 0xbfd4c6
-void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 #define HUD_FADE_RESET(state, fade, time) \
     switch (state) {                     \
         case 0: fade = 0;                \

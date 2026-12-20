@@ -131,13 +131,14 @@ float gBigMessageX1; // 0xc354f4 (slide position)
 float gBigMessageAlpha1; // 0xc354d8 (alpha)
 char gStarsShown; // 0xc36338
 char CHud::bDrawingVitalStats; // 0xc36302 name: Android CHud::bDrawingVitalStats (the vital stats window replaces the radar)
+char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
+int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one); name: Android CTheScripts::bDrawCrossHair
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 
 static CVector* PlaceablePosPtr(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 #define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
-char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     FontSetBackground(0, 0);
     FontSetJustify(0);
@@ -151,7 +152,6 @@ static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsi
     FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
-int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one); name: Android CTheScripts::bDrawCrossHair
 #define SetRectEdges(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define ACTIVE_CAM_MODE (gCamera.m_cams[gCamera.m_nActiveCam].GetMode())
 static inline int PlayerWeaponType(CPlayerPed* p) {

@@ -51,6 +51,7 @@
 #include "rw_api.h"
 #include "World.h"
 #include "SpriteDraw.h"
+#include "Credits.h"
 // Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
 
 // AddQuad_72b4a0 is defined in Birds.cpp; the clouds draw their quads with it
@@ -300,6 +301,8 @@ float gFogBallAlpha_ccceb8[0x15e]; // 0xccceb8
 float gFogBallMaxAlpha_ccd430[0x15e]; // 0xccd430
 float gFogBallSpeed_ccd9b4[0x15e]; // 0xccd9b4
 extern float gLowFog; // 0xd0d04c
+unsigned char Func_41cae0();
+extern RwTexture* gPlateCharset;
 float gLowFogFade_94c400 = 1.0f; // 0x94c400
 float gCloudAmount_94c000 = 1.0f; // 0x94c000
 float gCloudWindScale_94c004 = 0.1f; // 0x94c004
@@ -352,9 +355,6 @@ static __forceinline void SkyQuad_72c(CVector* cam, float* a, float* b, float* c
                    v[3][2], r1, g1, b1, r2, g2, b2);
 }
 
-unsigned char Func_41cae0();
-#include "Credits.h"
-extern RwTexture* gPlateCharset;
 
 // constant cloud geometry (unit quads / normals) and empty cloud flags
 // 0x72b600

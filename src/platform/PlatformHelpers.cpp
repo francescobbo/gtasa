@@ -66,6 +66,8 @@ int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
 extern int gOsType;                        // 0xd18ac8
 extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 extern unsigned gXInputButtonMasks[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
+// 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
+extern CText gText; // 0x949960
 float gPadRX; // 0xd18b10
 float gPadRY; // 0xd18b14
 float gPadLX; // 0xd18b18
@@ -224,9 +226,6 @@ int Func_77afd0(short* p0) { return p0[1] & 255; } // the short at +2 of some ob
 
 // 0x77aff0
 int Func_77aff0(int* p0) { return *p0 & -0x20000001; } // a flags word without bit 29
-
-// 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
-extern CText gText; // 0x949960
 
 
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or

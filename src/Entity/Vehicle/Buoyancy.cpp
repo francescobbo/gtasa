@@ -50,6 +50,7 @@ float CBuoyancy::AverageOfWaterLevel[3];        // 0xcac918 (x, y, z)
 float CBuoyancy::fThisVolume;                   // 0xcac924
 unsigned int CBuoyancy::AverageOfWaterLevelGuard; // 0xcac928 the vector's init guard (bit 0), set at the top of the function
 float CBuoyancy::BOAT_BUOYANCY_DAMPING = 3.5f;  // 0x94a7a8
+extern float gWakeLifetime;       // 0x94a624
 
 // names from gta-reversed (cBuoyancy)
 // 0x6f6b60
@@ -633,7 +634,6 @@ bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* cent
 }
 
 // 0x89c620 target: ??__EgStep0004x10_1@@YAXXZ
-extern float gWakeLifetime;       // 0x94a624
 // 0x89c640 target: ??__EgWakeCounterScale@@YAXXZ
 // 0x89c660 target: ??__EgStep0004x10_2@@YAXXZ
 // 0x89c680 target: ??__EgStep0004x10_3@@YAXXZ

@@ -200,6 +200,13 @@ void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3,
 int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
+extern char gStatNameBuf[356];                             // 0xbfe9b0
+float GetStatModifier(int which); // 0x570260
+struct CWeaponInfo;
+float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
+struct CTask;
+void DrawHealthBar(int player, int x, int y);              // 0x595410
+void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 
 static void RenderLoadingFrame() {
     if (!RwCameraBeginUpdate(gRwCamera))
@@ -230,7 +237,6 @@ __forceinline static void LoadFrontendSprites(const char* slotName, const char* 
     PopCurrentTxd();
 }
 static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
-extern char gStatNameBuf[356];                             // 0xbfe9b0
 #define SW gScreenW
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
@@ -246,14 +252,11 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
 static bool IsSliderAction(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
-float GetStatModifier(int which); // 0x570260
 #define CURRENT_WEAPON_SLOT(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
-struct CWeaponInfo;
 static CVector* PlaceablePosPtr(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 #define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
-float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
 static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     FontSetBackground(0, 0);
     FontSetJustify(0);
@@ -267,7 +270,6 @@ static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsi
     FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
-struct CTask;
 #define SetRectEdges(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define ACTIVE_CAM_MODE (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int PlayerWeaponType(CPlayerPed* p) {
@@ -275,8 +277,6 @@ static inline int PlayerWeaponType(CPlayerPed* p) {
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
 }
 #define PLAYER_WEAPON_TYPE(p) PlayerWeaponType(p)
-void DrawHealthBar(int player, int x, int y);              // 0x595410
-void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 #define HUD_FADE_RESET(state, fade, time) \
     switch (state) {                     \
         case 0: fade = 0;                \

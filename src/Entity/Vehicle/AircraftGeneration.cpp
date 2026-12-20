@@ -49,10 +49,10 @@ void ClearScanCodes();                                                          
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
 bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, void* a, void* b); // 0x419230 cdecl (the asm pushes the sphere three times)
 
+extern unsigned short gScanCode;                                                                         // 0xc100c0
 static __forceinline CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
 
 // 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
-extern unsigned short gScanCode;                                                                         // 0xc100c0
 
 // 0x701f90
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {

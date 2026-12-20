@@ -80,6 +80,7 @@ float gMoveSpeedSqrLimit = 0.02f; // 0x940058 (0.02, move speed squared)
 float gTurnSpeedSqrLimit = 0.01f; // 0x94005c (0.01, turn speed squared)
 float gVcogMassFactor = 4.0f; // 0x9400cc (4.0)
 float gObjectHitForceScale = 0.2f; // 0x9400d0 (0.2)
+float gRollDampingBase = 0.5f; // 0x9400c0
 
 // CPhysical ctor: entity base, a unit matrix, mass / turn mass 1, zero velocities and forces
 // 0x5531f0
@@ -2130,7 +2131,6 @@ common:
 
 // per-frame reset and the physics step: flags cleared, the touched entity (+0xdc) dropped,
 // 0x559450, then gravity (0x553f70) and 0x555b90 unless sitting on something without flag 0x40
-float gRollDampingBase = 0.5f; // 0x9400c0
 // with flag 0x80 friction against the ground under the centre (0x5563b0) and the z turn decayed;
 // then the accumulated move / turn pushes (+0x5c, +0x68) applied and cleared; a still, upright
 // vehicle of kind 9 in status 4 slows down by 0x9400c0

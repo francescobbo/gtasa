@@ -117,6 +117,10 @@ float g_945710 = 0.0004f; // 0x945710
 // 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
 float g_c97e24 = g_945710 * 10.0; // 0xc97e24
 
+// ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
+void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
+extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
+
 static inline CPedGroup* PlayerGroup_617() {
     return &gPedGroups[FindPlayerPed(-1)->m_playerData->m_nPlayerGroup];
 }
@@ -1045,8 +1049,6 @@ CPedIK::CPedIK(CPed* a0) {
     m_fBodyRoll = 0.0f;
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
-extern CVector gAxisZ;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
 #define BONE_FRAME_61A(data, hier, id) ((data)->frames[RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id)].hanimFrame)
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
@@ -1514,8 +1516,6 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
     return 0;
 }
 
-// ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static CVector* EntityPos_617(CPed* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
