@@ -997,7 +997,29 @@ enterExitDone:
                                    ? cur->m_pVehicle
                                    : 0;
     CVehicle* currentCarData = currentVehicle;
+#ifdef GTA_PORT
+    // Port: the upside-down check ran every 32 frames, 5.5x more often at 165 fps (docs/fps P2). It counts the
+    // frames of a 30 fps game instead (m_FrameCounter itself at 30 fps). Statics, as the frame counter is global:
+    // the check is due once per frame, for every player processed in that frame.
+    static unsigned s_upsideFrame30;
+    static unsigned s_upsideLastFrame = ~0u;
+    static bool s_upsideDue;
+    if (CTimer::m_FrameCounter != s_upsideLastFrame) {
+        s_upsideLastFrame = CTimer::m_FrameCounter;
+        if (PortK() == 1.0f) {
+            s_upsideFrame30 = CTimer::m_FrameCounter;
+            s_upsideDue = !(s_upsideFrame30 & 0x1f);
+        } else if (Port30Tick()) {
+            ++s_upsideFrame30;
+            s_upsideDue = !(s_upsideFrame30 & 0x1f);
+        } else {
+            s_upsideDue = false;
+        }
+    }
+    if (s_upsideDue) {
+#else
     if (!(CTimer::m_FrameCounter & 0x1f)) {
+#endif
         if (currentVehicle && (((CPed*)m_ped)->m_nPedFlags & 0x100) &&
             currentVehicle->m_matrix->at.z < 0.0f &&
             ((CVector*)(&currentVehicle->m_vecMoveSpeed.x))->Magnitude() < (double)0.05f &&

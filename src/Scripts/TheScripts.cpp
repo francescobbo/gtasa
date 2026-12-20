@@ -5465,6 +5465,11 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (h < 0.0f)
                 h = (float)(h + 360.0);
             float target = gScriptParams[1].fParam, step = gScriptParams[2].fParam;
+#ifdef GTA_PORT
+            // Port: the step was degrees per call, called per frame by SCM loops (docs/fps S3); scaled before
+            // the cw/ccw clamp so the end heading stays exact.
+            step *= PortK();
+#endif
             bool result = false;
             if (target == h) {
                 UpdateCompareFlag(1);
@@ -5528,6 +5533,16 @@ char CRunningScript::ProcessCommands800To899(int command) {
             float* f = &gScriptParams[0].fParam;
             float cx = cur->x, cy = cur->y, cz = cur->z;
             float tx = f[1], ty = f[2], tz = f[3];
+#ifdef GTA_PORT
+            // Port: the per-axis steps were distances per call, called per frame by SCM loops (docs/fps S2);
+            // scaled before the clamp so the end point stays exact.
+            {
+                float k = PortK();
+                f[4] *= k;
+                f[5] *= k;
+                f[6] *= k;
+            }
+#endif
             bool result = false;
             if (tx == cx && ty == cy && tz == cz) {
                 result = true;

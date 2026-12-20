@@ -2122,6 +2122,12 @@ void CVehicle::SetModelIndex(int id) {
     }
 }
 
+#ifdef GTA_PORT
+// Port: with no gas and no brake pedal, a wheel's rolling drag (wheel friction / mass) is a fixed slow-down per frame:
+// the original has no time step here (the pedal brake has one), so it was tuned for the frame limiter's 30 fps.
+// At 165 fps the car slows 5.5x as fast. Scaled to the 30 fps step (PortK(): exactly 1 at 30 fps).
+static float PortCoastScale() { return PortK(); }
+#endif
 // 0x710d00
 void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                                 float thrust, float brake, float adhesion, unsigned char wheel, float*, int* state, short surface) {
@@ -2186,6 +2192,9 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
                         b = b * 0.20000000298023224;
                     brake = (float)(b / handling->m_fMass);
                 }
+#ifdef GTA_PORT
+                brake *= PortCoastScale();
+#endif
             }
         }
         if (!(brake <= adhesion)) {
@@ -2366,6 +2375,9 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
                     brakeScale *= 0.20000000298023224;
                 brake = (float)(brakeScale / this->m_pHandling->m_fMass);
             }
+#ifdef GTA_PORT
+            brake *= PortCoastScale();
+#endif
         }
         if (!(brake <= adhesion)) {
             if (fabsf(forwardSpeed) > 0.005f)
@@ -3737,7 +3749,14 @@ void CVehicle::ProcessSirenAndHorn(bool enabled) {
                     horn = 1;
                     return;
                 }
-            } else if (gPads[0].HornHistory[previous] && !gPads[0].HornHistory[(index + 1) % 5]) {
+            }
+#ifdef GTA_PORT
+            // Port: the horn history had one slot per frame; CPad::Update now advances it on 30 fps ticks only
+            // (the slot ORs the frames between), so the siren toggle is an edge on those ticks (docs/fps V2).
+            else if (Port30Tick() && gPads[0].HornHistory[previous] && !gPads[0].HornHistory[(index + 1) % 5]) {
+#else
+            else if (gPads[0].HornHistory[previous] && !gPads[0].HornHistory[(index + 1) % 5]) {
+#endif
                 horn = 0;
                 m_vehicleLowerFlagBytes[1] ^= 0x80;
                 return;

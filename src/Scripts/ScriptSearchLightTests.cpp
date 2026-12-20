@@ -127,6 +127,38 @@ void ProcessAllSearchLights() {
         int st = E.m_nCurrentState & 0x7f;
         if (st >= 1 && st <= 4) {
             // the original repeats the distance test in each state's case (4 sqrt sites), then joins
+#ifdef GTA_PORT
+            // Port: the path speed was a distance per frame (docs/fps S1); scaled by the frame, the
+            // arrival test uses the same step so the end point stays exact.
+            CVector* tgt;
+            CVector d;
+            bool moving;
+            float step = speed * PortK();
+            switch (st) {
+            case 1:
+                tgt = A;
+                moving = SearchLightFar(tgt, pos, step, d);
+                break;
+            case 2:
+                tgt = B;
+                moving = SearchLightFar(tgt, pos, step, d);
+                break;
+            case 3:
+                tgt = EntityPos_499(E.m_FollowingEntity);
+                moving = SearchLightFar(tgt, pos, step, d);
+                break;
+            default:
+                tgt = A;
+                moving = SearchLightFar(tgt, pos, step, d);
+                break;
+            }
+            if (moving) {
+                d.Normalise();
+                pos->x += step * d.x;
+                pos->y += step * d.y;
+                pos->z += step * d.z;
+            } else {
+#else
             CVector* tgt;
             CVector d;
             bool moving;
@@ -154,6 +186,7 @@ void ProcessAllSearchLights() {
                 pos->y += speed * d.y;
                 pos->z += speed * d.z;
             } else {
+#endif
                 *pos = *tgt;
                 if (st == 1)
                     E.m_nCurrentState = 0x82;

@@ -142,7 +142,13 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0)
                 move = 0xc;
         }
+#ifdef GTA_PORT
+    // Port: the guard chance was rolled once per frame (docs/fps T3); the threshold scales with the frame
+    // (exact at <= 30 fps, no extra rand()).
+    } else if (m_target->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 40.0) * PortK()) {
+#else
     } else if (m_target->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 40.0)) {
+#endif
         field_20 = RandomRange(500, 2000);
         move = 2;
     } else if (field_20) {

@@ -742,8 +742,16 @@ CTask* CTaskComplexPartner::ControlSubTask(CPed* p) {
         }
     }
     if (m_pSubTask->GetTaskType() == 0x387) {
+#ifdef GTA_PORT
+        // Port: the walk-to-meet timeout counted frames (docs/fps T2); counted on 30 fps ticks.
+        if (Port30Tick())
+            ++field_70;
+        if (field_70 > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
+            return 0;
+#else
         if (++field_70 > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
             return 0;
+#endif
     }
     ped->ReleaseHeldEntity(1);
     StreamRequiredAnims();

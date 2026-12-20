@@ -11,6 +11,9 @@
 #include "Stats.h"
 #include "WeaponProjectiles.h"
 #include "tasks/TaskPlaceholders.h"
+#ifdef GTA_PORT
+#include "Timer.h"
+#endif
 
 
 float gCastDraft_945c4c = 1.0f; // 0x945c4c
@@ -74,7 +77,23 @@ void CPlayerPed::HandlePlayerBreath(char underWater, float rate) {
             float breath = m_playerData->m_fBreath - loss;
             m_playerData->m_fBreath = 0.0 > breath ? 0.0f : breath;
         } else {
+#ifdef GTA_PORT
+            // Port: the drowning damage per frame was truncated to an int, 0 above ~150 fps (docs/fps P1). Above
+            // 30 fps the damage of one 30 fps frame is spread over the frames; one player breathes, so one static.
+            if (PortK() == 1.0f) {
+                GenerateDamageEvent(this, this, 0x35, (int)(loss * 3.0), 3, 0);
+            } else {
+                static float s_drownAcc;
+                s_drownAcc += (float)(int)((50.0f / 30.0f) * rate * 3.0) * PortK();
+                int damage = (int)s_drownAcc;
+                if (damage > 0) {
+                    s_drownAcc -= (float)damage;
+                    GenerateDamageEvent(this, this, 0x35, damage, 3, 0);
+                }
+            }
+#else
             GenerateDamageEvent(this, this, 0x35, (int)(loss * 3.0), 3, 0);
+#endif
         }
     } else if (m_playerData->m_fBreath < GetStatModifier(8)) {
         m_playerData->m_fBreath = (rate + rate) * gTimeStep + m_playerData->m_fBreath;

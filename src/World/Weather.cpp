@@ -1364,11 +1364,24 @@ void WaterCannonsUpdate() {
     do {
         r->m_audio.Service();
         if (r->m_nId != 0) {
+#ifdef GTA_PORT
+            // Port: the 32-section ring advanced once per frame, so a section lived 32 frames: the jet was 1/5 as
+            // long at 165 fps (docs/fps W1). It advances once per 30 fps tick instead (once per frame at 30 fps);
+            // the new input keeps overwriting the current section until then.
+            if (gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
+                for (int t = PortTicks30(); t > 0; t--) {
+                    short& k = r->m_nSectionsCount;
+                    k = (k + 1) % 32;
+                    r->aPointsUsed[k] = 0;
+                }
+            }
+#else
             if (gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
                 short& k = r->m_nSectionsCount;
                 k = (k + 1) % 32;
                 r->aPointsUsed[k] = 0;
             }
+#endif
             float ts = gTimeStep;
             bool* alive = r->aPointsUsed;
             CVector* pos = r->m_sectionPoint;

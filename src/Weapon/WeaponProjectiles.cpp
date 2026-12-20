@@ -1151,7 +1151,13 @@ void UpdateExplosions_76a6d0() {
             case 4:
             case 5:
             case 6:
+#ifdef GTA_PORT
+                // Port: a 1/32 chance per frame of a fire by the wreck, 5.5x more fires at 165 fps (docs/fps P5).
+                // Same rand() draw, chance scaled by the frame (the original test at 30 fps).
+                if (e->victim && (PortK() == 1.0f ? !(rand() & 0x1f) : (rand() & 0x7fff) < 1024.0f * PortK())) {
+#else
                 if (e->victim && !(rand() & 0x1f)) {
+#endif
                     float x = RandomFloat(-0.5f, 0.5f);
                     float y = RandomFloat(-0.5f, 0.5f);
                     CVector d(x, y, 0.0f);
@@ -1172,7 +1178,16 @@ void UpdateExplosions_76a6d0() {
             case 9:
                 if (CTimer::m_FrameCounter & 1)
                     AddLight(0, pos, CVector(0.0f, 0.0f, 0.0f), 20.0f, 1.0f, 1.0f, 0.5f, 0, 1, 0);
+#ifdef GTA_PORT
+                // Port: a 5% chance per frame of a chained explosion, 5.5x more at 165 fps (docs/fps P5). Same rand()
+                // draw, chance scaled by the frame (the original test at 30 fps).
+                if (e->type == 7 &&
+                    (PortK() == 1.0f ? (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0) < 5
+                                     : (float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0 < 5.0 * PortK()) &&
+                    e->victim) {
+#else
                 if (e->type == 7 && (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0) < 5 && e->victim) {
+#endif
                     CVector* vp = EntPos_76d(e->victim);
                     AddExplosion(e->victim, e->creator, 2, *vp, 0, 1, -1.0f, 0);
                 }
@@ -4545,7 +4560,20 @@ Lskip:
         else
             this->field_10 = (int)((info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * 900.0) + gTimeMs;
     } else
+#ifdef GTA_PORT
+    {
+        // Port: the flamethrower, spray can and extinguisher fired every frame (ammo, shots and fires 5.5x at
+        // 165 fps) (docs/fps P4). Above 30 fps they re-arm (Update: gTimeMs > field_10) at the next point of a
+        // 30 Hz grid of game time (ms n * 100 / 3, rounded up): 30 shots a second, no state needed.
+        if (PortK() != 1.0f && (this->type == 0x25 || this->type == 0x29 || this->type == 0x2a)) {
+            unsigned long long tick = (unsigned long long)gTimeMs * 3 / 100 + 1;
+            this->field_10 = (int)((tick * 100 + 2) / 3) - 1;
+        } else
+            this->field_10 = gTimeMs;
+    }
+#else
         this->field_10 = gTimeMs;
+#endif
 Lend:
     if (this->type == 0 || this->type == 5)
         return 1;

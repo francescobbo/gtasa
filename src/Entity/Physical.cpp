@@ -1222,9 +1222,17 @@ void CPhysical::ApplyAirResistance() {
     m_vecMoveSpeed.x *= f;
     m_vecMoveSpeed.y *= f;
     m_vecMoveSpeed.z *= f;
+#ifdef GTA_PORT
+    // Port: the turn speed decay 0.99 was per frame, with no time step (docs/fps P3).
+    float td = PortK() == 1.0f ? 0.99f : powf(0.99f, PortK());
+    m_vecTurnSpeed.x *= td;
+    m_vecTurnSpeed.y *= td;
+    m_vecTurnSpeed.z *= td;
+#else
     m_vecTurnSpeed.x *= 0.99f;
     m_vecTurnSpeed.y *= 0.99f;
     m_vecTurnSpeed.z *= 0.99f;
+#endif
 }
 
 // a collision with other at cp (point +0, normal +0x10, surfaces +0x20 / +0x23) against a body

@@ -12,9 +12,31 @@
 #include "Camera.h"
 #include "Weather.h"
 
+#ifdef GTA_PORT
+extern float gTimeStep; // 0xc0fd50
+// Port: game code adds most single particles once per frame (exhaust, engine smoke, wheel spray, splashes, wakes,
+// bubbles) with no timer: the original's frame limiter held that to 30 a second. Above 30 fps a particle is kept
+// with the chance 30 / fps (time step / (50 / 30)), so the rate per second stays the original's. One-shot bursts
+// are thinned the same way above 30 fps. A private generator: the game's rand() sequence is left alone.
+static bool PortFxParticleDue() {
+    const float kStep30 = 50.0f / 30.0f;
+    if (gTimeStep >= kStep30)
+        return true;
+    static unsigned s = 0x9e3779b9u;
+    s ^= s << 13;
+    s ^= s >> 17;
+    s ^= s << 5;
+    return (float)(s >> 8) * (1.0f / 16777216.0f) < gTimeStep / kStep30;
+}
+#endif
+
 
 // 0x4aab10
 void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {
+#ifdef GTA_PORT
+    if (!PortFxParticleDue())
+        return;
+#endif
     CFxEmitterValues ev;
     m_bp->m_infos.ProcessEmission(0.0f, 0.0f, m_system->m_bp->m_fLength, m_system->field_52, &ev);
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
@@ -48,6 +70,10 @@ void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult
 // one particle at a world matrix
 // 0x4aacb0
 void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {
+#ifdef GTA_PORT
+    if (!PortFxParticleDue())
+        return;
+#endif
     CFxEmitterValues ev;
     m_bp->m_infos.ProcessEmission(0.0f, 0.0f, m_system->m_bp->m_fLength, m_system->field_52, &ev);
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();

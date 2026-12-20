@@ -90,15 +90,55 @@ void InitialiseTimer() {
 // 0x57a690
 void ShutdownTimer() { g_counterSuspendEnabled = 0; }
 
+#ifdef GTA_PORT
+static int gPortTicks30 = 1;
+static float gPortTickAcc;
+static float gPortK = 1.0f;
+// the frame's value: physics substeps (SetTimeStep) change gTimeStep within a frame, not this
+float PortK() { return gPortK; }
+static void PortUpdateTicks30() {
+    const float k = gTimeStep / (50.0f / 30.0f);
+    gPortK = k >= 0.95f ? 1.0f : k;
+    if (k >= 0.95f) {
+        gPortTicks30 = 1;
+        gPortTickAcc = 0.0f;
+        return;
+    }
+    gPortTickAcc += k;
+    gPortTicks30 = (int)gPortTickAcc;
+    gPortTickAcc -= (float)gPortTicks30;
+}
+bool Port30Tick() { return gPortTicks30 > 0; }
+int PortTicks30() { return gPortTicks30; }
+bool PortChance(float k) {
+    static unsigned s = 0x2545f491u;
+    s ^= s << 13;
+    s ^= s >> 17;
+    s ^= s << 5;
+    return (float)(s >> 8) * (1.0f / 16777216.0f) < k;
+}
+#endif
+
 // advances the game clock by `ticks` counter ticks; time step clamped to [0.01, 3] (1e-5 floor on the copy)
 // 0x57a6a0
 void UpdateTimerVariables(float ticks) {
     float ms = ticks / gCounterPerMs;
     gTimeInMsNonClipped = (int)(unsigned)(ms + (unsigned)gTimeInMsNonClipped);
     gTimeStepNonClipped = (float)(ms / 20.0);
+#ifdef GTA_PORT
+    // Port: the fraction of a millisecond is carried to the next frame. The original drops it (1% at its 30 fps, 4% at
+    // 120 fps: the game clock, and with it the script timers, ran slow against real time and the audio).
+    static float carriedMs;
+    float msWithCarry = ms + carriedMs;
+    unsigned step = (unsigned)msWithCarry;
+    if (step > 300)
+        step = 300;
+    carriedMs = msWithCarry - (float)(unsigned)msWithCarry;
+#else
     unsigned step = (unsigned)ms;
     if (step > 300)
         step = 300;
+#endif
     gTimeMs += step;
     if (gTimeStepNonClipped < 0.01f && !gUserPause && !gCodePause && !gSnapShotActive)
         gTimeStepNonClipped = 0.01f;
@@ -107,6 +147,9 @@ void UpdateTimerVariables(float ticks) {
     if (v >= 3.0f)
         v = 3.0f;
     gTimeStep = v > 1e-5f ? v : 1e-5f;
+#ifdef GTA_PORT
+    PortUpdateTicks30();
+#endif
 }
 
 // 0x57a7e0

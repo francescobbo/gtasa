@@ -168,7 +168,14 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
         if (m_bUsingFallGlide) {
             if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > CTaskSimpleInAir::ms_fMaxStuckVelocity) {
+#ifdef GTA_PORT
+                // Port: the stuck-falling limit counted frames (docs/fps T1); counted on 30 fps ticks.
+                if (Port30Tick())
+                    ++m_nProcessCounter;
+                if (m_nProcessCounter > CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting) {
+#else
                 if (++m_nProcessCounter > CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting) {
+#endif
                     ped->m_nPedFlags |= 1;
                     hit = true;
                 }

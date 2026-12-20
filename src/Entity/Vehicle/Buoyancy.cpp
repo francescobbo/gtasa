@@ -64,6 +64,11 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* centreOfBuoyancy, 
         buoyancyForce->x = 0;
         buoyancyForce->y = 0;
         float fVar1 = (gTimeStep < minTimeStep) ? 0.7f : gTimeStep;
+#ifdef GTA_PORT
+        // Port: above 71 FPS the 0.7 minimum time step gives every floating entity (cars, bikes, objects,
+        // peds) extra lift every frame. Use the same time step as gravity (docs/fps V3; 30 fps unchanged).
+        fVar1 = gTimeStep;
+#endif
         fVar1 = this->m_fEntityWaterImmersion * this->m_fBuoyancy * fVar1;
         buoyancyForce->z = fVar1;
         float fVar2 = entity->m_mass * entity->m_vecMoveSpeed.z;

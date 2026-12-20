@@ -179,7 +179,14 @@ void CFire::ProcessFire() {
                 ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), m_EntityStartedFire);
         }
     }
+#ifdef GTA_PORT
+    // Port: a 1/128 chance per frame to spread, 5.5x faster at 165 fps (docs/fps C1). The rand() call stays (same
+    // sequence of calls); above 30 fps a port-only draw with the chance scaled by the frame decides.
+    if ((signed char)m_nNumGenerationsAllowed > 0 &&
+        (PortK() == 1.0f ? !(rand() & 0x7f) : (rand(), PortChance(PortK() * (1.0f / 128.0f))))) {
+#else
     if ((signed char)m_nNumGenerationsAllowed > 0 && !(rand() & 0x7f)) {
+#endif
         int n = 0;
         for (int i = 0; i < 60; i++)
             if (gFireManager.records[i].m_flags & 1)

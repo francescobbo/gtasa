@@ -247,6 +247,36 @@ CFire* CFireMgr::SetFireFlagBit2(short slot, unsigned char enabled) {
 // 0x549620
 CVector* CFireMgr::GetFirePosition(short slot) { return &records[slot].pos; }
 
+#ifdef GTA_PORT
+// Port: the fire grid decays one cell per frame, indexed by the frame counter: cells cleared 5.5x sooner at 165 fps
+// (docs/fps C2). The cell index counts 30 fps ticks instead (m_FrameCounter itself at 30 fps), one decay per tick.
+static void UpdateFireGridCellAt(unsigned frame) {
+    unsigned x = frame & 31;
+    unsigned y = (frame >> 5) & 31;
+    unsigned char (*grid)[32] = (unsigned char (*)[32])gFireGrid;
+    switch (grid[x][y]) {
+    case 5:
+    case 6:
+        grid[x][y]--;
+        break;
+    case 4:
+        grid[x][y] = 0;
+        break;
+    }
+}
+
+// 0x549960
+void UpdateFireGridCell() {
+    static unsigned s_cellTick; // the 30 fps tick index, seeded from m_FrameCounter at 30 fps or slower
+    if (PortK() == 1.0f) {
+        s_cellTick = CTimer::m_FrameCounter;
+        UpdateFireGridCellAt(s_cellTick);
+        return;
+    }
+    for (int n = PortTicks30(); n > 0; n--)
+        UpdateFireGridCellAt(++s_cellTick);
+}
+#else
 // 0x549960
 void UpdateFireGridCell() {
     unsigned x = CTimer::m_FrameCounter & 31;
@@ -262,6 +292,7 @@ void UpdateFireGridCell() {
         break;
     }
 }
+#endif
 
 // 0x549a70
 CFire::CFire() {

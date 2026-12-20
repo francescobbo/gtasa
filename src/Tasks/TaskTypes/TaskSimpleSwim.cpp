@@ -604,6 +604,15 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
     CPed* p = ped;
     CVector stroke(0.0f, 0.0f, 0.0f);
     float heightBelowWater = -1.0f;
+#ifdef GTA_PORT
+    // Port: the stroke speed is the anim's root motion of one frame (proportional to gTimeStep) used as a speed
+    // without dividing by the time step (the original has no division here, 0x6b7190): at the 120 fps of the port
+    // CJ swims 4x slower than at 30. Rescaled to the speed at 30 fps (time step 50/30), the rate of the port's frame limiter.
+    const float tsFix = (50.0f / 30.0f) / (gTimeStep > 0.001f ? gTimeStep : 0.001f);
+#define SWIM_TS(v) ((v) * tsFix)
+#else
+#define SWIM_TS(v) (v)
+#endif
     switch (this->m_nSwimState) {
         case 0:
         case 1:
@@ -622,8 +631,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
             }
             heightBelowWater += (0.0f > idleBlend ? 0.0f : idleBlend) * 0.55f;
             CMatrix* m = p->m_matrix;
-            stroke += m->right * p->m_fAnimMovingShiftLocalX;
-            stroke += m->up * p->m_fAnimMovingShiftLocalY;
+            stroke += m->right * SWIM_TS(p->m_fAnimMovingShiftLocalX);
+            stroke += m->up * SWIM_TS(p->m_fAnimMovingShiftLocalY);
             break;
         }
         case 5: {
@@ -641,8 +650,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
         }
         case 3: {
             CMatrix* m = p->m_matrix;
-            stroke += m->right * p->m_fAnimMovingShiftLocalX;
-            stroke += m->up * p->m_fAnimMovingShiftLocalY;
+            stroke += m->right * SWIM_TS(p->m_fAnimMovingShiftLocalX);
+            stroke += m->up * SWIM_TS(p->m_fAnimMovingShiftLocalY);
             CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0x139);
             if (a)
                 stroke.z = (a->GetAnimTime() * -0.1f) / a->hier->totalTime;
@@ -650,9 +659,9 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
         }
         case 4: {
             CMatrix* m = p->m_matrix;
-            stroke += m->right * p->m_fAnimMovingShiftLocalX;
-            stroke += (m->up * cosf(m_fRotationX)) * p->m_fAnimMovingShiftLocalY;
-            stroke.z += __CIsin(m_fRotationX) * p->m_fAnimMovingShiftLocalY;
+            stroke += m->right * SWIM_TS(p->m_fAnimMovingShiftLocalX);
+            stroke += (m->up * cosf(m_fRotationX)) * SWIM_TS(p->m_fAnimMovingShiftLocalY);
+            stroke.z += __CIsin(m_fRotationX) * SWIM_TS(p->m_fAnimMovingShiftLocalY);
             stroke.z += 0.01f;
             break;
         }
@@ -729,6 +738,7 @@ void CTaskSimpleSwim::ApplyRollAndPitch(CPed* ped) {
     A.UpdateRW();
     ped->UpdateRwFrame();
 }
+
 
 // Splashes, ripples, wake particles, water_swim bone effects
 // 0x6b7ae0

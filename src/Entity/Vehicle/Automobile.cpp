@@ -61,6 +61,9 @@
 #include "VehicleMissionInputs.h"
 #include "VehicleModelInfo.h"
 #include "VisibilityPlugins.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 #include "Wanted.h"
 #include "WaterLevel.h"
 #include "WeaponProjectiles.h"
@@ -1355,7 +1358,12 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
         }
     }
     if (engine > 0xe1 && this->m_fHealth > 250.0)
+#ifdef GTA_PORT
+        // Port: the health drain of a broken engine was 2.0 per frame, with no time step (docs/fps V1).
+        this->m_fHealth = this->m_fHealth - 2.0 * PortK();
+#else
         this->m_fHealth = this->m_fHealth - 2.0;
+#endif
     ((CVehicle*)this)->ProcessDelayedExplosion();
 }
 
@@ -1923,7 +1931,12 @@ void CAutomobile::ProcessBuoyancyInWater(CVector* point, CVector* force) {
         m_vecMoveSpeed.z = -0.1f;
     double a2 = m_mass * 0.00800000037997961;
     if (a2 * 100.0 / 125.0 < m_buoyancyConstant)
+#ifdef GTA_PORT
+        // Port: the buoyancy loss in water was a fixed step per frame, with no time step (docs/fps V5).
+        m_buoyancyConstant = m_buoyancyConstant - m_mass * 0.0010000000474974513 * a2 * PortK();
+#else
         m_buoyancyConstant = m_buoyancyConstant - m_mass * 0.0010000000474974513 * a2;
+#endif
     if (m_buoyancyConstant < a2)
         this->m_vehicleFlagBytes[0] &= 0xef;
     // the occupants: drowning damage (peds), or a hit when a bike-type vehicle lands in water

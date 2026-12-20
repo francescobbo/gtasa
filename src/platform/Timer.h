@@ -20,6 +20,21 @@ extern unsigned gTimeMs; // 0xc0fd74 game time in ms
 #else
 #define gFlashFrame CTimer::m_FrameCounter
 #endif
+#ifdef GTA_PORT
+// Frame-rate helpers (docs/fps/README.md). The original was tuned for its frame limiter's 30 fps (time step 50/30);
+// code that changes state by a fixed amount per frame, counts frames as time or rolls a chance every frame runs up to
+// 5.5x faster at the port's rates. At 30 fps or slower (time step >= 0.95 * 50/30, which covers the 33/34 ms frames of
+// a real 30 fps) every helper gives the original behaviour exactly.
+// PortK(): the scale of one frame against a 30 fps frame: 1 at 30 fps or slower, gTimeStep / (50/30) above.
+float PortK();
+// Port30Tick(): true on every frame at 30 fps or slower; above, true on about 30 frames a second (a gTimeStep
+// accumulator, set once per frame in UpdateTimerVariables). For frame counters and per-frame chances.
+bool Port30Tick();
+// PortTicks30(): how many 30 fps ticks passed this frame (0 or more; 1 at 30 fps or slower).
+int PortTicks30();
+// PortChance(k): a port-only random draw in [0, 1) below k (does not touch the game's rand() sequence).
+bool PortChance(float k);
+#endif
 extern unsigned gPrevTimeInMs; // 0xc0fd6c game time of the previous frame
 extern unsigned gTime2; // 0xc0fd78
 extern unsigned char gClockDayOfWeek; // 0xbfd4c3
