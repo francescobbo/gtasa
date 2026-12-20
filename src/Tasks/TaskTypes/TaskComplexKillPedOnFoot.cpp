@@ -54,10 +54,10 @@ float GetStatModifier(int stat);                                                
 void RequestModel(int id, int flags);                                                                                                        // 0x408b00
 void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 extern CColModel gStrikeColModel;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
-extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
-float g_946738 = 0.96f; // 0x946738 (0.96)
+extern int gAeDoubleHitDelaysMs[3];                                                                                                                             // 0x946710 (300, 400, 500)
+float gWeaponReAimRate = 0.96f; // 0x946738 (0.96) name: Android CTaskSimpleUseGun::WEAPON_RE_AIM_RATE
 unsigned GetTimeElapsedInMilliseconds();                                                                                  // 0x41cbe0 the time step in ms
-int g_94671c = 2; // 0x94671c (2) combo retries
+int gChainCountLimit = 2; // 0x94671c (2) combo retries name: Android CHAIN_COUNT_LIMIT (TaskAttack.cpp)
 float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
 float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
 void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
@@ -65,12 +65,12 @@ int FindObjectOutlineSide(const CVector* point, CEntity* entity);               
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946654 = 0.0004f; // 0x946654
-// 0x89bf00 target: ??__Eg_ca4904@@YAXXZ
-float g_ca4904 = g_946654 * 10.0; // 0xca4904
-extern float g_946750; // 0x946750 drive-by animation hold point
-extern float g_946754; // 0x946754 drive-by animation repeat point
-extern float g_946758; // 0x946758 drive-by animation fire point
+float gHdrConst0004_KillPedOnFoot = 0.0004f; // 0x946654
+// 0x89bf00 target: ??__EgHdrConst0004x10_KillPedOnFoot@@YAXXZ
+float gHdrConst0004x10_KillPedOnFoot = gHdrConst0004_KillPedOnFoot * 10.0; // 0xca4904
+extern float gGangDriveByAnimLoopStart; // 0x946750 drive-by animation hold point
+extern float gGangDriveByAnimLoopEnd; // 0x946754 drive-by animation repeat point
+extern float gGangDriveByAnimLoopFire; // 0x946758 drive-by animation fire point
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp): the local CEventSoundQuiet in FightStrike inlines it.
 inline CEventSoundQuiet::~CEventSoundQuiet() {
@@ -1110,7 +1110,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
                 if (strike < t && t - a->timeStep < strike) {
                     ped->m_audio.AddAudioEvent(0x3c, 0.0f, 1.0f, 0, 0, cb->animA[k], 0);
                     if (m_nComboSet == 5 && combo_move >= 0 && combo_move <= 2)
-                        ped->m_audio.AddAudioEvent(0x3c, 0.0f, 1.0f, 0, 0, cb->animA[combo_move], g_946710[combo_move]);
+                        ped->m_audio.AddAudioEvent(0x3c, 0.0f, 1.0f, 0, 0, cb->animA[combo_move], gAeDoubleHitDelaysMs[combo_move]);
                     if (field_26 >= 0xb && field_26 <= 0xe)
                         field_26 = 0;
                     unsigned char level = cb->hitLevel[combo_move];
@@ -1211,7 +1211,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
         }
         CPlayerPedData* pd = ped->m_playerData;
         if (pd && 0.0f < pd->m_fAttackButtonCounter)
-            pd->m_fAttackButtonCounter = pd->m_fAttackButtonCounter * pow(g_946738, gTimeStep);
+            pd->m_fAttackButtonCounter = pd->m_fAttackButtonCounter * pow(gWeaponReAimRate, gTimeStep);
         if (!m_IsInControl) {
             m_HasFiredGun = 0;
             field_14 = 0.0f;
@@ -1526,7 +1526,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
         ((CBike*)ped->m_pVehicle)->m_nFixLeftHand = 1; // vehicle type 9 is a bike
     if (ManageAnim(ped)) {
         CAnimBlendAssociation* an = m_pAnimAssoc;
-        if (AssocIsFlagSet(an, 1) && an->currentTime > g_946758 && an->currentTime - an->timeStep <= g_946758 && (m_nLastCommand == 2 || m_nLastCommand == 3))
+        if (AssocIsFlagSet(an, 1) && an->currentTime > gGangDriveByAnimLoopFire && an->currentTime - an->timeStep <= gGangDriveByAnimLoopFire && (m_nLastCommand == 2 || m_nLastCommand == 3))
             FireGun(ped);
         an = m_pAnimAssoc;
         if (!AssocIsFlagSet(an, 1) && m_nAttackTimer <= 0 &&
@@ -1545,17 +1545,17 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
         } else if (!AssocIsFlagSet(an, 1) && an->animId != m_nRequiredAnimID) {
             an->flags |= 1;
         } else if (m_nLastCommand == 1 && AssocIsFlagSet(an, 1) && an->animId == m_nRequiredAnimID &&
-                   an->currentTime > g_946750 && an->currentTime - an->timeStep <= g_946750) {
+                   an->currentTime > gGangDriveByAnimLoopStart && an->currentTime - an->timeStep <= gGangDriveByAnimLoopStart) {
             an->flags &= 0xfffe;
-            m_pAnimAssoc->SetCurrentTime(g_946750);
+            m_pAnimAssoc->SetCurrentTime(gGangDriveByAnimLoopStart);
         }
         an = m_pAnimAssoc;
-        if (an->animId == m_nRequiredAnimID && an->currentTime > g_946754 && an->currentTime - an->timeStep <= g_946754) {
+        if (an->animId == m_nRequiredAnimID && an->currentTime > gGangDriveByAnimLoopEnd && an->currentTime - an->timeStep <= gGangDriveByAnimLoopEnd) {
             if (ped->GetActiveWeapon().state == 2 && m_nNextCommand <= 2) {
                 m_nNextCommand = 2;
                 m_nAttackTimer = 2000;
             } else if (((m_nNextCommand == 2 || m_nNextCommand == 3) || (m_nLastCommand == 3 && m_nBurstShots > 0)) && m_bInRangeToShoot) {
-                an->SetCurrentTime(g_946750);
+                an->SetCurrentTime(gGangDriveByAnimLoopStart);
                 m_pAnimAssoc->flags |= 1;
                 if (m_nNextCommand > m_nLastCommand)
                     m_nLastCommand = m_nNextCommand;
@@ -1565,7 +1565,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
                 else
                     m_nBurstShots = 0;
             } else if (m_nNextCommand == 1) {
-                an->SetCurrentTime(g_946750);
+                an->SetCurrentTime(gGangDriveByAnimLoopStart);
                 m_pAnimAssoc->flags &= 0xfffe;
                 m_nNextCommand = 0;
                 m_nLastCommand = 1;
@@ -2305,7 +2305,7 @@ short CTaskSimpleFight::GetNextComboMove(CPed* ped) {
                 most = 1;
             if (FindTargetOnGround(ped)) {
                 res = -1;
-            } else if (field_26 != m_nLastCommand && field_15 <= g_94671c) {
+            } else if (field_26 != m_nLastCommand && field_15 <= gChainCountLimit) {
                 field_15++;
                 int v = field_26 - m_nLastCommand + combo_move;
                 if (v & 1)

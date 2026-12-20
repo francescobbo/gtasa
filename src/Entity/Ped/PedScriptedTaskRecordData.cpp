@@ -50,7 +50,7 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 extern int g_945720_623; // 0x945720
 extern int g_945724_623; // 0x945724
-extern float g_c97e7c;                                              // 0xc97e7c
+extern float gAcquaintanceScannerThresholdDotProduct;                                              // 0xc97e7c
 bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
 bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60

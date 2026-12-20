@@ -1170,7 +1170,7 @@ public:
     char PickCombo(CPed* ped, int a);                                                                         // 0x63c060 picks the combo (+0x24) for a pending state
     void FightSetUpCol(float radius);                                                                             // 0x63cf50
     CPed* FightHitPed(CPed* ped, CPed* victim, CVector* pos, CVector* dir, int a);                              // 0x63c450 hits a ped
-    void FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b); // 0x63ca30 hits a vehicle
+    void FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, short piece, unsigned char surface); // 0x63ca30 hits a vehicle
     void FightHitObj(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b); // 0x63cd20 hits an object
     int GetComboAnimGroup();                                                                                    // 0x4b34f0 the melee combo's (+0x24) anim group
     bool IsComboSet();                                                                                         // 0x4b3510 the combo's flag 0x10 << move (+0x25)

@@ -19,10 +19,10 @@ extern float gTimeStep;            // 0xc0fd50
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
 // Callee conventions are guessed from the call sites; the names are placeholders.
-float g_94673c = 1.0f; // 0x94673c
-float g_946740 = 0.5773f; // 0x946740
-float g_946744 = 0.5f; // 0x946744 ARM_IK_AIM_RATE
-int g_946748 = 250; // 0x946748 ARM_IK_AIM_BLEND_TIME
+float gUseGunReqPistolWhipRange = 1.0f; // 0x94673c name: Android USE_GUN_REQ_PISTOL_WHIP_RANGE
+float gUseGunReqPistolWhipAngleTan = 0.5773f; // 0x946740 name: Android USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN
+float gArmIkAimRate = 0.5f; // 0x946744 ARM_IK_AIM_RATE name: Android ARM_IK_AIM_RATE
+int gArmIkAimBlendTime = 250; // 0x946748 ARM_IK_AIM_BLEND_TIME name: Android ARM_IK_AIM_BLEND_TIME
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
 void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
@@ -229,9 +229,9 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed* ped, CEntity* target) {
                     CMatrix* mat = ped->m_matrix;
                     float fFwd = DotProduct(*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition(), mat->up);
                     if (fFwd > 0.0f &&
-                        (*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition()).Magnitude2D() < g_94673c) {
+                        (*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition()).Magnitude2D() < gUseGunReqPistolWhipRange) {
                         float fRight = DotProduct(*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition(), mat->right);
-                        if (fabsf(fRight) / fFwd < g_946740)
+                        if (fabsf(fRight) / fFwd < gUseGunReqPistolWhipAngleTan)
                             return true;
                     }
                 }
@@ -474,8 +474,8 @@ static void DraftUseGunTail(CTaskSimpleUseGun* self, CPed* p) {
 // name from Android CTaskSimpleUseGun::AimGun (arm IK flags, target bone, LookAt "TaskUseGun")
 // 0x63e8d0
 void CTaskSimpleUseGun::AimGun(CPed* ped) {
-    float armIKAimRate = g_946744;
-    int armIKBlendTime = g_946748;
+    float armIKAimRate = gArmIkAimRate;
+    int armIKBlendTime = gArmIkAimBlendTime;
     if (this->field_3b != 0) {
         armIKAimRate = 1.0f;
         armIKBlendTime = 0;

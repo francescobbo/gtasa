@@ -21,9 +21,9 @@
 #include "World.h"
 #include <math.h>
 
-extern float g_9484d4; // 0x9484d4 1.0
-extern const int g_8ba7a4;   // 0x8ba7a4 (1000000)
-extern const int g_8ba7a8;   // 0x8ba7a8 (1000)
+extern float gSmartFleeEntityPosChangeThreshold; // 0x9484d4 1.0
+extern const int gSmartFleeEntityFleeTime;   // 0x8ba7a4 (1000000)
+extern const int gSmartFleeEntityPosCheckPeriod;   // 0x8ba7a8 (1000)
 int RandomRange(int lo, int hi);      // 0x407320
 // callees of ControlSubTask (0x68c370)
 bool IsGangAnimBlockWanted();                                  // 0x686ed0 the gangs anim block is wanted
@@ -76,7 +76,7 @@ CTask* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
         return 0;
     if (m_Vehicle->m_fHealth < 250.0)
-        return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
+        return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
     return new CTaskComplexTrackEntity(m_Vehicle, tracked_offset, 1, -1, 10.0f, 40.0f, 1);
@@ -134,11 +134,13 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
     if (!m_bRemoveAnim) {
         if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
-            if (gAnimBlocks[i].isLoaded == 1) {
+            CAnimBlock* block = &gAnimBlocks[i];
+            if (block->isLoaded != 1) {
+                RequestModel(i + 25575, 8);
+            } else {
                 CAnimManager::AddAnimBlockRef(i);
                 m_bRemoveAnim = 1;
-            } else
-                RequestModel(i + 25575, 8);
+            }
         }
     } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -184,17 +186,16 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         float current = ped->GetHeading();
         if (m_pSubTask->GetTaskType() != 0x39d)
             return m_pSubTask;
-        if (distSq <= field_1c * field_1c) {
-            if (fabs(current - heading) < 0.05000000074505806)
-                field_31 = 2;
-        } else
+        if (distSq > field_1c * field_1c)
             field_31 = 0;
+        else if (fabs(current - heading) < 0.05f)
+            field_31 = 2;
     } else if (state == 2) {
-        if (m_pSubTask->GetTaskType() == 0x39d && field_1c * field_1c + 0.05000000074505806 < distSq)
+        if (m_pSubTask->GetTaskType() == 0x39d && distSq > field_1c * field_1c + 0.05f)
             field_31 = 0;
         float heading = GetTargetHeading(ped);
-        float diff = fabs(ped->GetHeading() - heading);
-        if (diff >= 0.1f)
+        float current = ped->GetHeading();
+        if (fabs(current - heading) >= 0.1f)
             field_31 = 1;
         int say = RandomRange(0, 3);
         if (say == 0)
@@ -203,7 +204,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             ped->Say(0xff, 0, 1.0f, 0, 0, 0);
         else if (say == 2)
             ped->Say(0x100, 0, 1.0f, 0, 0, 0);
-        if (!m_bRemoveAnim || ped->m_nMoveState >= 6)
+        if (!m_bRemoveAnim || ped->GetMoveState() >= 6)
             return m_pSubTask;
         if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4)) {
             float r = RandomRange(0, 200);
@@ -231,20 +232,20 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         if (distSq > field_1c * field_1c)
             m_pSubTask->MakeAbortable(ped, 1, 0);
         // the kick anims and the time in each that lands the kick
-        float hitTime = 0.5f;
         CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, 0x128);
+        float hitTime = 0.5f;
         if (!anim) {
-            hitTime = 0.7f;
             anim = GetAssociation(ped->m_rwObject, 0x129);
+            hitTime = 0.7f;
             if (!anim) {
-                hitTime = 0.5f;
                 anim = GetAssociation(ped->m_rwObject, 0x12a);
+                hitTime = 0.5f;
                 if (!anim)
                     return m_pSubTask;
             }
         }
-        if (hitTime < anim->currentTime && anim->currentTime - anim->timeStep <= hitTime) {
-            CVector force = CVector(0.0f, 0.0f, m_Vehicle->m_mass * 0.019999999552965164);
+        if (anim->GetAnimTime() > hitTime && anim->GetAnimTime() - anim->GetTimeStep() <= hitTime) {
+            CVector force = CVector(0.0f, 0.0f, m_Vehicle->m_mass * 0.02f);
             CVector dir;
             CMatrixLink* vm;
             int side = m_nHasslePosId;
@@ -264,13 +265,15 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             m_Vehicle->ApplyTurnForce(force, dir);
             float health = m_Vehicle->m_fHealth;
             CTaskSimpleFight fight(m_Vehicle, 0xb, 20000);
-            CMatrix m(*ped->m_matrix);
-            m.pos += ped->m_matrix->up;
+            CMatrix m(ped->GetMatrixRef());
+            m.pos.x += ped->GetMatrixRef().up.x;
+            m.pos.y += ped->GetMatrixRef().up.y;
+            m.pos.z += ped->GetMatrixRef().up.z;
             fight.FightSetUpCol(0.5f);
             fight.m_nComboSet = 4;
             fight.combo_move = 1;
             fight.m_nLastCommand = 0xb;
-            if (ProcessColModels(&m, &gStrikeColModel, m_Vehicle->m_matrix, m_Vehicle->GetColModel(), gSharedTempColPoints, 0, 0, 0) > 0)
+            if (ProcessColModels(&m, &gStrikeColModel, &m_Vehicle->GetMatrixRef(), m_Vehicle->GetColModel(), gSharedTempColPoints, 0, 0, 0) > 0)
                 fight.FightHitCar(ped, m_Vehicle, &gSharedTempColPoints[0].point, &gSharedTempColPoints[0].normal, gSharedTempColPoints[0].field_24[0], gSharedTempColPoints[0].surfaceB);
             m_Vehicle->m_fHealth = health;
             m_Vehicle->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);

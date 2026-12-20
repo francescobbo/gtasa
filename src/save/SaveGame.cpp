@@ -245,7 +245,7 @@ extern float gGangWarsTimeTillNextAttack;                                       
 extern CVector gAttackPos_9e2654;                                                          // 0x9e2654 the gang war attack target (x, y, z)
 extern int g_9e25e4;                                                                     // 0x9e25e4
 extern int gGangBlip;                                                                       // 0x9e2638
-extern float g_9e263c;                                                                     // 0x9e263c
+extern float gTerritoryUnderControlPercentage;                                                                     // 0x9e263c
 extern float g_9e2620;                                                                     // 0x9e2620
 void RequestModel(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
@@ -1167,7 +1167,7 @@ void CGangWarsSaveStructure::Construct() {
     field_44 = g_9e25e4;
     RadarBlip = gGangBlip;
     field_4c = g_9e2632;
-    field_50 = g_9e263c;
+    field_50 = gTerritoryUnderControlPercentage;
     field_54 = g_9e2620;
 }
 
@@ -1189,7 +1189,7 @@ void CGangWarsSaveStructure::Extract() {
     g_9e25e4 = field_44;
     gGangBlip = RadarBlip;
     g_9e2632 = field_4c;
-    g_9e263c = field_50;
+    gTerritoryUnderControlPercentage = field_50;
     g_9e2620 = field_54;
 }
 

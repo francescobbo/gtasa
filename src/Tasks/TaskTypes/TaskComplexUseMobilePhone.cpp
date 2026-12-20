@@ -38,7 +38,7 @@
 #include "GameFlags.h"
 
 // Declarations of functions and globals defined in other units
-extern float g_948e1c; // 0x948e1c
+extern float gClimbMinForStretchGrab; // 0x948e1c name: Android CTaskSimpleClimb::ms_fMinForStretchGrab
 void ClearScriptedBrainByTask(CTask*); // 0x657d30
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
@@ -54,21 +54,21 @@ CScriptedEffectPairs* GetScriptedEffectPairs(C2dEffectAttractor* fx); // 0x72a03
 int GetEffectIndex(C2dEffectAttractor* fx); // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds[0x40]; // 0xcc5f10
-extern float g_9484d4; // 0x9484d4
-extern int g_8ba7a8; // 0x8ba7a8
+extern float gSmartFleeEntityPosChangeThreshold; // 0x9484d4
+extern int gSmartFleeEntityPosCheckPeriod; // 0x8ba7a8
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946bc8 = 0.0004f; // 0x946bc8
-// 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
-float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
+float gHdrConst0004_MobilePhone1 = 0.0004f; // 0x946bc8
+// 0x89bf70 target: ??__EgHdrConst0004x10_MobilePhone1@@YAXXZ
+float gHdrConst0004x10_MobilePhone1 = gHdrConst0004_MobilePhone1 * 10.0; // 0xca5100
 // 0x89bf90 target: ??__EgSequences@@YAXXZ
 // 0x89dd70 target: ??__FgSequences@@YAXXZ
 CTaskComplexSequence gSequences[0x40]; // 0xca5108
-float g_94759c = 0.0004f; // 0x94759c
-// 0x89c000 target: ??__Eg_ca6408@@YAXXZ
-float g_ca6408 = g_94759c * 10.0; // 0xca6408
+float gHdrConst0004_MobilePhone2 = 0.0004f; // 0x94759c
+// 0x89c000 target: ??__EgHdrConst0004x10_MobilePhone2@@YAXXZ
+float gHdrConst0004x10_MobilePhone2 = gHdrConst0004_MobilePhone2 * 10.0; // 0xca6408
 // 0x89bfc0 target: ??__EgScriptedBrains@@YAXXZ
 // 0x89dd50 target: ??__FgScriptedBrains@@YAXXZ
 CScriptedBrainEntry gScriptedBrains[48]; // 0xca6108
@@ -848,7 +848,7 @@ CTask* CTaskComplexInWater::CreateNextSubTask(CPed* p) {
         if (swim->m_pEntity) {
             p->m_nPedFlags |= 0x200;
             unsigned char how = 1;
-            if (swim->climb_point.z - PLACEABLE_POS(p)->z < g_948e1c)
+            if (swim->climb_point.z - PLACEABLE_POS(p)->z < gClimbMinForStretchGrab)
                 how = 2;
             next = new CTaskSimpleClimb(swim->m_pEntity, &swim->climb_point.x, swim->climb_heading, swim->field_4c, how, 0);
         }
@@ -1846,7 +1846,7 @@ CTask* CTaskComplexOnFire::CreateNextSubTask(CPed* p) {
 
 // 0x65c340
 CTask* CTaskComplexOnFire::CreateFirstSubTask(CPed* p) {
-    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, g_8ba7a8, g_9484d4);
+    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
 }
 
 // a fireproof ped puts its fire out; burning: screams, and the fire's creator gets the damage event

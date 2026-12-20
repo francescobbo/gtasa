@@ -39,9 +39,9 @@
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946768 = 0.0004f; // 0x946768
-// 0x89bf20 target: ??__Eg_ca4ff0@@YAXXZ
-float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
+float gHdrConst0004_KillPedSubTasks = 0.0004f; // 0x946768
+// 0x89bf20 target: ??__EgHdrConst0004x10_KillPedSubTasks@@YAXXZ
+float gHdrConst0004x10_KillPedSubTasks = gHdrConst0004_KillPedSubTasks * 10.0; // 0xca4ff0
 // global collision models (static initializers)
 // 0x89bf40 target: ??__EgStrikeColModel@@YAXXZ
 // 0x89dd40 target: ??__FgStrikeColModel@@YAXXZ
@@ -55,23 +55,23 @@ int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (GameStartup.cpp)
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* task);                                // 0x63efa0
 extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
-extern const int g_8b89c8_lb8 = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp)
+extern const int gSitDownThenIdleDuration = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp) name: Android CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration
 int gBurstIntervalMs = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
 static float g_fMinTime = 3000.0f;
 void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* task); // 0x63f4b0
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
-float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
-float g_946754 = 0.4333f; // 0x946754 drive-by animation repeat point
-float g_946758 = 0.3f; // 0x946758 drive-by animation fire point
+float gGangDriveByAnimLoopStart = 0.2667f; // 0x946750 anim time for SetCurrentTime name: Android CTaskSimpleGangDriveBy::ANIM_LOOP_START
+float gGangDriveByAnimLoopEnd = 0.4333f; // 0x946754 drive-by animation repeat point name: Android CTaskSimpleGangDriveBy::ANIM_LOOP_END
+float gGangDriveByAnimLoopFire = 0.3f; // 0x946758 drive-by animation fire point name: Android CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE
 void RequestModel(int id, int flags); // 0x408b00
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
+unsigned short gGunFlashDurationMs = 250; // 0x946bb0 the word passed to 0x5fb420 name from use: the duration argument of CPed::DoGunFlash
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
-float g_9158a8 = 5555.55f; // 0x9158a8 (a float in the 0x4b4bf0 call)
+float gStealthKillDamage = 5555.55f; // 0x9158a8 (a float in the 0x4b4bf0 call) name: Android CPedDamageResponseCalculator::ms_fStealthKillDamage
 // draft (not matched yet): the free-function callees are placeholders
 // (redeclaration of IsPlayer dropped: stubbed above)
 unsigned char NoPolice();                    // 0x760870
@@ -1033,7 +1033,7 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed* ped) {
             m_nBurstShots = (char)RandomRange(2, (short)clip);
         }
         if (replacing) {
-            m_pAnimAssoc->SetCurrentTime(g_946750);
+            m_pAnimAssoc->SetCurrentTime(gGangDriveByAnimLoopStart);
             m_pAnimAssoc->flags &= ~1;
             m_nNextCommand = 0;
             m_nLastCommand = 1;
@@ -1317,7 +1317,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
         }
         weapon->Fire(ped, &muzzle, &muzzle, target, &tgtOff, &aimPoint);
     }
-    ped->DoGunFlash(g_946bb0, 0);
+    ped->DoGunFlash(gGunFlashDurationMs, 0);
 }
 
 
@@ -1752,7 +1752,7 @@ void CTaskSimpleStealthKill::ManageAnim(CPed* arg2) {
             this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, 8.0f);
             CPed* ent = this->m_target;
             CWeapon* wpn = &ent->m_weapons[(signed char)ent->m_currentWeaponSlot];
-            CDamageCalc calc((CEntity*)ent, g_9158a8, wpn->type, 3, false);
+            CDamageCalc calc((CEntity*)ent, gStealthKillDamage, wpn->type, 3, false);
             ent = this->m_target;
             wpn = &ent->m_weapons[(signed char)ent->m_currentWeaponSlot];
             int wpnType = wpn->type;

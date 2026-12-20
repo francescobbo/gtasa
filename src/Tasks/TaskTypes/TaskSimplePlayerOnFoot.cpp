@@ -39,7 +39,7 @@ float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
 bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);                                // 0x444bb0
 extern float gTimeStep;                                                           // 0xc0fd50 time step
-float g_94928c = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta
+float gDuckExitMoveBlendDelta = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta name from use: the blend delta of the move anims started when leaving duck
 int gLastIdleAnim = -1; // 0x949288 the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
@@ -51,7 +51,7 @@ float GetStatValue(unsigned short a0);                      // 0x56f540
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
 bool PedCanBeTargettedVehicleWise(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
-char g_949286 = 1; // 0x949286
+char gForceCrouchReloadAnims = 1; // 0x949286 name: Android CTaskSimplePlayerOnFoot::ProcessPlayerWeapon static FORCE_CROUCH_RELOAD_ANIMS
 float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
@@ -411,7 +411,7 @@ tail:
         if (ped->GetIntelligence()->GetTaskUseGun()) {
             ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlGun(ped, target = ped->m_pTargetedObject, 4);
         } else if (ped->m_nPedFlags & 0x4000000) {
-            if (info->GetCrouchReloadAnimationID() && g_949286 && ped->GetIntelligence()->GetTaskDuck(1) && !(unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
+            if (info->GetCrouchReloadAnimationID() && gForceCrouchReloadAnims && ped->GetIntelligence()->GetTaskDuck(1) && !(unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
                 int group = info->animGroup;
                 CAnimManager::BlendAnimation(ped->m_rwObject, group, info->GetCrouchReloadAnimationID(), 4.0f);
             }
@@ -905,7 +905,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
         if (gun && !((gun->weapon_info->flags >> 1) & 1)) {
             if (speed <= 0.5f)
                 return;
-            CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x32, g_94928c);
+            CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x32, gDuckExitMoveBlendDelta);
             anim->flags |= 1;
             ped->m_playerData->m_fMoveBlendRatio = 1.0f;
             CVector2D move(1.0f, 0.0f);
@@ -916,7 +916,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
             return;
         bool sprint = pad->GetSprint();
         CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(
-            ped->m_rwObject, ped->m_animGroup, sprint ? 1 : 0, g_94928c);
+            ped->m_rwObject, ped->m_animGroup, sprint ? 1 : 0, gDuckExitMoveBlendDelta);
         anim->flags |= 1;
         ped->m_playerData->m_fMoveBlendRatio = 1.5f;
         ped->m_nMoveState = sprint ? 6 : 4;

@@ -31,7 +31,7 @@ void RequestModel(int id, int flags);    // 0x408b00
 float GetStatModifier(int);         // 0x570260
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
-int g_946710[3] = {300, 400, 500}; // 0x946710
+int gAeDoubleHitDelaysMs[3] = {300, 400, 500}; // 0x946710 name: Android file static AE_DOUBLE_HIT_DELAYS_MS (TaskAttack.cpp)
 int ComputePedShotSide(CPed* ped, CVector* target);                                  // 0x60d170
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
@@ -348,7 +348,7 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             if (this->m_nComboSet != 5) return 0;
             char cv = this->combo_move;
             if (cv < 0 || cv > 2) return 0;
-            arg2->m_audio.AddAudioEvent(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
+            arg2->m_audio.AddAudioEvent(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, gAeDoubleHitDelaysMs[cv]);
             return (CPed*)0;
         }
     }
@@ -368,13 +368,13 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         cVar2 = this->combo_move;
         if (this->m_nComboSet == 5 && cVar2 >= 0 && cVar2 < 3) {
             arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animA[cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
-            uVar6 = g_946710[this->combo_move];
+            uVar6 = gAeDoubleHitDelaysMs[this->combo_move];
             uVar8 = gMeleeCombos[iVar4].animA[this->combo_move];
         } else if (this->m_nComboSet == 7 && this->combo_move == 1) {
-            arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, g_946710[1]);
+            arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, gAeDoubleHitDelaysMs[1]);
             int i7 = this->combo_move;
-            float fVar1 = (float)g_946710[i7];
-            if (g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
+            float fVar1 = (float)gAeDoubleHitDelaysMs[i7];
+            if (gAeDoubleHitDelaysMs[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
             uVar8 = gMeleeCombos[iVar4].animA[i7];
             float scaled = fVar1 * (float)2.799999952316284;
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);
@@ -387,7 +387,7 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animB[this->combo_move], 0.0f, 1.0f, arg3, 0, 0, 0);
         cVar2 = this->combo_move;
         if (this->m_nComboSet != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
-        uVar6 = g_946710[cVar2];
+        uVar6 = gAeDoubleHitDelaysMs[cVar2];
         uVar8 = gMeleeCombos[iVar4].animB[cVar2];
     }
     arg2->m_audio.AddAudioEvent(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
@@ -445,7 +445,7 @@ skip_final:
 // as 1.0f here), the stack CEventVehicleDamageWeapon objects (their calls are kept), and the
 // exact argument packing of the vtable call. Kept as the Ghidra shape.
 // 0x63ca30
-void CTaskSimpleFight::FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
+void CTaskSimpleFight::FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, short piece, unsigned char surface) {
     CVehicle* vehicle = (CVehicle*)veh; // proved: the vehicle's health is read here, its driver / passengers told below
     float before = vehicle->m_fHealth;
     GetStrikeDamage(ped);
@@ -458,7 +458,7 @@ void CTaskSimpleFight::FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVecto
         CVector across(0.0f, 0.0f, 0.0f);
         gFx.AddSparks(pos, &direction, 2.0f, 32, across, 1, 0.3f, 1.0f);
     } else {
-        vehicle->VehicleDamage(1.0f, a, ped, pos, normal, slot);
+        vehicle->VehicleDamage(1.0f, piece, ped, pos, normal, slot);
     }
     ReportCrime(0x15, vehicle, ped);
     if (vehicle->m_driver != 0) { // the driver is told
@@ -478,6 +478,6 @@ void CTaskSimpleFight::FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVecto
         ped->RegisterReference(&vehicle->m_pLastDamageEntity);
     }
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.AddAudioEvent(0x9b);
-    ped->m_audio.AddAudioEvent(gMeleeCombos[m_nComboSet - 4].animA[combo_move], 0.0f, 1.0f, veh, b, 0, 0);
+    ped->m_audio.AddAudioEvent(gMeleeCombos[m_nComboSet - 4].animA[combo_move], 0.0f, 1.0f, veh, surface, 0, 0);
     gFx.AddPunchImpact(pos, normal, 4);
 }

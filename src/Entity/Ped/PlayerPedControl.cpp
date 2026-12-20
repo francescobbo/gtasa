@@ -77,8 +77,8 @@ float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
 unsigned char GetTagAlpha(CEntity* e);                     // 0x4a3410 the glass's alpha
 bool IsTag(CEntity* e);                        // 0x4a3130
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-extern const int g_8ba7a8;   // 0x8ba7a8
-extern float g_9484d4; // 0x9484d4
+extern const int gSmartFleeEntityPosCheckPeriod;   // 0x8ba7a8
+extern float gSmartFleeEntityPosChangeThreshold; // 0x9484d4
 void RemoveDistantCar(CVehicle* vehicle); // 0x426990
 float __fastcall Func_7772e0(CWeaponInfo* info);                                   // 0x7772e0 the weapon's reach
 void Func_73b830();                      // 0x73b830
@@ -631,7 +631,7 @@ void CPed::KeepAreaAroundPlayerClear() {
             if (scriptTask && scriptTask->GetTaskType() == 0x38f) continue;
         }
         // the flee task and the script-command event that hands it to the ped's event group
-        CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, 1000.0f, 100000, g_8ba7a8, g_9484d4);
+        CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, 1000.0f, 100000, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
         nt->m_moveState = 4; // sic: written whether or not the allocation succeeded
         CEventScriptCommand command(3, nt, false);
         pedGroup->GetEventGroup()->Add(&command, false);

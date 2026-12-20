@@ -26,22 +26,22 @@
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 extern float gTimeStep;                                    // 0xc0fd50
-float g_948de4 = -0.05f; // 0x948de4 (-0.05)
-int g_948de0 = 10; // 0x948de0 (10)
+float gInAirMaxStuckVelocity = -0.05f; // 0x948de4 (-0.05) name: Android CTaskSimpleInAir::ms_fMaxStuckVelocity
+int gInAirNumStuckFallingFramesBeforeQuitting = 10; // 0x948de0 (10) name: Android CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting
 CEntity* CTaskSimpleClimb_ScanToGrab(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
 float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
 float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04
 float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f; // 0x948e08
-float g_949068_6ac = -0.05f; // 0x949068
-float g_94906c_6ac = 0.02f; // 0x94906c
+float gClimbVaultFallSpeedZ = -0.05f; // 0x949068 name: Android CTaskSimpleClimb::ProcessPed static CLIMB_VAULT_FALL_SPEED_Z
+float gClimbVaultFallSpeedY = 0.02f; // 0x94906c name: Android CTaskSimpleClimb::ProcessPed static CLIMB_VAULT_FALL_SPEED_Y
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94907c = 0.0004f; // 0x94907c
-// 0x89c230 target: ??__Eg_ca6d5c@@YAXXZ
-float g_ca6d5c = g_94907c * 10.0; // 0xca6d5c
+float gHdrConst0004_TaskManager = 0.0004f; // 0x94907c
+// 0x89c230 target: ??__EgHdrConst0004x10_TaskManager@@YAXXZ
+float gHdrConst0004x10_TaskManager = gHdrConst0004_TaskManager * 10.0; // 0xca6d5c
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp).
 inline CEventSoundQuiet::~CEventSoundQuiet() {
@@ -173,8 +173,8 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
         if (!hit)
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
         if (m_bUsingFallGlide) {
-            if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > g_948de4) {
-                if (++m_nProcessCounter > g_948de0) {
+            if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > gInAirMaxStuckVelocity) {
+                if (++m_nProcessCounter > gInAirNumStuckFallingFramesBeforeQuitting) {
                     ped->m_nPedFlags |= 1;
                     hit = true;
                 }
@@ -405,7 +405,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         ped->m_nPedFlags &= ~0x600u;
         if (m_HeightForPos == 6) {
             ped->m_nPedFlags = (ped->m_nPedFlags & ~1u) | 2u;
-            ped->m_vecMoveSpeed = ped->m_matrix->up * g_94906c_6ac + CVector(0.0f, 0.0f, g_949068_6ac);
+            ped->m_vecMoveSpeed = ped->m_matrix->up * gClimbVaultFallSpeedY + CVector(0.0f, 0.0f, gClimbVaultFallSpeedZ);
         } else {
             ped->m_nPedFlags |= 3u;
             ped->m_vecMoveSpeed =

@@ -58,8 +58,8 @@ extern float gTimeStep;     // 0xc0fd50 time step
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
-float g_9479ac_66e = 0.01f; // 0x9479ac (0.01)
-float g_9479b0_66e = 10.0f; // 0x9479b0 (10.0)
+float gBmxPushoffForceMult = 0.01f; // 0x9479ac (0.01) name: Android BMX_PUSHOFF_FORCE_MULT
+float gBmxPushoffStartFrame = 10.0f; // 0x9479b0 (10.0) name: Android BMX_PUSHOFF_START_FRAME
 extern float gTimeStep;                                                          // 0xc0fd50
 // ---- bulk pass (helper A): the rest of the row ----
 float gSeatOffset_ca6418[3]; // 0xca6418
@@ -1297,8 +1297,8 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed* p) {
         StartAnim_670c80(ped);
     if (m_veh->m_nVehicleSubType == 10 && m_anim && (m_anim->flags & 1)) {
         short id = m_anim->animId;
-        if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a) && m_anim->currentTime > g_9479b0_66e / 30.0) {
-            float f = m_veh->m_mass * g_9479ac_66e * gTimeStep;
+        if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a) && m_anim->currentTime > gBmxPushoffStartFrame / 30.0) {
+            float f = m_veh->m_mass * gBmxPushoffForceMult * gTimeStep;
             CMatrix* m = m_veh->m_matrix;
             CVector force;
             force.x = m->up.x * f;

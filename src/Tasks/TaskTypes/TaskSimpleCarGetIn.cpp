@@ -15,8 +15,8 @@ void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);                       // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675820
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
-extern float g_9479b0_66e;
-extern float g_9479ac_66e;
+extern float gBmxPushoffStartFrame;
+extern float gBmxPushoffForceMult;
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0

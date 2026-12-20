@@ -15,6 +15,7 @@ struct RwObject;
 class CAnimBlendAssociation {
 public:
     float GetBlendAmount() const { return blendAmount; }
+    float GetTimeStep() const { return timeStep; }
     float GetAnimTime() { return currentTime; } // Android GetCurrentTime conflicts with the Win32 macro
 
     CAnimBlendAssociation(RwObject* clump, CAnimBlendHierarchy* h);        // 0x4d92f0

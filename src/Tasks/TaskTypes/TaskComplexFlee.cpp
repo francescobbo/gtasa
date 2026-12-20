@@ -26,12 +26,12 @@
 // Flee-task times and distances: .rdata ints in this unit's constant block (0x8ba778-0x8ba7bc, right before its
 // first vtable 0x8ba7c4). Other units load them from memory (default arguments of the flee tasks), so they are
 // defined here once and the callers keep `extern const int`. Values read from the exe.
-extern const int g_8ba790 = 1000000; // 0x8ba790
-extern const int g_8ba794 = 1000;    // 0x8ba794
-extern const int g_8ba7a4 = 1000000; // 0x8ba7a4
-extern const int g_8ba7a8 = 1000;    // 0x8ba7a8
-extern const int g_8ba7b4 = 4000; // 0x8ba7b4
-extern const int g_8ba7b8 = 4000; // 0x8ba7b8
+extern const int gFleeEntityFleeTime = 1000000; // 0x8ba790
+extern const int gFleeEntityPosCheckPeriod = 1000;    // 0x8ba794
+extern const int gSmartFleeEntityFleeTime = 1000000; // 0x8ba7a4
+extern const int gSmartFleeEntityPosCheckPeriod = 1000;    // 0x8ba7a8
+extern const int gFleeAnyMeansShootTime = 4000; // 0x8ba7b4 name: Android CTaskComplexFleeAnyMeans::ms_iShootTime
+extern const int gFleeAnyMeansShootRecoverTime = 4000; // 0x8ba7b8 name: Android CTaskComplexFleeAnyMeans::ms_iShootRecoverTime
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
 
 // This unit inlines the ctor (0x422340 is its out-of-line copy, in TaskComplexLeaveAnyCar.cpp): it saw an inline definition.

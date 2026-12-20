@@ -18,9 +18,9 @@
 #include "events/EventClasses.h"
 
 int RandomRange(int lo, int hi); // 0x407320
-extern const int g_8ba7a4;             // 0x8ba7a4
-extern const int g_8ba7a8;             // 0x8ba7a8
-extern float g_9484d4;           // 0x9484d4
+extern const int gSmartFleeEntityFleeTime;             // 0x8ba7a4
+extern const int gSmartFleeEntityPosCheckPeriod;             // 0x8ba7a8
+extern float gSmartFleeEntityPosChangeThreshold;           // 0x9484d4
 CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0
 
 static const CVector& GroupPedPosition_6159(CPed* ped) {
@@ -58,7 +58,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
                 CTaskComplexSequence seq;
                 seq.AddTask(new CTaskComplexLeaveCarAsPassengerWait(v));
-                seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, 15.0f, g_8ba7a4, g_8ba7a8, g_9484d4));
+                seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, 15.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold));
                 CTaskSimpleNone unused;
                 intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
             } else {
@@ -70,7 +70,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             int d = RandomRange(-250, 250) + delay + 500;
             CTaskComplexSequence seq;
             seq.AddTask(new CTaskComplexLeaveCar(v, 0, d, 0, 0));
-            seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, 15.0f, g_8ba7a4, g_8ba7a8, g_9484d4));
+            seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, 15.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold));
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
         } else {
@@ -229,7 +229,7 @@ CTaskAllocator* Func_615e70(CPedGroup* group, CPed* target, CPed*, int) {
         if (!m)
             continue;
         rand(); // sic: unused
-        CTaskComplexSmartFleeEntity task((CEntity*)target, 0, 6e+01f, 10000, g_8ba7a8, g_9484d4);
+        CTaskComplexSmartFleeEntity task((CEntity*)target, 0, 6e+01f, 10000, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
         CTaskSimpleNone unused;
         intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
     }

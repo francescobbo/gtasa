@@ -239,7 +239,7 @@ void CheckStatMessages_56fed0(); // 0x56fed0
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void SetHelpMessageStatUpdate(char plus, short a, float b, float time);           // 0x594e20
 int gStatTypesInt[0xdf]; // 0xc0c228 name: Android CStats::StatTypesInt
-extern float g_9e263c;                   // 0x9e263c
+extern float gTerritoryUnderControlPercentage;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
 int GetPercentageTagged();                            // 0x4a3220
 unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
@@ -598,7 +598,7 @@ CStatLineEntry gStatCat7_940768[13] = { // 0x940768 13 entries: first 0xff9d end
 };
 extern int gTerritoryCounts_446[3];    // 0x9e25cc the top 3 gangs' territory counts (stats 0x14b-0x14d)
 extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
-extern float g_9e263c;                  // 0x9e263c
+extern float gTerritoryUnderControlPercentage;                  // 0x9e263c
 int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached, int timeOffset);
 
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
@@ -1098,7 +1098,7 @@ void Func_572640(int reset) {
     t = t / div;
     v = (float)(t * 0.36000001430511475 + v);
     v = (float)(gStatTypesFloat[65] * 0.029999999329447746 + v);
-    float x = (float)(g_9e263c - 0.20000000298023224);
+    float x = (float)(gTerritoryUnderControlPercentage - 0.20000000298023224);
     if (x < 0.0f)
         x = 0.0f;
     t = (float)(x * 1000.0 / 0.800000011920929);
@@ -2296,7 +2296,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
             }
             case 0x151:
                 if (row == targetIndex) {
-                    float v = g_9e263c * (float)100.0;
+                    float v = gTerritoryUnderControlPercentage * (float)100.0;
                     Func_56f920(gStatNameBuf, &v, 2, 0, 0);
                     return 0;
                 }

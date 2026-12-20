@@ -133,6 +133,7 @@ public:
     bool IsAlive();                                                                                          // 0x5fbea0 (members failing it leave their group) (name from behaviour)
     void ResetTurnSpeed();                                                                                   // 0x5fba40 (after a heading change) (name from behaviour)
     bool IsPlayer();                                                                                         // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
+    int GetMoveState() const { return m_nMoveState; }
     int GetPedType() const { return m_pedType; }
     void SetPedType(int pedType);                                                                                // 0x6259e0 m_pedType = a0
     void SetHeadingRate(float rate);                                                                              // 0x6259f0 field_560 = a0
@@ -216,7 +217,9 @@ public:
         struct {
             unsigned bIsStanding : 1; // 0x4b3320
             unsigned bWasStanding : 1; // 0x4b3340
-            unsigned : 19;
+            unsigned : 6;
+            unsigned bInVehicle : 1; // 0x560ce0
+            unsigned : 12;
             unsigned bStayInSamePlace : 1; // 0x486520
             unsigned bKindaStayInSamePlace : 1; // 0x475850
             unsigned : 9;

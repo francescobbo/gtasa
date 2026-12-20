@@ -1183,11 +1183,13 @@ CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* pPed) {
     return pSubTask;
 }
 
-// the weapon slot pointer of a ped: [ped + 0x5a0 + 0x1c * (signed char)ped->m_currentWeaponSlot]
-static __forceinline CWeapon* CurrentWeaponPtr_6bc1c0(CPed* ped) {
-    int idx = (signed char)ped->m_currentWeaponSlot;
-    return &ped->m_weapons[idx];
+static inline CVector& PositionRef(CPlaceable* p) {
+    if (p->m_matrix)
+        return p->m_matrix->pos;
+    return *p->m_placement.GetPos();
 }
+
+static inline int GetBaseVehicleType(const CVehicle* v) { return v->m_nVehicleType; }
 
 // 0x6bc1c0
 CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed) {
@@ -1196,14 +1198,13 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed) {
     CVector DirToTarget;
     float DistToTarget;
     int i;
-    CCopPed* pPartner;
 
     if (m_Criminal != 0) {
         if (m_Criminal->IsPlayer() ||
-            m_Criminal->m_pedType == 6 ||
-            m_Criminal->m_pedType == 0x12 ||
-            m_Criminal->m_pedType == 0x13 ||
-            m_Criminal->m_pedType >= 0x18 ||
+            m_Criminal->GetPedType() == 6 ||
+            m_Criminal->GetPedType() == 0x12 ||
+            m_Criminal->GetPedType() == 0x13 ||
+            m_Criminal->GetPedType() >= 0x18 ||
             m_Criminal->m_createdBy == 2)
             return 0;
     }
@@ -1221,52 +1222,48 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed) {
     if (g_bffc28.m_bEnableAmbientCrime == 0)
         return 0;
 
-    char isDriver = field_10->m_isTheDriver;
-    pPartner = field_10->m_pCopPartner;
-    CCopPed* pPartnerStack = pPartner; // sic: stands in for the original's spilled pPartner slot
-    if (!isDriver && (pPartner == 0 || pPartner->m_fHealth <= 0.0f)) {
-        field_10->m_isTheDriver = 1;
+    CCopPed* pPartner = field_10->GetPartner();
+    if (!field_10->GetDriverRole() && (pPartner == 0 || pPartner->m_fHealth <= 0.0f)) {
+        field_10->SetIAmDriver(1);
         field_10->SetPartner(0);
-        if ((pPed->m_nPedFlags & 0x100) != 0 && pPed->m_pVehicle != 0)
+        if (pPed->bInVehicle != 0 && pPed->m_pVehicle != 0)
             newTaskType = 0x2c0;
     }
 
     if (pPed->m_fHealth <= 0.0f) {
         newTaskType = 0x516;
     } else if (m_Criminal == 0 || m_Criminal->m_fHealth <= 0.0f) {
-        if (m_pSubTask->GetTaskType() != 1000) {
+        bool finish = true;
+        if (m_pSubTask->GetTaskType() == 1000)
+            finish = false;
+        else {
             CPed* pNewTarget = FindNearestCriminal(pPed, 1);
-            if (!pNewTarget || !TrySetTarget(pNewTarget)) {
-                if (m_pSubTask->GetTaskType() != 0x2bc &&
-                    m_pSubTask->GetTaskType() != 0x2bd) {
-                    if (pPed->m_pVehicle == 0 || (pPed->m_nPedFlags & 0x100) != 0 || field_1a != 0) {
-                        CCopPed* pEndPartner = *(CCopPed* volatile*)&pPartnerStack;
-                        if ((pPed->m_nPedFlags & 0x100) != 0 &&
-                            m_pSubTask->GetTaskType() == 0x2c5 &&
-                            pEndPartner != 0 && pEndPartner->m_fHealth > 0.0f &&
-                            (pEndPartner->m_nPedFlags & 0x100) == 0) {
-                            // keep the existing newTaskType
-                        } else {
-                            newTaskType = 0x516;
-                        }
-                    } else {
-                        newTaskType = 0x2bc + (field_10->m_isTheDriver != 0);
-                    }
-                }
-            }
+            if (pNewTarget && TrySetTarget(pNewTarget))
+                finish = false;
+        }
+        if (finish && m_pSubTask->GetTaskType() != 0x2bc && m_pSubTask->GetTaskType() != 0x2bd) {
+            if (!pPed->m_pVehicle || pPed->bInVehicle || field_1a) {
+                if (pPed->bInVehicle && m_pSubTask->GetTaskType() == 0x2c5) {
+                    bool bCanDriveOff = !pPartner || pPartner->m_fHealth <= 0.0f || pPartner->bInVehicle;
+                    if (bCanDriveOff)
+                        newTaskType = 0x516;
+                } else
+                    newTaskType = 0x516;
+            } else
+                newTaskType = field_10->GetDriverRole() ? 0x2bd : 0x2bc;
         }
     } else {
-        if (field_10->m_isTheDriver == 0) {
+        if (field_10->GetDriverRole() == 0) {
             newTaskType = 1000;
-            if (((pPartner->m_nPedFlags & 0x100) != 0 ||
-                 pPartner->m_intelligence->FindTaskInAnySlot(0x2bd) != 0) &&
+            if ((pPartner->bInVehicle != 0 ||
+                 pPartner->GetIntelligence()->FindTaskInAnySlot(0x2bd) != 0) &&
                 pPed->m_pVehicle != 0 && field_1a == 0) {
-                if ((pPed->m_nPedFlags & 0x100) == 0) {
+                if (pPed->bInVehicle == 0) {
                     newTaskType = 0x2bc;
-                } else if ((pPartner->m_nPedFlags & 0x100) != 0) {
-                    DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal) -
-                                  *(CVector*)PLACEABLE_POS((CPlaceable*)pPed->m_pVehicle);
-                    DistToTarget = DirToTarget.MagnitudeCall();
+                } else if (pPartner->bInVehicle != 0) {
+                    DirToTarget = PositionRef(m_Criminal) -
+                                  PositionRef(pPed->m_pVehicle);
+                    DistToTarget = DirToTarget.Magnitude();
                     if (DistToTarget < 60.0f)
                         newTaskType = 0x3fe;
                     else
@@ -1276,35 +1273,113 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed) {
                 }
             }
         } else {
-            if (pPed->m_pVehicle != 0 && (pPed->m_nPedFlags & 0x100) != 0)
+            if (pPed->m_pVehicle != 0 && pPed->bInVehicle != 0)
                 pPed->m_pVehicle->m_vehicleLowerFlagBytes[1] |= 0x80;
-            if ((m_Criminal->m_nPedFlags & 0x100) == 0 || m_Criminal->m_pVehicle == 0) {
-                // 0x6bc9b7: criminal is not in a vehicle
-                if ((pPed->m_nPedFlags & 0x100) != 0 && pPed->m_pVehicle != 0) {
-                    DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal) -
-                                  *(CVector*)PLACEABLE_POS((CPlaceable*)pPed->m_pVehicle);
-                    DistToTarget = DirToTarget.MagnitudeSqrCall();
-                    CCopPed* pFarPartner = *(CCopPed* volatile*)&pPartnerStack;
-                    bool bCanDriveOff = (pFarPartner == 0 || pFarPartner->m_fHealth <= 0.0f ||
-                                         (pFarPartner->m_nPedFlags & 0x100) != 0);
+            if (m_Criminal->bInVehicle && m_Criminal->m_pVehicle) {
+                bool bEvacuateCar = false;
+                if (m_Criminal->m_pVehicle->m_fHealth < 250.0)
+                    bEvacuateCar = true;
+                if (pPed->bInVehicle != 0 && pPed->m_pVehicle != 0) {
+                    if (m_pSubTask->GetTaskType() == 0x2d4 || m_pSubTask->GetTaskType() == 0x3fe) {
+                        if (m_Criminal->m_pVehicle->m_vecMoveSpeed.Magnitude() < 0.12f) {
+                            m_TimeToGetOutOfCar -= (float)(gTimeStep / 50.0);
+                            if (m_TimeToGetOutOfCar <= 0.0f) {
+                                if (m_Criminal->GetIntelligence()->GetEventHandler()->GetCurrentEventType() != 0x24) {
+                                    DirToTarget = PositionRef(m_Criminal->m_pVehicle) -
+                                                  PositionRef(pPed->m_pVehicle);
+                                    DistToTarget = DirToTarget.MagnitudeSqr();
+                                    if (DistToTarget < 225.0f) {
+                                        CPed* pNewTarget = FindNearestCriminal(pPed, 0);
+                                        if (pNewTarget)
+                                            TrySetTarget(pNewTarget);
+                                        newTaskType = 1000;
+                                    }
+                                }
+                            }
+                        } else {
+                            m_TimeToGetOutOfCar = 1.0f;
+                        }
+                    } else if (m_pSubTask->GetTaskType() == 0x2c5) {
+
+                        if (pPartner == 0 || pPartner->m_fHealth <= 0.0f ||
+                            pPartner->bInVehicle != 0)
+                            newTaskType = 0x2d4;
+                    }
+                } else {
+                    if (m_Criminal->m_pVehicle->m_vecMoveSpeed.Magnitude() < 0.2f) {
+                        DirToTarget = PositionRef(m_Criminal) -
+                                      PositionRef(pPed);
+                        DistToTarget = DirToTarget.MagnitudeSqr();
+                        if (DistToTarget < 36.0f) {
+                            bEvacuateCar = true;
+                        } else {
+
+                            if (pPartner != 0 && pPartner->bInVehicle == 0) {
+                                DirToTarget = PositionRef(m_Criminal) -
+                                              PositionRef(pPartner);
+                                DistToTarget = DirToTarget.MagnitudeSqr();
+                                if (DistToTarget < 36.0f)
+                                    bEvacuateCar = true;
+                            }
+                        }
+                    } else if (pPed->m_pVehicle != 0 && field_1a == 0 &&
+                               m_pSubTask->GetTaskType() != 0x2bd &&
+                               m_pSubTask->GetTaskType() != 0x2bc) {
+                        DirToTarget = PositionRef(m_Criminal->m_pVehicle) -
+                                      PositionRef(pPed->m_pVehicle);
+                        DistToTarget = DirToTarget.MagnitudeSqr();
+                        if (m_Criminal->m_pVehicle->m_vecMoveSpeed.Magnitude() >= 0.2f || DistToTarget > 400.0f)
+                            newTaskType = field_10->GetDriverRole() ? 0x2bd : 0x2bc;
+                    }
+                }
+                if (bEvacuateCar) {
+                    CEventAcquaintancePedHate ev(pPed);
+                    if (m_Criminal->m_pVehicle->m_fHealth < 250.0f)
+                        ev.field_e = 0x2c0;
+                    else if (&m_Criminal->GetActiveWeapon())
+                        ev.field_e = 0x406;
+                    else
+                        ev.field_e = 0x38f;
+                    m_Criminal->GetIntelligence()->AddEvent(&ev, false);
+                    m_Criminal->SetPedDefaultDecisionMaker();
+                    if (m_Criminal != m_Criminal->m_pVehicle->m_driver &&
+                        m_Criminal->m_pVehicle->m_driver != 0 &&
+                        !m_Criminal->m_pVehicle->m_driver->IsPlayer())
+                        m_Criminal->m_pVehicle->m_driver->GetIntelligence()->AddEvent(&ev, false);
+                    for (int i = 0; i < m_Criminal->m_pVehicle->m_nMaxPassengers; i++) {
+                        CPed* pPassenger = m_Criminal->m_pVehicle->m_passengers[i];
+                        if (pPassenger && pPassenger != m_Criminal && !pPassenger->IsPlayer()) {
+                            pPassenger->GetIntelligence()->AddEvent(&ev, false);
+                            pPassenger->SetPedDefaultDecisionMaker();
+                        }
+                    }
+                }
+            } else {
+                if (pPed->bInVehicle != 0 && pPed->m_pVehicle != 0) {
+                    DirToTarget = PositionRef(m_Criminal) -
+                                  PositionRef(pPed->m_pVehicle);
+                    DistToTarget = DirToTarget.MagnitudeSqr();
+
+                    bool bCanDriveOff = (pPartner == 0 || pPartner->m_fHealth <= 0.0f ||
+                                         pPartner->bInVehicle != 0);
                     if (DistToTarget > 225.0f) {
                         if (bCanDriveOff)
                             newTaskType = 0x2d4;
                     } else {
-                        float stopDist = ((CVehicle*)pPed->m_pVehicle)->m_nVehicleType == 9 ? 5.0f : 16.0f;
-                        const unsigned char mission = pPed->m_pVehicle->m_autoPilot.m_nCarMission;
-                        if ((mission != 0x37 && mission != 0x36) || DistToTarget < stopDist)
+                        float stopDist = GetBaseVehicleType(pPed->m_pVehicle) == 9 ? 5.0f : 16.0f;
+                        if ((pPed->m_pVehicle->m_autoPilot.m_nCarMission != 0x37 && pPed->m_pVehicle->m_autoPilot.m_nCarMission != 0x36) || DistToTarget < stopDist)
                             newTaskType = 1000;
                     }
                 } else if (field_1a == 0 && pPed->m_pVehicle != 0) {
-                    DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal) -
-                                  *(CVector*)PLACEABLE_POS((CPlaceable*)pPed);
-                    DistToTarget = DirToTarget.MagnitudeSqrCall();
-                    bool bCrimTooFarAway = DistToTarget > 625.0f;
+                    DirToTarget = PositionRef(m_Criminal) -
+                                  PositionRef(pPed);
+                    DistToTarget = DirToTarget.MagnitudeSqr();
+                    bool bCrimTooFarAway = false;
+                    if (DistToTarget > 625.0f) bCrimTooFarAway = true;
                     if (!bCrimTooFarAway) {
-                        DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)pPed->m_pVehicle) -
-                                      *(CVector*)PLACEABLE_POS((CPlaceable*)pPed);
-                        DistToTarget = DirToTarget.MagnitudeSqrCall();
+                        DirToTarget = PositionRef(pPed->m_pVehicle) -
+                                      PositionRef(pPed);
+                        DistToTarget = DirToTarget.MagnitudeSqr();
                         if (DistToTarget > 250.0)
                             bCrimTooFarAway = true;
                     }
@@ -1316,103 +1391,20 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed) {
                             newTaskType = 0x2bd;
                     }
                 }
-            } else {
-                // criminal is in a vehicle
-                bool bEvacuateCar = false;
-                if (m_Criminal->m_pVehicle->m_fHealth < 250.0)
-                    bEvacuateCar = true;
-                if ((pPed->m_nPedFlags & 0x100) != 0 && pPed->m_pVehicle != 0) {
-                    if (m_pSubTask->GetTaskType() == 0x2d4 || m_pSubTask->GetTaskType() == 0x3fe) {
-                        if (m_Criminal->m_pVehicle->m_vecMoveSpeed.MagnitudeCall() < 0.12f) {
-                            m_TimeToGetOutOfCar -= (float)(gTimeStep / 50.0);
-                            if (m_TimeToGetOutOfCar <= 0.0f) {
-                                if (m_Criminal->m_intelligence->GetEventHandler()->GetCurrentEventType() != 0x24) {
-                                    DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal->m_pVehicle) -
-                                                  *(CVector*)PLACEABLE_POS((CPlaceable*)pPed->m_pVehicle);
-                                    DistToTarget = DirToTarget.MagnitudeSqrCall();
-                                    if (DistToTarget < 225.0f) {
-                                        newTaskType = 1000;
-                                        CPed* pNewTarget = FindNearestCriminal(pPed, 0);
-                                        if (pNewTarget)
-                                            TrySetTarget(pNewTarget);
-                                    }
-                                }
-                            }
-                        } else {
-                            m_TimeToGetOutOfCar = 1.0f;
-                        }
-                    } else if (m_pSubTask->GetTaskType() == 0x2c5) {
-                        CCopPed* pDrivePartner = *(CCopPed* volatile*)&pPartnerStack;
-                        if (pDrivePartner == 0 || pDrivePartner->m_fHealth <= 0.0f ||
-                            (pDrivePartner->m_nPedFlags & 0x100) != 0)
-                            newTaskType = 0x2d4;
-                    }
-                } else {
-                    if (m_Criminal->m_pVehicle->m_vecMoveSpeed.MagnitudeCall() < 0.2f) {
-                        DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal) -
-                                      *(CVector*)PLACEABLE_POS((CPlaceable*)pPed);
-                        DistToTarget = DirToTarget.MagnitudeSqrCall();
-                        if (DistToTarget < 36.0f) {
-                            bEvacuateCar = true;
-                        } else {
-                            CCopPed* pNearPartner = *(CCopPed* volatile*)&pPartnerStack;
-                            if (pNearPartner != 0 && (pNearPartner->m_nPedFlags & 0x100) == 0) {
-                                DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal) -
-                                              *(CVector*)PLACEABLE_POS((CPlaceable*)pNearPartner);
-                                DistToTarget = DirToTarget.MagnitudeSqrCall();
-                                if (DistToTarget < 36.0f)
-                                    bEvacuateCar = true;
-                            }
-                        }
-                    } else if (pPed->m_pVehicle != 0 && field_1a == 0 &&
-                               m_pSubTask->GetTaskType() != 0x2bd &&
-                               m_pSubTask->GetTaskType() != 0x2bc) {
-                        DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal->m_pVehicle) -
-                                      *(CVector*)PLACEABLE_POS((CPlaceable*)pPed->m_pVehicle);
-                        DistToTarget = DirToTarget.MagnitudeSqrCall();
-                        if (m_Criminal->m_pVehicle->m_vecMoveSpeed.MagnitudeCall() >= 0.2f || DistToTarget > 400.0f)
-                            newTaskType = 0x2bc + (field_10->m_isTheDriver != 0);
-                    }
-                }
-                if (bEvacuateCar) {
-                    CEventAcquaintancePedHate ev(pPed);
-                    if (m_Criminal->m_pVehicle->m_fHealth < 250.0) {
-                        ev.field_e = 0x2c0;
-                    } else {
-                        CWeapon* pWeapon = CurrentWeaponPtr_6bc1c0(m_Criminal);
-                        if (pWeapon)
-                            ev.field_e = 0x406;
-                        else
-                            ev.field_e = 0x38f;
-                    }
-                    m_Criminal->m_intelligence->AddEvent(&ev, false);
-                    m_Criminal->SetPedDefaultDecisionMaker();
-                    if (m_Criminal != m_Criminal->m_pVehicle->m_driver &&
-                        m_Criminal->m_pVehicle->m_driver != 0 &&
-                        !m_Criminal->m_pVehicle->m_driver->IsPlayer())
-                        m_Criminal->m_pVehicle->m_driver->m_intelligence->AddEvent(&ev, false);
-                    for (i = 0; i < m_Criminal->m_pVehicle->m_nMaxPassengers; i++) {
-                        CPed* pPassenger = m_Criminal->m_pVehicle->m_passengers[i];
-                        if (pPassenger && pPassenger != m_Criminal && !pPassenger->IsPlayer()) {
-                            pPassenger->m_intelligence->AddEvent(&ev, false);
-                            pPassenger->SetPedDefaultDecisionMaker();
-                        }
-                    }
-                }
             }
         }
 
-    if (pPed->m_pVehicle != 0 && pPed->m_pVehicle->m_nVehicleType == 9) {
+    if (pPed->m_pVehicle != 0 && GetBaseVehicleType(pPed->m_pVehicle) == 9) {
         if (m_pSubTask->GetTaskType() == 0x2d4 &&
             (newTaskType == 200 || newTaskType == 0x2d4)) {
-            DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal) -
-                          *(CVector*)PLACEABLE_POS((CPlaceable*)pPed->m_pVehicle);
-            DistToTarget = DirToTarget.MagnitudeCall();
+            DirToTarget = PositionRef(m_Criminal) -
+                          PositionRef(pPed->m_pVehicle);
+            DistToTarget = DirToTarget.Magnitude();
             if (DistToTarget < 60.0f)
                 newTaskType = 0x3fe;
         }
         if (newTaskType == 0x3fe || m_pSubTask->GetTaskType() == 0x3fe) {
-            if ((m_Criminal->m_nPedFlags & 0x100) != 0 && m_Criminal->m_pVehicle != 0) {
+            if (m_Criminal->bInVehicle != 0 && m_Criminal->m_pVehicle != 0) {
                 pPed->m_pVehicle->m_typeStatus = (pPed->m_pVehicle->m_typeStatus & 7) | 0x18;
                 pPed->m_pVehicle->m_autoPilot.m_nCarMission = 0x35;
                 pPed->m_pVehicle->m_autoPilot.m_nCruiseSpeed =
@@ -1433,64 +1425,25 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed) {
 
     }
 
-LAB_6bceec:
-    if (m_Criminal != 0 && (m_Criminal->m_nPedFlags & 0x100) != 0 &&
-        m_Criminal->m_pVehicle != 0 && m_Criminal->m_pVehicle->m_nNumPassengers != 0) {
-        DirToTarget = *(CVector*)PLACEABLE_POS((CPlaceable*)m_Criminal->m_pVehicle) -
-                      *(CVector*)PLACEABLE_POS((CPlaceable*)pPed);
-        DistToTarget = DirToTarget.MagnitudeCall();
+    if (m_Criminal != 0 && m_Criminal->bInVehicle != 0 &&
+        m_Criminal->m_pVehicle != 0 && m_Criminal->m_pVehicle->m_nNumPassengers > 0) {
+        DirToTarget = PositionRef(m_Criminal->m_pVehicle) -
+                      PositionRef(pPed);
+        DistToTarget = DirToTarget.Magnitude();
         if (DistToTarget < 60.0f) {
             for (i = 0; i < m_Criminal->m_pVehicle->m_nMaxPassengers; i++) {
                 CPed* pPassenger = m_Criminal->m_pVehicle->m_passengers[i];
-                if (pPassenger && (pPassenger->m_nPedFlags & 0x100) != 0 &&
-                    pPassenger->m_intelligence->FindTaskInAnySlot(0x3fe) == 0) {
+                if (pPassenger && pPassenger->bInVehicle != 0 &&
+                    pPassenger->GetIntelligence()->FindTaskInAnySlot(0x3fe) == 0) {
                     CTask* pTask = new CTaskSimpleGangDriveBy((CEntity*)pPed, 0, 70.0f, 70, 8, 0);
-                    pPassenger->m_intelligence->GetTaskManager()->SetTask(pTask, 3, 0);
+                    pPassenger->GetIntelligence()->GetTaskManager()->SetTask(pTask, 3, 0);
                 }
             }
         }
     }
     if (newTaskType != 200) {
         if (m_pSubTask->MakeAbortable(pPed, 1, 0)) {
-            if (m_pSubTask && m_pSubTask->GetTaskType() == newTaskType) {
-                pReturnTask = m_pSubTask;
-            } else {
-                switch (newTaskType) {
-                case 0x2d4:
-                    if (pPed->m_pVehicle)
-                        pReturnTask = Chase_6badf0(pPed, m_Criminal);
-                    else
-                        pReturnTask = 0;
-                    break;
-                case 1000:
-                    pReturnTask = KillOnFoot_6badf0(m_Criminal, pPed);
-                    break;
-                case 0x2bd:
-                    pReturnTask = new CTaskComplexEnterCarAsDriver(pPed->m_pVehicle);
-                    break;
-                case 0x2bc:
-                    pReturnTask = new CTaskComplexEnterCarAsPassenger(pPed->m_pVehicle, 0, false);
-                    break;
-                case 0x2c5:
-                    pReturnTask = new CTaskSimpleCarDrive(pPed->m_pVehicle, 0, 0);
-                    break;
-                case 1022:
-                    pReturnTask = new CTaskSimpleGangDriveBy((CEntity*)m_Criminal, 0, 70.0f, 70, 8, 0);
-                    pPed->SetCurrentWeapon(0x16);
-                    break;
-                case 0x2c0:
-                    pReturnTask = new CTaskComplexLeaveCar(pPed->m_pVehicle, 0, 0, 1, 0);
-                    break;
-                case 1302:
-                    if (m_Criminal)
-                        m_Criminal->SetPedDefaultDecisionMaker();
-                    pReturnTask = 0;
-                    break;
-                default:
-                    pReturnTask = 0;
-                    break;
-                }
-            }
+            pReturnTask = CreateSubTask(newTaskType, pPed, 0);
         }
     }
     return pReturnTask;

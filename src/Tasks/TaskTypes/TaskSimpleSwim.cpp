@@ -41,7 +41,7 @@ int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 // Tuning values, as named in the Android CTaskSimpleSwim (static members).
 float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f; // 0x949224
 float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f; // 0x949228
-static float g_9492b0 = 0.5f; // 0x9492b0
+static float gSwimAiPedMoveSpeedMult = 0.5f; // 0x9492b0 name: Android CTaskSimpleSwim::ProcessControlInput static SWIM_AI_PED_MOVESPEED_MULT
 
 // Min only compares its arguments (VectorHelpers.cpp). Let MSVC keep the water level
 // live across its call as it would with the inline definition visible.
@@ -397,8 +397,8 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* ped) {
     this->m_fAimingRotation = 0.0f;
     this->m_fUpperTorsoRotationX = 0.0f;
     if (!groupTargetLeader && !ped->IsPlayer() && field_10 < 0.0f) {
-        ped->m_fAnimMovingShiftLocalX *= g_9492b0;
-        ped->m_fAnimMovingShiftLocalY *= g_9492b0;
+        ped->m_fAnimMovingShiftLocalX *= gSwimAiPedMoveSpeedMult;
+        ped->m_fAnimMovingShiftLocalY *= gSwimAiPedMoveSpeedMult;
     }
 }
 

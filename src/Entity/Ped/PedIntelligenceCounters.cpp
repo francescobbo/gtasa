@@ -78,7 +78,7 @@ float g_c97e84 = g_94576c * 10.0; // 0xc97e84
 CInterestingEvents gInterestingEvents; // 0xc97e88
 int GetPedTypeBit(int);  // 0x6251d0
 // 0x8b764c: the static-counter threshold (30) other task units compare against; its own unit's code never reads it (the original loads it from memory elsewhere)
-extern const int g_8b764c = 30; // 0x8b764c
+extern const int gStaticCounterStuckCount = 30; // 0x8b764c
 
 // the scanner's 16 entities and its closest one released
 // 0x621a80

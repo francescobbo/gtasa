@@ -30,13 +30,13 @@
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float gRain;                                                                  // 0xd0d074
-extern const CVector g_8b9c00_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1)
-extern const CVector g_8b9c0c_667 = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0)
-extern const CVector g_8b9c18_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1)
+extern const CVector gHeadBoppingZAxis = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1) name: Android head-bopping static zAxis (TaskCar.cpp)
+extern const CVector gHeadBoppingXAxis = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0) name: Android head-bopping static xAxis (TaskCar.cpp)
+extern const CVector gWristBoppingZAxis = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1) name: Android arm-bopping static zAxis (TaskCar.cpp)
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
-float g_9484cc = 60.0f; // 0x9484cc
-extern const int g_8ba79c = 1000000;   // 0x8ba79c
+float gSmartFleePointSafeDistance = 60.0f; // 0x9484cc name: Android CTaskComplexSmartFleePoint::ms_fSafeDistance
+extern const int gSmartFleePointFleeTime = 1000000;   // 0x8ba79c
 
 // This unit inlines the dtor (0x65f3f0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): the deleting dtor 0x666690 inlines it.
 inline CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
@@ -160,8 +160,8 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
         float ang = m_fRandomHeadBoppingMultiplier * m_fHeadBoppingOrientation;
         RtQuat* frame = ped->m_apBones[2]->hanimFrame; // +0x490 the head bone
         if (field_38 >= 1)
-            RtQuatRotate(frame, &g_8b9c0c_667, m_nBoppingCompletedTimes ? -ang : ang, rwCOMBINEPRECONCAT);
-        RtQuatRotate(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, rwCOMBINEPRECONCAT);
+            RtQuatRotate(frame, &gHeadBoppingXAxis, m_nBoppingCompletedTimes ? -ang : ang, rwCOMBINEPRECONCAT);
+        RtQuatRotate(frame, &gHeadBoppingZAxis, field_38 == 2 ? ang : -ang, rwCOMBINEPRECONCAT);
         ped->m_nSecondPedFlags |= 0x4000;
     }
 }
@@ -250,7 +250,7 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         if (!(0.75f > m_fBoppingProgress))
             ang = (float)((m_fBoppingProgress - 0.75) * 45.0);
         CAnimBlendFrameData* bone = anim == 0xa2 ? ped->m_apBones[5] : ped->m_apBones[6]; // +0x49c / +0x4a0
-        RtQuatRotate(bone->hanimFrame, &g_8b9c18_667, -ang, rwCOMBINEPRECONCAT);
+        RtQuatRotate(bone->hanimFrame, &gWristBoppingZAxis, -ang, rwCOMBINEPRECONCAT);
         ped->m_nSecondPedFlags |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {
@@ -464,9 +464,9 @@ static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
             if (t->m_waitForCarToSlowDown) {
                 CEntity* veh = (CEntity*)t->field_c;
                 CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-                return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
+                return new CTaskComplexSmartFleePoint(pos, false, gSmartFleePointSafeDistance, gSmartFleePointFleeTime);
             }
-            return new CTaskComplexSmartFleePoint(&t->m_fleePoint, false, g_9484cc, g_8ba79c);
+            return new CTaskComplexSmartFleePoint(&t->m_fleePoint, false, gSmartFleePointSafeDistance, gSmartFleePointFleeTime);
     }
     return 0;
 }

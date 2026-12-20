@@ -71,7 +71,7 @@ bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 extern float gTimeStep;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-extern const int g_8ba794;                   // 0x8ba794
+extern const int gFleeEntityPosCheckPeriod;                   // 0x8ba794
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
 char gSequenceInUse[0x40]; // 0xca50c0
@@ -103,8 +103,8 @@ extern int gOpenSequence;                                         // 0x946bb8
 int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
 int RandomRange(int lo, int hi);                                  // 0x407320
 void DecrementStat(unsigned short stat, float v);                            // 0x570810
-extern const int g_8ba7a8;                 // 0x8ba7a8
-extern float g_9484d4;               // 0x9484d4
+extern const int gSmartFleeEntityPosCheckPeriod;                 // 0x8ba7a8
+extern float gSmartFleeEntityPosChangeThreshold;               // 0x9484d4
 extern const int g_8bae24;   // 0x8bae24
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0
@@ -150,7 +150,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             float radius = (float)gScriptParams[2].iParam;
             int time = gScriptParams[3].iParam;
             CPed* target = gPedPool->GetAtRef(handle);
-            CTaskComplexSmartFleeEntity* t = new CTaskComplexSmartFleeEntity(target, true, radius, time, g_8ba7a8, g_9484d4);
+            CTaskComplexSmartFleeEntity* t = new CTaskComplexSmartFleeEntity(target, true, radius, time, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
