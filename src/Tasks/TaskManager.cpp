@@ -34,8 +34,6 @@ float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
 float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
 float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04
 float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f; // 0x948e08
-float gClimbVaultFallSpeedZ = -0.05f; // 0x949068 name: Android CTaskSimpleClimb::ProcessPed static CLIMB_VAULT_FALL_SPEED_Z
-float gClimbVaultFallSpeedY = 0.02f; // 0x94906c name: Android CTaskSimpleClimb::ProcessPed static CLIMB_VAULT_FALL_SPEED_Y
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -403,9 +401,11 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
     if (blendDone && (m_HeightForPos == 4 || m_HeightForPos == 6)) {
         m_HasFinished = 1;
         ped->m_nPedFlags &= ~0x600u;
+        static float CLIMB_VAULT_FALL_SPEED_Y = 0.02f;  // 0x94906c (names: Android)
+        static float CLIMB_VAULT_FALL_SPEED_Z = -0.05f; // 0x949068
         if (m_HeightForPos == 6) {
             ped->m_nPedFlags = (ped->m_nPedFlags & ~1u) | 2u;
-            ped->m_vecMoveSpeed = ped->m_matrix->up * gClimbVaultFallSpeedY + CVector(0.0f, 0.0f, gClimbVaultFallSpeedZ);
+            ped->m_vecMoveSpeed = ped->m_matrix->up * CLIMB_VAULT_FALL_SPEED_Y + CVector(0.0f, 0.0f, CLIMB_VAULT_FALL_SPEED_Z);
         } else {
             ped->m_nPedFlags |= 3u;
             ped->m_vecMoveSpeed =

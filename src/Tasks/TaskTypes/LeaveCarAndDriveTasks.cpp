@@ -30,9 +30,6 @@
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float gRain;                                                                  // 0xd0d074
-extern const CVector gHeadBoppingZAxis = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1) name: Android head-bopping static zAxis (TaskCar.cpp)
-extern const CVector gHeadBoppingXAxis = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0) name: Android head-bopping static xAxis (TaskCar.cpp)
-extern const CVector gWristBoppingZAxis = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1) name: Android arm-bopping static zAxis (TaskCar.cpp)
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
 float gSmartFleePointSafeDistance = 60.0f; // 0x9484cc name: Android CTaskComplexSmartFleePoint::ms_fSafeDistance
@@ -158,10 +155,12 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
     m_fHeadBoppingOrientation += x;
     if (64.0f > distSq && 0.0f < m_fHeadBoppingOrientation) {
         float ang = m_fRandomHeadBoppingMultiplier * m_fHeadBoppingOrientation;
+        static const RwV3d xAxis = {1.0f, 0.0f, 0.0f}; // 0x8b9c0c (names: Android)
+        static const RwV3d zAxis = {0.0f, 0.0f, 1.0f}; // 0x8b9c00
         RtQuat* frame = ped->m_apBones[2]->hanimFrame; // +0x490 the head bone
         if (field_38 >= 1)
-            RtQuatRotate(frame, &gHeadBoppingXAxis, m_nBoppingCompletedTimes ? -ang : ang, rwCOMBINEPRECONCAT);
-        RtQuatRotate(frame, &gHeadBoppingZAxis, field_38 == 2 ? ang : -ang, rwCOMBINEPRECONCAT);
+            RtQuatRotate(frame, &xAxis, m_nBoppingCompletedTimes ? -ang : ang, rwCOMBINEPRECONCAT);
+        RtQuatRotate(frame, &zAxis, field_38 == 2 ? ang : -ang, rwCOMBINEPRECONCAT);
         ped->m_nSecondPedFlags |= 0x4000;
     }
 }
@@ -250,7 +249,8 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         if (!(0.75f > m_fBoppingProgress))
             ang = (float)((m_fBoppingProgress - 0.75) * 45.0);
         CAnimBlendFrameData* bone = anim == 0xa2 ? ped->m_apBones[5] : ped->m_apBones[6]; // +0x49c / +0x4a0
-        RtQuatRotate(bone->hanimFrame, &gWristBoppingZAxis, -ang, rwCOMBINEPRECONCAT);
+        static const RwV3d zAxis = {0.0f, 0.0f, 1.0f}; // 0x8b9c18 (name: Android)
+        RtQuatRotate(bone->hanimFrame, &zAxis, -ang, rwCOMBINEPRECONCAT);
         ped->m_nSecondPedFlags |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {

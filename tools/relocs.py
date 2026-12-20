@@ -147,7 +147,7 @@ def name_key(sym):
 
 DECL = re.compile(r"^(.*?)//\s*0x([0-9a-fA-F]{6,8})\b")
 
-LOCAL_STATIC = re.compile(r"\?(\w+)@\?\d+\?\?")  # ?name@?1??Func@Class@@QAEMH@Z@4MA: a function-local static
+LOCAL_STATIC = re.compile(r"\?(\w+)@\?(?:\d|[A-P]+@)\?\?")  # ?name@?1??Func@Class@@QAEMH@Z@4MA: a function-local static (scope 1-9 a digit, larger ones in letters: ?CL@??)
 _FILE_DECLS = {}
 
 
@@ -166,7 +166,7 @@ def local_static_address(sym, src, lo, hi):
     addrs = _FILE_DECLS[src].get(((), m.group(1)))
     if addrs and len(addrs) == 1:
         return next(iter(addrs))
-    fn = re.match(r"\?\w+@\?\d+\?\?(\??\w+)@", sym)  # the enclosing function's name is in the mangling
+    fn = re.match(r"\?\w+@\?(?:\d|[A-P]+@)\?\?(\??\w+)@", sym)  # the enclosing function's name is in the mangling
     return _static_in_function(src, fn.group(1), m.group(1)) if fn else None
 
 
@@ -402,7 +402,7 @@ class Checker:
             # static (file-local) symbols of the same name in two units are different things
             self.seen[f"{name} [{os.path.basename(unit.src)}]" if sym["cls"] == 3 and sym["sec"] > 0 and not name.startswith(".") else name][target].append(f"{fn['addr']:#x}{where}")
         addrs, src = self.known_addr(name, unit.src)
-        if not addrs and not (name.startswith("__") and "$" in name) and not re.match(r"\?[^@?]+@\?\d+\?\?", name):  # (not a function-local static `?x@?1??Func_6a9c80@@...`: the suffix is its function's) placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
+        if not addrs and not (name.startswith("__") and "$" in name) and not re.match(r"\?[^@?]+@\?(?:\d|[A-P]+@)\?\?", name):  # (not a function-local static `?x@?1??Func_6a9c80@@...`: the suffix is its function's) placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
             m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", name_key(name)[1] if name_key(name) else name)
             if m and self.exe.read(int(m.group(1), 16), 1) is not None:
                 addrs, src = {int(m.group(1), 16)}, "name suffix"

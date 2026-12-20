@@ -51,7 +51,6 @@ float GetStatValue(unsigned short a0);                      // 0x56f540
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
 bool PedCanBeTargettedVehicleWise(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
-char gForceCrouchReloadAnims = 1; // 0x949286 name: Android CTaskSimplePlayerOnFoot::ProcessPlayerWeapon static FORCE_CROUCH_RELOAD_ANIMS
 float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
@@ -131,6 +130,7 @@ static inline bool WeaponFlag(const CWeaponInfo* info, int bit) {
 // the player's weapon on foot: aiming, melee and fire tasks, the aim camera, looking at the target
 // 0x6b2610
 void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
+    static bool FORCE_CROUCH_RELOAD_ANIMS = true; // 0x949286 (name: Android)
     CTask* secondary;
     // The in-argument assignments here keep MSVC's scratch register choices.
     // In particular, the constructors must read the target after allocation.
@@ -411,7 +411,7 @@ tail:
         if (ped->GetIntelligence()->GetTaskUseGun()) {
             ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlGun(ped, target = ped->m_pTargetedObject, 4);
         } else if (ped->m_nPedFlags & 0x4000000) {
-            if (info->GetCrouchReloadAnimationID() && gForceCrouchReloadAnims && ped->GetIntelligence()->GetTaskDuck(1) && !(unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
+            if (info->GetCrouchReloadAnimationID() && FORCE_CROUCH_RELOAD_ANIMS && ped->GetIntelligence()->GetTaskDuck(1) && !(unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
                 int group = info->animGroup;
                 CAnimManager::BlendAnimation(ped->m_rwObject, group, info->GetCrouchReloadAnimationID(), 4.0f);
             }

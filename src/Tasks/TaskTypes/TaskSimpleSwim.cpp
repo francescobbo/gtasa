@@ -41,7 +41,6 @@ int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 // Tuning values, as named in the Android CTaskSimpleSwim (static members).
 float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f; // 0x949224
 float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f; // 0x949228
-static float gSwimAiPedMoveSpeedMult = 0.5f; // 0x9492b0 name: Android CTaskSimpleSwim::ProcessControlInput static SWIM_AI_PED_MOVESPEED_MULT
 
 // Min only compares its arguments (VectorHelpers.cpp). Let MSVC keep the water level
 // live across its call as it would with the inline definition visible.
@@ -334,6 +333,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed* ped) {
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
 // (+0x20) using a per-task factor (+0x50, random on first use).
 void CTaskSimpleSwim::ProcessControlAI(CPed* ped) {
+    static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f; // 0x9492b0 (name: Android, in its ProcessControlInput)
     m_nSwimState = 0;
     if (m_pPed) {
         CVector dir = *PLACEABLE_POS(m_pPed) - *PLACEABLE_POS(ped);
@@ -397,8 +397,8 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* ped) {
     this->m_fAimingRotation = 0.0f;
     this->m_fUpperTorsoRotationX = 0.0f;
     if (!groupTargetLeader && !ped->IsPlayer() && field_10 < 0.0f) {
-        ped->m_fAnimMovingShiftLocalX *= gSwimAiPedMoveSpeedMult;
-        ped->m_fAnimMovingShiftLocalY *= gSwimAiPedMoveSpeedMult;
+        ped->m_fAnimMovingShiftLocalX *= SWIM_AI_PED_MOVESPEED_MULT;
+        ped->m_fAnimMovingShiftLocalY *= SWIM_AI_PED_MOVESPEED_MULT;
     }
 }
 

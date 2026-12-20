@@ -166,7 +166,7 @@ def work(task):
             return None
         addrs, _ = ck.known_addr(sym["name"], src)
         if not addrs:  # a function-local static: ?name@?1??Func@Class@@QAEMH@Z@4MA, declared `static T name; // 0x...`
-            m_ = re.match(r"\?(\w+)@\?\d+\?\?", sym["name"])
+            m_ = re.match(r"\?(\w+)@\?(?:\d|[A-P]+@)\?\?", sym["name"])
             if m_:
                 addrs = file_decls(src).get(((), m_.group(1))) or ck.decl.get(((), m_.group(1)))
         if not addrs or len(addrs) != 1:

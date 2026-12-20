@@ -244,7 +244,7 @@ class Audit:
         # Generated EH/local-static names contain their *parent function's*
         # numeric suffix. That is not the helper/data object's address.
         if how == "name suffix" and ((symbol["name"].startswith("__") and "$" in symbol["name"]) or
-                                      re.match(r"\?[^@?]+@\?\d+\?\?", symbol["name"])):
+                                      re.match(r"\?[^@?]+@\?(?:\d|[A-P]+@)\?\?", symbol["name"])):
             address, how = None, None
         if address is not None:
             return address, how
