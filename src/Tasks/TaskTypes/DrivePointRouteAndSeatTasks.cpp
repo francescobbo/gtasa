@@ -35,6 +35,14 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 CTask* GetWanderTaskByPedType(CPed* ped);           // 0x69ece0
 
+// ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
+extern CUpsideDownCarCheck gScrB;   // 0xac029c
+unsigned GetTimeElapsedInMilliseconds();    // 0x41cbe0 the frame's time step (ms)
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
+int RandomRange(int lo, int hi);                                    // 0x407320
+bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat); // 0x6758b0
+
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in TaskSimplePause.cpp): it saw an inline definition.
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
@@ -209,11 +217,6 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
     t->m_MoveState = m_MoveState; // sic: written even when the allocation failed
     return t;
 }
-// ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
-extern CUpsideDownCarCheck gScrB;   // 0xac029c
-unsigned GetTimeElapsedInMilliseconds();    // 0x41cbe0 the frame's time step (ms)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
-int RandomRange(int lo, int hi);                                    // 0x407320
 
 // Both helpers are inlined at their three/two sites in 0x669290 (the original has no calls to them:
 // it calls CEventScriptCommand's ctor/dtor and CPad's getters directly from ProcessPed).
@@ -225,7 +228,6 @@ static __forceinline bool PadIdle_669(CPad* pad) {
     return !pad || (0.0f == (float)pad->GetAccelerate() && 0.0f == (float)pad->GetSteeringLeftRight() && 0.0f == (float)pad->GetBrake());
 }
 
-bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
 // first subtask: 0x516 when the vehicle can't be entered (none, +0x490 set, 0x6755e0 / 0x675600, not
 // as driver without +0x488, a train with +0x5b9 bit 0); a group leader entering as driver tells the
 // group; in a vehicle 0x2cf (this one) / 0x2c0; boats 0x2cb; else 0x320, which for models 0x1cc /
@@ -329,8 +331,6 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(CPed* p) {
         return 0;
     return CreateSubTask(0x2c8, p);
 }
-
-int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat); // 0x6758b0
 
 // 0x668920
 CTask* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(CPed* p) {

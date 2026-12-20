@@ -4,6 +4,9 @@
 #include "tasks/TaskComplexClasses.h"
 #include "DataGlobalsC.h"
 
+extern int gOpenSequence;                // 0x946bb8
+static const int kSequenceCount = sizeof(gSequences) / sizeof(gSequences[0]);
+
 // 0x6550a0
 bool CTaskComplexSequence::AddTask(CTask* t) {
     for (int i = 0; i < 8; i++) {
@@ -27,10 +30,6 @@ void CTaskComplexSequence::SetTasks(int i, CTask* t) {
     if (t)
         delete t;
 }
-
-extern int gOpenSequence;                // 0x946bb8
-
-static const int kSequenceCount = sizeof(gSequences) / sizeof(gSequences[0]);
 
 // Both loops inline the reset from CTaskComplexSequence::ClearTasks (0x654f90).
 static void ClearSequence(CTaskComplexSequence& seq) {

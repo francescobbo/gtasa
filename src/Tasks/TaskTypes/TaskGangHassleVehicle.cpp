@@ -21,6 +21,17 @@
 #include "World.h"
 #include <math.h>
 
+extern float g_9484d4; // 0x9484d4 1.0
+extern const int g_8ba7a4;   // 0x8ba7a4 (1000000)
+extern const int g_8ba7a8;   // 0x8ba7a8 (1000)
+int RandomRange(int lo, int hi);      // 0x407320
+// callees of ControlSubTask (0x68c370)
+bool IsGangAnimBlockWanted();                                  // 0x686ed0 the gangs anim block is wanted
+void RequestModel(int id, int flags);         // 0x408b00
+int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
+
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
     m_Vehicle = veh;
@@ -56,9 +67,6 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
 // 0x688410
 CTask* CTaskGangHassleVehicle::Clone() { return new CTaskGangHassleVehicle(m_Vehicle, 0, field_18, field_1c, m_fOffsetX); }
 
-extern float g_9484d4; // 0x9484d4 1.0
-extern const int g_8ba7a4;   // 0x8ba7a4 (1000000)
-extern const int g_8ba7a8;   // 0x8ba7a8 (1000)
 // slot 8: none while fleeing (0x38f) or without the vehicle; the vehicle's health (+0x4c0) under 250:
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0
@@ -74,7 +82,6 @@ CTask* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
     return new CTaskComplexTrackEntity(m_Vehicle, tracked_offset, 1, -1, 10.0f, 40.0f, 1);
 }
 
-int RandomRange(int lo, int hi);      // 0x407320
 // slot 9: notes the driver (+0x460); only for vehicles at most 4 x 8 (the col model's box), with a free
 // seat (taken); a timer of 150-250 s; a leave car first when in one, else slot 8
 // 0x68dea0
@@ -110,13 +117,6 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
 
 // (in Tasks/TaskTypes/TaskSocialInteractions.cpp's range; emitted here with the vtable)
 // 0x68c340 target: ??_GCTaskGangHassleVehicle@@UAEPAXI@Z
-
-// callees of ControlSubTask (0x68c370)
-bool IsGangAnimBlockWanted();                                  // 0x686ed0 the gangs anim block is wanted
-void RequestModel(int id, int flags);         // 0x408b00
-int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 
 // (in Tasks/TaskTypes/TaskSocialInteractions.cpp's range, after the deleting dtor; slot 10 of the vtable emitted here)
 // 0x68c370

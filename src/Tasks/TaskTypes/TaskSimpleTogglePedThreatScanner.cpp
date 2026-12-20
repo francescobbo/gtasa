@@ -48,6 +48,9 @@ extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in Scr
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
+// Draft: local decls for the callees and the per-script-thing table.
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
+
 // 0x4986a0
 CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, char a1, char a2) {
     m_bScanAllowedScriptPed = a0;
@@ -56,9 +59,6 @@ CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, ch
 }
 
 // 0x4986d0 target: ??1CTaskSimpleTogglePedThreatScanner@@UAE@XZ
-
-// Draft: local decls for the callees and the per-script-thing table.
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 
 // 0x4986e0
 CTask* CTaskSimpleTogglePedThreatScanner::Clone() { return new CTaskSimpleTogglePedThreatScanner(m_bScanAllowedScriptPed, m_bScanAllowedInVehicle, m_bScanAllowedScriptedTask); }

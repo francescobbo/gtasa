@@ -23,10 +23,22 @@
 // call through a member-pointer cast so the arguments copy like the original.
 typedef bool (InteriorGroup_c::*FindClosestInteriorInfoFn)(int, CVector, float, InteriorInfo_t**, Interior_c**, float*);
 
+void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
+int RandomRange(int lo, int hi); // 0x407320
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);                                                        // 0x54ca40
+// ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
+extern float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
+float LimitAngle(float a);                                                        // 0x54ca40
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+// Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
+void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
+// Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
+int _ftol2_sse(); // 0x853e30
+int RandomRange(int lo, int hi); // 0x407320
+
 // This unit inlines the dtor (0x6a0200 is its out-of-line copy, in CEventInteriorUseInfo.cpp): it saw an inline definition.
 inline CEventInteriorUseInfo::~CEventInteriorUseInfo() {}
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 
 // 0x6a0300
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(InteriorGroup_c* a0) {
@@ -93,7 +105,6 @@ CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c* group)
 int CTaskInteriorBeInShop::GetTaskType() { return 1404; }
 // 0x6a07e0
 CTask* CTaskInteriorBeInShop::Clone() { return new CTaskInteriorBeInShop(m_CurrIntGrp); }
-int RandomRange(int lo, int hi); // 0x407320
 
 // 0x6a0840
 void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
@@ -165,9 +176,6 @@ int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 
 // 0x6a0ba0
 CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(m_IntInfo, m_Int, m_bDoInstantly); }
-
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                                        // 0x54ca40
 
 // 0x6a0c10
 // Draft: the probe and the near/far branch shape follow the asm; the task constructors are placeholders.
@@ -540,10 +548,6 @@ bool CTaskInteriorSitAtDesk::MakeAbortable(CPed* ped, int priority, CEvent* even
     return false;
 }
 
-// ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
-extern float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
-float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // the three interior tasks end alike (inlined in each original): steps the ped (at most g_8a5624 per frame)
 // towards the info record's position, sets its +0x4d8 / +0x4dc (the step along its right / forward vectors)
 // and its heading from the record's direction
@@ -602,8 +606,6 @@ CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAVCTask@@PAVCPed@@@Z
-// Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
-void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
 CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     if (field_c == 0) return 0;
     if (m_pSubTask->GetTaskType() == 0x579) {
@@ -768,8 +770,6 @@ StartLoopAnim:
 // 0x6a2d20 target: ??_GCTaskInteriorSitAtDesk@@UAEPAXI@Z
 
 // 0x6a2d90 target: ?StartSitAnim@CTaskInteriorSitAtDesk@@QAEXPAVCPed@@M@Z
-// Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
-int _ftol2_sse(); // 0x853e30
 void CTaskInteriorSitAtDesk::StartSitAnim(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
@@ -922,7 +922,6 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
     return false;
 }
 
-int RandomRange(int lo, int hi); // 0x407320
 // ---- 0x6a2250 CTaskInteriorSitInChair::ProcessPed (process)
 // 0x6a2250
 bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {

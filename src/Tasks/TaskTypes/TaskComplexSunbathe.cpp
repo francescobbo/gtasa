@@ -11,6 +11,9 @@
 #include "Object.h"
 #include "DataGlobalsC.h"
 
+extern unsigned char gClockHours;  // 0xbfd4c7
+int IsExtraSunny(short w);          // 0x651510
+
 static inline void InitSunbatheTimer(CTaskTimerData& t) {
     t.start = 0;
     t.length = 0;
@@ -49,8 +52,6 @@ bool CTaskComplexSunbathe::MakeAbortable(CPed* a, int b, CEvent* c) {
     return false;
 }
 
-extern unsigned char gClockHours;  // 0xbfd4c7
-int IsExtraSunny(short w);          // 0x651510
 // sunbathing weather: 10:00 to 17:59 and a sunny weather type
 // CWeather's sunny test, inline (the Android source has IsSunny(w) || IsExtraSunny(w))
 static inline bool IsSunny_654450(short w) { return w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12; }

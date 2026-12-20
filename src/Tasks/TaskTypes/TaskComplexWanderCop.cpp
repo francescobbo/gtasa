@@ -38,6 +38,31 @@
 #include "PathFind.h"
 #include "RoadBlocks.h"
 
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
+int FileClose(FILE* f);                             // 0x548970
+extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
+extern char gRoadBlockDone[0x145];                  // 0xabadd8
+extern int gNumRoadBlocks;               // 0xabaf20
+extern CNodeAddress gRoadBlockNodes[325];                 // 0xabaf30 (defined below)
+void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
+void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gAccelConstTaskComplexWanderCop = 0.0004f; // 0x914b34
+// 0x8995a0 target: ??__EgAccelConstX10TaskComplexWanderCop@@YAXXZ
+float gAccelConstX10TaskComplexWanderCop = gAccelConstTaskComplexWanderCop * 10.0; // 0xabaf28
+// static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
+// 0x8995c0 target: ??__EgRoadBlockNodes@@YAXXZ
+CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
+int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
+void SetCurrentWeapon(int);                                                                                        // 0x602660
+void SetTask(void*, int, int);                                                                            // 0x6add10
+void SetClumpPluginInt(void*, int);                                                                         // 0x767200
+void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
+void WorldAdd(CEntity* e);                                                                              // 0x57c410
+
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
     : CTaskComplexWander(moveState, (char)dir, 1, 0.5f), m_pGoToPointAndStandStillTask(0), field_2c(), no_scan_before(0), field_3c(0), m_pLastCriminalPedLookedFor(0), m_pursuitWaitTimer() {}
@@ -55,13 +80,6 @@ int CTaskComplexWanderCop::GetWanderType() { return 1; }
 
 // 0x465770 target: ??_GCTaskComplexWanderCop@@UAEPAXI@Z
 
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int FileClose(FILE* f);                             // 0x548970
-extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
-extern char gRoadBlockDone[0x145];                  // 0xabadd8
-extern int gNumRoadBlocks;               // 0xabaf20
-extern CNodeAddress gRoadBlockNodes[325];                 // 0xabaf30 (defined below)
 // every road block car record's first byte cleared
 // 0x4658a0
 void CRoadBlocks::ClearScriptRoadBlocks() {
@@ -99,9 +117,6 @@ bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDi
     }
     return false;
 }
-
-void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
-void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
 
 // 0x465a30
 bool IsAreaClearForRoadBlock(CVector mn, CVector mx) {
@@ -142,17 +157,6 @@ void InitRoadBlocks() {
         gScriptRoadBlocks[i].used = 0;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstTaskComplexWanderCop = 0.0004f; // 0x914b34
-// 0x8995a0 target: ??__EgAccelConstX10TaskComplexWanderCop@@YAXXZ
-float gAccelConstX10TaskComplexWanderCop = gAccelConstTaskComplexWanderCop * 10.0; // 0xabaf28
-
-// static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
-// 0x8995c0 target: ??__EgRoadBlockNodes@@YAXXZ
-CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
-
 // the first free queued road block gets the six words and the flags
 // 0x4657f0
 void CRoadBlocks::RegisterScriptRoadBlock(CVector a, CVector b, unsigned char flag) {
@@ -167,14 +171,6 @@ void CRoadBlocks::RegisterScriptRoadBlock(CVector a, CVector b, unsigned char fl
         gScriptRoadBlocks[i].flag = flag;
     }
 }
-
-
-int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
-void SetCurrentWeapon(int);                                                                                        // 0x602660
-void SetTask(void*, int, int);                                                                            // 0x6add10
-void SetClumpPluginInt(void*, int);                                                                         // 0x767200
-void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
-void WorldAdd(CEntity* e);                                                                              // 0x57c410
 
 // name from Android CRoadBlocks::GenerateRoadBlockPedsForCar (same 6 position tables, van models, cop/gang ped type)
 // 0x465b80

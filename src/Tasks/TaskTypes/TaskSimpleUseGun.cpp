@@ -16,6 +16,18 @@
 #include <math.h>
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float gTimeStep;            // 0xc0fd50
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+// Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
+// Callee conventions are guessed from the call sites; the names are placeholders.
+float g_94673c = 1.0f; // 0x94673c
+float g_946740 = 0.5773f; // 0x946740
+float g_946744 = 0.5f; // 0x946744 ARM_IK_AIM_RATE
+int g_946748 = 250; // 0x946748 ARM_IK_AIM_BLEND_TIME
+void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
+void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
+void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
+unsigned short gBranchDraft_946804 = 250; // 0x946804
+
 static inline bool WeaponFlag(const CWeaponInfo* wi, int bit) { return (wi->flags >> bit) & 1; }
 static inline bool IkFlag(const CPedIK* ik, int bit) { return ((ik->m_flags >> bit) & 1) != 0; }
 static inline void IkSetFlag(CPedIK* ik, unsigned f) { ik->m_flags |= f; }
@@ -185,19 +197,6 @@ void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
     AbortIK(ped);
 }
 
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-
-
-// Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
-// Callee conventions are guessed from the call sites; the names are placeholders.
-float g_94673c = 1.0f; // 0x94673c
-float g_946740 = 0.5773f; // 0x946740
-float g_946744 = 0.5f; // 0x946744 ARM_IK_AIM_RATE
-int g_946748 = 250; // 0x946748 ARM_IK_AIM_BLEND_TIME
-
-void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
-void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
-void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
 static CVector* DraftEntityPoint(CEntity* e) {
     CMatrixLink* q = e->m_matrix;
@@ -426,8 +425,6 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float unused0_f) {
         }
     }
 }
-
-unsigned short gBranchDraft_946804 = 250; // 0x946804
 
 // 0x63e6f0
 void CTaskSimpleUseGun::FireGun(CPed* ped, int hand) {

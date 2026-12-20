@@ -10,6 +10,9 @@
 
 extern float gTimeStep; // 0xc0fd50
 
+extern float g_9484d4;                                                                                     // 0x9484d4
+extern const int g_8ba7a8;                                                                                       // 0x8ba7a8
+
 // 0x6557c0
 CTaskComplexOnFire::CTaskComplexOnFire() {}
 
@@ -26,9 +29,6 @@ void CTaskComplexOnFire::ComputeFireDamage(CPed* ped, float* out) {
     CDamageCalc calc(by, dmg, 0x25, 3, false);
     calc.ComputeDamageResponse(ped, (CDamageResponse*)out, false);
 }
-
-extern float g_9484d4;                                                                                     // 0x9484d4
-extern const int g_8ba7a8;                                                                                       // 0x8ba7a8
 
 // This unit inlines the CTaskComplexDie ctor (0x6558a0) where others call 0x652310: it saw an inline definition.
 inline CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {

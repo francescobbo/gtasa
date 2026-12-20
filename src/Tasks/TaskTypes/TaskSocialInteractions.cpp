@@ -43,19 +43,47 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern const float g_fOne_8a1dcc; // 0x8a1dcc
 
+unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
+unsigned short gModelId = 65535; // 0x93ffb4
+float RandomFloat(float lo, float hi);                                                     // 0x41cc40
+float LimitAngle(float a);                                                              // 0x54ca40
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);       // 0x54cae0
+extern const int g_8b764c; // 0x8b764c defined in Entity/Ped/PedIntelligenceCore.cpp
+bool IsEntityPointerValid(CEntity* entity); // 0x542c00
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
+bool IsGangAnimBlockWanted();                               // 0x686ed0 the gangs anim block is wanted
+void RequestModel(int id, int flags);                                         // 0x408b00
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);                                                        // 0x54ca40
+// ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
+bool IsGangAnimBlockWanted();                                 // 0x686ed0 the gangs anim block is wanted
+void RequestModel(int id, int flags);           // 0x408b00
+void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
+int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
+int RandomRange(int low, int high);         // 0x407320
+int RandomRange(int lo, int hi);              // 0x407320
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
+CPed* FindGroupChatPartner(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
+void ClearPrints(bool keep);                                // 0x6cb810
+extern CText gText;                                         // 0x949960
+void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
+void RequestAnim(int i, int flags); // 0x4072c0
+bool IsGangAnimBlockWanted();                            // 0x686ed0
+float LimitAngle(float);                      // 0x54ca40
+float GetRadianAngleBetweenPoints(float, float, float, float); // 0x54cae0
+void RequestModel(int, int);                    // 0x408b00
+// Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
+extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
+
 // This unit inlines the ctor (0x6864f0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
     m_AnimsReferenced = 0;
     m_Gang = g;
 }
-unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
-unsigned short gModelId = 65535; // 0x93ffb4
 // 0x4db9e0 DefaultAnimCB (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
-float RandomFloat(float lo, float hi);                                                     // 0x41cc40
-float LimitAngle(float a);                                                              // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);       // 0x54cae0
-extern const int g_8b764c; // 0x8b764c defined in Entity/Ped/PedIntelligenceCore.cpp
 
 // 0x686480 target: ??0CEntitySeekPosCalculatorXYOffset@@QAE@ABUCVector@@@Z
 // 0x6864b0 target: ??1CEntitySeekPosCalculatorXYOffset@@QAE@XZ
@@ -109,8 +137,6 @@ CTask* CTaskGangHasslePed::Clone() {
 }
 
 // 0x68ced0 target: ??_GCTaskGangHasslePed@@UAEPAXI@Z
-
-bool IsEntityPointerValid(CEntity* entity); // 0x542c00
 
 // 0x688a70
 CTaskComplexStareAtPed::CTaskComplexStareAtPed(CPedGroup* owner, CPed* target, int time) {
@@ -249,8 +275,6 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
     }
 }
 
-int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
-bool IsGangAnimBlockWanted();                               // 0x686ed0 the gangs anim block is wanted
 // 0x689390
 CTask* CTaskComplexSignalAtPed::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
@@ -278,9 +302,6 @@ CTask* CTaskComplexSignalAtPed::CreateFirstSubTask(CPed* p) {
     return new CTaskComplexTurnToFaceEntityOrCoord(m_PedToSignalAt, 0.5f, 0.2f);
 }
 
-void RequestModel(int id, int flags);                                         // 0x408b00
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                                        // 0x54ca40
 // 0x6895e0
 CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
     CPed* ped = p;
@@ -701,13 +722,6 @@ CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(m_P
 // 0x68acf0
 CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(client); }
 
-// ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
-bool IsGangAnimBlockWanted();                                 // 0x686ed0 the gangs anim block is wanted
-void RequestModel(int id, int flags);           // 0x408b00
-void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
-int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
-int RandomRange(int low, int high);         // 0x407320
-
 // 0x688820
 CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
     CPed* target = reinterpret_cast<CPed*>(m_PedToHassle);
@@ -878,10 +892,6 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
     return 0;
 }
 
-int RandomRange(int lo, int hi);              // 0x407320
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
-CPed* FindGroupChatPartner(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
 // is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
 // fx after the +0x28 timer; the slot-11 look-around; while visible, now and then a look at a
@@ -1038,9 +1048,6 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
 static int SlotCall4_688(CTask* obj) {
     return obj->GetTaskType();
 }
-void ClearPrints(bool keep);                                // 0x6cb810
-extern CText gText;                                         // 0x949960
-void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
 
 // 0x68d3a0
 CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
@@ -1071,7 +1078,6 @@ CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
     return new CTaskLeanOnVehicle(m_Vehicle, m_LeanAnimDurationInMs, 0);
 }
 
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x68d5b0
 CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* p) {
     CPed* ped = p;
@@ -1203,7 +1209,6 @@ CTask* CTaskGoToVehicleAndLean::CreateFirstSubTask(CPed* p) {
     return 0;
 }
 
-void RequestAnim(int i, int flags); // 0x4072c0
 // 0x68e170
 CTask* CTaskGoToVehicleAndLean::ControlSubTask(CPed* p) {
     CPed* ped = p;
@@ -1649,11 +1654,6 @@ CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
 
 // 0x68c190 is the deleting dtor of CTaskComplexTrackEntity (generated; annotated in TaskComplexTrackEntity.cpp)
 
-bool IsGangAnimBlockWanted();                            // 0x686ed0
-float LimitAngle(float);                      // 0x54ca40
-float GetRadianAngleBetweenPoints(float, float, float, float); // 0x54cae0
-void RequestModel(int, int);                    // 0x408b00
-
 // 0x68a220
 CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
@@ -1859,8 +1859,6 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
     return new CTaskSimpleStandStill(5000, 0, 0, 8.0f);
 }
 
-// Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
-extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
 // 0x551c60 is CPad::ConversationNoJustDown (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
 void IncrementStat(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 

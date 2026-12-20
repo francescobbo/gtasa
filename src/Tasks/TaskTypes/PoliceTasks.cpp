@@ -34,6 +34,23 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "AEAudioPlatform.h"
 
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+// the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
+// Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
+// in one struct per object type, as the rest of this file does.
+CWeaponInfo* GetWeaponInfo(int type, char skill);  // 0x7771e0
+// off the player's pursuit (when the player is there), the target's reference dropped
+// Drafts for 0x6b9570, 0x6b96c0 (CTaskComplexKillCriminal members) and 0x6b99d0.
+// Partial reconstruction. The float expressions are plain C, the x87 evaluation order is not reproduced.
+int RandomRange(int a, int b); // 0x407320 (cdecl)
+signed char FindPoliceCarMissionForWantedLevel();                // 0x41d880
+int FindPoliceCarSpeedForWantedLevel(CVehicle* v);               // 0x41d940
+void JoinCarWithRoadSystem(CVehicle*); // 0x4314d0
+unsigned char NoPolice();              // 0x760870
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+void __stdcall ClearPursuit(CPed* cop); // 0x6b8f40 (PursuitCopRemoval.cpp)
+extern float gTimeStep;                                                // frame time at 0x00c0fd50
+
 // 0x6b8790
 void CCopPed::SetIAmDriver(char a0) { m_isTheDriver = a0; }
 
@@ -57,8 +74,6 @@ CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
 
 // 0x6b8870
 int CTaskSimpleArrestPed::GetTaskType() { return 1100; }
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6b8880
 CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
@@ -175,11 +190,6 @@ CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(m
 
 // 0x6b9f70
 CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, m_Cop, m_Suspect, m_IsDriver); }
-
-// the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
-// Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
-// in one struct per object type, as the rest of this file does.
-CWeaponInfo* GetWeaponInfo(int type, char skill);  // 0x7771e0
 
 // the ped's current subtask slot: [ped + 0x5a0 + index * 0x1c], index = signed byte at +0x718
 // (m_weapons[index] is a CWeapon of 0x1c bytes; its first dword is the slot's type)
@@ -300,11 +310,6 @@ CTask* CTaskComplexKillCriminal::CreateSubTask(int taskType, CPed* ent, char for
     return pSubTask;
 }
 
-// off the player's pursuit (when the player is there), the target's reference dropped
-// Drafts for 0x6b9570, 0x6b96c0 (CTaskComplexKillCriminal members) and 0x6b99d0.
-// Partial reconstruction. The float expressions are plain C, the x87 evaluation order is not reproduced.
-int RandomRange(int a, int b); // 0x407320 (cdecl)
-
 // position of an entity: its matrix's position when it has one (+0x30), else its placement (+4)
 static inline float* PosOf_6b8810(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
@@ -372,9 +377,6 @@ bool CTaskComplexKillCriminal::TrySetTarget(CPed* ped) {
     field_19 = 0;
     return true;
 }
-
-signed char FindPoliceCarMissionForWantedLevel();                // 0x41d880
-int FindPoliceCarSpeedForWantedLevel(CVehicle* v);               // 0x41d940
 
 // 0x6b99d0
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
@@ -668,8 +670,6 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
 
 // 0x6bac30 target: ??_GCTaskComplexKillCriminal@@UAEPAXI@Z
 
-void JoinCarWithRoadSystem(CVehicle*); // 0x4314d0
-
 // 0x6b90e0
 CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
     if (m_Criminal) {
@@ -698,8 +698,6 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
         }
     }
 }
-
-unsigned char NoPolice();              // 0x760870
 
 // 0x6b89e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -738,8 +736,6 @@ void CTaskSimpleArrestPed::StartArrestAnim(CPed* param_2) {
     return;
 }
 
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-
 // 0x6b8ab0
 bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     CPed* ped = p;
@@ -764,8 +760,6 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     ped->m_pedIK.PointGunAtPosition(&pos, m_Assoc->blendAmount);
     return false;
 }
-
-void __stdcall ClearPursuit(CPed* cop); // 0x6b8f40 (PursuitCopRemoval.cpp)
 
 // 0x6b8f70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -1188,8 +1182,6 @@ CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* pPed) {
     }
     return pSubTask;
 }
-
-extern float gTimeStep;                                                // frame time at 0x00c0fd50
 
 // the weapon slot pointer of a ped: [ped + 0x5a0 + 0x1c * (signed char)ped->m_currentWeaponSlot]
 static __forceinline CWeapon* CurrentWeaponPtr_6bc1c0(CPed* ped) {

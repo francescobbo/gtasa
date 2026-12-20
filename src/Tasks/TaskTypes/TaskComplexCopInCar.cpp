@@ -23,6 +23,9 @@
 #include "TaskDataSetters.h"
 
 
+int RandomRange(int lo, int hi);      // 0x407320
+extern float gTimeStep;                // 0xc0fd50
+
 // 0x6becd0
 void CTaskDataSetters::DeadCode_6becd0(int a0, int a1, int a2) {
     field_40 = a0;
@@ -163,9 +166,6 @@ CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
         return CreateSubTask_6bd450(this, 0x2c5, ped);
     return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
-
-int RandomRange(int lo, int hi);      // 0x407320
-extern float gTimeStep;                // 0xc0fd50
 
 // the entity's position as the original reads it inline: the matrix's, else the placement's
 static CVector* Pos_6bd391(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

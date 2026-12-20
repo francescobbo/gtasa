@@ -36,6 +36,24 @@ extern char gJackHelpShown_661;                                                 
 extern CText gText;                                                                 // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 
+extern const float gEnterCarTargetRadius;       // 0x8b9c7c 0.5f
+extern const float gEnterCarSlowDownDistance;   // 0x8b9c80 4.0f
+extern const float gEnterCarMaxSeekDistance;    // 0x8b9c84 50.0f
+extern const int gEnterCarMaxSeekTime;          // 0x8b9c88 30000
+// ---- 0x662780 CTaskComplexEnterCar::CreateNextSubTask (CreateNextSubTask), for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp ----
+// (needs "Task.h", "tasks/TaskComplexClasses.h", "Placeable.h", "PedIntelligence.h", "PedGroup.h",
+// "events/EventClasses.h")
+extern unsigned char gPlayerIndex;                // 0xc100bc
+bool CarHasDoorToClose(CVehicle* veh, int door);            // 0x675530 the door is usable
+int ComputeTargetDoorToExit(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
+int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);         // 0x675900 seat index for the door
+extern int gGameLogicState; // 0x9e2358
+// for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp (headers as Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp; also <stdlib.h>)
+bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
+int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);    // 0x675900 seat index or -1
+bool CarHasDoorToClose(CVehicle* veh, int door);       // 0x675530 the door is usable
+extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
+
 // 0x661d10
 CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {
     count = source.count;
@@ -47,11 +65,6 @@ CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {
 // the subtask of the given type for the current step (+0x14 door, +0x38 seat / anim index, +0x2c the
 // door position, flags +0x10 bit 0 as driver, 1 / 2 ...); 0x516 (done): the leftovers of an
 // abandoned entry are undone (cop car stolen / leader quit events, the vehicle's +0x3d0 from +0x48)
-
-extern const float gEnterCarTargetRadius;       // 0x8b9c7c 0.5f
-extern const float gEnterCarSlowDownDistance;   // 0x8b9c80 4.0f
-extern const float gEnterCarMaxSeekDistance;    // 0x8b9c84 50.0f
-extern const int gEnterCarMaxSeekTime;          // 0x8b9c88 30000
 
 inline CEventLeaderQuitEnteringCarAsDriver::CEventLeaderQuitEnteringCarAsDriver() {}
 
@@ -188,15 +201,6 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
     }
     return sub;
 }
-
-// ---- 0x662780 CTaskComplexEnterCar::CreateNextSubTask (CreateNextSubTask), for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp ----
-// (needs "Task.h", "tasks/TaskComplexClasses.h", "Placeable.h", "PedIntelligence.h", "PedGroup.h",
-// "events/EventClasses.h")
-extern unsigned char gPlayerIndex;                // 0xc100bc
-bool CarHasDoorToClose(CVehicle* veh, int door);            // 0x675530 the door is usable
-int ComputeTargetDoorToExit(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
-int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);         // 0x675900 seat index for the door
-extern int gGameLogicState; // 0x9e2358
 
 static inline CPedIntelligence* Intel_6627(CPed* ped) { return ped->m_intelligence; }
 static inline CEventGroup* Events_6627(CPed* ped) {
@@ -459,11 +463,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* ped) {
     return pNextSubTask;
 }
 
-// for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp (headers as Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp; also <stdlib.h>)
-bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
-int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);    // 0x675900 seat index or -1
-bool CarHasDoorToClose(CVehicle* veh, int door);       // 0x675530 the door is usable
-extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
 // the subtask after reaching the door: a moving vehicle (0.1 / 0.2 for players) ends it (0x516 /
 // 0xd0); flag 2: open the door (0x322 / 0x323) while it is free; cars: open, or with the seat
 // taken drag the occupant out (0x334, CTaskComplexCarSlowBeDraggedOutAndStandUp for the occupant,

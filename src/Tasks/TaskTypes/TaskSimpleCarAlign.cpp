@@ -11,15 +11,19 @@
 
 #include "VehicleAnimGroup.h"
 #include "PedPlacement.h"
-static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
-}
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);                                                        // 0x54ca40
+
+static inline int AnimGroup_66e(CVehicle* veh, int anim) {
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
+}
 
 
 // 0x66aab0
@@ -33,8 +37,6 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int do
     if (veh)
         veh->RegisterReference((CEntity**)&m_veh);
 }
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
@@ -71,8 +73,6 @@ bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     return true;
 }
 
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                                        // 0x54ca40
 // automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
 // for doors 10 / 11) turns to its forward minus twice that component (z not reflected, sic); the angle
 // becomes the current and the target heading (+0x55c, +0x558)

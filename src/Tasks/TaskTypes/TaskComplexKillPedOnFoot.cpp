@@ -43,6 +43,35 @@
 #include "Glass.h"
 #include "GameLogic.h"
 
+CColPoint gSharedTempColPoints[32]; // 0xc2e008 (name from use: 32 temporary collision points)
+CMeleeCombo gMeleeCombos[13]; // 0xca4908
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
+// melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (GameStartup.cpp)
+int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
+extern CAudioEngine AudioEngine;                                                                                                                         // 0x93c998
+float GetStatModifier(int stat);                                                                                                                        // 0x570260
+void RequestModel(int id, int flags);                                                                                                        // 0x408b00
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+extern CColModel gStrikeColModel;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
+extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
+float g_946738 = 0.96f; // 0x946738 (0.96)
+unsigned GetTimeElapsedInMilliseconds();                                                                                  // 0x41cbe0 the time step in ms
+int g_94671c = 2; // 0x94671c (2) combo retries
+float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
+float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
+int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_946654 = 0.0004f; // 0x946654
+// 0x89bf00 target: ??__Eg_ca4904@@YAXXZ
+float g_ca4904 = g_946654 * 10.0; // 0xca4904
+extern float g_946750; // 0x946750 drive-by animation hold point
+extern float g_946754; // 0x946754 drive-by animation repeat point
+extern float g_946758; // 0x946758 drive-by animation fire point
+
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp): the local CEventSoundQuiet in FightStrike inlines it.
 inline CEventSoundQuiet::~CEventSoundQuiet() {
     if (m_entity)
@@ -79,29 +108,10 @@ static __forceinline int InitKillPedTimer_6c4(CTaskComplexKillPedOnFoot* o) {
     t->reset = false;
     return 0;
 }
-CColPoint gSharedTempColPoints[32]; // 0xc2e008 (name from use: 32 temporary collision points)
-CMeleeCombo gMeleeCombos[13]; // 0xca4908
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
-extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
 static inline bool AssocIsFlagSet(const CAnimBlendAssociation* a, unsigned short f) { return (a->flags & f) != 0; }
 static inline bool WeaponFlag(const CWeaponInfo* wi, int bit) { return (wi->flags >> bit) & 1; }
 static inline bool IkFlag(const CPedIK* ik, int bit) { return (ik->m_flags >> bit) & 1; }
-// melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (GameStartup.cpp)
-int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
-extern CAudioEngine AudioEngine;                                                                                                                         // 0x93c998
-float GetStatModifier(int stat);                                                                                                                        // 0x570260
-void RequestModel(int id, int flags);                                                                                                        // 0x408b00
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-extern CColModel gStrikeColModel;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
-extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
-float g_946738 = 0.96f; // 0x946738 (0.96)
-unsigned GetTimeElapsedInMilliseconds();                                                                                  // 0x41cbe0 the time step in ms
-int g_94671c = 2; // 0x94671c (2) combo retries
-float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
-float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -349,13 +359,6 @@ CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarA
 
 // 0x643880
 CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946654 = 0.0004f; // 0x946654
-// 0x89bf00 target: ??__Eg_ca4904@@YAXXZ
-float g_ca4904 = g_946654 * 10.0; // 0xca4904
 
 // ---- bulk pass: the rest of the unit, in address order ----
 
@@ -1460,9 +1463,6 @@ flags:
     }
 }
 
-extern float g_946750; // 0x946750 drive-by animation hold point
-extern float g_946754; // 0x946754 drive-by animation repeat point
-extern float g_946758; // 0x946758 drive-by animation fire point
 // 0x64eca0
 bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
     CPed* ped = p;

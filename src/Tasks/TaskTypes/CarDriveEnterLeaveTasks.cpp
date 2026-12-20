@@ -23,6 +23,17 @@ int RandomRange(int lo, int hi); // 0x407320
 int ComputeTargetDoorToExit(CVehicle*, CPed*); // 0x675820
 class CPed;
 
+CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
+int gCarDriveAnims_947560[12] = {359, 360, 361, 362, 363, 367, 368, 369, 370, 371, 372, 386}; // 0x947560 ..0x947590 anim ids looked for on the driver
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's association with the id
+extern char gCarIsBeingCreated;                  // 0x9e0c02
+void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
+// ---- the slots and ctors written in the bulk pass (address order)
+class CEvent;
+extern float g_9484cc;                        // 0x9484cc
+extern const int g_8ba79c;                          // 0x8ba79c
+
 static inline CTaskTimerData& InitTimerData(CTaskTimerData& t) {
     t.start = 0;
     t.length = 0;
@@ -120,8 +131,6 @@ bool CTaskComplexScreamInCarThenLeave::MakeAbortable(CPed* a, int b, CEvent* c) 
         return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
-
-CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
 // 0x669050
 CTask* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed* p) {
@@ -318,8 +327,6 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, CLineUp* utility, bool d
 // 0x65fc40
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
-
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (m_pVehicle)
@@ -336,8 +343,6 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     }
 }
 
-int gCarDriveAnims_947560[12] = {359, 360, 361, 362, 363, 367, 368, 369, 370, 371, 372, 386}; // 0x947560 ..0x947590 anim ids looked for on the driver
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's association with the id
 // on missions 2..6 (5%) the driver looks at the player; on 0xf / 0x10 (5%) at the target car's
 // driver (bone 5), or the car, when the target car is driven (status 2)
 
@@ -498,8 +503,6 @@ CTaskComplexCarDriveWander::CTaskComplexCarDriveWander(CVehicle* veh, int style,
 // 0x660390
 int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
 
-extern char gCarIsBeingCreated;                  // 0x9e0c02
-void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // the driving bytes saved, then (unless 0x9e0c02) the vehicle set to wander: status 3, the speed,
 // the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
 
@@ -642,11 +645,6 @@ CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAn
 // 0x6679a0 target: ??_GCTaskComplexCarDriveWander@@UAEPAXI@Z
 
 // 0x667a60 target: ??_GCTaskComplexDriveToPoint@@UAEPAXI@Z
-
-// ---- the slots and ctors written in the bulk pass (address order)
-class CEvent;
-extern float g_9484cc;                        // 0x9484cc
-extern const int g_8ba79c;                          // 0x8ba79c
 
 // 0x65e5f0
 CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed(CVehicle* veh, int time)

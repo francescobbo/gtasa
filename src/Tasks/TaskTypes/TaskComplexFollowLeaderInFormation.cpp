@@ -26,9 +26,20 @@
 #include "EntitySeekPosCalculator.h"
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
 float LimitAngle(float a);                                                                // 0x54ca40
-inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
 void ComputeClearTarget(CPed* ped, CVector* target, CVector* out);                               // 0x611320 target moved clear of nearby entities
+// 0x89c2f0 target: ??__EgGangFollowerOffsets@@YAXXZ
+// 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ
+CGangFollowerOffsets gGangFollowerOffsets; // 0xca6da0
+int RandomRange(int lo, int hi);                                                  // 0x407320
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                                        // 0x54ca40
+// ---- bulk: the remaining functions of the row ----
+extern const int g_8b764c;                                                                               // 0x8b764c
+typedef CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset> CSeekAnyMeansXY;
+typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard;
+
+inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
 
 // the entity's position plus the offset, moved clear of the entities near the ped
 // 0x6c2d40
@@ -85,10 +96,6 @@ bool __stdcall ComputeEntitySeekPos(CEntity* subject, CEntity* entity, CVector* 
 
 // 0x6c2f10
 void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { ComputeClearTarget(ped, &pos, out); }
-
-// 0x89c2f0 target: ??__EgGangFollowerOffsets@@YAXXZ
-// 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ
-CGangFollowerOffsets gGangFollowerOffsets; // 0xca6da0
 
 
 
@@ -224,10 +231,6 @@ static inline float VehicleRadius_6c5(CPed* leader) {
     CVehicle* veh = leader->m_pVehicle;
     return gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
 }
-
-int RandomRange(int lo, int hi);                                                  // 0x407320
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                                        // 0x54ca40
 
 // The original inlines the factory into CreateFirstSubTask and CreateNextSubTask: one helper keeps the
 // switch order (and its EH state numbering) identical for every expansion. Case 704 sorts before 202.
@@ -402,9 +405,6 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
     return sub;
 }
 
-// ---- bulk: the remaining functions of the row ----
-extern const int g_8b764c;                                                                               // 0x8b764c
-
 static inline CVector V3(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -414,8 +414,6 @@ static inline CVector V3(float x, float y, float z) {
 }
 static inline CVector* Pos_6c3(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline CTaskManager* Tasks_6c3(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
-typedef CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset> CSeekAnyMeansXY;
-typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard;
 
 // 0x6c32b0
 CTaskComplexSeekEntityAiming::CTaskComplexSeekEntityAiming(CEntity* e, float r1, float r2) {

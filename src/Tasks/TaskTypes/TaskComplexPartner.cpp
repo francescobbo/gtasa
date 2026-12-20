@@ -25,6 +25,18 @@
 #include "AnimManager.h"
 #include "AEPedSpeechAudioEntity.h"
 
+void RequestModel(int id, int flags); // 0x408b00
+bool IsGangAnimBlockWanted(); // 0x686ed0 the gangs anim block is wanted
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                                        // 0x54ca40
+unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
+extern const int gNoScanTimeOffset;    // 0x8bae54 (100000) defined in TaskComplexWander.cpp: the original loads it here from memory
+extern short gConversationLines[4][2]; // 0xbf0a28 the lines, two per exchange
+extern short gConversationExchanges; // 0xbf0a24
+int RandomRange(int lo, int hi); // 0x407320
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
+bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
+
 // 0x6ae120
 int CTaskComplexPartnerDeal::GetTaskType() { return 1202; }
 
@@ -167,7 +179,6 @@ int CTaskComplexPartner::GetPartnerState() {
 // 0x6ae640
 void CTaskComplexPartner::SetTargetPos(CVector* p0) { m_point = *p0; }
 
-void RequestModel(int id, int flags); // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
     if (m_requiredAnimsStreamedIn)
@@ -194,8 +205,6 @@ void CTaskComplexPartner::RemoveStreamedAnims() {
 
 // 0x6ae760
 CTask* CTaskComplexPartnerDeal::CreateFirstSubTask(CPed* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
-
-bool IsGangAnimBlockWanted(); // 0x686ed0 the gangs anim block is wanted
 
 // 0x6ae770
 void CTaskComplexPartnerDeal::StreamRequiredAnims() {
@@ -468,8 +477,6 @@ CTask* CTaskComplexWaitForPed::CreateFirstSubTask(CPed* p) {
     return new CTaskSimpleStandStill(999999, false, false, 8.0f);
 }
 
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                                        // 0x54ca40
 // slot 10: the ped waited for failing 0x5fbea0 (dead): a dead ped event (response 600) for the ped, 0;
 // the timer (+0x1c) run out: 0; the ped within +0x10 of the other (or of its walk-alongside offset,
 // sic: taken through this ped's matrix): 0; else, with +0x18, the heading towards it every 11th call
@@ -610,8 +617,6 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     }
 }
 
-unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-extern const int gNoScanTimeOffset;    // 0x8bae54 (100000) defined in TaskComplexWander.cpp: the original loads it here from memory
 // the state machine: 1 go to the meeting point (field_58: computed by 0x6ae300), 2/3 walk there and
 // turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
 // ped on a wander when the partner is done), 6 the derived class's next sub task (field_5b times)
@@ -793,8 +798,6 @@ CTaskComplexPartnerChat::~CTaskComplexPartnerChat() {
         EndConversation();
 }
 
-extern short gConversationLines[4][2]; // 0xbf0a28 the lines, two per exchange
-extern short gConversationExchanges; // 0xbf0a24
 // the next exchange (+0x5b counts down): turn to the partner, then with a conversation (+0x74, the
 // leader's +0x74 for the other) the two chats of the exchange's line pair (the last one resets +0x5b),
 // else a chat anim and a stand still for random times (from the position and +0x5b)
@@ -873,7 +876,6 @@ CTask* CTaskComplexBeInCouple::CreateNextSubTask(CPed* p) {
     return new CTaskComplexWalkAlongsidePed(m_Partner, m_GiveUpDist);
 }
 
-int RandomRange(int lo, int hi); // 0x407320
 // slot 10: the couple's partner must hold a 0x4bf task naming this ped (on the same side, +0x14) and
 // both a 0x4bf; within +0x18 the arm of the ped's side points at the midpoint (+0x15, under 1.5 m),
 // the follower waits (0x6af7e0) beyond 2 m, and (+0x16) both look at each other now and then
@@ -1011,8 +1013,6 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::CreateSubTask(int type
     return result;
 }
 
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
-bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
 static __forceinline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
     float old = a->speed;

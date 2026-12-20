@@ -67,6 +67,72 @@
 #include "ModelInfoClasses.h"
 #include "PedIK.h"
 
+// ---- externs and prototypes ----
+CEntity* GetTouchingVehicle(CPed* ped);                     // 0x624b60 a vehicle touching the ped, or 0
+void* GetMatrix(void* m);                                   // 0x410120
+char GetLookBehindForCar();                                 // 0x550850 (gta-reversed, by behaviour)
+char GetJump();                                             // 0x551180
+char GetSprint();                                           // 0x5511d0 (gta-reversed, by behaviour)
+char GetLookLeft();                                         // 0x5507b0 (gta-reversed, by behaviour)
+char GetLookRight();                                        // 0x5507f0 (gta-reversed, by behaviour)
+short GetBrake();                                           // 0x550a90
+short GetAccelerate();                                      // 0x550e10
+float CalculateGroundHeight(int);                           // 0x521af0 (x87 result) (gta-reversed, by behaviour)
+void TurnOnJetPack();                                       // 0x4ed690 (gta-reversed, by behaviour)
+void UpdateJetPack(float v, void* snd);                     // 0x4ebbe0 (gta-reversed, by behaviour)
+static __forceinline CTask* CreateStandStillTask(CPed* p);
+float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;                                     // 0x948e1c
+// Keep these writable so MSVC doesn't pool them with the literals in
+// CreateNextSubTask (1.5f at 0x8a2000) and CTaskSimpleJetPack::ProcessAnims (4.0f).
+float CTaskComplexFallToDeath::ms_NearEdgeDist = 1.5f;   // 0x948de8
+float CTaskComplexFallToDeath::ms_FallVerticalDistance = 4.0f;   // 0x948dec
+static const unsigned int halfbits = 0x3f000000u; // keeps ms_PedShinHeightOffset writable so 0.5f literals pool separately (as the original)
+const float CTaskComplexFallToDeath::ms_PedShinHeightOffset = *(const float*)&halfbits;   // 0x948df4
+float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f; // 0x948e10
+float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f; // 0x948e14
+float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f; // 0x948e18
+float CTaskSimpleClimb::ms_fVaultOffsetVert; // 0xca66b4
+// Android TaskJumpFall.cpp names, IDs from the switch at 0x6a5aef and the stick checks.
+enum {
+    ANIM_STD_FALL_GLIDE = 121,
+    ANIM_STD_CLIMB_IDLE = 129,
+    ANIM_STD_CLIMB_PULLUP = 130,
+    ANIM_STD_CLIMB_STANDUP = 131,
+    ANIM_STD_CLIMB_STANDFINISH = 132,
+    ANIM_STD_CLIMB_VAULTOVER = 133,
+    ANIM_STD_CLIMB_VAULTFINISH = 134
+};
+// names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
+CVector gAxisY = CVector(0.0f, 1.0f, 0.0f);       // 0x9456e8 an axis
+CColPoint aTempPedColPts[32];                                 // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = CTaskSimpleClimb::ms_ClimbColModel)
+float CTaskSimpleJetPack::THRUST_NOMINAL = 0.8f;              // 0x948e20
+float CTaskSimpleJetPack::THRUST_FULL = 0.6f;              // 0x948e24
+float CTaskSimpleJetPack::THRUST_STRAFE = 0.3f;              // 0x948e28
+float CTaskSimpleJetPack::THRUST_STOP = 0.5f;              // 0x948e2c
+float CTaskSimpleJetPack::THRUST_MAX_ANGLE = 1.308997f;         // 0x948e30
+float CTaskSimpleJetPack::THRUST_MOVE_DAMPING = 0.02f;  // 0x948e34
+float CTaskSimpleJetPack::LEG_SWING_MAX_ANGLE = 0.7853982f;  // 0x948e40 (0x3f490fdb)
+float CTaskSimpleJetPack::LEG_SWING_DELTA_V_MULT = -0.2f;       // 0x948e44 (0xbe4ccccd)
+float CTaskSimpleJetPack::LEG_SWING_GRAVITY_MULT = 0.01f;       // 0x948e48 (0x3c23d70a)
+float CTaskSimpleJetPack::LEG_SWING_DAMP_FRAC = 0.98f;       // 0x948e4c
+CVector JETPACK_POS_OFFSET = CVector(0.1f, 0.08f, 0.0f);            // 0x948e50 jet pack offset from the bone
+CVector JETPACK_ROT_AXIS = CVector(0.0f, 1.0f, 0.0f);             // 0x948e5c its rotation axis
+float JETPACK_STATIC_NOZZLE_HEADING_LIMIT = 0.2f;                             // 0x949064 0.2
+float JETPACK_STATIC_NOZZLE_HEADING_MULT = 10.0f;                            // 0x949060 10
+float gJetPackNozzleRotatePeriodPerRad = 79.57747f;                        // 0x94905c 79.58
+float JETPACK_ANGLE_RATE = 0.9f; // 0x948e3c
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gHdrConst0004_InAir1 = 0.0004f; // 0x948dd4
+float CTaskSimpleJetPack::JETPACK_TURN_RATE = -0.05f; // 0x948e38 -0.05f
+// 0x89c170 target: ??__EgHdrConst0004x10_InAir1@@YAXXZ
+float gHdrConst0004x10_InAir1 = gHdrConst0004_InAir1 * 10.0; // 0xca66ac
+float gHdrConst0004_InAir2 = 0.0004f;         // 0x948e74
+// 0x89c190 target: ??__EgHdrConst0004x10_InAir2@@YAXXZ
+float gHdrConst0004x10_InAir2 = gHdrConst0004_InAir2 * 10.0; // 0xca66b8
+const float CTaskComplexFallToDeath::ms_PedChestHeightOffset = 0.375f; // 0x948df0
+
 // This unit inlines the ctor (0x6a3e00 is its out-of-line copy, in TaskFall.cpp): it saw an inline definition.
 inline CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int animId, int animGroup, int downTime) {
     m_nFallAnimId = animId;
@@ -88,22 +154,6 @@ inline CTaskSimpleClimb::~CTaskSimpleClimb() {
     }
 }
 
-// ---- externs and prototypes ----
-CEntity* GetTouchingVehicle(CPed* ped);                     // 0x624b60 a vehicle touching the ped, or 0
-void* GetMatrix(void* m);                                   // 0x410120
-char GetLookBehindForCar();                                 // 0x550850 (gta-reversed, by behaviour)
-char GetJump();                                             // 0x551180
-char GetSprint();                                           // 0x5511d0 (gta-reversed, by behaviour)
-char GetLookLeft();                                         // 0x5507b0 (gta-reversed, by behaviour)
-char GetLookRight();                                        // 0x5507f0 (gta-reversed, by behaviour)
-short GetBrake();                                           // 0x550a90
-short GetAccelerate();                                      // 0x550e10
-float CalculateGroundHeight(int);                           // 0x521af0 (x87 result) (gta-reversed, by behaviour)
-void TurnOnJetPack();                                       // 0x4ed690 (gta-reversed, by behaviour)
-void UpdateJetPack(float v, void* snd);                     // 0x4ebbe0 (gta-reversed, by behaviour)
-static __forceinline CTask* CreateStandStillTask(CPed* p);
-
-float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;                                     // 0x948e1c
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
 
 
@@ -123,13 +173,6 @@ inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char usingJumpGlide, c
 
 // units.txt row 0x6a4e46-0x6a51e0: unit not yet named (draft, generated from Ghidra output).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-
-// Keep these writable so MSVC doesn't pool them with the literals in
-// CreateNextSubTask (1.5f at 0x8a2000) and CTaskSimpleJetPack::ProcessAnims (4.0f).
-float CTaskComplexFallToDeath::ms_NearEdgeDist = 1.5f;   // 0x948de8
-float CTaskComplexFallToDeath::ms_FallVerticalDistance = 4.0f;   // 0x948dec
-static const unsigned int halfbits = 0x3f000000u; // keeps ms_PedShinHeightOffset writable so 0.5f literals pool separately (as the original)
-const float CTaskComplexFallToDeath::ms_PedShinHeightOffset = *(const float*)&halfbits;   // 0x948df4
 
 static __forceinline void SetPosnInline(CPed* p, float x, float y, float z) { // CPlaceable::SetPosn (0x421d10) inlined
     if (p->m_matrix) {
@@ -406,22 +449,6 @@ void DeleteAnimClimbCB(CAnimBlendAssociation*, void* data) {
     CTaskSimpleClimb* p1 = (CTaskSimpleClimb*)data;
     p1->m_Anim = 0;
 }
-
-float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f; // 0x948e10
-float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f; // 0x948e14
-float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f; // 0x948e18
-float CTaskSimpleClimb::ms_fVaultOffsetVert; // 0xca66b4
-
-// Android TaskJumpFall.cpp names, IDs from the switch at 0x6a5aef and the stick checks.
-enum {
-    ANIM_STD_FALL_GLIDE = 121,
-    ANIM_STD_CLIMB_IDLE = 129,
-    ANIM_STD_CLIMB_PULLUP = 130,
-    ANIM_STD_CLIMB_STANDUP = 131,
-    ANIM_STD_CLIMB_STANDFINISH = 132,
-    ANIM_STD_CLIMB_VAULTOVER = 133,
-    ANIM_STD_CLIMB_VAULTFINISH = 134
-};
 
 // 0x6a5aa0
 void CTaskSimpleClimb::GetCameraTargetPos(CPed* pPed, CVector& vecTarget) {
@@ -741,9 +768,6 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
     return;
 }
 
-// names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
-CVector gAxisY = CVector(0.0f, 1.0f, 0.0f);       // 0x9456e8 an axis
-
 // name: Android CTaskSimpleJetPack::ApplyRollAndPitch(CPed*)
 // 0x6a6fd0
 void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* ped) {
@@ -1049,7 +1073,6 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_Targ
 // 0x6a82b0
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
-CColPoint aTempPedColPts[32];                                 // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = CTaskSimpleClimb::ms_ClimbColModel)
 static __forceinline CTask* CreateStandStillTask(CPed* p) {
     p->m_nPedFlags |= 1;
     return new CTaskSimpleStandStill(5000, false, false, 8.0f);
@@ -1412,16 +1435,6 @@ static inline int ClampSector(int v) {
     return r;
 }
 static inline int SectorOf(double v) { return (int)floorf((float)(v / 50.0 + 60.0)); }
-float CTaskSimpleJetPack::THRUST_NOMINAL = 0.8f;              // 0x948e20
-float CTaskSimpleJetPack::THRUST_FULL = 0.6f;              // 0x948e24
-float CTaskSimpleJetPack::THRUST_STRAFE = 0.3f;              // 0x948e28
-float CTaskSimpleJetPack::THRUST_STOP = 0.5f;              // 0x948e2c
-float CTaskSimpleJetPack::THRUST_MAX_ANGLE = 1.308997f;         // 0x948e30
-float CTaskSimpleJetPack::THRUST_MOVE_DAMPING = 0.02f;  // 0x948e34
-float CTaskSimpleJetPack::LEG_SWING_MAX_ANGLE = 0.7853982f;  // 0x948e40 (0x3f490fdb)
-float CTaskSimpleJetPack::LEG_SWING_DELTA_V_MULT = -0.2f;       // 0x948e44 (0xbe4ccccd)
-float CTaskSimpleJetPack::LEG_SWING_GRAVITY_MULT = 0.01f;       // 0x948e48 (0x3c23d70a)
-float CTaskSimpleJetPack::LEG_SWING_DAMP_FRAC = 0.98f;       // 0x948e4c
 
 // Scans one sector list (list->first = {entity, next} nodes) for an entity the ped's probe model touches
 // (the probe is CTaskSimpleClimb::ms_ClimbColModel, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
@@ -1603,11 +1616,6 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed) {
     }
 }
 
-CVector JETPACK_POS_OFFSET = CVector(0.1f, 0.08f, 0.0f);            // 0x948e50 jet pack offset from the bone
-CVector JETPACK_ROT_AXIS = CVector(0.0f, 1.0f, 0.0f);             // 0x948e5c its rotation axis
-float JETPACK_STATIC_NOZZLE_HEADING_LIMIT = 0.2f;                             // 0x949064 0.2
-float JETPACK_STATIC_NOZZLE_HEADING_MULT = 10.0f;                            // 0x949060 10
-float gJetPackNozzleRotatePeriodPerRad = 79.57747f;                        // 0x94905c 79.58
 // the jet pack clump (+0x40) at the ped's bone 3 (offset, turned 90 degrees), its jet balls leaning by the
 // heading change (clamped to 0.2 rad, scaled by 10), rendered; then 0x6a70c0; without a clump or when
 // finished (+0x8) the two fx systems (+0x64, +0x68) are killed; +0x3c keeps the heading
@@ -1832,8 +1840,6 @@ bool CTaskSimpleJetPack::MakeAbortable(CPed* p, int, CEvent* ev) {
     ped->m_audio.TurnOffJetPack();
     return true;
 }
-
-float JETPACK_ANGLE_RATE = 0.9f; // 0x948e3c
 
 // name from Android CTaskSimpleJetPack::ProcessControlInput (pad stick, weapon, drops the jetpack on exit vehicle); called before ProcessThrust in ProcessPed
 // 0x6aa5a0
@@ -2135,11 +2141,6 @@ flag:
     return false;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_InAir1 = 0.0004f; // 0x948dd4
-
 // 0x6abaa0
 bool CTaskSimpleFall::ProcessPed(CPed* p) {
     static int FALL_PLAYER_PAUSE_MAX_MS = 500; // 0x948ddc, Android: how long a controllable player stays down after a fall
@@ -2163,8 +2164,6 @@ bool CTaskSimpleFall::ProcessPed(CPed* p) {
     ProcessFall(ped);
     return false;
 }
-
-float CTaskSimpleJetPack::JETPACK_TURN_RATE = -0.05f; // 0x948e38 -0.05f
 
 static inline float LerpF(float lo, float hi, float t) { return (hi - lo) * t + lo; } // name from behaviour
 static inline float GetRandomNumberInRange(float min, float max) { // CGeneral::GetRandomNumberInRange (inlined)
@@ -2349,13 +2348,6 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* p) {
     return false;
 }
 
-// 0x89c170 target: ??__EgHdrConst0004x10_InAir1@@YAXXZ
-float gHdrConst0004x10_InAir1 = gHdrConst0004_InAir1 * 10.0; // 0xca66ac
-float gHdrConst0004_InAir2 = 0.0004f;         // 0x948e74
-
-// 0x89c190 target: ??__EgHdrConst0004x10_InAir2@@YAXXZ
-float gHdrConst0004x10_InAir2 = gHdrConst0004_InAir2 * 10.0; // 0xca66b8
-
 // global collision models (static initializers)
 
 // 0x89c1b0 target: ??__E?ms_ClimbColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ
@@ -2379,5 +2371,3 @@ CColModel CTaskSimpleClimb::ms_VaultColModel; // 0xca6ca0 name: Android CTaskSim
 CColModel CTaskSimpleClimb::ms_FindEdgeColModel; // 0xca6cd0 name: Android CTaskSimpleClimb::ms_FindEdgeColModel
 
 // 0x89de00 target: ??__Fmat@?1??CTaskSimpleClimb_ScanToGrabSectorList@@YAPAVCEntity@@PAVCPtrList@@PAVCPed@@PAUCVector@@PAMPAEDDD@Z@YAXXZ
-
-const float CTaskComplexFallToDeath::ms_PedChestHeightOffset = 0.375f; // 0x948df0

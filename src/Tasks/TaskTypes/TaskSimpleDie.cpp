@@ -14,6 +14,8 @@
 #include "Timer.h"
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0
 
+void DefaultAnimCB(CAnimBlendAssociation*, void*);            // 0x4db9e0
+
 // 0x651410
 CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)m_pTargetVehicle, m_nTargetDoor, m_nDelayTime); }
 
@@ -270,8 +272,6 @@ CTask* CTaskComplexBeStill::CreateFirstSubTask(CPed* p) {
     }
     return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*);            // 0x4db9e0
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {

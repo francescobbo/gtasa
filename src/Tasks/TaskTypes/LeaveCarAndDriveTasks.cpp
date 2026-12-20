@@ -26,6 +26,18 @@
 #include "rw_api.h"
 #include "TheScripts.h"
 
+// in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
+float RandomFloat(float lo, float hi);                                                  // 0x41cc40
+int RandomRange(int lo, int hi);                                                        // 0x407320
+extern float gRain;                                                                  // 0xd0d074
+extern const CVector g_8b9c00_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1)
+extern const CVector g_8b9c0c_667 = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0)
+extern const CVector g_8b9c18_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1)
+CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
+typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
+float g_9484cc = 60.0f; // 0x9484cc
+extern const int g_8ba79c = 1000000;   // 0x8ba79c
+
 // This unit inlines the dtor (0x65f3f0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): the deleting dtor 0x666690 inlines it.
 inline CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
     if (field_c) {
@@ -40,18 +52,6 @@ inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle
     : CTaskComplexEnterCar(veh, false, false, false, a2) {
     field_1c = a1;
 }
-
-// in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-float RandomFloat(float lo, float hi);                                                  // 0x41cc40
-int RandomRange(int lo, int hi);                                                        // 0x407320
-extern float gRain;                                                                  // 0xd0d074
-extern const CVector g_8b9c00_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1)
-extern const CVector g_8b9c0c_667 = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0)
-extern const CVector g_8b9c18_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1)
-
-CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
-
-typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
 
 // 0x666e40
 void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(CPed* ped) {
@@ -451,8 +451,6 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
     return 0;
 }
 
-float g_9484cc = 60.0f; // 0x9484cc
-extern const int g_8ba79c = 1000000;   // 0x8ba79c
 // The original inlines a copy of CreateSubTask (0x65f8a0) with the constant 0x2c0 here: its table has
 // 4 states, only the first `new` live (the other cases' states keep a null action). Shape of the copy
 // from 0x65f8a0 (same 4 news, LeaveCar first); the 0x38e path still calls the out-of-line one.

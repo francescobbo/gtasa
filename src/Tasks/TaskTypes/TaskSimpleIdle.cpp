@@ -12,6 +12,8 @@
 #include "TaskManager.h"
 #include "Timer.h"
 #include "tasks/TaskIntFieldSetters.h"
+typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+
 // CTaskIntFieldSetters (include/tasks/TaskIntFieldSetters.h): the two setters of the ints at +0x14 / +0x1c.
 // 0x4936b0
 CTask* CTaskSimpleCower::Clone() { return new CTaskSimpleCower(); }
@@ -50,7 +52,6 @@ int CTaskSimpleRunTimedAnim::GetTaskType() { return this->task_type; }
 
 // 0x493930
 CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(m_durationMs); }
-typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x4939b0
 bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }

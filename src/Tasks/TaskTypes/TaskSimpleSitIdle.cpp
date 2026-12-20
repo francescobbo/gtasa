@@ -9,6 +9,11 @@
 #include <stdlib.h>
 #include "Timer.h"
 
+// the anim started on the first call; now and then (5%) a look-at, 3..8 s: the scanned closest ped
+// (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
+// when the timer runs out (the look-at ended)
+int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
+
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
@@ -52,10 +57,6 @@ bool CTaskSimpleSitIdle::MakeAbortable(CPed* ped, int prio, CEvent* e) {
 
 // 0x65a750 target: ??_GCTaskSimpleSitIdle@@UAEPAXI@Z
 
-// the anim started on the first call; now and then (5%) a look-at, 3..8 s: the scanned closest ped
-// (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
-// when the timer runs out (the look-at ended)
-int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 // 0x65a780
 bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
     CPed* ped = p;

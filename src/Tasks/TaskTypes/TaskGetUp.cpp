@@ -14,6 +14,8 @@
 void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
+unsigned GetTimeElapsedInMilliseconds();  // 0x41cbe0
+
 // This unit inlines these ctors (0x6a3e00, 0x6a4140, 0x6a43f0, 0x6a5760 are their out-of-line copies, in other units): it saw inline definitions, theirs a declaration only.
 inline CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
     m_nFallAnimId = a0;
@@ -47,7 +49,6 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     }
 }
 
-unsigned GetTimeElapsedInMilliseconds();  // 0x41cbe0
 // 0x6a3660
 bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {

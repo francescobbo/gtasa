@@ -27,6 +27,14 @@
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
 
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
+class CPedGroup;
+CPedGroup* FindPedGroupOf(CPed* p); // 0x6139f0
+int RandomRange(int lo, int hi);                 // 0x407320
+extern unsigned gTimeMs;                         // 0xc0fd74
+// Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
+int RandomRange(int lo, int hi); // 0x407320
+
 static inline CWeapon* CurWeapon_64d340(CPed* ped) { return &ped->m_weapons[ped->m_currentWeaponSlot]; }
 
 // This unit inlines the ctor and dtor below (0x63d6f0 and 0x655ec0 are their out-of-line copies, in other units): it saw inline definitions.
@@ -53,7 +61,6 @@ inline CTaskSimpleIKChain::~CTaskSimpleIKChain() {
         return;
     }
 }
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 
 // 0x64d340
 CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
@@ -203,9 +210,6 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     }
     return CreateSubTask(type, ped);
 }
-
-class CPedGroup;
-CPedGroup* FindPedGroupOf(CPed* p); // 0x6139f0
 
 // 0x64da60
 // Written in asm order; comments carry the original addresses.
@@ -532,9 +536,6 @@ after_e335:
     }
     goto set_e583;
 }
-
-int RandomRange(int lo, int hi);                 // 0x407320
-extern unsigned gTimeMs;                         // 0xc0fd74
 
 // 0x64e600
 // Reconstructed from the reachable 0x64e600 CFG. The stack argument slot is reused by the original
@@ -978,9 +979,6 @@ CTask* CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed* p) {
     CalculateSearchPositionAndRanges(ped);
     return (CTask*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
 }
-
-// Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
-int RandomRange(int lo, int hi); // 0x407320
 
 
 // 0x64fee0

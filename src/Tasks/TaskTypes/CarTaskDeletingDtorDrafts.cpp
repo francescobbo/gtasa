@@ -13,6 +13,9 @@
 #include "ColModel.h"
 #include "Timer.h"
 
+bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
+
 // This unit inlines the ctors (0x664120 and 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
 inline CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}
 inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2)
@@ -21,9 +24,6 @@ inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle
 }
 // (0x494050 is the out-of-line copy, in TaskSimplePause.cpp: this unit inlines it too)
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
-
-bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
-int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
 
 // the timer started when there is a time limit; the enter task gets +0x14 as its +0x24
 

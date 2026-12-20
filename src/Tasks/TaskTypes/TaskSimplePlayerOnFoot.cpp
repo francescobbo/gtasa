@@ -34,18 +34,6 @@
 #include "GameFlags.h"
 #include "WeaponEffects.h"
 
-// 0x6b23a0
-CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
-    m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
-    field_14 = 0.0f;
-    m_FrameCounter = CTimer::m_FrameCounter;
-    field_10 = 0;
-    m_LookingAtEntity = 0;
-}
-
-// 0x6b2410
-int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
-
 extern CSurfaceInfos gSurfaceInfos;                                               // 0xc0c750
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
@@ -59,6 +47,28 @@ void SetModelIsDeletable(int id);                             // 0x40a060
 void RequestModel(int id, int flags);                         // 0x408b00
 int RandomRange(int lo, int hi);                              // 0x407320 random int in [lo, hi)
 float GetStatValue(unsigned short a0);                      // 0x56f540
+// ---- for 0x6b2610 (the player's weapon handling on foot)
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
+bool PedCanBeTargettedVehicleWise(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
+char g_949286 = 1; // 0x949286
+float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
+// the walk control from the stick (move blend, heading from the camera), sprint/jump states
+// draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
+char IsOtherPlayerPed(const CPed* ped); // 0x444dd0 (GangWars.cpp)
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
+
+// 0x6b23a0
+CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
+    m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
+    field_14 = 0.0f;
+    m_FrameCounter = CTimer::m_FrameCounter;
+    field_10 = 0;
+    m_LookingAtEntity = 0;
+}
+
+// 0x6b2410
+int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 
 // 0x6b2430
 bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* ped, int priority, CEvent* event) {
@@ -102,12 +112,6 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* ped, int priority, CEvent* eve
     return canAbort;
 }
 
-// ---- for 0x6b2610 (the player's weapon handling on foot)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
-bool PedCanBeTargettedVehicleWise(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
-char g_949286 = 1; // 0x949286
-float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
 static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // In the final look test MSVC reuses each matrix register for its position.
@@ -670,10 +674,6 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
         ped->Say(0x150, 0, 0.2f, 0, 0, 0);
 }
 
-// the walk control from the stick (move blend, heading from the camera), sprint/jump states
-// draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
-char IsOtherPlayerPed(const CPed* ped); // 0x444dd0 (GangWars.cpp)
-unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 // Fight movement from the stick while 0x61d2d0 is active.
 // The shared command tail follows the original branch structure.
 // name from Android CTaskSimplePlayerOnFoot::PlayerControlFighter (fight movement from the stick; ProcessPed calls it while the fight task runs)

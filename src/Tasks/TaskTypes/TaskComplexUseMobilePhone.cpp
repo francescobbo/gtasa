@@ -57,6 +57,22 @@ extern int gScrIds[0x40]; // 0xcc5f10
 extern float g_9484d4; // 0x9484d4
 extern int g_8ba7a8; // 0x8ba7a8
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_946bc8 = 0.0004f; // 0x946bc8
+// 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
+float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
+// 0x89bf90 target: ??__EgSequences@@YAXXZ
+// 0x89dd70 target: ??__FgSequences@@YAXXZ
+CTaskComplexSequence gSequences[0x40]; // 0xca5108
+float g_94759c = 0.0004f; // 0x94759c
+// 0x89c000 target: ??__Eg_ca6408@@YAXXZ
+float g_ca6408 = g_94759c * 10.0; // 0xca6408
+// 0x89bfc0 target: ??__EgScriptedBrains@@YAXXZ
+// 0x89dd50 target: ??__FgScriptedBrains@@YAXXZ
+CScriptedBrainEntry gScriptedBrains[48]; // 0xca6108
+
 // This unit inlines the ctor (0x654b70 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 // CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
@@ -583,29 +599,13 @@ bool CTaskSimpleSitDown::ProcessPed(CPed* ped) {
     return false;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946bc8 = 0.0004f; // 0x946bc8
 // 0x65d3d0 target: ??_GCTaskComplexSequence@@UAEPAXI@Z
-
-// 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
-float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
-// 0x89bf90 target: ??__EgSequences@@YAXXZ
-// 0x89dd70 target: ??__FgSequences@@YAXXZ
-CTaskComplexSequence gSequences[0x40]; // 0xca5108
-float g_94759c = 0.0004f; // 0x94759c
-// 0x89c000 target: ??__Eg_ca6408@@YAXXZ
-float g_ca6408 = g_94759c * 10.0; // 0xca6408
 
 // 0x650e00
 CScriptedBrainEntry::CScriptedBrainEntry() {
     ped = 0;
     task = 0;
 }
-// 0x89bfc0 target: ??__EgScriptedBrains@@YAXXZ
-// 0x89dd50 target: ??__FgScriptedBrains@@YAXXZ
-CScriptedBrainEntry gScriptedBrains[48]; // 0xca6108
 
 // 0x650e10
 CScriptedBrainEntry::~CScriptedBrainEntry() {}

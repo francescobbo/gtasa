@@ -11,18 +11,20 @@
 #include "CarEnterExit.h"
 #include "PedPlacement.h"
 
-static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
-}
-static inline int AnimGroupIndex_66e(CVehicle* veh) {
-    return veh->m_pHandlingData[0xde];
-}
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+
+static inline int AnimGroup_66e(CVehicle* veh, int anim) {
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
+}
+static inline int AnimGroupIndex_66e(CVehicle* veh) {
+    return veh->m_pHandlingData[0xde];
+}
 // the open-door anim for the door (8..11) and its group
 
 
@@ -33,8 +35,6 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
     if (veh)
         veh->RegisterReference((CEntity**)&m_veh);
 }
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }

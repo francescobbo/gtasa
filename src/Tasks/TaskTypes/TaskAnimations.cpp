@@ -32,6 +32,10 @@ struct NamedAnimBits_ {
     unsigned char finished : 1, dontInterrupt : 1, holdLastFrame : 1, pad3 : 1,
                   runInSequence : 1, offsetAtEnd : 1, offsetAvailable : 1, pad7 : 1;
 };
+void FinishRunAnimCB(CAnimBlendAssociation* a0, void* p1); // 0x639f60 finish callback: the task is done
+int CTaskComplexPlayHandSignalAnim::ms_animBlock = -1; // 0x946644 name: Android CTaskComplexPlayHandSignalAnim::ms_animBlock
+void RunNamedAnimFinishCB(CAnimBlendAssociation* assoc, void* data);                                    // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
+
 // 0x639d60
 CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     m_pAnim = 0;
@@ -39,8 +43,6 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     ((AnimTaskBits_*)&field_c)->dontInterrupt = false;
     ((AnimTaskBits_*)&field_c)->holdLastFrame = a0;
 }
-
-void FinishRunAnimCB(CAnimBlendAssociation* a0, void* p1); // 0x639f60 finish callback: the task is done
 
 
 static inline bool IsAnimFlagSet(CAnimBlendAssociation* anim, int flag) { return (anim->flags & flag) != 0; }
@@ -319,8 +321,6 @@ CTask* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(CPed* actor) {
 // 0x63acc0
 CTask* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(CPed* p) { return 0; }
 
-int CTaskComplexPlayHandSignalAnim::ms_animBlock = -1; // 0x946644 name: Android CTaskComplexPlayHandSignalAnim::ms_animBlock
-
 static inline int Random1500_63a() {
     float fraction = (float)((rand() & 0xffff) * 0.000030517578125);
     return (int)(fraction * 1500.0);
@@ -493,7 +493,6 @@ bool CTaskSimpleRunAnim::ProcessPed(CPed* p) {
     return ANIM_FLAGS(this).b0;
 }
 
-void RunNamedAnimFinishCB(CAnimBlendAssociation* assoc, void* data);                                    // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
 // 0x63b300
 void CTaskSimpleRunNamedAnim::StartAnim(CPed* p) {
     CPed* ped = p;

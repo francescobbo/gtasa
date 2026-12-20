@@ -23,12 +23,6 @@
 #include "events/EventGlobalGroup.h"
 #include "CarEnterExit.h"
 
-// This unit inlines the ctor (0x422340 is its out-of-line copy, in TaskComplexLeaveAnyCar.cpp): it saw an inline definition.
-inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
-
-// This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
-inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
-
 // Flee-task times and distances: .rdata ints in this unit's constant block (0x8ba778-0x8ba7bc, right before its
 // first vtable 0x8ba7c4). Other units load them from memory (default arguments of the flee tasks), so they are
 // defined here once and the callers keep `extern const int`. Values read from the exe.
@@ -38,13 +32,19 @@ extern const int g_8ba7a4 = 1000000; // 0x8ba7a4
 extern const int g_8ba7a8 = 1000;    // 0x8ba7a8
 extern const int g_8ba7b4 = 4000; // 0x8ba7b4
 extern const int g_8ba7b8 = 4000; // 0x8ba7b8
+unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
+
+// This unit inlines the ctor (0x422340 is its out-of-line copy, in TaskComplexLeaveAnyCar.cpp): it saw an inline definition.
+inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
+
+// This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
+inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
 static float* PosOf_685cb0_682(CEntity* e) {
     CMatrix* m = e->m_matrix;
     return m ? &m->pos.x : &e->m_placement.x;
 }
-unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
 
 // 0x682ed0 target: ??0CTaskComplexWanderFlee@@QAE@HE@Z
 // 0x682f00

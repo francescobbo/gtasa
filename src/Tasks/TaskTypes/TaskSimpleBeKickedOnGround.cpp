@@ -8,6 +8,10 @@
 #include "rw_api.h"
 #include "GameFlags.h"
 
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags);                       // 0x4e09a0
+void* GetAnimHierarchyFromSkinClump(void* clump);                                        // 0x761890
+
 // 0x63f830
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
     field_8 = 0;
@@ -16,8 +20,6 @@ CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
 
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
@@ -44,9 +46,6 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(CPed* p0) {
     }
     return false;
 }
-
-CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags);                       // 0x4e09a0
-void* GetAnimHierarchyFromSkinClump(void* clump);                                        // 0x761890
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::StartAnim(CPed* param_2_) {

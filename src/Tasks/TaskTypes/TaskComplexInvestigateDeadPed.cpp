@@ -11,6 +11,17 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
 
+// ---- bulk: the remaining functions of the row ----
+extern float g_9484d0;                                                            // 0x9484d0 60.0
+extern float g_9484d4;                                                            // 0x9484d4 1.0
+extern const int g_8ba7a4;                                                              // 0x8ba7a4 1000000
+extern const int g_8ba7a8;                                                              // 0x8ba7a8 1000
+int RandomRange(int lo, int hi);                                                  // 0x407320
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);                                                        // 0x54ca40
+unsigned char GetNodeHeadingFromVector(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
+CFire* __stdcall GetNearestFire(CPed* ped);                                          // 0x6c6530
+
 // 0x6c5d60
 int CTaskComplexInvestigateDeadPed::GetTaskType() { return 600; }
 
@@ -66,17 +77,6 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 // 0x6c71f0 target: ??_GCTaskComplexWaitForBackup@@UAEPAXI@Z
 
 // 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z
-
-// ---- bulk: the remaining functions of the row ----
-extern float g_9484d0;                                                            // 0x9484d0 60.0
-extern float g_9484d4;                                                            // 0x9484d4 1.0
-extern const int g_8ba7a4;                                                              // 0x8ba7a4 1000000
-extern const int g_8ba7a8;                                                              // 0x8ba7a8 1000
-int RandomRange(int lo, int hi);                                                  // 0x407320
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                                        // 0x54ca40
-unsigned char GetNodeHeadingFromVector(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
-CFire* __stdcall GetNearestFire(CPed* ped);                                          // 0x6c6530
 
 static inline CVector* Pos_6c5ce0(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 

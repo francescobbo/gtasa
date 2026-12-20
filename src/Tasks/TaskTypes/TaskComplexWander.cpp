@@ -62,6 +62,52 @@
 #include "EntryExitManager.h"
 #include "PedPlacement.h"
 
+extern ObjectPool<CPointRoute>* gPointRoutePool; // 0xc018c8 (0x64: count, 8 points)
+extern ObjectPool<CNodeRoute>* gNodeRoutePool;   // 0xc018d0 (0x24: count, 8 node addresses)
+extern float g_PedIkDiffDot;                     // 0xca649c cos(PI / 8) (Android TaskGoTo.cpp g_PedIkDiffDot)
+extern const int gStandStillTime;                // 0x8b89c4 the stand-still time
+int IsVeryBusy();                                                       // 0x4078a0
+bool IsPlayerInSpecialArea();                                           // 0x4449a0
+int RandomRange(int lo, int hi);                                        // 0x407320
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's anim by id
+int IsWanderPathClear(CVector* a, CVector* b, float maxDz, int maxSteps);     // 0x60edf0 walkability
+bool IsEntityBlockingTarget(CEntity* e, CVector* p, float r);                      // 0x60f820
+int AreFriends(CPed* a, CPed* b);                             // 0x61e110 either respects / likes the other
+typedef char CTaskComplexFollowPointRoute_size_check[sizeof(CTaskComplexFollowPointRoute) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
+// +0x34: the original has a CNodeAddress member here (m_CurrentNode); its constructor sets the area id
+struct NodeAreaInit_698990 {
+    unsigned short* p;
+    NodeAreaInit_698990(unsigned short* q) : p(q) { ((CNodeAddress*)p)->m_wAreaId = 0xffff; }
+};
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float gHdrConst0004 = 0.0004f; // 0x948824
+// 0x89c100 target: ??__EgHdrConst0004x10@@YAXXZ
+float gHdrConst0004x10 = gHdrConst0004 * 10.0; // 0xca6498
+// 0x89c120 target: ??__Eg_PedIkDiffDot@@YAXXZ
+float g_PedIkDiffDot = cosf((PI / 8.0f)); // 0xca649c
+// the object is not identifiable: its dtor is empty
+// 0x89c140 target: ??__EgStaticLifetimeAnchor@@YAXXZ
+// 0x89dd90 target: ??__FgStaticLifetimeAnchor@@YAXXZ
+CStaticLifetimeAnchor gStaticLifetimeAnchor;
+// 0x89c150 target: ??__EgScriptPatrolRoute@@YAXXZ
+// 0x89dda0 target: ??__FgScriptPatrolRoute@@YAXXZ
+CPatrolRoute gScriptPatrolRoute; // 0xca6508
+struct FollowPatrolRouteFlags_695320 {
+    unsigned newRoute : 1;
+    unsigned isAborting : 1;
+    unsigned rest : 30;
+};
+// ---- CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> (RTTI, vtable 0x8bb224, 0x58 bytes)
+// The same template as the Standard instance (include/tasks/TaskComplexSeekEntity.h); the members the
+// Standard instance defines in Scripts/ScriptBrainsAndTaskHelpers.cpp / Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp are repeated here for this
+// instance (their text is the template's, plus `t->calc = calc` in Clone, a no-op for Standard).
+typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> CTaskComplexSeekEntityFixedPos;
+// ---- 0x69b7e0 .. 0x69eee0 drafts (task factories; init stand-ins are defined above)
+int CFollowNodeRouteTarget::ms_iShootTime = 6000;        // 0x948810 the game time for a new sub task
+int CFollowNodeRouteTarget::ms_iShootRecoverTime = 1500; // 0x948814 the game time for a repeated sub task
+
 // This unit saw the standard wander ctor's inline definition (the prostitute ctor at 0x69d180
 // inlines the whole chain and calls only CTaskComplex's ctor 0x639a30); 0x493dd0 is the
 // out-of-line copy in another unit. The timer +0x28 is zeroed by its own constructor (CTaskTimer): explicit
@@ -179,17 +225,6 @@ void CTaskComplexWander::SetPathNodesFrom(CTaskComplexWander* other) {
 // the pools' New, defined in Routes.cpp)
 extern template CPointRoute* ObjectPool<CPointRoute>::New(); // 0x467f30
 extern template CNodeRoute* ObjectPool<CNodeRoute>::New();   // 0x468050
-extern ObjectPool<CPointRoute>* gPointRoutePool; // 0xc018c8 (0x64: count, 8 points)
-extern ObjectPool<CNodeRoute>* gNodeRoutePool;   // 0xc018d0 (0x24: count, 8 node addresses)
-extern float g_PedIkDiffDot;                     // 0xca649c cos(PI / 8) (Android TaskGoTo.cpp g_PedIkDiffDot)
-extern const int gStandStillTime;                // 0x8b89c4 the stand-still time
-int IsVeryBusy();                                                       // 0x4078a0
-bool IsPlayerInSpecialArea();                                           // 0x4449a0
-int RandomRange(int lo, int hi);                                        // 0x407320
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's anim by id
-int IsWanderPathClear(CVector* a, CVector* b, float maxDz, int maxSteps);     // 0x60edf0 walkability
-bool IsEntityBlockingTarget(CEntity* e, CVector* p, float r);                      // 0x60f820
-int AreFriends(CPed* a, CPed* b);                             // 0x61e110 either respects / likes the other
 
 static inline CPathNode* NodeOf_699(int addr) {
     return gPaths.m_pPathNodes[addr & 0xffff] + ((unsigned)addr >> 16);
@@ -1216,8 +1251,6 @@ void CTaskComplexFollowPointRoute::SetRoute(CPointRoute* src, float radius, floa
 
 // 0x69bdb0 target: ??_GCTaskComplexFollowPointRoute@@UAEPAXI@Z
 
-typedef char CTaskComplexFollowPointRoute_size_check[sizeof(CTaskComplexFollowPointRoute) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
-
 // 0x699780 target: ??_GCTaskComplexAvoidEntity@@UAEPAXI@Z
 
 // 0x69b6a0 target: ??_GCTaskComplexInvestigateDisturbance@@UAEPAXI@Z
@@ -1256,11 +1289,6 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(int moveState, const 
     }
 }
 
-// +0x34: the original has a CNodeAddress member here (m_CurrentNode); its constructor sets the area id
-struct NodeAreaInit_698990 {
-    unsigned short* p;
-    NodeAreaInit_698990(unsigned short* q) : p(q) { ((CNodeAddress*)p)->m_wAreaId = 0xffff; }
-};
 // 0x698990
 CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, unsigned char a, int time, unsigned char b)
     : m_TargetPt(*target), m_MoveState(moveState), m_TargetTolerance(r1), m_SlowDownDist(r2),
@@ -2512,24 +2540,6 @@ CTask* CTaskComplexWanderProstitute::Clone() {
     return new CTaskComplexWanderProstitute(m_nMoveState, dir, flags & 1);
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004 = 0.0004f; // 0x948824
-// 0x89c100 target: ??__EgHdrConst0004x10@@YAXXZ
-float gHdrConst0004x10 = gHdrConst0004 * 10.0; // 0xca6498
-
-// 0x89c120 target: ??__Eg_PedIkDiffDot@@YAXXZ
-float g_PedIkDiffDot = cosf((PI / 8.0f)); // 0xca649c
-
-// the object is not identifiable: its dtor is empty
-// 0x89c140 target: ??__EgStaticLifetimeAnchor@@YAXXZ
-// 0x89dd90 target: ??__FgStaticLifetimeAnchor@@YAXXZ
-CStaticLifetimeAnchor gStaticLifetimeAnchor;
-// 0x89c150 target: ??__EgScriptPatrolRoute@@YAXXZ
-// 0x89dda0 target: ??__FgScriptPatrolRoute@@YAXXZ
-CPatrolRoute gScriptPatrolRoute; // 0xca6508
-
 // 0x6928a0
 int CTaskComplexFollowPointRoute::NextTaskType() {
     for (;;) {
@@ -2954,11 +2964,6 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateFirstSubTask(C
 
 // ---- CTaskComplexFollowPatrolRoute
 
-struct FollowPatrolRouteFlags_695320 {
-    unsigned newRoute : 1;
-    unsigned isAborting : 1;
-    unsigned rest : 30;
-};
 // 0x695320
 bool CTaskComplexFollowPatrolRoute::MakeAbortable(CPed* p, int priority, CEvent* event) {
     CPed* ped = p;
@@ -3711,12 +3716,6 @@ CTask* CTaskComplexUseEntryExit::DeadCode_69b5c0(CPed* ped) {
     return 0;
 }
 
-// ---- CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> (RTTI, vtable 0x8bb224, 0x58 bytes)
-// The same template as the Standard instance (include/tasks/TaskComplexSeekEntity.h); the members the
-// Standard instance defines in Scripts/ScriptBrainsAndTaskHelpers.cpp / Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp are repeated here for this
-// instance (their text is the template's, plus `t->calc = calc` in Clone, a no-op for Standard).
-typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> CTaskComplexSeekEntityFixedPos;
-
 static inline bool TimerOutOfTime_69e(CSeekEntityTimer& t) {
     if (!t.set)
         return false;
@@ -3991,9 +3990,6 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::Clone() {
     return p;
 }
 
-// ---- 0x69b7e0 .. 0x69eee0 drafts (task factories; init stand-ins are defined above)
-int CFollowNodeRouteTarget::ms_iShootTime = 6000;        // 0x948810 the game time for a new sub task
-int CFollowNodeRouteTarget::ms_iShootRecoverTime = 1500; // 0x948814 the game time for a repeated sub task
 // 0x69b7e0 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@QAEPAVCTask@@HPAVCPed@@@Z
 // (the template member defined in tasks/TaskComplexSeekEntity.h; this unit instantiates it)
 

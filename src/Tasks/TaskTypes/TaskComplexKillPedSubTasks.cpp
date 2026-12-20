@@ -36,6 +36,49 @@
 #include "rw_api.h"
 #include "World.h"
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_946768 = 0.0004f; // 0x946768
+// 0x89bf20 target: ??__Eg_ca4ff0@@YAXXZ
+float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
+// global collision models (static initializers)
+// 0x89bf40 target: ??__EgStrikeColModel@@YAXXZ
+// 0x89dd40 target: ??__FgStrikeColModel@@YAXXZ
+CColModel gStrikeColModel; // 0xca505c name: Android CTaskSimpleFight::m_sStrikeColModel
+// the collision data the model above points to (+0x2c, set by the fight code at 0x63cf50)
+// 0x89bf60 target: ??__EgStrikeColData@@YAXXZ
+CColData gStrikeColData; // 0xca508c name: Android CTaskSimpleFight::m_sStrikeColData
+extern float gTimeStep;                            // 0xc0fd50 frame time step (50 = 1 s)
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+int RandomRange(int lo, int hi);                   // 0x407320
+// melee combos: 0x88 each, the anim group at +0x0 (GameStartup.cpp)
+void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* task);                                // 0x63efa0
+extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
+extern const int g_8b89c8_lb8 = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp)
+int gBurstIntervalMs = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
+static float g_fMinTime = 3000.0f;
+void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* task); // 0x63f4b0
+typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
+// drive-by helpers (0x648750-0x648fd0), addresses per the original
+float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
+float g_946754 = 0.4333f; // 0x946754 drive-by animation repeat point
+float g_946758 = 0.3f; // 0x946758 drive-by animation fire point
+void RequestModel(int id, int flags); // 0x408b00
+void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
+float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
+typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
+// placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
+float g_9158a8 = 5555.55f; // 0x9158a8 (a float in the 0x4b4bf0 call)
+// draft (not matched yet): the free-function callees are placeholders
+// (redeclaration of IsPlayer dropped: stubbed above)
+unsigned char NoPolice();                    // 0x760870
+void GiveWeapon(int a, int b, int c);          // 0x602450
+void SetCurrentWeapon(int a);                        // 0x602660
+void* ComputeTargetDoorToExit(void* veh, CPed* ped, int a); // 0x675820
+
 // This unit inlines the ctor (0x46fe80 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
     : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
@@ -61,32 +104,8 @@ CTask* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
     return 0;
 }
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946768 = 0.0004f; // 0x946768
-// 0x89bf20 target: ??__Eg_ca4ff0@@YAXXZ
-float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
-
-// global collision models (static initializers)
-// 0x89bf40 target: ??__EgStrikeColModel@@YAXXZ
-// 0x89dd40 target: ??__FgStrikeColModel@@YAXXZ
-CColModel gStrikeColModel; // 0xca505c name: Android CTaskSimpleFight::m_sStrikeColModel
-// the collision data the model above points to (+0x2c, set by the fight code at 0x63cf50)
-// 0x89bf60 target: ??__EgStrikeColData@@YAXXZ
-CColData gStrikeColData; // 0xca508c name: Android CTaskSimpleFight::m_sStrikeColData
-
 // ---- bulk pass: the rest of the unit, in address order ----
 
-extern float gTimeStep;                            // 0xc0fd50 frame time step (50 = 1 s)
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-int RandomRange(int lo, int hi);                   // 0x407320
-// melee combos: 0x88 each, the anim group at +0x0 (GameStartup.cpp)
-void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* task);                                // 0x63efa0
-extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
-extern const int g_8b89c8_lb8 = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp)
-int gBurstIntervalMs = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
-static float g_fMinTime = 3000.0f;
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -366,8 +385,6 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         m_leisureDurMs = 0;
     return false;
 }
-
-void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* task); // 0x63f4b0
 
 // 0x645ee0
 void CTaskSimpleThrowProjectile::StartThrowAnim(CPed* ped) {
@@ -758,8 +775,6 @@ check:
     return m_pSubTask;
 }
 
-typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
-
 // 0x647560
 CTask* CTaskComplexKillPedOnFootMelee::CreateSubTask(int type, CPed* ped) {
     switch (type) {
@@ -981,12 +996,6 @@ static inline float VehicleHeading(CEntity* veh) {
     return veh->m_placement.heading;
 }
 
-// drive-by helpers (0x648750-0x648fd0), addresses per the original
-float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
-float g_946754 = 0.4333f; // 0x946754 drive-by animation repeat point
-float g_946758 = 0.3f; // 0x946758 drive-by animation fire point
-void RequestModel(int id, int flags); // 0x408b00
-
 // 0x648750
 // Loads the anim block, blends in the drive-by anim and returns whether the shot is ready.
 bool CTaskSimpleGangDriveBy::ManageAnim(CPed* ped) {
@@ -1174,11 +1183,6 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
             break;
     }
 }
-
-void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
-float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
 
 // name from Android CTaskSimpleGangDriveBy::FireGun (hand-bone muzzle, aim point on the vehicle box by side, gun flash 250)
 // 0x648900
@@ -1464,8 +1468,6 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* ped) {
 // annotated in src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp, which defines those dtors: one definition per dtor (the 64-bit
 // link sees both files), and the ??_G sits with the dtor's body (probably one original object with this range).
 
-typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
-
 // 0x649840
 CTask* CTaskComplexDestroyCarMelee::CreateSubTask(int type, CPed* a) {
     switch (type) {
@@ -1674,9 +1676,6 @@ CTask* CTaskComplexRoadRage::CreateSubTask(int type, CPed* ped) {
     return 0;
 }
 
-// placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
-float g_9158a8 = 5555.55f; // 0x9158a8 (a float in the 0x4b4bf0 call)
-
 // Inline copy of CTaskComplexKillPedGroupOnFoot::CreateSubTask (0x6422e0) with the
 // original's case order (EH state numbers: 0x3e8 = 0, 0x1a6 = 1, 0xc8 = 2).
 static inline CTask* KillPedGroupOnFoot_CreateSubTask(CTaskComplexKillPedGroupOnFoot* self, int type, CPed* ped) {
@@ -1820,13 +1819,6 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskCom
 
 // 0x649a90 target: ??_GCTaskComplexDestroyCarArmed@@UAEPAXI@Z
 // 0x64a4e0 target: ??_GCTaskComplexKillPedGroupOnFoot@@UAEPAXI@Z
-
-// draft (not matched yet): the free-function callees are placeholders
-// (redeclaration of IsPlayer dropped: stubbed above)
-unsigned char NoPolice();                    // 0x760870
-void GiveWeapon(int a, int b, int c);          // 0x602450
-void SetCurrentWeapon(int a);                        // 0x602660
-void* ComputeTargetDoorToExit(void* veh, CPed* ped, int a); // 0x675820
 
 // 0x64c4b0
 CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {

@@ -20,10 +20,19 @@
 #include "InterestingEvents.h"
 #include "PedPlacement.h"
 
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+// ---- the rest of the row (bulk pass) ----
+extern float gTimeStep;                                                           // 0xc0fd50
+extern const float ms_fSlowDownDistance;                                          // 0x8ba554
+int RandomRange(int lo, int hi);                                                  // 0x407320
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);                                                        // 0x54ca40
+bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
+bool IsEntityBlockingTarget(CEntity* e, CVector* p, float r);                                // 0x60f820
+
 // This unit inlines the ctor (0x46fe80, out of line elsewhere; the original calls base 0x65fb50 here): it saw an inline definition.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
     : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x67f8f0
 CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
@@ -143,15 +152,6 @@ CTask* CTaskComplexPresentIDToCop::ControlSubTask(CPed* p0) {
     }
     return m_pSubTask;
 }
-
-// ---- the rest of the row (bulk pass) ----
-extern float gTimeStep;                                                           // 0xc0fd50
-extern const float ms_fSlowDownDistance;                                          // 0x8ba554
-int RandomRange(int lo, int hi);                                                  // 0x407320
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                                        // 0x54ca40
-bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
-bool IsEntityBlockingTarget(CEntity* e, CVector* p, float r);                                // 0x60f820
 
 // the matrix position, else the placement's (inlined everywhere)
 static CVector* PosOf(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

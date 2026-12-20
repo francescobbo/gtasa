@@ -4,13 +4,13 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 
+extern float gRain;  // 0xd0d074
+
 // 0x654b70
 CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 
 // 0x654b90
 int CTaskComplexWaitForDryWeather::GetTaskType() { return 236; }
-
-extern float gRain;  // 0xd0d074
 
 // 0x654bb0
 CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {

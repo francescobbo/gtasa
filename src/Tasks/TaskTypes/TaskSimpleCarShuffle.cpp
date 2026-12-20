@@ -11,6 +11,13 @@
 #include "PedPlacement.h"
 
 #pragma inline_depth(0)
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+
 // emits the out-of-line copy of CTaskSimpleCarShuffle::CTaskSimpleCarShuffle for 0x66b860 (the header inline; some callers inline it)
 CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarShuffle(a0, a1, a2);
@@ -18,11 +25,6 @@ CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, CLineUp* a2) {
 #pragma inline_depth()
 
 extern char gCheatActive[0x5c]; // 0x9e0c58
-// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
-int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
-int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
 // 0x66b860 target: ??0CTaskSimpleCarShuffle@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
@@ -74,5 +76,3 @@ bool CTaskSimpleCarShuffle::ProcessPed(CPed* ped) {
         StartAnim_670e00(ped);
     return false;
 }
-
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback

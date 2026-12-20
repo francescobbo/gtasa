@@ -41,15 +41,45 @@
 #include "PedPlacement.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
-static inline CTask* FindTask_66c(CPedIntelligence* ai, int type) {
-    return ai->GetTaskManager()->FindActiveTaskByType(type);
-}
-
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
+// the ped set out of the car: off the vehicle's seat (driver: +0x10 says whether to keep the engine,
+// the car becomes a plain physical, a model-5 state 1; a cop leaves the siren off), the door / seat
+// counts undone, its speed cleared unless warping, a stationary bike flagged; then its default task
+// (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
+CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
+float LimitAngle(float a);  // 0x54ca40
+extern float gTimeStep;     // 0xc0fd50 time step
+// ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
+void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
+void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
+void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
+float g_9479ac_66e = 0.01f; // 0x9479ac (0.01)
+float g_9479b0_66e = 10.0f; // 0x9479b0 (10.0)
+extern float gTimeStep;                                                          // 0xc0fd50
+// ---- bulk pass (helper A): the rest of the row ----
+float gSeatOffset_ca6418[3]; // 0xca6418
+void JoinCarWithRoadSystem(CVehicle* v);                                                                      // 0x4314d0
+CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                                      // 0x434170
+void CleanUpThisVehicle(CVehicle* veh);                                                                       // 0x48bba0
+void RequestModel(int id, int flags);                                                                  // 0x408b00
+bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                             // 0x54cae0
+CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                                        // 0x4ddc10
+void SlowDragAnimFinished_66d250(CAnimBlendAssociation* assoc, void* p1);                               // 0x66d250
+void FallOutAnimFinished_66e0b0(CAnimBlendAssociation* assoc, void* p1);                                       // 0x66e0b0
+void OpenLockedDoorAnimFinished(CAnimBlendAssociation* assoc, void* task);                           // 0x66b190
+void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* task);                               // 0x66b4a0
+void ShuffleAnimFinished(CAnimBlendAssociation* assoc, void* task);                                          // 0x66b9d0
+void ShuffleAnimFinished(CAnimBlendAssociation*, void*); // 0x66b9d0 anim finish callback
+
+static inline CTask* FindTask_66c(CPedIntelligence* ai, int type) {
+    return ai->GetTaskManager()->FindActiveTaskByType(type);
+}
 
 // This unit inlines the ctor (0x66aab0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a) {
@@ -305,7 +335,6 @@ CTaskSimpleCarSetPedOut::~CTaskSimpleCarSetPedOut() {
     }
 }
 
-CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 // the ped placed beside the vehicle (or its current one): heading from the vehicle; a boat (type 5)
 // tries the ped's position (0.3 up / down) through slot 13, else the ped falls with the boat's speed;
 // otherwise 0x5fc570 unless the spot is clear (sphere tests 0.2 below / above, line of sight)
@@ -392,12 +421,6 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed* ped, CVehicle* veh
         ped->PlaceClearOfVehicle(door, veh, true);
     CWorld::pIgnoreEntity = 0;
 }
-
-// the ped set out of the car: off the vehicle's seat (driver: +0x10 says whether to keep the engine,
-// the car becomes a plain physical, a model-5 state 1; a cop leaves the siren off), the door / seat
-// counts undone, its speed cleared unless warping, a stationary bike flagged; then its default task
-// (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
-CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
 // 0x66cdf0
 bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pp) {
@@ -1011,8 +1034,6 @@ void CTaskSimpleCarJumpOut::StartJumpOutAnim(CPed* p) {
 // 0x673540
 CTask* CTaskSimpleCarJumpOut::Clone() { return new CTaskSimpleCarJumpOut(field_10, m_door, field_20); }
 
-float LimitAngle(float a);  // 0x54ca40
-extern float gTimeStep;     // 0xc0fd50 time step
 // the jump out: the ped's +0x4dc slides by the decaying start speed until the anim is far enough;
 // in the vehicle: the anim started (0x671b90), and past the anim time for the vehicle kind the ped is
 // set out (heading from the vehicle, flipped when upside down; its speed; an automobile's door one
@@ -1109,13 +1130,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(CPed* ped, int priority, 
     return false;
 }
 
-// ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
-void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
-void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
-void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
-float g_9479ac_66e = 0.01f; // 0x9479ac (0.01)
-float g_9479b0_66e = 10.0f; // 0x9479b0 (10.0)
-extern float gTimeStep;                                                          // 0xc0fd50
 // 0x66eaf0
 CTask* CTaskSimpleCarAlign::Clone() {
     return new CTaskSimpleCarAlign(m_veh, &m_doorPos, this->m_door,
@@ -1295,21 +1309,6 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed* p) {
     }
     return false;
 }
-
-// ---- bulk pass (helper A): the rest of the row ----
-float gSeatOffset_ca6418[3]; // 0xca6418
-void JoinCarWithRoadSystem(CVehicle* v);                                                                      // 0x4314d0
-CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                                      // 0x434170
-void CleanUpThisVehicle(CVehicle* veh);                                                                       // 0x48bba0
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                             // 0x54cae0
-CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                                        // 0x4ddc10
-void SlowDragAnimFinished_66d250(CAnimBlendAssociation* assoc, void* p1);                               // 0x66d250
-void FallOutAnimFinished_66e0b0(CAnimBlendAssociation* assoc, void* p1);                                       // 0x66e0b0
-void OpenLockedDoorAnimFinished(CAnimBlendAssociation* assoc, void* task);                           // 0x66b190
-void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* task);                               // 0x66b4a0
-void ShuffleAnimFinished(CAnimBlendAssociation* assoc, void* task);                                          // 0x66b9d0
 
 static inline CVehicleAnimGroup* VehAnimGroup_66c(CVehicle* veh) {
     return &gVehicleAnimGroups[veh->m_pHandlingData[0xde]];
@@ -2430,8 +2429,6 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
 }
 
 // 0x670d80 target: ??_GCTaskSimpleCarShuffle@@UAEPAXI@Z
-
-void ShuffleAnimFinished(CAnimBlendAssociation*, void*); // 0x66b9d0 anim finish callback
 
 // 0x670e00
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {

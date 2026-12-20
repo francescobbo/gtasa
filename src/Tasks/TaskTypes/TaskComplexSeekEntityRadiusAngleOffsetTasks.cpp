@@ -48,6 +48,13 @@ extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in Scr
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
+// declared before its first use below
+template <>
+CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr);
+CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float x);                            // 0x54ca40
+
 // 0x49b9b0
 CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOffset::CopyRadiusAngle(CEntitySeekPosCalculatorRadiusAngleOffset* p0) {
     radius = p0->radius;
@@ -77,10 +84,6 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Clone(
 
 // 0x49ba80 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCTask@@HPAVCPed@@@Z
 template CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateSubTask(int type, CPed* ped);
-
-// declared before its first use below
-template <>
-CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr);
 
 // 0x49be00 target: ?SetEntitySeekPosCalculator@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCEntitySeekPosCalculatorRadiusAngleOffset@@PAV2@@Z
 // copies another calculator's radius and angle into this task's calculator
@@ -160,9 +163,6 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
 // Draft helpers for 0x49c220 / 0x49c560 (the callees' conventions are not all confirmed yet).
 static int SubType_49c(CTask* sub) { return sub->GetTaskType(); }                          // sub slot 4
 static char SubCheck_49c(CTask* sub, CPed* ped) { return sub->MakeAbortable(ped, 1, 0); } // slot 6
-CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float x);                            // 0x54ca40
 
 // 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
 // draft: same object family as 0x49ba80 (this+0x8 sub-object with slots 4/6, this+0x40 object with slot 0),

@@ -16,6 +16,9 @@
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include "Timer.h"
+// ---- 0x686860
+int RandomRange(int lo, int hi); // 0x407320
+
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
 
 // 0x6864f0
@@ -74,8 +77,6 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
 // 0x686850
 CTask* CTaskComplexGangLeader::CreateFirstSubTask(CPed* p) { return CreateNextSubTask(p); }
 
-// ---- 0x686860
-int RandomRange(int lo, int hi); // 0x407320
 // the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
 // near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type
 // that is in no group and not the player's group member (and not wandering in mode 4 unless

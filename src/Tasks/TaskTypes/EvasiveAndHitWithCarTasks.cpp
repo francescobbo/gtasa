@@ -37,6 +37,21 @@ class CPed;
 
 
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
+bool ComputeEntityBoundingBoxCorners(float z, CVehicle* obstacle, CVector* corners);                                             // 0x60f530
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                                     // 0x60fa40
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
+unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
+float gArse1 = 0.35f; // 0x945314
+extern const int g_8b764c; // 0x8b764c
+bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* out); // 0x60f5b0
+bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0
+float LimitAngle(float heading);                                           // 0x54ca40
+void ComputeEntityDirs(CPhysical* entity, CVector* directions); // 0x60d2d0
+bool FindSphereDetour(CEntity* entity, CColSphere* sphere, CVector* from,
+                          CVector* target, CVector* clipped, CVector* out); // 0x60d670
+
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }
@@ -343,8 +358,6 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed* p0) {
     return false;
 }
 
-int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970
-
 // 0x67a130
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed* p) {
     CPed* ped = p;
@@ -356,8 +369,6 @@ bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed* p) {
         return false;
     return true;
 }
-
-int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 // 0x67a1a0
 CVector* ComputeEvasiveStepMoveDir(CVector* out, CPed* ped, CEntity* vehicle) {
@@ -503,11 +514,6 @@ CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(int moveState, CVector* targe
 
 // 0x67a8b0
 int CTaskComplexWalkRoundCar::GetTaskType() { return 508; }
-
-bool ComputeEntityBoundingBoxCorners(float z, CVehicle* obstacle, CVector* corners);                                             // 0x60f530
-int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                                     // 0x60fa40
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
-unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
 
 // 0x67a8c0
 void CTaskComplexWalkRoundCar::SetCar(CVehicle* car, int side) {
@@ -779,13 +785,6 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject() {
         return;
     }
 }
-
-float gArse1 = 0.35f; // 0x945314
-extern const int g_8b764c; // 0x8b764c
-
-bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* out); // 0x60f5b0
-bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0
-float LimitAngle(float heading);                                           // 0x54ca40
 
 // 0x67b2b0
 void CTaskComplexWalkRoundBuildingAttempt::OffsetAlongDetourDirection(CVector* point) {
@@ -1834,8 +1833,6 @@ float CTaskComplexWalkRoundCar::ComputeRoute(CPed* ped) {
     return BuildRoute(ped);
 }
 
-void ComputeEntityDirs(CPhysical* entity, CVector* directions); // 0x60d2d0
-
 // 0x67e710
 CTask* CTaskComplexMoveBackAndJump::CreateNextSubTask(CPed*) {
     if (m_pSubTask->GetTaskType() == 0x19b)
@@ -1912,9 +1909,6 @@ bool CTaskSimpleHitHead::ProcessPed(CPed* p) {
     }
     return m_bIsFinished;
 }
-
-bool FindSphereDetour(CEntity* entity, CColSphere* sphere, CVector* from,
-                          CVector* target, CVector* clipped, CVector* out); // 0x60d670
 
 // 0x67f3c0
 void CTaskComplexWalkRoundFire::FindDetourPoint(CPed* ped, CVector* out) {

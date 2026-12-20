@@ -43,6 +43,23 @@ float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f; // 0x949224
 float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f; // 0x949228
 static float g_9492b0 = 0.5f; // 0x9492b0
 
+// Min only compares its arguments (VectorHelpers.cpp). Let MSVC keep the water level
+// live across its call as it would with the inline definition visible.
+__declspec(noalias) float Min(float a, float b); // 0x404350
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of these two floats, the second dynamically
+// initialised as the first * 10.0 (230 copies; the header is unknown: Android's handlingMgr.h has
+// GAME_ACCELERATION_CONST = 0.0004f, which is not proof). This unit holds three copies of the pair.
+float gHdrConst0004_1 = 0.0004f; // 0x9491f0
+// 0x89c250 target: ??__EgHdrConst0004x10_1@@YAXXZ
+float gHdrConst0004x10_1 = gHdrConst0004_1 * 10.0; // 0xca6d60
+float gHdrConst0004_2 = 0.0004f; // 0x949258
+// 0x89c270 target: ??__EgHdrConst0004x10_2@@YAXXZ
+float gHdrConst0004x10_2 = gHdrConst0004_2 * 10.0; // 0xca6d88
+float gHdrConst0004_3 = 0.0004f; // 0x94937c
+// 0x89c290 target: ??__EgHdrConst0004x10_3@@YAXXZ
+float gHdrConst0004x10_3 = gHdrConst0004_3 * 10.0; // 0xca6d8c
+
 // Helpers written as the original's inline code (no addresses).
 static __forceinline float SwimMax(float a, float b) { return a > b ? a : b; }
 static __forceinline float SwimMin(float a, float b) { return a < b ? a : b; }
@@ -579,11 +596,6 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
         UpdateStatsWhenSwimming(m_nSwimState == 4, m_nSwimState == 2);
 }
 
-
-// Min only compares its arguments (VectorHelpers.cpp). Let MSVC keep the water level
-// live across its call as it would with the inline definition visible.
-__declspec(noalias) float Min(float a, float b); // 0x404350
-
 // name from Android CTaskSimpleSwim::ProcessSwimmingResistance (per-state water speed from the swim anims)
 // 0x6b7190
 // Per-frame swim motion of the ped: a stroke vector (from the ped's +0x4d8 / +0x4dc
@@ -891,20 +903,6 @@ CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); 
 
 // 0x6b8200
 CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&m_vecPos, m_pPed); }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of these two floats, the second dynamically
-// initialised as the first * 10.0 (230 copies; the header is unknown: Android's handlingMgr.h has
-// GAME_ACCELERATION_CONST = 0.0004f, which is not proof). This unit holds three copies of the pair.
-float gHdrConst0004_1 = 0.0004f; // 0x9491f0
-// 0x89c250 target: ??__EgHdrConst0004x10_1@@YAXXZ
-float gHdrConst0004x10_1 = gHdrConst0004_1 * 10.0; // 0xca6d60
-float gHdrConst0004_2 = 0.0004f; // 0x949258
-// 0x89c270 target: ??__EgHdrConst0004x10_2@@YAXXZ
-float gHdrConst0004x10_2 = gHdrConst0004_2 * 10.0; // 0xca6d88
-float gHdrConst0004_3 = 0.0004f; // 0x94937c
-// 0x89c290 target: ??__EgHdrConst0004x10_3@@YAXXZ
-float gHdrConst0004x10_3 = gHdrConst0004_3 * 10.0; // 0xca6d8c
 
 // 0x6b82a0 target: ??_GCTaskSimpleSwim@@UAEPAXI@Z
 

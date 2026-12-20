@@ -10,6 +10,12 @@
 #include "PedPlacement.h"
 
 #pragma inline_depth(0)
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+
 // emits the out-of-line copy of CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside for 0x66b050
 CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, CDriveTarget* a2) {
     return new CTaskSimpleCarOpenLockedDoorFromOutside(a0, a1, (CDriveTarget*)((intptr_t)a2));
@@ -17,11 +23,6 @@ CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, C
 #pragma inline_depth()
 
 extern char gCheatActive[0x5c]; // 0x9e0c58
-// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
-int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
-int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
 // 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCVehicle@@HPAVCDriveTarget@@@Z

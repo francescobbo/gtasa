@@ -48,10 +48,6 @@ extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in Scr
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
-// 0x499120 target: ?SetMaximumMoveState@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXH@Z
-template <>
-void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMaximumMoveState(int a0) { moveState = a0; }
-
 // The Android source's calculator default constructor zeroes radius and angle. Our shared header's
 // empty default constructor only stores the vtable; this local derived type restores the zeroing
 // in the member-initialisation phase (the same schedule as the original).
@@ -61,6 +57,21 @@ struct ZeroSeekCalc_4986 : CEntitySeekPosCalculatorRadiusAngleOffset {
         angle = 0.0f;
     }
 };
+float GetStatValue(unsigned short a0);                 // 0x56f540
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
+void RemoveDecisionMaker(int i);          // 0x624030
+extern int gOpenSequence;                 // 0x946bb8
+int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
+// commands 1600-1699; written lazily: a command not written yet stops at its original case label
+// ---- commands 0x642.. (part 1): callees and globals ----
+int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
+CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
+float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
+int RandomRange(int lo, int hi);                                                        // 0x407320
+
+// 0x499120 target: ?SetMaximumMoveState@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXH@Z
+template <>
+void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMaximumMoveState(int a0) { moveState = a0; }
 
 // 0x499130 target: ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAE@PAVCEntity@@HHMMM_N1@Z
 // the template's ctor with the calculator's radius and angle zeroed (the original stores them
@@ -124,20 +135,8 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetGoToP
 // (a header inline of the template; nothing in this unit calls it, so instantiate it explicitly)
 template CVector CSeekRadiusAngle_4986::GetSeekPos(CPed*);
 
-
-float GetStatValue(unsigned short a0);                 // 0x56f540
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
-void RemoveDecisionMaker(int i);          // 0x624030
-extern int gOpenSequence;                 // 0x946bb8
-int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
-// commands 1600-1699; written lazily: a command not written yet stops at its original case label
-// ---- commands 0x642.. (part 1): callees and globals ----
-int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
-CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
-float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 // ---- commands 0x67b.. (part 2): callees and globals ----
 static int PedHandle_1600(CPed* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
     return gPedPool->GetRef(ped);
 }
 static float Rad_1600(float deg) { return (float)((double)deg * PI / 180.0); } // degrees -> radians as the original
-int RandomRange(int lo, int hi);                                                        // 0x407320

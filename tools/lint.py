@@ -586,7 +586,7 @@ def file_statements(lines):
                     continue
                 if TYPE_HEAD.match(t):
                     kind = "type"
-                elif "(" in t and "=" not in t.split("(")[0]:
+                elif "(" in t and "=" not in re.sub(r"\boperator\s*[^\w\s(]+", "operator", t).split("(")[0]:
                     kind = "func"
                 elif not t and out and out[-1][3] == "func" and out[-1][1] >= i - 1:
                     kind = "func"  # the body after a constructor's `m{x}` initializer

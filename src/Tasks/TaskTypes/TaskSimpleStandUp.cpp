@@ -9,6 +9,10 @@
 #include "AnimManager.h"
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
+// with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
+// requested (model 0x63e7 + block)
+void RequestModel(int id, int flags);        // 0x408b00
+
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
     m_sitAfterStep = a0;
@@ -121,9 +125,6 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
     return new CTaskSimpleStandStill(100, false, false, 8.0f);
 }
 
-// with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
-// requested (model 0x63e7 + block)
-void RequestModel(int id, int flags);        // 0x408b00
 // 0x653800
 CTask* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
     if (!m_animBlockRefAdded && m_sitOnStep) {

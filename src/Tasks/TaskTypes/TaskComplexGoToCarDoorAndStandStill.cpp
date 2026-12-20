@@ -28,6 +28,11 @@ int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
+int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
+unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
+                          CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
+
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,
                                                                            float a4, float a5, float a6, int a7)
@@ -235,12 +240,6 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
 }
 
 // 0x6735b0 target: ??_GCTaskComplexGoToCarDoorAndStandStill@@UAEPAXI@Z
-
-
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
-unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
-                          CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
 
 // 0x673630
 CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {

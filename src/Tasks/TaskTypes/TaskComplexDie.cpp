@@ -11,6 +11,8 @@
 #include "PlayerInfo.h"
 #include "AEAudioPlatform.h"
 
+bool BloodOn();     // 0x54d750
+
 // This unit inlines the ctor (0x652200 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
 
@@ -53,8 +55,6 @@ CTask* CTaskComplexDie::CreateNextSubTask(CPed* p) {
     p = (CPed*)(new CTaskSimpleDrownInCar());
     return (CTask*)p;
 }
-
-bool BloodOn();     // 0x54d750
 
 // 0x6523d0
 void CTaskComplexDie::SayDeathSample(CPed* param_2) {

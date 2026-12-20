@@ -24,12 +24,6 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 
-// This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp).
-inline CEventSoundQuiet::~CEventSoundQuiet() {
-    if (m_entity)
-        m_entity->CleanUpOldReference(&m_entity);
-}
-
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 extern float gTimeStep;                                    // 0xc0fd50
 float g_948de4 = -0.05f; // 0x948de4 (-0.05)
@@ -38,6 +32,23 @@ CEntity* CTaskSimpleClimb_ScanToGrab(CPed* ped, CVector* pos, float* f, unsigned
                          CVector* a8); // 0x6abe20
 float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
 float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
+float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04
+float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f; // 0x948e08
+float g_949068_6ac = -0.05f; // 0x949068
+float g_94906c_6ac = 0.02f; // 0x94906c
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_94907c = 0.0004f; // 0x94907c
+// 0x89c230 target: ??__Eg_ca6d5c@@YAXXZ
+float g_ca6d5c = g_94907c * 10.0; // 0xca6d5c
+
+// This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp).
+inline CEventSoundQuiet::~CEventSoundQuiet() {
+    if (m_entity)
+        m_entity->CleanUpOldReference(&m_entity);
+}
+
 // name: Android CTaskSimpleClimb::TestForClimb
 // an entity found by 0x6abe20 for targetPos; for a vehicle, ped or object (types 2..4) the point is moved
 // into the entity's frame and grabHeading is turned by its heading. A second search from 0.4 behind that point
@@ -225,11 +236,6 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
     }
     return false;
 }
-
-float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04
-float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f; // 0x948e08
-float g_949068_6ac = -0.05f; // 0x949068
-float g_94906c_6ac = 0.02f; // 0x94906c
 
 // 0x6acd70
 bool CTaskSimpleJump::ProcessPed(CPed* p) {
@@ -823,11 +829,3 @@ secondaries:
     next:;
     }
 }
-
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94907c = 0.0004f; // 0x94907c
-// 0x89c230 target: ??__Eg_ca6d5c@@YAXXZ
-float g_ca6d5c = g_94907c * 10.0; // 0xca6d5c

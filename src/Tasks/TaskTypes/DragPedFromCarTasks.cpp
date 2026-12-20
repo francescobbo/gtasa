@@ -17,6 +17,8 @@
 #include "events/EventClasses.h"
 #include "World.h"
 
+extern "C" int __cdecl printf(const char*, ...);
+
 // This unit inlines the interface base ctor (0x65da60 is its out-of-line copy, in another unit):
 // it saw an inline definition.
 inline CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
@@ -68,8 +70,6 @@ CTask* CTaskComplexDragPedFromCar::ControlSubTask(CPed* p) {
         return CreateSubTask(200, 0); // the original passes a null ped here
     return CTaskComplexEnterCar::ControlSubTask(p);
 }
-
-extern "C" int __cdecl printf(const char*, ...);
 
 // aborting: urgently (2) the subtask is aborted, a ped in the car closes the door and is set out
 // (+0x18 warp), and the door use undone; on an event (1) only for some subtasks: the get-out

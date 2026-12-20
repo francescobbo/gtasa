@@ -27,6 +27,14 @@
 #include "Crime.h"
 #include "Clock.h"
 
+void RequestModel(int id, int flags);    // 0x408b00
+float GetStatModifier(int);         // 0x570260
+// Draft callees (one declaration per address; signatures are Ghidra's, not verified).
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
+int g_946710[3] = {300, 400, 500}; // 0x946710
+int ComputePedShotSide(CPed* ped, CVector* target);                                  // 0x60d170
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+
 // This unit inlines the dtor below (0x5faa00 is its out-of-line copy, in PedMethods.cpp): it saw an inline definition.
 inline CEventSoundQuiet::~CEventSoundQuiet() {
     if (m_entity)
@@ -100,8 +108,6 @@ int CTaskSimpleDuck::StopFireGun() {
 
 
 // 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
-
-void RequestModel(int id, int flags);    // 0x408b00
 
 // 0x63c060
 char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
@@ -182,8 +188,6 @@ LAB_0063c148:
     return cStack0000000b;
 }
 
-float GetStatModifier(int);         // 0x570260
-
 // 0x63bfa0
 long double CTaskSimpleFight::GetStrikeDamage(CPed* param_2) {
     unsigned char bVar1;
@@ -231,12 +235,6 @@ bool CTaskSimpleFight::ControlFight(CEntity* target, char mode) {
     }
     return true;
 }
-
-// Draft callees (one declaration per address; signatures are Ghidra's, not verified).
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
-int g_946710[3] = {300, 400, 500}; // 0x946710
-int ComputePedShotSide(CPed* ped, CVector* target);                                  // 0x60d170
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
 // 0x63be90
 // thiscall (ecx = the fight task), four stack arguments (ret 0x10): the two peds and the opponent's combo / hit counter.

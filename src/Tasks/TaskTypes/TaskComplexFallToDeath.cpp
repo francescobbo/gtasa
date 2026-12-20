@@ -9,6 +9,13 @@
 #include "PedIntelligence.h"
 #include <new>
 
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+// Draft bodies (haiku drafting pass). Raw offsets; callee signatures are placeholders.
+float gFallScale_948e00 = 6.0f; // 0x948e00
+float gFallZPos_948dfc = 9.0f; // 0x948dfc
+float gFallZNeg_948df8 = 4.5f; // 0x948df8
+extern unsigned gTimeMs; // 0xc0fd74
+
 // 0x6a4840
 int CTaskComplexFallToDeath::GetTaskType() { return 277; }
 
@@ -26,8 +33,6 @@ CTaskComplexFallToDeath::CTaskComplexFallToDeath(unsigned char param_2, int* par
     field_21_b3 = param_4 & 1;
     field_21_b4 = param_5 & 1;
 }
-
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 // 0x6a4860
 bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent* unused0) {
@@ -51,12 +56,6 @@ bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent*
     }
     return 0;
 }
-
-// Draft bodies (haiku drafting pass). Raw offsets; callee signatures are placeholders.
-float gFallScale_948e00 = 6.0f; // 0x948e00
-float gFallZPos_948dfc = 9.0f; // 0x948dfc
-float gFallZNeg_948df8 = 4.5f; // 0x948df8
-extern unsigned gTimeMs; // 0xc0fd74
 
 // 0x6a48d0
 CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {

@@ -32,6 +32,30 @@
 #include "Camera.h"
 #include "Maths.h"
 
+// Timeouts and task transitions from Android TaskSecondary.cpp.
+unsigned MAX_GOTO_TIME = 5000; // 0x949384
+unsigned MAX_PICKUP_TIME = 8000; // 0x949388
+void RequestModel(int id, int flags);  // 0x408b00
+extern float gTimeStep; // 0xc0fd50 frame time step (declared again below)
+typedef char CTaskSimplePickUpEntity_clone_size_check[sizeof(CTaskSimplePickUpEntity) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
+typedef char CTaskSimplePutDownEntity_clone_size_check[sizeof(CTaskSimplePutDownEntity) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
+// ---- 0x6c2290 CTaskSimpleHoldEntity::ProcessPed (process)
+extern float gTimeStep;                                    // 0xc0fd50 the time step
+// ---- 0x6c2720 CTaskSimpleHoldEntity::SetPedPosition (set the entity's position)
+void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+float g_949398 = 0.0004f; // 0x949398
+// 0x89c2b0 target: ??__Eg_ca6d90@@YAXXZ
+float g_ca6d90 = g_949398 * 10.0; // 0xca6d90
+float g_949650 = 0.0004f; // 0x949650
+// 0x89c2d0 target: ??__Eg_ca6d98@@YAXXZ
+float g_ca6d98 = g_949650 * 10.0; // 0xca6d98
+float g_949714 = 0.0004f; // 0x949714
+// 0x89c310 target: ??__Eg_ca6e24@@YAXXZ
+float g_ca6e24 = g_949714 * 10.0; // 0xca6e24
+
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
@@ -395,11 +419,6 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
     }
 }
 
-// Timeouts and task transitions from Android TaskSecondary.cpp.
-unsigned MAX_GOTO_TIME = 5000; // 0x949384
-unsigned MAX_PICKUP_TIME = 8000; // 0x949388
-void RequestModel(int id, int flags);  // 0x408b00
-
 // 0x6bfd60
 CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* ped) {
     CTask* task = nullptr;
@@ -603,8 +622,6 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
     return false;
 }
 
-extern float gTimeStep; // 0xc0fd50 frame time step (declared again below)
-
 // 0x6c06f0
 bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
     m_duckFlags[3] = 1;
@@ -713,7 +730,6 @@ CTask* CTaskSimplePickUpEntity::Clone() {
         return new CTaskSimplePickUpEntity(m_pEntityToHold, (CVector*)&field_c, m_nBoneFrameId, m_bBoneFlags, m_pAnimBlock, m_pAnimBlendHierarchy, m_animFlags, m_fMovePedUntilAnimProgress);
     return new CTaskSimplePickUpEntity(m_pEntityToHold, (CVector*)&field_c, m_nBoneFrameId, m_bBoneFlags, m_nAnimId, m_nAnimGroupId, m_fMovePedUntilAnimProgress);
 }
-typedef char CTaskSimplePickUpEntity_clone_size_check[sizeof(CTaskSimplePickUpEntity) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x6c0eb0
 CTask* CTaskSimplePutDownEntity::Clone() {
@@ -721,7 +737,6 @@ CTask* CTaskSimplePutDownEntity::Clone() {
         return new CTaskSimplePutDownEntity(m_pEntityToHold, (CVector*)&field_c, m_nBoneFrameId, m_bBoneFlags, m_pAnimBlock, m_pAnimBlendHierarchy, m_animFlags, m_fPutDownHeightZ);
     return new CTaskSimplePutDownEntity(m_pEntityToHold, (CVector*)&field_c, m_nBoneFrameId, m_bBoneFlags, m_nAnimId, m_nAnimGroupId, m_fPutDownHeightZ);
 }
-typedef char CTaskSimplePutDownEntity_clone_size_check[sizeof(CTaskSimplePutDownEntity) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x6c0fc0
 CTask* CTaskComplexGoPickUpEntity::Clone() { return new CTaskComplexGoPickUpEntity(m_EntityToPickUp, m_AnimGroupId); }
@@ -893,8 +908,6 @@ bool CTaskSimpleDuck::ProcessPed(CPed* p) {
     return false;
 }
 
-// ---- 0x6c2290 CTaskSimpleHoldEntity::ProcessPed (process)
-extern float gTimeStep;                                    // 0xc0fd50 the time step
 // ---- 0x6c15d0
 // starts the anim: the hierarchy (+0x30, flags +0x28 |= 0x414) or the group's anim, its block
 // referenced (requested when not loaded yet); finish callback 0x6bf930 (pick ups on finish)
@@ -1169,8 +1182,6 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* ped) {
     return false;
 }
 
-// ---- 0x6c2720 CTaskSimpleHoldEntity::SetPedPosition (set the entity's position)
-void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
 static __forceinline RwMatrix* BoneMatrix_6c2(CPed* ped, int bone) {
     RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int i = RpHAnimIDGetIndex(hier, ped->m_apBones[bone]->nodeId);
@@ -1270,20 +1281,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
 
 // 0x6c1500 target: ??_GCTaskComplexFacial@@UAEPAXI@Z
 
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_949398 = 0.0004f; // 0x949398
 // 0x6c15a0 target: ??_GCTaskSimpleHoldEntity@@UAEPAXI@Z
-
-// 0x89c2b0 target: ??__Eg_ca6d90@@YAXXZ
-float g_ca6d90 = g_949398 * 10.0; // 0xca6d90
-float g_949650 = 0.0004f; // 0x949650
-// 0x89c2d0 target: ??__Eg_ca6d98@@YAXXZ
-float g_ca6d98 = g_949650 * 10.0; // 0xca6d98
-float g_949714 = 0.0004f; // 0x949714
-// 0x89c310 target: ??__Eg_ca6e24@@YAXXZ
-float g_ca6e24 = g_949714 * 10.0; // 0xca6e24
 
 
 // 0x6c07f0

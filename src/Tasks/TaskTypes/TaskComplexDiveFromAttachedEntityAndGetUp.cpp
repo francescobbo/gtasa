@@ -69,6 +69,9 @@ typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekR
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
+int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                                // 0x488ad0
+
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }
@@ -85,7 +88,6 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
 // 0x498890
 int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() { return 513; }
 
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 // a script fx slot (handle, type 1) freed
 
 // 0x4988a0 target: ??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z
@@ -98,8 +100,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 }
 
 // 0x498910 target: ??1CEntitySeekPosCalculator@@QAE@XZ
-
-int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                                // 0x488ad0
 
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
 static inline CVector MakeVector(float x, float y, float z) {

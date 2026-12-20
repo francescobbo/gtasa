@@ -7,6 +7,9 @@
 #include "Ped.h"
 #include "Timer.h"
 
+extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
+bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
+
 // The TASK_FINISHED case of CreateSubTask, inlined on both paths in the original
 static inline CTask* CreateFinished_64cec0(CPed* p) {
     p->m_nThirdPedFlags &= 0xffbfffff;
@@ -39,9 +42,6 @@ CTask* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
 static CVector* GetPlaceablePosition(CPlaceable* o) {
     return o->m_matrix ? &o->m_matrix->pos : o->m_placement.GetPos();
 }
-
-extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
-bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
 
 // 0x64cf70
 CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
