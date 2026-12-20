@@ -741,13 +741,13 @@ CTask* CTaskComplexPartner::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (m_partnerState > 1 || !m_partner || m_taskCompleted) {
         CTask* t;
-        if (!m_partner || !(t = m_partner->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(m_taskId)) || ((CTaskComplexPartner*)t)->m_partner != ped || m_taskCompleted) {
+        if (!m_partner || !(t = (&m_partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(this->m_taskId)) || ((CTaskComplexPartner*)t)->m_partner != ped || m_taskCompleted) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }
     }
     if (m_pSubTask->GetTaskType() == 0x387) {
-        if (++field_70 > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
+        if (++this->field_70 > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
             return 0;
     }
     ped->ReleaseHeldEntity(1);

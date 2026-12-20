@@ -2391,6 +2391,7 @@ public:
 
 class CTaskComplexSitDownThenIdleThenStandUp : public CTaskComplex { // vtable 0x8b8e74
 public:
+    static const int ms_iDuration; // 0x8b89c8 (name: Android CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration)
     CTask* Clone(); // 0x658980
     ~CTaskComplexSitDownThenIdleThenStandUp();
     CTaskComplexSitDownThenIdleThenStandUp(int, char, char); // 0x653540
@@ -2411,7 +2412,6 @@ public:
     CTaskComplexSmartFleePoint(CVector* pos, bool a1, float a2, int a3); // 0x683930
     ~CTaskComplexSmartFleePoint() {}                                     // ??_G 0x685450 stores the vtable
     CTask* Clone();                                                      // 0x684e50
-    static const int ms_iDuration; // 0x8b89c8 (name: Android CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration)
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);       // 0x6839c0
     CTask* CreateNextSubTask(CPed* p);                  // 0x683cc0
