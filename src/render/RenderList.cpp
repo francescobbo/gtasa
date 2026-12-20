@@ -58,6 +58,11 @@
 #include "rw_api.h"
 #include "Weather.h"
 #include "GameLogic.h"
+#include "Clock.h"
+#include "ControllerCameraDrafts.h"
+#include "MirrorZone.h"
+#include "Streaming.h"
+#include "app_light.h"
 
 // ---- externs and prototypes
 class CTimeInfo;
@@ -70,22 +75,12 @@ extern int gNumListB;                                       // 0xc077a0
 extern CEntity* gListD[160];                                // 0xc077c0 (up to 0x95)
 extern char** gLodRenderList;                               // 0xc0778c (write cursor into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodDontRenderList;                           // 0xc07788
-extern int gMirrorsOn;                                      // 0xce9500
-extern unsigned char gbFirstPersonRunThisFrame;             // 0xbfc060
-extern char gIplLoadingDisabled;                            // 0x95c796
-extern char gLoadingPriority;                               // 0xc07783
 extern CEntity** gpEntityList;                              // 0xc09aa4
 
-bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 bool AddToRenderList(CEntity* e, float dist);               // 0x768c10
 CSector* GetSector(int x, int y);                           // 0x407410 (two lists; Streaming.cpp)
-void RequestModel(int id, int flags);                       // 0x408b00
 void SetupMirrors();                                        // 0x753560
 void UpdateOccluders();                                     // 0x73e4f0
-void StartRenderEntities();                             // 0x409af0
-void Func_762b20();                                         // 0x762b20
-void Func_762650(void* world, float scale);                 // 0x762650
-void Func_768be0();                                         // 0x768be0
 bool Func_569f30(CEntity* e);                               // 0x569f30
 void Func_5694f0(CEntity* e, float dist);                   // 0x5694f0
 void Func_569780(CEntity* entity, float distance);          // 0x569780

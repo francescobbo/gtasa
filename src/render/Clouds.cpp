@@ -52,6 +52,20 @@
 #include "World.h"
 #include "SpriteDraw.h"
 #include "Credits.h"
+#include "AEAudioPlatform.h"
+#include "CollisionTests.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "LicensePlates.h"
+#include "PostEffects.h"
+#include "RwSkinLights.h"
+#include "ScriptEffects.h"
+#include "Streaming.h"
+#include "TxdStore.h"
+#include "WaterLevel.h"
+#include "WeaponProjectiles.h"
+#include "Weather.h"
 // Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
 
 // AddQuad_72b4a0 is defined in Birds.cpp; the clouds draw their quads with it
@@ -61,63 +75,30 @@ void* Func_729840(void* dst, const void* src, RwInt32, RwInt32);
 RwStream* Func_729860(RwStream* stream, RwInt32 len, void* obj, RwInt32 offset, RwInt32 size);
 RwStream* ColPluginConstructCB_729d60(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32);
 RwInt32 Func_729d70(const void* obj, RwInt32 offset, RwInt32 size);
-int FindTxdSlot(const char* name);
-void PushCurrentTxd();
-void SetCurrentTxd(int slot);
-void PopCurrentTxd();
 CPedAttractorManager* GetPedAttractorManager();
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
 int Get2dfxEntryCount(RpGeometry* geo);
-extern char gScrFlags_cc5ed0[0x40];
-extern int gScrIds[0x40];
-int RandomRange(int lo, int hi);
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
-extern float gWind;
-bool TestLineSphere(const float* line, const float* sphere);
 __declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 extern void* gCloudMaskedTex;
 void Func_74e580();
 extern CRGBAGlobal gFogCol;
-bool Func_54c250();
-extern float gWeatherA;
-extern int gMoonSize;
 extern char gCloudData_ccb778[0x15e];
 extern float gCloudScroll_ccd9a8[3];
 extern float gCloudShift;
-extern float gUnderWaterLevel;
-bool WheelEffectsInterior();
-bool PlayerNoRain();
-void SaveRenderStates();
-void SetRenderStates();
-void RestoreRenderStates();
-CVector* FindPlayerCoors(CVector* out, int n);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
-extern float gLightMult;
-bool IsPlayerInSpecialArea();
 extern void* gPlateCharsetPixels;
-void RemoveTxd(int slot);
-void SetWorkDir(const char* dir);
-FILE* FileOpen(const char* name, const char* mode);
-char* LoadLine(FILE* f);
-int FileClose(FILE* f);
 extern RwTexture* gRoadSignFont;
 extern void* gRoadSignFontPixels;
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial);
-void Func_729710(int i);
 void* Func_729820(void* obj, RwInt32, RwInt32);
 void* Func_729840(void* dst, const void* src, RwInt32, RwInt32);
 RwStream* Func_729860(RwStream* stream, RwInt32, void* obj, RwInt32, RwInt32);
 RwStream* ColPluginConstructCB_729d60(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32);
 RwInt32 Func_729d70(const void* obj, RwInt32 offset, RwInt32 size);
-void InitScriptEffects();
-int Func_729fb0(float radius);
-void* Func_72a070(void* obj, int, int);
-bool Func_72a160();
-void Func_72a1c0();
 void ShutdownBirds();
 void UpdateBirds();
 void ShutdownClouds();
@@ -150,15 +131,7 @@ float FadeVectorLocation(float x, float y, float unused, float r);
 void DoSunAndMoon();
 void RenderCoronaReflections();
 void RenderSunReflection();
-void Func_7321d0();
-void Func_7321e0();
-bool InitPlateTextures();
-bool GeneratePlateText(char* s, int len);
-void ShutdownCarPlateMgr();
 void GetPlateCharCell_732560(char c, int* x, int* y);
-bool Func_732970(const char* name, unsigned* out);
-bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raster);
-void* SetPlateBack_732bd0(void* mat, unsigned char type);
 void ShutdownRoadsignMgr();
 RpMaterial* Func_732f80(RpMaterial* material, void* texture);
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
@@ -169,29 +142,9 @@ RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
 RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count);
 RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char* a, const char* b, const char* c, const char* d, int characters, unsigned char colour);
 RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, void* c, void* d, unsigned short characters, unsigned char colour);
-RwTexture* CreatePlateTexture(const char* text, char type);
-RpMaterial* ReplacePlateMaterialCB_732c90(RpMaterial* mat, void* geometry);
-RpAtomic* ReplacePlateAtomicCB_732d00(RpAtomic* atomic, void*);
-bool ReplaceClumpPlates(RwObject* clump, void* material, unsigned char type);
-void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type);
-RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
-RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
-void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
-bool InitRoadSignFont();
-unsigned short Func_729d80(unsigned short id);
-unsigned short Func_729db0(unsigned short id);
-unsigned short Func_729df0(unsigned short id);
 static inline CVector* CamPos_72b();
-void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short intensity, float rhw, float angle, unsigned char a);
-extern int g2dfxTxd_94beac;
-extern char gScrFlags_cc5ed0[0x40];
-extern int gScrIds[0x40];
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
 extern CBird gBirds[6];
-extern unsigned char g_cc9ed8_72a;
-extern float gBirdOffsetX_94bec4[6];
-extern float gBirdOffsetY_94bedc[6];
-extern float gBirdOffsetZ_94bef4[6];
 extern float gCloudShift;
 extern unsigned gCloudRot_cca09c;
 extern CVector gBirdKilledPos_cca078;
@@ -200,7 +153,6 @@ extern float gBirdWingY_94bf50[8];
 extern float gBirdU_94bf30[8];
 extern float gBirdV_94bf10[8];
 extern int gBirdIndices_94bf70[30];
-extern float gWeatherA;
 extern float gCloudScroll_ccd9a8[3];
 extern RwTexture* gRoadSignFont;
 extern void* gRoadSignFontPixels;
@@ -212,18 +164,12 @@ extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern CLensFlareDef gSunFlareDef[27];
 extern CLensFlareDef gHeadLightsFlareDef[27];
-extern float gHeadLightsSpectrum;
 extern int gCamChangedFrames_ccdfcc;
 extern unsigned gCamState_cceed8;
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
-extern void* gRoadSignFontPalette;
-extern void* gPlateMaterial_ccef04;
-extern unsigned char gPlateType_ccef08;
 extern float gGameAccelerationConst_ScriptEffects;
-extern float gGameAccelerationConstX10_ScriptEffects;
-extern float gGameAccelerationConst_CoronaB;
 extern float gGameAccelerationConstX10_CoronaB;
 extern float gGameAccelerationConst_Corona;
 extern float gGameAccelerationConstX10_Corona;
@@ -234,9 +180,6 @@ unsigned gCloudRot_cca09c; // 0xcca09c
 float gCloudShift; // 0xcca0a0
 float gCloudScroll_ccd9a8[3]; // 0xccd9a8
 char gCloudData_ccb778[0x15e]; // 0xccb778
-extern float gWeatherB; // 0xd0d054
-extern float gExtraSunnyness; // 0xd0d048
-extern float gRainbow; // 0xd0d034
 float gMoonZOffset_94c41c = -0.1f; // 0x94c41c (added to the far clip: the moon's depth)
 float gStarX_94c12c[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f}; // 0x94c12c
 float gStarZ_94c1e4[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f}; // 0x94c1e4
@@ -286,18 +229,6 @@ extern char gCloudData_ccb778[0x15e]; // 0xccb778
 extern float gCloudScroll_ccd9a8[3];  // 0xccd9a8
 extern void* gCloudMaskedTex;  // 0xcca0ac
 extern float gCloudShift;      // 0xcca0a0
-void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                   short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
-bool Func_54c250();                                                                                 // 0x54c250
-extern float gWeatherA;                       // 0xd0d050
-extern int gMoonSize;                  // 0x94c71c
-extern float gUnderWaterLevel;           // 0x94d274
-bool WheelEffectsInterior();             // 0x7608d0
-bool PlayerNoRain();                     // 0x7608e0
-void SaveRenderStates();                 // 0x73fe40
-void SetRenderStates();                  // 0x73ff00
-void RestoreRenderStates();              // 0x73ffa0
-CVector* FindPlayerCoors(CVector* out, int n);       // 0x560ce0
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 
 static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {

@@ -61,3 +61,9 @@ public:
 };
 
 static_assert(sizeof(CAEQTDecoder) == 0xc4 || sizeof(void*) != 4, "CAEQTDecoder size");
+
+// declared for the units that call them (tools/declhome.py --move)
+OSErr GetMovieMedia(char* fileName, Movie* outMovie, Media* outMedia);
+OSErr GetSoundDescriptionInfo(Media inMedia, Ptr* outDecompressionParams, tQTSoundFormat* outFormat);
+OSErr InitQT();
+Boolean SoundConverterFillBufferDataProc(SoundComponentDataPtr* outData, void* inRefCon);

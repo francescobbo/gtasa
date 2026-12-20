@@ -16,8 +16,8 @@
 #include "AnimBlendNode.h"
 #include "Weapon.h"
 #include "rw_api.h"
-unsigned HashKeyUpper(const char* s);        // 0x54d090
-void* RwMemoryMove(void* a0);                   // 0x778760
+#include "Hash.h"
+#include "MemoryMgr.h"
 
 // 0x4db1c0
 unsigned short CAnimBlendSequence::Func_4db1c0(unsigned short a0) {

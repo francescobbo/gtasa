@@ -26,23 +26,20 @@
 #include "ModelStores.h"
 #include "rw_api.h"
 #include "Camera.h"
+#include "CustomPipelines.h"
+#include "Hash.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
 void CompareName(int);                 // 0x8559f4
-void AddTxdRef(int);                   // 0x766060
-int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
-void SetVehicleAtomicPipeline(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0
 // CAtomicModelInfo (0x4ce300-0x4ce780): an object file of its own. 0x4cf530 (in the model info store unit) jumps to
 // CAtomicModelInfo::Init and does not fold it into the base call.
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
-int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
-RpAtomic* SetupMatFxAtomic(RpAtomic* atomic, void* data); // 0x5f18f0 (an RpClumpForAllAtomics callback: callers push 2 args)
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 // Time info of a time model (on hour +0, off hour +1, other model id +2).
-unsigned HashKeyUpper(const char* s); // 0x54d090
 
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup

@@ -3,8 +3,8 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Weather.h"
 
-extern float gRain;  // 0xd0d074
 
 // 0x654b70
 CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}

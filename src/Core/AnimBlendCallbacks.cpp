@@ -15,6 +15,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "AnimBlendAggregate.h"
+#include "rw_api.h"
 
 class CAnimBlendAssociation;
 // The animation callbacks by index (0x943410): CAnimBlendAssociation callbacks are saved as their index here.
@@ -94,8 +96,6 @@ extern "C" int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destro
 extern const unsigned char gEulSafe_8b1c00 [4];
 extern const unsigned char gEulNext_8b1bf8 [4];
 // angles from the rotation part
-RwMatrix* RwMatrixUpdate(RwMatrix* matrix); // 0x8260c0
-void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSin); // 0x4da620
 float gGameAccelerationConst_AnimBlendCallbacks1 = 0.0004f; // 0x943408
 float gGameAccelerationConst_AnimBlendCallbacks2 = 0.0004f; // 0x9434d0
 

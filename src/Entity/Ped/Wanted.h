@@ -78,3 +78,14 @@ public:
     char pad_299[0x3];
 };
 typedef char CWanted_size_check[sizeof(CWanted) == 0x29c || sizeof(void*) != 4 ? 1 : -1]; // 0x560fe0 allocates 0x29c bytes
+
+// declared for the units that call them (tools/declhome.py --move)
+class CPlaceName;
+extern int gMaxChaos;                            // 0x940884
+void Func_57adb0();                             // 0x57adb0
+void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
+void Func_57b460();                             // 0x57b460
+void InitUserDisplay();                        // 0x57abf0
+void InitialiseWantedStaticVariables();                        // 0x57add0
+void SetMaxWantedLevel(int level);       // 0x57afc0
+int WorkOutPolicePresence(CVector pos, float radius);           // 0x57b710

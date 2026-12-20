@@ -51,3 +51,8 @@ public:
 };
 
 typedef char CPlayerPed_size_check[sizeof(CPlayerPed) == 0x7a4 || sizeof(void*) != 4 ? 1 : -1];
+
+// declared for the units that call them (tools/declhome.py --move)
+void DeactivatePlayerPed(int idx);                             // 0x6260a0
+void Func_626020(int a0);                                           // 0x626020 (PlayerPed.cpp)
+void ReactivatePlayerPed(int idx);                             // 0x6260c0

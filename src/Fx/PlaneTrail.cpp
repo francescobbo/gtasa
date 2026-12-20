@@ -37,37 +37,25 @@
 #include "Pools.h"
 #include "ColModel.h"
 #include "Font.h"
+#include "Corona.h"
+#include "FileIO.h"
+#include "ShadowLights.h"
+#include "SpriteDraw.h"
+#include "Stats.h"
+#include "TextFunctions.h"
+#include "TheScripts.h"
+#include "TxdStore.h"
+#include "Weather.h"
+#include "World.h"
 // Boundary: unproven: objmap low confidence (run 0x734290-0x738350). The font and GXT string code (GxtStrcpy is inlined into UpperGxtStr, so they stay together).
 
-FILE* FileOpen(const char* name, const char* mode);
-int FileClose(FILE* f);
-void SetWorkDir(const char* dir);
-char* LoadLine(FILE* f);
 void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle);
-extern float gWeatherA;
-extern float gWeatherB;
-void WorldRemove(class CEntity* e);
 void RenderPlaneTrails();
 extern char gDeletingObjects;
-void ClearSomething_73eab0();
-void WorldAdd(CEntity* e);
-void FlushSpriteBuffer_756b20();
-void FlushSpriteBatch();
-unsigned char FontMapChar(unsigned char c, char mode);
-float FontCharWidth(unsigned char c);
-void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-void RenderFontBuffer();
-int FindTxdSlot(const char* name);
-void RemoveTxdSlot(int slot);
 extern unsigned char gFontNewLine;
 extern unsigned char gFontToken;
 extern char* gFontBufferPtr;
-void InitSpriteBuffer();
-extern unsigned short gScriptTextIndex;
 unsigned short GxtStrlen(const char* s);
-void ExpandKeyTokens(char* s);
-extern char gStatNameBuf[356];
-int ProcessString_737b90(char draw, float x0, float y, const char* s);
 void ShutdownEscalators();
 
 void Func_7342d0();
@@ -80,34 +68,10 @@ void ShutdownEscalators();
 void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
-char* GxtStrcat(char* dst, const char* s);
 char* CopyGxtStringAtOffset(char* dst, const char* src, int offset);
 unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src);
-void Func_735da0(unsigned char* s);
-int GxtCharStrlen(const char* s);
-float GlyphWidth_735dd0(unsigned char c);
-bool LoadFontValues();
-void PrintChar_736170(float x, float y, unsigned char c);
-const char* Func_736660(const char* s);
-const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow, char* letter);
-void UpperGxtStr(char* s);
-unsigned char FontMapChar(unsigned char c, char mode);
-unsigned char ToGameChar(unsigned char c);
-void FreeFontSprites_54b(bool buttonsOnly);
-void Func_736c70(float a, float b);
-unsigned char Func_736f30(unsigned char c);
-float ScriptTextCharWidth(unsigned char c);
-float FontCharWidth(unsigned char c);
-void InitFontPerFrame();
-void RenderFontBuffer();
-void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-int ProcessString_737b90(char draw, float x0, float y, const char* s);
-void Func_738080(float x, float y, const char* s);
-void FontGetTextRect(CRect* r, float x, float y, const char* s);
 
-extern unsigned short gCharRemap_94cf70[0x80];
 extern bool gFontsLoaded;
-extern float gGameAccelerationConst_PlaneTrail;
 extern CStaticLifetimeAnchor gStatic_89cae0;
 extern CStaticLifetimeAnchor gStatic_89caf0;
 
@@ -129,16 +93,8 @@ unsigned char gFontNewLine; // 0xcd1c55
 float g_ccef48 = gGameAccelerationConst_PlaneTrail * 10.0; // 0xccef48
 
 void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-void WorldRemove(class CEntity* e);    // 0x57c480
-extern float gWeatherA;        // 0xd0d050
-extern float gWeatherB;        // 0xd0d054
 void RenderPlaneTrails(); // 0x734590
 extern char gDeletingObjects;       // 0xccef44 (set while deleting)
-void WorldRemove(class CEntity* e);          // 0x57c480
 
 // 0x734290
 CEscalator::CEscalator() {

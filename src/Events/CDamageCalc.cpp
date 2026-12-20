@@ -44,16 +44,16 @@
 #include "PedObstacleRouting.h"
 #include "PedPopulation.h"
 #include "Weather.h"
+#include "GameFlags.h"
+#include "Maths.h"
+#include "Streaming.h"
 
-float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 void FlushInformFriendsEvents();        // 0x4b3a70
 void FlushInformGroupEvents();        // 0x4b3c00
 void FlushInformFriendsEvents();
 void FlushInformGroupEvents();
 int AreFriends(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
-bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
 
 
 // This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.

@@ -3,8 +3,8 @@
 #include "Common.h"
 #include "PlayerInfo.h"
 #include "PlayerInfoSaveStructure.h"
+#include "SaveGame.h"
 
-bool LoadDataFromWorkBuffer(void* data, int size); // 0x5ecd30 (SaveGame.cpp)
 
 // name: Android CPlayerInfo::Load
 // 0x5ef770

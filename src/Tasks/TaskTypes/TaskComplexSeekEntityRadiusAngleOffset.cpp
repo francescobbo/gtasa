@@ -42,6 +42,10 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
+#include "PedTypes.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "World.h"
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 // The Android source's calculator default constructor zeroes radius and angle. Our shared header's
@@ -53,16 +57,12 @@ struct ZeroSeekCalc_4986 : CEntitySeekPosCalculatorRadiusAngleOffset {
         angle = 0.0f;
     }
 };
-float GetStatValue(unsigned short a0);                 // 0x56f540
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
-int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
 int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
-float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
-int RandomRange(int lo, int hi);                                                        // 0x407320
 
 // 0x499120 target: ?SetMaximumMoveState@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXH@Z
 template <>

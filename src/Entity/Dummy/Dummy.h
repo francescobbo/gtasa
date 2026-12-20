@@ -18,3 +18,6 @@ public:
     void UpdateFromObject(CEntity* object); // 0x5b5a60 takes the streamed-out object's render and LOD state (gta-reversed, by behaviour)
     ~CDummyObject() {}                 // declared: ??_GCDummyObject (0x5b5a30) stores the vtable before ~CDummy
 };
+
+// declared for the units that call them (tools/declhome.py --move)
+bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030

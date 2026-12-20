@@ -63,6 +63,16 @@
 #include "LinkList.h"
 #include "rw_api.h"
 #include "MenuMgr.h"
+#include "AEAudioPlatform.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "Font.h"
+#include "HudDraw.h"
+#include "HudMessages.h"
+#include "LoadingScreen.h"
+#include "ModelInfoClasses.h"
+#include "Timer.h"
+#include "TxdStore.h"
 unsigned short g_currFurnitureId; // 0xc384f0
 unsigned short g_currSubGroupId; // 0xc384f4
 
@@ -73,57 +83,19 @@ class CAnimGroupSlotWrapper;
 void Func_5e31d0(int);          // 0x5e31d0
 void Func_5e3190(int);          // 0x5e3190
 
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
-int FileClose(FILE* f);                             // 0x548970
-void LoadingScreen(const char* title, const char* text, const char*);    // 0x54e240: error message
 extern char gVersionString[0x40]; // 0xbffee0
 
 
-int InitialiseCarFXRenderer();  // 0x5f1840
-bool InitialiseGrassRenderer(); // 0x5f9690
 int InitialiseBuildingRenderer();  // 0x5f3990
-void InitialiseTimer(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
 // setters at 0x736c00..0x736ef0 (placeholders: their meaning isn't established).
-int AddTxdSlot(const char* name);             // 0x7662c0: add a texture dictionary slot
-void PushCurrentTxd();                        // 0x765cd0: push current dictionary
-void SetCurrentTxd(int slot);                 // 0x766020: make it current
-void PopCurrentTxd();                         // 0x765ce0: pop
-bool LoadFontValues();                    // 0x735e20
-void FontSetScale(float a, float b);      // 0x736c00
-void Func_736c70(float a, float b);       // 0x736c70
-void FontSetSlant(float a);                // 0x736c90
-void FontSetColor(CRGBA c);        // 0x736ca0
-void FontSetOrientation(unsigned char a); // 0x736ef0
-void FontSetJustify(unsigned char a); // 0x736ee0
-void FontSetWrapx(float a);                // 0x736d70
-void FontSetCentreSize(float a);                // 0x736d80
-void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
-void FontSetBackgroundColor(CRGBA c);         // 0x736eb0
-void FontSetProportional(unsigned char a); // 0x736e80
-void FontSetFontStyle(unsigned char a); // 0x736d30
-void FontSetRightJustifyWrap(float a);                // 0x736d90
-void FontSetAlphaFade(float a);                // 0x736da0
-void FontSetDropShadowPosition(unsigned char a); // 0x736e40
 extern bool gFontsLoaded;                 // 0xcd1c56
-int AddTxdSlot(const char* name);         // 0x7662c0
-bool LoadTxd(int slot, const char* path); // 0x7666f0
-void AddTxdRef(int slot);                 // 0x766060
-void PushCurrentTxd();                    // 0x765cd0
-void SetCurrentTxd(int slot);             // 0x766020
-void PopCurrentTxd();                     // 0x765ce0
-void ReInitialiseHud();                       // 0x5948e0
-extern CSprite2d gFistSprite[6];  // 0xc3630c
 extern tSpriteNameMask gHudSpriteNames[6]; // 0x943f4c
 
-char* LoadLine(FILE* f);                                 // 0x547000
-CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 
 // 0x5dd340
 int FurnitureManager_c::GetGroupId(const char* name) {

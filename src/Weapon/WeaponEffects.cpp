@@ -28,12 +28,11 @@
 #include "WeaponEffectRecord.h"
 #include "RwTexture.h"
 #include "GameLogic.h"
+#include "ControllerCameraDrafts.h"
+#include "SpriteDraw.h"
+#include "TxdStore.h"
 
 // Unit 0x775da0-0x7773a0 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary): weapon effects, weapon info.
-int FindTxdSlot(const char* name);                       // 0x765ea0
-void PushCurrentTxd();                                   // 0x765cd0
-void SetCurrentTxd(int slot);                            // 0x766020
-void PopCurrentTxd();                                    // 0x765ce0
 char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
 const char* gWeaponNames_94da20[0x31] = {"UNARMED", "BRASSKNUCKLE", "GOLFCLUB", "NIGHTSTICK", "KNIFE", "BASEBALLBAT", "SHOVEL", "POOLCUE", "KATANA", "CHAINSAW", "DILDO1", "DILDO2", "VIBE1", "VIBE2", "FLOWERS", "CANE", "GRENADE", "TEARGAS", "MOLOTOV", "ROCKET", "ROCKET_HS", "FREEFALL_BOMB", "PISTOL", "PISTOL_SILENCED", "DESERT_EAGLE", "SHOTGUN", "SAWNOFF", "SPAS12", "MICRO_UZI", "MP5", "AK47", "M4", "TEC9", "COUNTRYRIFLE", "SNIPERRIFLE", "RLAUNCHER", "RLAUNCHER_HS", "FTHROWER", "MINIGUN", "SATCHEL_CHARGE", "DETONATOR", "SPRAYCAN", "EXTINGUISHER", "CAMERA", "NIGHTVISION", "INFRARED", "PARACHUTE", "", "ARMOUR"}; // 0x94da20 "UNARMED", ...
@@ -49,12 +48,6 @@ float gArrowSize_94da00 = 15.0f; // 0x94da00
 float gSpreadScale_94da08 = 30.0f; // 0x94da08
 void* gLockTarget_d162d4; // 0xd162d4
 unsigned gLockTime_d162d0; // 0xd162d0
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
-void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
-                      unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
-CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

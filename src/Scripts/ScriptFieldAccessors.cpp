@@ -60,7 +60,7 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 #include "TheZones.h"
-void ClearModelFlag4(int id); // 0x40a130
+#include "Streaming.h"
 extern int gOpenSequence;     // 0x946bb8 (the sequence being built, -1 none)
 
 // the first record (type byte +2, model +0xc, chance in percent +0xe) of the entity's type and model wins a

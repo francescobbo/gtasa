@@ -16,9 +16,9 @@
 #include "AnimBlock.h"
 #include "StreamChannel.h"
 #include "Camera.h"
-extern int gTranslationArray[54];                   // 0x945cc0
+#include "Hash.h"
+#include "PedPopulation.h"
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 
 // 0x406de0
 float Abs_406de0(float a0) { return fabs(a0); }

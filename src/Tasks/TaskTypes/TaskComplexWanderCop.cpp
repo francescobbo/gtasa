@@ -37,13 +37,14 @@
 #include <stdlib.h>
 #include "PathFind.h"
 #include "RoadBlocks.h"
+#include "Streaming.h"
+#include "VisibilityPlugins.h"
+#include "World.h"
 
 extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
 extern char gRoadBlockDone[0x145];                  // 0xabadd8
 extern int gNumRoadBlocks;               // 0xabaf20
 extern CNodeAddress gRoadBlockNodes[325];                 // 0xabaf30 (defined below)
-void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
-void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
@@ -53,12 +54,9 @@ float gGameAccelerationConstX10_TaskComplexWanderCop = gGameAccelerationConst_Ta
 // static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
 // 0x8995c0 target: ??__EgRoadBlockNodes@@YAXXZ
 CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
-int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void SetTask(void*, int, int);                                                                            // 0x6add10
-void SetClumpPluginInt(void*, int);                                                                         // 0x767200
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
-void WorldAdd(CEntity* e);                                                                              // 0x57c410
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)

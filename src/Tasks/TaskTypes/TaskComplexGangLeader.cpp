@@ -16,8 +16,8 @@
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include "Timer.h"
+#include "Streaming.h"
 // ---- 0x686860
-int RandomRange(int lo, int hi); // 0x407320
 
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
 

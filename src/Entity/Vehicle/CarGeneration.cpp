@@ -67,27 +67,16 @@
 #include "TheScripts.h"
 #include "Streaming.h"
 #include "VisibilityPlugins.h"
+#include "CarRoadLinks.h"
+#include "CollisionTests.h"
+#include "ModelInfoClasses.h"
+#include "PedPopulation.h"
+#include "SaveGame.h"
+#include "TheZones.h"
+#include "Weather.h"
 // Globals used by this unit (defined in CarCtrl.cpp, PedPopulation.cpp and others)
-extern float gPopCycleNumGangsCars;  // 0xc98fa8
-extern float gPopCycleNumDealersCars;  // 0xc98fac
-extern float gPopCycleNumCopsCars;  // 0xc98fa4
-extern char gbLARiots_NoPoliceCars;  // 0xbffc15
-extern char gbLARiots;  // 0xbffc14
-extern int gPopCycleCurrentZoneType;  // 0xc98fdc
 
 // Functions of other units
-float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y);  // 0x4114d0
-void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);  // 0x42ef00
-int GangWarFightingGoingOn();  // 0x446950
-bool FewerCars();  // 0x7608a0
-float FindCarMultiplierMotorway();  // 0x62f560
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone);  // 0x585e90
-bool IsBoatModel(int id);  // 0x4cfad0
-int CreatePoliceChase(CVehicle* leader, int carRating, unsigned fromNode);  // 0x42e0f0
-char CreateConvoy(CVehicle* leader, int carRating);  // 0x42e580
-void MaybeSetModelDeletable(int id);  // 0x40ca50
-void PickNextNodeRandomly(CVehicle* v_);  // 0x42fcf0
-void JoinCarWithRoadSystem(CVehicle* v);  // 0x4314d0
 bool IsThisCarBeingTargettedByAnyCrane(CVehicle* v);  // 0x6f5300
 
 // Globals defined by this unit

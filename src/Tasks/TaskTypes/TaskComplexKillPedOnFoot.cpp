@@ -42,21 +42,19 @@
 #include "events/EventGlobalGroup.h"
 #include "Glass.h"
 #include "GameLogic.h"
+#include "PedObstacleRouting.h"
+#include "Stats.h"
+#include "Streaming.h"
 
 CColPoint gSharedTempColPoints[32]; // 0xc2e008 (name from use: 32 temporary collision points)
 CMeleeCombo gMeleeCombos[13]; // 0xca4908
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (GameStartup.cpp)
-int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
-float GetStatModifier(int stat);                                                                                                                        // 0x570260
-void RequestModel(int id, int flags);                                                                                                        // 0x408b00
 extern CColModel gStrikeColModel;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
 extern int gAeDoubleHitDelaysMs[3];                                                                                                                             // 0x946710 (300, 400, 500)
 float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f; // 0x946738 (0.96)
 int gChainCountLimit = 2; // 0x94671c (2) combo retries name: Android CHAIN_COUNT_LIMIT (TaskAttack.cpp)
 float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
 float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

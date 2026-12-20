@@ -66,29 +66,20 @@
 #include "FindPlayer.h"
 #include "Stats.h"
 #include "PopCycleGroups.h"
+#include "PedPopulation.h"
 // Extern declarations and function prototypes of this unit.
 class CTimeInfo;
 
-extern int gPopCycleCurrentTimeIndex; // 0xc98fe4
-extern float gPopCycleNumDealersPeds; // 0xc9bce8
-extern int gTranslationArrayDealerGroup; // 0x945e10
 extern char gRenderOutsideTunnels; // 0xc07781
 extern float gEvictBigScale; // 0x940134
-extern int gCurrentWorldZone; // 0xc9d014
 extern float gStreamRange; // 0xc077a4
 
 void StopPadsShaking(); // 0x552b40
 bool IsEntityInRange(CEntity* e, float* pos, float range); // 0x56b070
 void LoadCarRecording(void* stream, int id, int size); // 0x45ef00
-int ChooseCarGroup(); // 0x62ddf0
-void AddToAppropriateCars(int id); // 0x62f1e0
 void AddGangNearPosition(unsigned* mask); // 0x446c00
-int ChoosePedModel(); // 0x62d9c0
 static void SetModelIsDeletableInline(int id);
 static void SetModelTxdIsDeletableInline(int model);
-void CreatePopulationAround(); // 0x633fc0
-void ReleaseVehiclePedModels(int id); // 0x62f3d0
-bool IsPedAppropriateForCurrentZone(int model); // 0x62db30
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gGroupCursor[18]; // 0x95c7a0 next model per group kind

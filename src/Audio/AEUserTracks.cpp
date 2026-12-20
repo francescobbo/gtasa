@@ -31,17 +31,15 @@
 #include "UserTrackExtension.h"
 #include "CUserTrackStorageAllocator.h"
 #include "MenuMgr.h"
+#include "FileIO.h"
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
-void SetUserFilesWorkDir();              // 0x548800
 extern const GUID gShellLinkClass_8d484c = {0x00021401, 0x0000, 0x0000, {0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}}; // 0x8d484c (CLSID_ShellLink)
 UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 void* operator_new_852ef2(unsigned int sz); // 0x852ef2
-bool FileSeek(FILE* file, int offset, int origin); // 0x548930
-int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
 CUserTracks gUserTracks; // 0xbfaf34
 namespace std {
 __declspec(noreturn) void __cdecl _Xlength_error(const char* msg); // 0x853034

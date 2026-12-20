@@ -25,11 +25,11 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "TheScripts.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
+#include "Weather.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-int RandomRange(int lo, int hi);                                                        // 0x407320
-extern float gRain;                                                                  // 0xd0d074
-CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
 float CTaskComplexSmartFleePoint::ms_fSafeDistance = 60.0f; // 0x9484cc
 const int CTaskComplexSmartFleePoint::ms_iFleeTime = 1000000;   // 0x8ba79c

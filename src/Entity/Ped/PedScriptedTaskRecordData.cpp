@@ -37,20 +37,19 @@
 #include "Fire.h"
 #include "CollisionTests.h"
 #include "World.h"
+#include "AEAudioPlatform.h"
+#include "PedObstacleRouting.h"
+#include "WeaponProjectiles.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
 extern int gDeadPedWalkingTimer; // 0xc97e80
-bool IsPedInAir(CPed* ped);                                            // 0x60dae0
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 extern int g_945720_623; // 0x945720
 extern int g_945724_623; // 0x945724
-bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
-bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60
 __declspec(noinline) int GetPedTypeBit(int a0);                         // 0x6251d0
 CPedSlots* GetPedSlots();            // 0x639950
 const char* gPedTypeNames_945a60[32] = {"PLAYER1", "PLAYER2", "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE", "CIVFEMALE", "COP", "GANG1", "GANG2", "GANG3", "GANG4", "GANG5", "GANG6", "GANG7", "GANG8", "GANG9", "GANG10", "DEALER", "MEDIC", "FIREMAN", "CRIMINAL", "BUM", "PROSTITUTE", "SPECIAL", "MISSION1", "MISSION2", "MISSION3", "MISSION4", "MISSION5", "MISSION6", "MISSION7", "MISSION8"}; // 0x945a60 "PLAYER1" ... "MISSION8"

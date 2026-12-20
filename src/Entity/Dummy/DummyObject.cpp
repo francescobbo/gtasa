@@ -3,10 +3,9 @@
 #include "Brains.h"
 #include "Object.h"
 #include "IplPool.h"
+#include "IplStore.h"
 
 class CObject;
-CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
-void AddEntityToIplRange(int, CEntity*);   // 0x404da0
 
 // 0x5b58f0
 CDummyObject::CDummyObject() {}

@@ -44,24 +44,17 @@
 #include "ZoneInfo.h"
 #include "AnimManager.h"
 #include "DataGlobalsC.h"
+#include "PedObstacleRouting.h"
+#include "Streaming.h"
 
 extern float gGameAccelerationConst_InteriorManager1;
 extern float gGameAccelerationConst_InteriorManager2;
-int RandomRange(int lo, int hi);   // 0x407320
 extern unsigned char gFlag_c40ee0;
 extern int g_c40ee8;
-void StreamSpecialPeds(int a0);                        // 0x40cc20
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-int PickGangToCreateMembersOf();                 // 0x62d160
-int GetLoadedPedModel(int start);  // 0x4082b0
 extern unsigned int gBranchDraft_9433f8;
-int GetLoadedPedModel(int start); // 0x4082b0
-int RandomRange(int lo, int hi);  // 0x407320
 void WorldAdd(void* ent);         // 0x57c410
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
-void RequestModel(int id, int flags);                                                                                                                                         // 0x408b00
-extern float gArse1; // 0x945314
 
 static int FloatBits(float f) {
     union {

@@ -51,61 +51,39 @@
 #include "StreamingInfo_407.h"
 #include "GameLogic.h"
 #include "TheScripts.h"
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
-void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
-int Func_56f630();                                            // 0x56f630
-const char* Func_570ae0();                                    // 0x570ae0 the criminal rating text
-void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the stat-change message
+#include "CarEnterExit.h"
+#include "ControllerCameraDrafts.h"
+#include "Crime.h"
+#include "FindPlayer.h"
+#include "Font.h"
+#include "HudMessages.h"
+#include "PedObstacleRouting.h"
+#include "Replay.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "Sprite2d.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "Timer.h"
+#include "WeaponProjectiles.h"
+#include "Weather.h"
+#include "World.h"
 class CEntity;
 class CPed;
 struct RwRect;
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void DefinedState();         // 0x7612a0
-void StreamingEnableTimer(); // 0x57a920
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 extern char gInvertControls;            // 0xc007a2
-void StreamingDisableTimer();              // 0x57a8b0
-void SetModelIsDeletable(int id); // 0x40a060
-float GetStatModifier(int which); // 0x570260
-void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
-void TakeRemoteControlledCarFromPlayer(unsigned char a);                       // 0x45f3e0
 class CObject;
 
-void ClearScanCodes();                           // 0x57c660
 extern char gNumMenusInUse;                                 // 0xc3647b
 char g_c017fc; // 0xc017fc
 unsigned char g_c017fd; // 0xc017fd
-float GetStatValue(unsigned short a0);                // 0x56f540
-void DecrementStat(unsigned short stat, float v);                // 0x570810
-void Func_57fea0();                                        // 0x57fea0
 void StopPadsShaking();                                        // 0x552b40
-void Func_57fb50(bool on);                                 // 0x57fb50
-void Func_57fba0(CVector pos, float radius); // 0x57fba0
-void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
-void RemoveAllProjectiles();                                        // 0x76cc60
-void Func_45f6b0();                                        // 0x45f6b0
-void Func_45f6c0();                                        // 0x45f6c0
 extern char gInvertControls;                    // 0xc007a2
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
-void RequestModel(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
 void RwTextureDestroy(void* tex); // 0x828060
-void IncrementScanCode();                                                  // 0x4074a0
-bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
-bool LiesInsideBoundingBox(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
 bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
 void RwTextureDestroy(void* t);               // 0x828060
 struct RwTexture* GetPlayerSkinTexture(const char* name); // 0x73e970
@@ -114,22 +92,10 @@ struct RwTexture* GetPlayerSkinTexture(const char* name); // 0x73e970
 char g_9400d8 = 1; // 0x9400d8
 char g_9400d9 = 1; // 0x9400d9
 CVector gLastPos_c0188c; // 0xc0188c
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-unsigned char NoPolice();                           // 0x760870
-bool PoliceAbandonCars();                                    // 0x760880
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-void Func_572f40(unsigned short stat, float value);    // 0x572f40
-CVehicle* Func_560e30(int player);                         // 0x560e30
-void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
-void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
-void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
 bool Func_41cb00(int model);                           // 0x41cb00 (always false)
 extern char g_9e2366_562; // 0x9e2366
 // Per-frame player update.
 void Renderer_RequestObjectsInFrustum(RwMatrix* m, int flags); // 0x56bb20
-void StreamingDisableTimer();             // 0x57a8b0
-void StreamingEnableTimer();              // 0x57a920
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void EndGangWar(char);                           // 0x4493d0
 // Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.
 class CVehicle;

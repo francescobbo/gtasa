@@ -49,21 +49,16 @@
 #include "AudioEngine.h"
 #include "Placeable.h"
 #include "World.h"
+#include "CarCtrl.h"
+#include "FindPlayer.h"
+#include "ModelInfoClasses.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
+#include "TheZones.h"
+#include "VisibilityPlugins.h"
 // Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
 
-extern int gCarCounts[7];
-CVector* FindPlayerCentreOfWorld(int player);
-CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
-extern CIdList gAppropriateCars;
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel(int id, int flags);
-bool IsBoatModel(int model);
-void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
-CPed* AddPed(int type, int model, CVector* p, bool a);
-int RandomRange(int lo, int hi);
-void SetClumpPluginInt(void* clump, int a);
-extern char gCutsceneProcessing;
 extern char gVehicleNames[2940];
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
@@ -96,19 +91,8 @@ int gNumCarGenerators; // 0xca8974
 unsigned gStaticGuard_cac900; // 0xcac900
 CVector gStaticOffs_cac8f4; // 0xcac8f4
 
-CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
-CVehicle* Func_560e30(int player);                 // 0x560e30
 bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
 // ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
-extern CIdList gAppropriateCars;            // 0xc9bd50
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-void RequestModel(int id, int flags);       // 0x408b00
-bool IsBoatModel(int model);                // 0x4cfad0
-void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
-CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
-int RandomRange(int lo, int hi);            // 0x407320
-void SetClumpPluginInt(void* clump, int a); // 0x767200
-extern char gCutsceneProcessing;                         // 0xbd6f3e
 
 // 0x6f3e60
 float CCarGenerator::Func_6f3e60() { return m_nAngle * 0.02454369328916073; }

@@ -33,3 +33,6 @@ void DrawHealthBar(int player, int x, int y);              // 0x595410
 void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 void DrawFecTskBox();                                      // 0x596520 the "FEC_TSK" box at the bottom left
 void DrawVitalStats();                                     // 0x595890 Android CHud::DrawVitalStats
+
+// declared for the units that call them (tools/declhome.py --move)
+extern char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)

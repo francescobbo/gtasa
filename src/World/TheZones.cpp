@@ -16,10 +16,11 @@
 #include "KeyboardState.h"
 #include "TheZones.h"
 #include "MouseState.h"
+#include "FindPlayer.h"
+#include "HudDraw.h"
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
-extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 CZone gMapZoneArray[39]; // 0xc2eb10 name: Android CTheZones::MapZoneArray (and the zone statics below)
@@ -51,7 +52,6 @@ extern unsigned char gGangColG[12]; // 0x944170
 extern unsigned char gGangColB[12]; // 0x94417c
 bool IsZoneInfoListed(CZoneInfo* info);      // 0x446e80
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 
 // 0x585a10
 void ResetZonePopulation() {

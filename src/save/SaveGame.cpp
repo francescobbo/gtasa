@@ -80,18 +80,40 @@
 #include "GameLogic.h"
 #include "Shopping.h"
 #include "GangWars.h"
+#include "AEAudioGameState.h"
+#include "AEAudioPlatform.h"
+#include "CarCtrl.h"
+#include "Cheats.h"
+#include "Clock.h"
+#include "EntryExitManager.h"
+#include "FileIO.h"
+#include "Font.h"
+#include "GameFlags.h"
+#include "Garages.h"
+#include "Hash.h"
+#include "HudDraw.h"
+#include "IplStore.h"
+#include "PedPopulation.h"
+#include "Radar.h"
+#include "SaveFiles.h"
+#include "SaveGame.h"
+#include "ScriptBrainsAndTaskHelpers.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TheScripts.h"
+#include "TheZones.h"
+#include "TimeCycle.h"
+#include "Weather.h"
+#include "World.h"
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
-extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 extern int gOnAMissionFlag; // 0xabf01c
 unsigned short gNumLevelZones; // 0xc2eb08
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from Collision/BoxOwner.cpp; start: medium objmap boundary).
-bool Func_5eccb0(void* data, int size); // 0x5eccb0
-bool LoadDataFromWorkBuffer(void* data, int size); // 0x5ecd30
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -105,121 +127,38 @@ float gGameAccelerationConstX10_SaveGame2 = gGameAccelerationConst_SaveGame2 * 1
 float gGameAccelerationConst_SaveGame3 = 0.0004f; // 0x943fcc
 // 0x89b8a0 target: ??__EgGameAccelerationConstX10_SaveGame3@@YAXXZ
 float gGameAccelerationConstX10_SaveGame3 = gGameAccelerationConst_SaveGame3 * 10.0; // 0xc8fb30
-unsigned GetUppercaseKey(const char* str);          // 0x54d060
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int FileWrite(FILE* f, const void* buf, int size);  // 0x548910
-int FileClose(FILE* f);                             // 0x548970
-int FileGetSize(FILE* f);                           // 0x548980
-int FileError(FILE* stream);                        // 0x548a00
 void* operator_new_852ef2(unsigned size);                  // 0x852ef2
-extern char gSaveFilePrefix[260];                      // 0xca3c98: "<user files dir>\\GTASAsf"
 // the save work buffer (names from behaviour)
 unsigned char* gSaveBuffer; // 0xca3c80 0xc801 bytes
-extern unsigned gSaveBufferPos; // 0xca3c84
 FILE* gSaveFile; // 0xca3c88
-extern unsigned gSaveFilePos; // 0xca3c8c bytes of the file done
-extern unsigned gSaveFileSize; // 0xca3c90
 unsigned gSaveBufferFill = 51200; // 0x946384 bytes in the buffer when loading
-extern bool gSaveFailed; // 0xca3c76
-extern bool gSaveLoading; // 0xca3c77
 unsigned gSaveChecksum; // 0xca2d5c
 char gSaveLoadPath[104]; // 0xca2d60
 char gSaveLoadName[100]; // 0xca2cf8
-extern char gSavePath[256]; // 0xca3b50
 char gSaveLastPath[264]; // 0xca2dc8
 char gSaveBlockTag[8] = "BLOCK"; // 0x94637c "BLOCK"
 __declspec(noinline) bool CloseSaveFile(bool unused);
 __declspec(noinline) int GetCurrentVersionNumber(); // 0x5ec960 (called by the original, not inlined)
-bool Func_5ec990(bool checksum);
 __declspec(noinline) bool LoadWorkBuffer();
-bool Func_5eccb0(void* data, int size);
-bool LoadDataFromWorkBuffer(void* data, int size);
-void DeleteAllRwObjects(); // 0x409450
-void Func_5f0980();
-bool Func_5f0880();
-bool Func_5f06a0();
-bool Func_5eec90();
-bool Func_5ef020();
-bool Func_5ef1a0();
-bool Func_5ef280();
-bool Func_5f1580();
-bool Func_5ee970();
-bool Func_5ef6d0();
-bool Func_5ef520();
-bool Func_5ef7b0();
-bool Func_5ef8e0();
-bool Func_5ee4d0();
-bool Func_5ef940();
-bool Func_5ef9e0();
-bool Func_5f1150();
-bool Func_5efa60();
-bool Func_5f1250();
-bool SaveStuntJumps();
-bool Func_5f16e0();
-bool Func_5efb60();
-bool Func_5effe0();
-void LoadScripts();
-bool LoadPedPool();
-bool LoadObjectPool();
-void DoScriptSetupAfterPoolsHaveLoaded();
-bool LoadGarages();
-bool LoadGameLogic();
-bool LoadPickups();
-bool LoadRestart();
-bool LoadRadar();
-bool LoadZones();
-bool LoadGangs();
-bool LoadCarGenerators();
-bool LoadStats();
 __declspec(noinline) bool LoadSetPieces();
-bool LoadStreaming();
-bool LoadPedTypes();
-bool LoadTags();
-bool LoadIplStore();
-bool LoadShopping();
-bool LoadGangWars();
-bool LoadStuntJumps();
-bool LoadEntryExits();
-bool LoadRadio();
-bool LoadUser3dMarkers();
-void ResetCheats();                // 0x43a850
 void UpdatePads();                // 0x552d70
 void UpdatePads_552df0();          // 0x552df0 (a wrapper of 0x552d70: the original calls the wrapper here)
-void DoGameSpecificStuffAfterSucessLoad();                // 0x636c70
 char gStatsC[8]; // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned char gMissionPackGame;                   // 0xbffbe0
-void GxtStrcpy(const char* src, char* dst);      // 0x735c40: ASCII to GXT
 void GxtCopy(char* out, const char* in); // 0x6cd2e0 GXT string copy
-int GxtCharStrlen(const char* s);             // 0x735ce0
 int gCurrLevel; // 0xbffbdc name: Android CGame::currLevel (saved after bMissionPackGame)
-extern int gMsPerGameMinute;                             // 0xbfd4d0
-extern int gClockLastTick;                             // 0xbfd4cc
 unsigned char gStoredGameClockMonths; // 0xbfd4c2 name: Android CClock::ms_Stored_nGameClockMonths
 char gStoredGameClockDays; // 0xbfd4bf name: Android CClock::ms_Stored_nGameClockDays
 char gStoredGameClockHours; // 0xbfd4be name: Android CClock::ms_Stored_nGameClockHours
 unsigned char gStoredGameClockMinutes; // 0xbfd4bd name: Android CClock::ms_Stored_nGameClockMinutes
 char gClockHasBeenStored; // 0xbfd4bc name: Android CClock::bClockHasBeenStored
-extern char gCheated;                            // 0x9e0cb4
-extern float gTimeScale;                         // 0xc0fd58
-extern short gForcedWeatherType;                           // 0xd0d068
-extern float gInterp;                            // 0xd0d05c
-extern int gWeatherCycleIndex;                   // 0xd0d060
-extern float gRain;                           // 0xd0d074
 extern char gInvertControls;                            // 0xc007a2
 int gExtraColour; // 0xc0d05c name: Android CTimeCycle::m_ExtraColour (save-structure order)
-extern int gExtraColourOn;                             // 0xc0f694
-extern float gExtraColourInter;                           // 0xc0d054
 int gExtraColourWeatherType; // 0xc0d058 name: Android CTimeCycle::m_ExtraColourWeatherType (save-structure order)
 extern int gWaterConfiguration;                    // 0xcbef30
 char gbLARiots; // 0xbffc14 name: Android gbLARiots
 char gbLARiots_NoPoliceCars; // 0xbffc15 name: Android gbLARiots_NoPoliceCars
-extern int gMaxChaos;                            // 0x940884
-extern char gGermanGame;                        // 0xbffed9
-extern char gFrenchGame;                        // 0xbffeda
-extern char gNastyGame;                        // 0xbffed8
 char gJackHelpShown_661; // 0xc98f99
-extern void (*gCheatFunctions[0x5c])(); // 0x9142d8 the cheat functions: [91] (0x914444) is called instead of toggling
 extern int gGangWarsState; // 0x9e2604
 extern unsigned g_9e2600; // 0x9e2600 (unsigned: the timer is unsigned in GangWars.cpp)
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
@@ -235,25 +174,7 @@ extern CVector gAttackPos_9e2654;                                               
 extern int g_9e25e4;                                                                     // 0x9e25e4
 extern int gGangBlip;                                                                       // 0x9e2638
 extern float g_9e2620;                                                                     // 0x9e2620
-void RequestModel(int id, int flags);    // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-void UpdateCarCount(CVehicle* vehicle, char remove); // 0x4257d0
-void WorldAdd(CEntity* e);                      // 0x57c410
-void WorldRemove(CEntity* e);                   // 0x57c480
-extern int gZonesCurrLevel;                  // 0xc3099c
-void Func_586200();                   // 0x586200
-void Func_44d3c0();                                  // 0x44d3c0
-extern char gNoBombCharge;                           // 0x9e3a77
-extern char gRespraysAreFree; // 0x9e3a76
-extern char gNoResprays;                                // 0x9e3a75
-extern int gCarsCollected; // 0x9e3a94
-extern int gBankVansCollected; // 0x9e3a90
-extern int gPoliceCarsCollected; // 0x9e3a8c
-extern int gCarTypesCollected[4]; // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4];                // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
-extern unsigned int gGarageMsgEnd; // 0x9e3aac
-extern unsigned int gGarageMsgStart; // 0x9e3ab0
-extern char gCamShouldBeOutside;                                // 0x9e3a74
 void SetObjectLod(int a, int b); // 0x476250
 extern int gNumAfterDeathStartPoints; // 0x9e230c restart count
 char gByte = 1; // 0x9146a0 wasted costs money
@@ -282,36 +203,20 @@ extern float gExtraPoliceStationRestartHeading; // 0xababfc
 void InitRestart();                          // 0x464ef0
 extern int gNumCarGenerators;             // 0xca8974
 void InitCarGenerators();                     // 0x6f45e0
-float GetStatValue(unsigned short stat);           // 0x56f540
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void SetStatValue(unsigned short stat, float v);  // 0x570900
-bool Func_56f5c0();                               // 0x56f5c0
-extern float gStatTypesFloat[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
-extern int gStatTypesInt[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
 int gStatsB[32]; // 0xc0c0b8 (0x80 bytes)
-extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
-extern int gTimesMissionAttempted[100];                         // 0xc0bef0 (400 bytes)
 extern CStatDisplayEntry gStatMessages[0x80]; // 0xc0b428 (the shown byte of each is saved)
 ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0
-void ConvertToDummyObject(CEntity* obj);                  // 0x632470 the object turned back into its dummy
-extern unsigned gLastMissionPassedTime; // 0xabf018 unsigned: jb/jbe compares at 0x4f0568-0x4f0598
 CEntity* gObjects[20]; // 0xabc350 invisible entities
-extern int gVehicleModelsBlockedByScript[0x14];                                        // 0xabc260
 char gUsingAMultiScriptFile; // 0xabbe2b name: Android CTheScripts::bUsingAMultiScriptFile
 int gMainScriptSize; // 0xabbe40 name: Android CTheScripts::MainScriptSize
 int gLargestMissionScriptSize; // 0xabbe3c name: Android CTheScripts::LargestMissionScriptSize
 short gNumberOfMissionScripts; // 0xabbe38 name: Android CTheScripts::NumberOfMissionScripts
-extern short gNumExclusive;                                            // 0xabbe34
 int gLargestNumberOfMissionScriptLocalVariables; // 0xabbe30 name: Android CTheScripts::LargestNumberOfMissionScriptLocalVariables (5th of the zeroes in CTheScripts::Init)
 extern CRunningScript* gActiveScripts;                                 // 0xb02d98
 int GetRunningScriptIndex(CRunningScript* script);                     // 0x469da0
 CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index); // 0x469d10
 void InitScripts();                                                    // 0x46dbb0
 bool SetModelAnimFile(int model, const char* name);                    // 0x47a0a0
-void InitRadar();                      // 0x5a5800
-void RequestIplAndIgnore(int slot);   // 0x405950
-void RemoveIplAndIgnore(int slot);           // 0x405990
-extern CEntryExit* gEntryExitStack[4]; // 0x9e2200
 
 // 0x5ec2f0
 void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }

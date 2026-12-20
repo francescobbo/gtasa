@@ -42,15 +42,15 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
+#include "PedTypes.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "World.h"
 
-float GetStatValue(unsigned short a0);                 // 0x56f540
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
-int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
-float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
-int RandomRange(int lo, int hi);                                                        // 0x407320
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 static int PedHandle_1600(CPed* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)

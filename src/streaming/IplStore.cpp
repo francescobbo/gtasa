@@ -26,6 +26,11 @@
 #include "Pools.h"
 #include "IplPool.h"
 #include "IplBinaryHeader.h"
+#include "IplStore.h"
+#include "ModelFileLoad.h"
+#include "Streaming.h"
+#include "Timer.h"
+#include "World.h"
 CQuadTreeNode* gIplQuadTree; // 0x95bbb8
 CIplPool* gIplPool; // 0x95bbbc
 
@@ -43,24 +48,11 @@ static bool gIplExtraPosPending_95bb14; // 0x95bb14
 int gIplRequestArea_95bb08; // 0x95bb08
 CIplDef* GetIplDef_404d80(int slot); // 0x404d80
 __declspec(noinline) int FindIplSlot(const char* name); // 0x404ba0
-bool ColAccelIsCached();                        // 0x5cd100
-void RequestModel(int id, int flags);    // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
 void** gIplEntityEnd_95bb0c; // 0x95bb0c where the streamed IPLs append entities
-void WorldRemove(class CEntity* e);                         // 0x57c480
-void WorldAdd(class CEntity* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
-void StreamingRemoveModel(int id); // 0x408cd0
-extern char gIplLoadingDisabled;                         // 0x95c796
-void SuspendCounter();              // 0x57a7e0
-void ResumeCounter();               // 0x57a810
-extern int gNumLodArrays;                      // 0x95bb10
 CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
 CEntity* LoadObjectInstance(const char* line);                                     // 0x548620
-char* ReadLineFromBuffer(char** buf, int* size);                         // 0x547070
-void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
-void RequestModel(int id, int flags); // 0x408b00
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

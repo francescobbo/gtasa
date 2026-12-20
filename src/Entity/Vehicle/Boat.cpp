@@ -33,6 +33,14 @@
 #include <stdlib.h>
 #include "MouseState.h"
 #include "Plane.h"
+#include "FindPlayer.h"
+#include "ModelInfoClasses.h"
+#include "RwHelpers.h"
+#include "SimpleBikeAI.h"
+#include "Stats.h"
+#include "VehicleMissionInputs.h"
+#include "VisibilityPlugins.h"
+#include "WeaponProjectiles.h"
 
 
 CVehicle* gNearBoats[4]; // 0xca8944
@@ -78,22 +86,10 @@ float gGameAccelerationConstX10_Boat = gGameAccelerationConst_Boat * 10.0; // 0x
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
 short g_ca8954[4]; // 0xca8954
 short g_ca895c[4]; // 0xca895c
-extern float g_94a628;           // 0x94a628
-extern float g_94a62c;           // 0x94a62c
 float g_94a630 = 0.6f; // 0x94a630
-RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
-void* GetFirstObject(void* frame);                                   // 0x761730
-void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
-void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
-const CVector* FindMapPlayerPosition(int player); // 0x560fe0
-float GetPercentageProgress();                        // 0x56f8c0
 class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
 float g_94a620 = 2.0f; // 0x94a620 (before gWakeLifetime 0x94a624, defined here)
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
-void SetClumpForAllAtomicsFlag(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
-bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
-                  char invisible); // 0x769940
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                                                     // 0x766fb0
 RwObject* Func_6f0fa0(RwObject* param_1, void* param_2);                                                                   // 0x6f0fa0 (callback)
 
 // 0x6f1060

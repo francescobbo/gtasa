@@ -48,3 +48,7 @@ public:
     static bool IsVehicleStealable(CVehicle* veh, CPed* ped); // 0x6776b0 the ped can use this car (CarEnterExit.cpp)
     static bool IsPathToDoorBlockedByVehicleCollisionModel(CPed* ped, CEntity* entity, CVector* point); // 0x6777f0
 };
+
+// declared for the units that call them (tools/declhome.py --move)
+extern float g_947f40; // 0x947f40
+extern float gAnimOffsets_ca6430[4][3];         // 0xca6430

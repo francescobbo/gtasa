@@ -18,6 +18,11 @@
 #include "ParamBlock.h"
 #include "RecordTable.h"
 #include "TextFunctions.h"
+#include "AEAudioPlatform.h"
+#include "FileIO.h"
+#include "Font.h"
+#include "Hash.h"
+#include "HudDraw.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gGxtBuf2[552]; // 0xca7a20
 char gGxtBuf[552]; // 0xca7c48
@@ -30,13 +35,7 @@ tMessage gBigMessages[7][4]; // 0xca74c0 name: Android CMessages::BIGMessages
 
 void ClearPrints(bool keep);                                                                      // 0x6cb810
 __declspec(noinline) void ClearPrintsAndBriefs(bool keep);                                                 // 0x6cc7a0
-FILE* FileOpen(const char* name, const char* mode);                                               // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);                                                       // 0x5488f0
-int FileClose(FILE* f);                                                                           // 0x548970
-void SetWorkDir(const char* dir);                                                                 // 0x548760
-bool FileSeek(FILE* f, int offset, int origin);                                                  // 0x548930
 char* GxtToAnsi(const char* text, unsigned char skip);                                            // 0x6cd190
-unsigned HashKeyUpper(const char* s);                                                             // 0x54d090 (Pad.cpp)
 char gGxtAnsiBuf[256]; // 0xca7e78
 // 0x89c540 target: ??__EgText@@YAXXZ
 // 0x89de50 target: ??__FgText@@YAXXZ
@@ -47,8 +46,6 @@ void RemoveBigMessage(char* text);                                              
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 
 // key name
-void GxtStrcpy(const char* src, char* dst);  // 0x735c40
-extern char gDrawSubtitlesBeforeFade;                         // 0xabb8eb
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
@@ -63,7 +60,6 @@ char g_ca7f78[256]; // 0xca7f78
 // GetUpperCase's tables for 0x80-0xff (indexed by c - 0x80): German, Italian, Spanish, then French
 unsigned char gUpperCase_949848[128] = {128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255}; // 0x949848
 unsigned char gUpperCaseFrench_9498c8[128] = {128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 65, 65, 65, 65, 132, 133, 69, 69, 69, 69, 73, 73, 73, 73, 79, 79, 79, 79, 85, 85, 85, 85, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255}; // 0x9498c8
-void SetUserFilesWorkDir();                                                                           // 0x548800
 void InsertString(char* s, const char* str);                                           // 0x6cbb40
 
 // 0x6cce50

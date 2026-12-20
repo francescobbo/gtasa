@@ -25,6 +25,9 @@
 #include "CBoxHolder.h"
 #include "rw_api.h"
 #include "RpAtomic.h"
+#include "ClumpStream.h"
+#include "FileIO.h"
+#include "VisibilityPlugins.h"
 
 // COL1 file header through the sphere count; sphere records immediately follow it.
 struct tColFileHeader1 {
@@ -35,17 +38,12 @@ struct tColFileHeader1 {
 typedef char tColFileHeader1_size_check[sizeof(tColFileHeader1) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 // Boundary: unproven: model and clump loaders (0x546f20-0x547620, one address run of Models/ModelFileLoad.cpp: LoadLine, LoadClump, atomic and collision loads) with CShortPosRecord's setters (0x546f60-0x546fd0) and CColData::CountShadowVertices / CBoxHolder (0x5475b0-0x547610) inside it; dominant class: file loading.
-bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (Pad.cpp)
 char gLineBuffer[0x200]; // 0xbfeb38
 void SetColModelInfo(CClumpModelInfo* mi);                                                   // 0x419d40
 void UseVehicleTextures();                                                        // 0x4d17d0
 void StopVehicleTextures();                                                       // 0x4d17f0
 int gLoadingModelId_bfeb30; // 0xbfeb30
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
-void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
 float gGameAccelerationConst_ModelFileLoad = 0.0004f; // 0x93f7d8
-char Func_761070(void* stream);  // 0x761070 (reads the model's clump)
-void* Func_761120(void* stream); // 0x761120 (RwHelpers.cpp)
 
 // 0x89aad0 target: ??__EgGameAccelerationConstX10_ModelFileLoad@@YAXXZ
 float gGameAccelerationConstX10_ModelFileLoad = gGameAccelerationConst_ModelFileLoad * 10.0; // 0xbfeb28

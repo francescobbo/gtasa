@@ -46,6 +46,16 @@
 #include "CollisionTests.h"
 #include "World.h"
 #include "MouseState.h"
+#include "Corona.h"
+#include "GameLogic.h"
+#include "MemoryMgr.h"
+#include "ModelInfoClasses.h"
+#include "PathSteering.h"
+#include "Pickups.h"
+#include "SimpleBikeAI.h"
+#include "Stats.h"
+#include "VehicleMissionInputs.h"
+#include "VisibilityPlugins.h"
 
 class CEntity;
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -56,30 +66,17 @@ float gGameAccelerationConst_Bike = 0.0004f; // 0x94a570
 float gGameAccelerationConstX10_Bike = gGameAccelerationConst_Bike * 10.0; // 0xca8898
 unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
 CColPoint gBikeRiderCollisionPoints_ca8310[32]; // 0xca8310
-RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
-void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
-void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
-extern char gUseCarAI[16];                   // 0x9f50c0
-float GetStatModifier(int which);           // 0x570260
 // the rider's pad (0x550530, Pad.cpp): stick, pedal and button readers
 float gBikeSteerSquared_ca8894; // 0xca8894
-extern int gGameLogicState;            // 0x9e2358
 // Drafts: callee conventions not verified yet.
 float g_94a558 = 0.02f; // 0x94a558
 float g_94a55c = 0.3f; // 0x94a55c minimum speed for the wheel knock-off event
 float g_94a560 = 0.55f; // 0x94a560 stricter minimum for a bike with no type-status bits
-void SetClumpForAllAtomicsFlag(RwObject* clump, int flags); // 0x766980
 float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
 float __CIasin();                                                                                // 0x8545b0
 float g_94a574 = 0.00555556f; // 0x94a574
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
-void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its

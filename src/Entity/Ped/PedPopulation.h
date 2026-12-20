@@ -34,3 +34,46 @@ bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, b
 struct C2dEffectAttractor;
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor (PedAttractor.cpp)
 extern float gPopCycleNumGangsCars; // 0xc98fa8
+
+// declared for the units that call them (tools/declhome.py --move)
+extern float g_93f8ac; // 0x93f8ac
+extern float gPedDensityMultiplier;                      // 0x945cb0
+extern int gMaxNumberOfPedsInUse;       // 0x945cb8
+extern int gNumberOfPedsInUseInterior;                 // 0x945cbc
+extern int gTranslationArray[54];                   // 0x945cc0
+extern int gTranslationArrayDealerGroup; // 0x945e10
+extern float gPopCycleNumCopsCars;                          // 0xc98fa4
+extern float gPopCycleNumDealersCars; // 0xc98fac
+extern int gPopCycleCurrentZoneType;  // 0xc98fdc
+extern int gPopCycleCurrentTimeIndex;                                  // 0xc98fe4
+extern unsigned char gPopCyclePercCops[12][2][20];       // 0xc9b388
+extern unsigned char gPopCyclePercGang[12][2][20];       // 0xc9b568
+extern unsigned char gPopCyclePercDealers[12][2][20];       // 0xc9b748
+extern unsigned char gPopCycle[12][2][20];       // 0xc9b928
+extern unsigned char gPopCyc[12][2][20];              // 0xc9bb08
+extern float gPopCycleNumDealersPeds; // 0xc9bce8
+extern char gCountDownToPedsAtStart;                                                                                 // 0xc9bd1f
+extern char gDontCreateRandomCops;                       // 0xc9d00c
+extern char gPlayerNearBigRoad;                                                        // 0xc9d00d (the player is near a big road)
+extern int gCurrentWorldZone;                             // 0xc9d014
+void AddToAppropriateCars(int id); // 0x62f1e0
+int ChooseCarGroup(); // 0x62ddf0
+int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50
+int ChoosePedModel(); // 0x62d9c0
+void ConvertAllObjectsToDummyObjects();                    // 0x634370
+void ConvertToDummyObject(CEntity* obj);                  // 0x632470 the object turned back into its dummy
+void CreatePopulationAround();                                           // 0x633fc0
+void CreateWaitingCoppers(CVector pos, float param_4);           // 0x630f60 (the vector is copied as three dwords)
+void DeadCode_62d150();                          // 0x62d150
+float FindCarMultiplierMotorway();  // 0x62f560
+void InitPopulation();                     // 0x62e7d0
+bool IsPedAppropriateForCurrentZone(int model); // 0x62db30
+float PedCreationDistMultiplier();                                                                                          // 0x62f090
+int PickGangCar(int);             // 0x632290
+int PickGangToCreateMembersOf();                // 0x62d160
+int PickRiotRoadBlockCar();                                      // 0x6322b0
+void PlayerKilledADealer();                                                  // 0x62de70
+void PopulateInterior(int count, CVector pos);               // 0x6343d0 (the vector is copied as three dwords: the original takes a CVector by value)
+void ReleaseVehiclePedModels(int id); // 0x62f3d0
+void UpdatePopCycle();                             // 0x62e5a0
+void UpdatePopulation(char generate);                // 0x6345c0

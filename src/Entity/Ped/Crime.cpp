@@ -30,13 +30,12 @@
 #include "World.h"
 #include "Vector.h"
 #include "AccidentManager.h"
+#include "GameFlags.h"
+#include "Ped.h"
+#include "PedRelations.h"
 
 // Boundary: unproven: ReportCrime (0x541920) and its neighbours 0x5418d0, 0x541b50-0x541b70; the run between the controller config and the directory.
 short g_bfe848; // 0xbfe848
-bool PoliceDontCareAboutCrimesAgainstPedType(int pedType);                        // 0x625400 (used as a bool)
-bool IsPedPointerValid(CPed* ped);                    // 0x604f30
-int WorkOutPolicePresence(CVector pos, float radius);           // 0x57b710
-bool GermanGame();                                   // 0x54d720
 
 // CPlaceable::GetPosition (0x404b30), inlined here
 static inline CVector* PosOf_541(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

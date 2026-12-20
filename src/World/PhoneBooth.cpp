@@ -74,89 +74,47 @@
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
 #include "GameLogic.h"
+#include "CollisionTests.h"
+#include "FindPlayer.h"
+#include "Font.h"
+#include "Garages.h"
+#include "HudDraw.h"
+#include "MenuRows.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "tasks/TaskPlaceholders.h"
 
 
 extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
-extern int gCarsCollected;             // 0x9e3a94
-extern int gBankVansCollected;             // 0x9e3a90
-extern int gPoliceCarsCollected;             // 0x9e3a8c
-extern int gCarTypesCollected[4];          // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4]; // 0x9e2668 (defined below)
-extern unsigned gGarageMsgStart;                                                                             // 0x9e3ab0
-extern unsigned gGarageMsgEnd;                                                                               // 0x9e3aac
-void FontSetScale(float w, float h);                                                                        // 0x736c00
-void FontSetCentreSize(float a);                                                                                  // 0x736d80
-void FontSetColor(CRGBA c);                                                                          // 0x736ca0
-void FontSetDropColor(CRGBA c);                                                                           // 0x736db0
-void InsertNumbers(const char* s, int a, int b, int c, int d, int e, int f, char* out);                       // 0x6cb9c0
-void PrintString(float x, float y, const char* s);                                                          // 0x738180
-
-extern char gMsg[8];        // 0x9e3aa4 key
-extern unsigned gGarageMsgStart; // 0x9e3ab0
-extern unsigned gGarageMsgEnd;   // 0x9e3aac
-extern int gMsgNum1;                    // 0x9e3aa0
-extern int gMsgNum2;                    // 0x9e3a9c
-
-void RequestModel(int id, int flags);     // 0x408b00
-void RequestVehicleUpgrade(int id, int flags); // 0x409010
-bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
-
-extern char gNoResprays;              // 0x9e3a75
 
 
 
-int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-unit inlining)
+
+
+
 
 // CGarage::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char gCamShouldBeOutside;                                                               // 0x9e3a74
-extern char gNoBombCharge;                                                          // 0x9e3a77 (bomb shops don't charge)
-extern char gRespraysAreFree;                                                // 0x9e3a76 (resprays don't charge)
-extern char gNoResprays;                                                               // 0x9e3a75
-extern int gLastResprayGarage;                                                      // 0x9e3a6c
-extern unsigned gCarColours[128];                                                   // 0xbc5bc0 (RGBA)
-CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
-void IncrementStat(unsigned short stat, float v);                                   // 0x572cd0
-float GetStatValue(unsigned short stat);                                            // 0x56f540
-void SetStatValue(unsigned short stat, float v);                                    // 0x570900
-void RequestModel(int id, int flags);                                           // 0x408b00
-void Func_57fcb0(float x0, float y0, float x1, float y1);                       // 0x57fcb0
 void DestroyVehicleAndDriverAndPassengers(CVehicle* v);                                                      // 0x70c3a0
-bool CanBeResprayed_44a890(CVehicle* v);                                                // 0x44a890
-void GiveDetonator_44b530();                                                        // 0x44b530
-int StoredCarsIndex_44b9c0(int type);                                               // 0x44b9c0
-int Func_44d460(char type);                                                         // 0x44d460
 
-void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
-                                 bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
 
-extern char gCamShouldBeOutside;                // 0x9e3a74
 
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
-void RequestModel(int id, int flags);    // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
-void StreamingRemoveModel(int id); // 0x408cd0
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
-CVector* FindPlayerCoors(CVector* out, int player);                         // 0x560ce0
-void RequestModel(int id, int flags);                                       // 0x408b00
-void StreamingRemoveModel(int id);                                                       // 0x408cd0
-float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 
 extern CNodeAddress g_9ea710[5000]; // 0x9ea710 (defined below) nodes whose distance (+0xe) to reset to 0x7ffe
-void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
 
-extern unsigned int gGarageMsgEnd;    // 0x9e3aac
-extern unsigned int gGarageMsgStart;    // 0x9e3ab0
 
 extern unsigned int g_9e69e4;     // 0x9e69e4
-extern char gStatNameBuf[356];           // 0xbfe9b0
 extern unsigned int g_9ef5f4;     // 0x9ef5f4
 
 extern unsigned int _ftol2_sse();                                      // 0x853e30
 extern float __CIatan2();                                     // 0x8547ea
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);            // 0x4e07c0
 void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);        // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data); // 0x458160
 CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8

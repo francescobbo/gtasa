@@ -30,12 +30,12 @@
 #include "AnimBlendHierarchy.h"
 #include "GameLogic.h"
 #include "WeaponEffects.h"
+#include "AEAudioGameState.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "World.h"
 float g_945b18 = 5.0f; // 0x945b18
-void WorldRemove(CEntity* e); // 0x57c480
-void WorldAdd(CEntity* e);    // 0x57c410
 class CCamera;
-extern float gTimeScale; // 0xc0fd58
-float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 // Names and field order from Android PlayerPed.cpp. The four Steam rows agree.
 struct SprintControlData {
     float fTapAdd; // +0x0
@@ -54,7 +54,6 @@ SprintControlData PLAYER_SPRINT_SET[4] = { // 0x945b20 (8 floats, 0x20 bytes per
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
-void RequestModel(int id, int flags);   // 0x408b00
 unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -62,7 +61,6 @@ unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
 float gGameAccelerationConst_PlayerPed = 0.0004f; // 0x945aec
 // 0x89bcd0 target: ??__EgGameAccelerationConstX10_PlayerPed@@YAXXZ
 float gGameAccelerationConstX10_PlayerPed = gGameAccelerationConst_PlayerPed * 10.0; // 0xc98f88
-float GetStatModifier(int); // 0x570260
 
 // This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
 inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}

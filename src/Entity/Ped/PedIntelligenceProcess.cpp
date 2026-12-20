@@ -38,6 +38,11 @@
 #include "CollisionTests.h"
 #include "World.h"
 #include "PedPlacement.h"
+#include "AEAudioPlatform.h"
+#include "Array32.h"
+#include "FileIO.h"
+#include "PedObstacleRouting.h"
+#include "WeaponProjectiles.h"
 CDecisionMakers* gDecisionMakers; // 0xc97e78
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
@@ -45,23 +50,14 @@ class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
 int gDeadPedWalkingTimer; // 0xc97e80 name: Android CEventScanner::m_sDeadPedWalkingTimer
-bool IsPedInAir(CPed* ped);                                            // 0x60dae0
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 int gScanIntervalMs = 500; // 0x94571c scan interval (ms)
 int g_945720_623 = 3000; // 0x945720
 int g_945724_623 = 200; // 0x945724
-bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
-bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60
 __declspec(noinline) int GetPedTypeBit(int a0);                         // 0x6251d0
 CPedSlots* GetPedSlots();            // 0x639950
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
-void* operator_new_8535ae(unsigned size);           // 0x8535ae
 extern unsigned char gDecisionMakerTypes[20];                  // 0xc97e28: type of each maker
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileClose(FILE* f);                             // 0x548970
-void SetWorkDir(const char* dir);                   // 0x548760
-bool FileReadLine(FILE* f, char* buf, int size);    // 0x548950
 // puts pos 1 above the higher of the ground (buildings, vehicles, dummies) under it and under a
 // point 0.1 to the side, when one is above -99
 CColPoint gColPoints[32]; // 0xc97ff0 col points (32 entries: the gap to the next global is 32 * 0x2c)

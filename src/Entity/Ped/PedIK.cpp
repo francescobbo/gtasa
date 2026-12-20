@@ -35,15 +35,14 @@
 #include "rw_api.h"
 #include "World.h"
 #include "TheScripts.h"
+#include "AnimBlendAggregate.h"
+#include "PedPopulation.h"
+#include "Radar.h"
+#include "RwHelpers.h"
+#include "Streaming.h"
+#include "VisibilityPlugins.h"
 char gPedGroupActive[8]; // 0xc96768
 WeaponEffectRecord gWeaponEffects_d162e8[21]; // 0xd162e8
-float PedCreationDistMultiplier();                                                                                          // 0x62f090
-bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
-int ChooseGangOccupation(short type);                                                                                  // 0x62ef20 a model for the ped type
-CPed* AddPed(int pedType, int model, CVector* pos, bool b);                                                   // 0x6301e0 creates a ped
-void RemovePedFromWorld(CEntity* e);                                                                            // 0x62e8f0 removes a ped
-void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
-void ClearBlip(unsigned type, int entity);                                       // 0x5a52d0 (Radar.cpp; blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 char g_c96770; // 0xc96770
 int g_c96774; // 0xc96774
@@ -87,10 +86,7 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p);              
 class CTaskAllocator* Func_616720(CEvent* e, CPedGroup* g, CPed* p);                // 0x616720
 class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x6171a0
 class CTaskAllocator* Func_617280(CPedGroup* group, CPed* target, CPed* p, int unused); // 0x617280 (Entity/Ped/PedGroupResponses.cpp)
-int RandomRange(int lo, int hi);                                                    // 0x407320 random int in [lo, hi)
-extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
 char g_c97e20; // 0xc97e20
-void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
 float gArmLimits[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
 CVector gAxisX = CVector(1.0f, 0.0f, 0.0f);                                               // 0x9456dc (1, 0, 0)
 CVector gAxisZ = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
@@ -112,7 +108,6 @@ float gGameAccelerationConst_PedIK3 = 0.0004f; // 0x945710
 float gGameAccelerationConstX10_PedIK3 = gGameAccelerationConst_PedIK3 * 10.0; // 0xc97e24
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
 
 static inline CPedGroup* PlayerGroup_617() {
     return &gPedGroups[FindPlayerPed(-1)->m_playerData->m_nPlayerGroup];

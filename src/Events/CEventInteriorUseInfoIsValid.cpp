@@ -44,9 +44,9 @@
 #include "PedObstacleRouting.h"
 #include "PedPopulation.h"
 #include "Weather.h"
-float LimitAngle(float);                                                                // 0x54ca40
+#include "Maths.h"
+#include "Streaming.h"
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())

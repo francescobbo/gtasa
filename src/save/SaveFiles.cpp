@@ -23,6 +23,14 @@
 #include "GameFlags.h"
 #include "TheZones.h"
 #include "SaveGame.h"
+#include "AEAudioPlatform.h"
+#include "Clothes.h"
+#include "CollisionTests.h"
+#include "GameLogic.h"
+#include "PedPopulation.h"
+#include "SaveFiles.h"
+#include "Stats.h"
+#include "Streaming.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gSavePath[256]; // 0xca3b50
 int gSaveSlotState[8]; // 0xca3c54
@@ -35,8 +43,6 @@ unsigned gSaveBufferPos; // 0xca3c84
 unsigned gSaveFilePos; // 0xca3c8c bytes of the file done
 unsigned gSaveFileSize; // 0xca3c90
 char gSaveSlotNames[8][0x104]; // 0xca3100
-void Func_779920(int);       // 0x779920
-void ShowMouseCursor(BOOL);  // 0x7793d0
 
 // Unit 0x636ad0-0x637310 (split from Entity/Ped/PlayerPedControl.cpp; start: medium objmap boundary): save files.
 char gSaveFilePrefix[260]; // 0xca3c98 "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
@@ -44,11 +50,6 @@ char gSaveFilePrefix[260]; // 0xca3c98 "<user files dir>\\GTASAsf" (save files G
 char gSaveSlotDates[8][0x46]; // 0xca2ed0
 
 C_PcSave gPcSave; // 0xca3da0
-DWORD GetTimeMsPrecise(); // 0x779260 (platform/unit_778fa0.cpp)
-int FileRead(FILE* f, void* buf, int size);                                               // 0x5488f0
-bool FileSeek(FILE* f, int off, int origin);                                           // 0x548930
-bool Func_5ecb70(int slot, const char* path);                                             // 0x5ecb70: check a save file
-extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
 RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
 void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
 int CameraBeginUpdate_7791f0(RwCamera* cam); // 0x7791f0
@@ -59,23 +60,12 @@ float gGameAccelerationConst_SaveFiles = 0.0004f; // 0x946394
 // 0x89be50 target: ??__EgGameAccelerationConstX10_SaveFiles@@YAXXZ
 float gGameAccelerationConstX10_SaveFiles = gGameAccelerationConst_SaveFiles * 10.0; // 0xca3c94
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
-extern char gJustLoadedDontFadeInYet;                           // 0xca3c74
-extern char gStillToFadeOut;                           // 0xca3c75
 extern char gGangWarsTrainingMission;                           // 0x9e2631
-void LoadCollisionAroundCamera();                             // 0x410790
-void LoadSceneCollision(CVector* pos);                   // 0x40ff50
-void StreamingLoadScene(float* pos);              // 0x40fd60
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void ProcessScripts();                          // 0x46ef30
 void UpdateNumTagged();                             // 0x4a3260
-void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);// 0x5bc1d0
-void UpdatePopCycle();                             // 0x62e5a0
-void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
 void ShutdownRopes();                             // 0x56d0b0
 void EndGangWar(char);                         // 0x4493d0
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void CGameLogic_PassTime(int a);                        // 0x444150
 // Byte-to-character maps from Steam. The second maps digits to shifted punctuation and letters to uppercase.
 unsigned char gKeyCharacters[256] = { // 0x9463d0
      32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  13,  32,  32,  32,  32,  32,
@@ -113,11 +103,7 @@ unsigned char gShiftedKeyCharacters[256] = { // 0x9464d0
      32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
      32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,
 };
-char* SaveSlotName(int slot); // 0x5ec940
 // ---- drafts for 0x636e50, 0x636e90, 0x636ec0 (first draft, asm-faithful) ----
-void Func_636d30();         // 0x636d30
-void Func_5ec890(int slot); // 0x5ec890
-char* GetUserFilesDir();    // 0x778fa0
 
 // 0x636ae0
 char* SaveSlotDate(int slot) { return gSaveSlotDates[slot]; }

@@ -10,9 +10,8 @@
 #include "RwGlobals.h"
 #include "rw_api.h"
 #include "Camera.h"
+#include "Weather.h"
 
-extern float gWind;    // 0xd0d040 wind strength
-extern float gRain; // 0xd0d074
 
 // 0x4aab10
 void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {

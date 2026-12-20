@@ -7,7 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
+#include "AnimBlendAggregate.h"
 
 // 0x6a3a20
 int CTaskSimpleFall::GetTaskType() { return 207; }

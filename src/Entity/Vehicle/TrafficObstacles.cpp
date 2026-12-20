@@ -62,6 +62,7 @@
 #include "Conversations.h"
 #include "World.h"
 #include "Task.h"
+#include "CarCtrl.h"
 
 // defined in src/Entity/Vehicle/CarCtrl.cpp (0x422c80); declared here
 // copied from the original unit: file-local helpers used by the functions of this file
@@ -75,10 +76,6 @@ static CVector TrafficForward2D(const CMatrix* matrix);
 static void WidenObstacleAngles_428(float heading, float halfArc, float* left, float* right);
 static CMatrix* ObstacleMatrix_428(CPlaceable* obstacle);
 
-bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
-                                        const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
-                                        const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
-                                        bool obstacleWider);
 
 static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float dy, bool obstacle) {
     SteeringFootprint footprint;

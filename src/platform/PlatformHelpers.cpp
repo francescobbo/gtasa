@@ -20,20 +20,15 @@
 #include "JoyStruct.h"
 #include "ControllerConfig.h"
 #include "rw_api.h"
+#include "FileIO.h"
+#include "SaveFiles.h"
+#include "Win32Platform.h"
 PsGlobal gPlatform; // 0xd18ae8
 PsGlobal* gRsGlobalPs; // 0xca3dc0 name: Android skeleton RsGlobal.ps (RsGlobal: appName 0xca3dac .. maxFPS 0xca3db8, quit, ps)
 IGraphBuilder* gGraphBuilder; // 0xd1dc34 name: DirectShow API (the filter graph CoCreateInstance makes; RenderFile, QueryInterface)
 
 static int gPadCount; // 0xd1dfb0
 void DebugPrintf(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
-void Func_548680();                                 // 0x548680 (Pad.cpp): current directory
-char* GetUserFilesDir();                            // 0x778fa0 (Entity/Vehicle/VehicleRender.cpp)
-void Func_636e30(const char* dir);                  // 0x636e30
-void DetectLanguage();                              // 0x77a670 (Entity/Vehicle/VehicleRender.cpp)
-void DetectCpu();                                   // 0x779800 (Entity/Vehicle/VehicleRender.cpp)
-unsigned GetDirectXVersion();                       // 0x779640 (Entity/Vehicle/VehicleRender.cpp): 0x900 = 9.0
-HRESULT GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (Entity/Vehicle/VehicleRender.cpp)
-int HaveSoundCard();                                // 0x7798b0 (Entity/Vehicle/VehicleRender.cpp): no sound card = WIN_NSC
 extern int gWinMainState;    // 0xd19020: WinMain state
 int gOsType; // 0xd18ac8 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
 unsigned gDxVersion; // 0xd18acc
@@ -48,7 +43,6 @@ extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
 D3DGAMMARAMP gGammaRamp; // 0xd19628
 // Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
 // Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
-extern unsigned gXInputButtonMasks[14]; // 0x94db2c
 // CLSID_FilterGraph (from the error text)
 extern const GUID gClsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8bee9c
 // IID_IGraphBuilder
@@ -61,11 +55,9 @@ extern const GUID gIidMediaEventEx = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0
 extern const GUID gIidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}}; // 0x8d2ffc
 // IID_IVideoWindow
 extern const GUID gIidVideoWindow = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7dc
-int SetVideoWindowPosition();               // 0x77a820
 int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
 extern int gOsType;                        // 0xd18ac8
 extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
-extern unsigned gXInputButtonMasks[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
 // 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
 float gPadRX; // 0xd18b10
 float gPadRY; // 0xd18b14

@@ -101,40 +101,40 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "Game.h"
+#include "CarCtrl.h"
+#include "Clock.h"
+#include "Crime.h"
+#include "Font.h"
+#include "Garages.h"
+#include "Glass.h"
+#include "Heli.h"
+#include "HudMessages.h"
+#include "MarkerQueue.h"
+#include "MemoryMgr.h"
+#include "MenuRows.h"
+#include "PedPopulation.h"
+#include "PostEffects.h"
+#include "Radar.h"
+#include "SaveFiles.h"
+#include "SaveGame.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "Timer.h"
+#include "Train.h"
+#include "Wanted.h"
+#include "WeaponProjectiles.h"
+#include "Weather.h"
 extern unsigned int gDraft_bffbb4; // 0xbffbb4 (defined in GameStep.cpp)
 void StartTestScript();                                                  // 0x469dd0
 void ProcessScripts();                                               // 0x46ef30
-void Sprite2dInitPerFrame();   // 0x756aa0
 void ProcessScripts();                          // 0x46ef30
-void* RwMemoryMove(void* a0); // 0x778760
 class CEntity;
-void* RwMemoryMove(void* a0);                            // 0x778760
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 void ClearSkidmarks();                     // 0x74c940
-void DisableCopBikes(char a0);                                                                                                                                                   // 0x407fb0
-void InitCarCtrl();                        // 0x4225b0
 void InitDarkel();                        // 0x43f6f0
 void InitGangWarsAtStartOfGame();                        // 0x446780
 void InitVehicleRecording();                        // 0x45dbd0
 void InitRestart();                        // 0x464ef0
-char InitialiseClock(int a0);                                                                                                                                                    // 0x53ae90
 void InitRopes();                        // 0x56bed0
-void InitialiseTimer();                        // 0x57a5b0
-void InitUserDisplay();                        // 0x57abf0
-void InitialiseWantedStaticVariables();                        // 0x57add0
-void ReInitialiseHud();                        // 0x5948e0
-void InitialiseMenuSystem();                        // 0x59f350
 void InitialiseTimeCycle(int);                                                                                                                                                       // 0x5d8f70
 void InitialisePopCycle();                        // 0x5d95f0
 int InitialiseGangs();                                                                                                                                                           // 0x5fa680
@@ -144,25 +144,10 @@ void InitCover();                        // 0x638000
 void InitMessages();                        // 0x6cc7e0
 void InitCarGenerators();                        // 0x6f45e0
 void InitCranes();                        // 0x6f52c0
-int InitHelis();                                                                                                                                                           // 0x6f8e10
-void ScriptResetForEffects();                        // 0x740290
-void InitWeather();                        // 0x75cad0
-void InitialiseWeapons();                        // 0x76d610
 void InitAtStartOfGame();                        // 0x443e60
-void InitCheckpoints();                    // 0x752ff0
-void InitGarages();                        // 0x44bb60
-void InitLights();                         // 0x738350
 void InitObjGroups();                      // 0x735310
-void InitPopulation();                     // 0x62e7d0
-void InitRadar();                          // 0x5a5800
 void InitRoadBlocks();                     // 0x465b10
-void InitScriptSounds();                   // 0x75b090
 void InitScripts();                        // 0x46dbb0
-void InitStats();                          // 0x572b60
-void InitTrains();                         // 0x7077a0
-void ReleasePedSlots();             // 0x40c220
-extern char gbLARiots;            // 0xbffc14
-extern char gbLARiots_NoPoliceCars;            // 0xbffc15
 extern char gDoingCarCollisions; // 0xc100bb
 
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position

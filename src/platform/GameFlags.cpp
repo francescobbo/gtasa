@@ -97,19 +97,14 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "GameFlags.h"
+#include "Crime.h"
+#include "Font.h"
+#include "SaveFiles.h"
 float gGameAccelerationConst_GameFlags1 = 0.0004f; // 0x93f80c
 class CEntity;
 class CPed;
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 
 
 struct RwRect;
@@ -122,10 +117,6 @@ struct RwRect;
 char gNastyGame; // 0xbffed8
 char gGermanGame; // 0xbffed9
 char gFrenchGame; // 0xbffeda
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
 // 0x89aaf0 target: ??__EgGameAccelerationConstX10_GameFlags1@@YAXXZ
 float gGameAccelerationConstX10_GameFlags1 = gGameAccelerationConst_GameFlags1 * 10.0; // 0xbfed38
 float gGameAccelerationConst_GameFlags2 = 0.0004f; // 0x93f824

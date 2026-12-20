@@ -30,6 +30,7 @@
 #include "rw_api.h"
 #include "RwTexture.h"
 #include "RwStream.h"
+#include "Timer.h"
 
 
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
@@ -37,7 +38,6 @@
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
 RwTexture* Func_7650c0(RwTexture* tex, void* data);                                         // 0x7650c0: destroy callback
 DWORD TimerRead();                                                                       // 0x57a890: time counter
-unsigned TimerFreq();                                                                    // 0x57a840: its frequency
 extern int gWinMainState;  // 0xd19020: WinMain state
 int gTexReadCount; // 0xd14000
 float gTexReadAvg; // 0xd13ffc average seconds per texture (state 8 only)

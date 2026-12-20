@@ -34,3 +34,23 @@ void SetTimeStep(float step); // 0x552fc0 sets the time step (at least 1e-5); de
 extern char gSlowMotionActive; // 0xc0fd7c
 void SuspendCounter(); // 0x57a7e0
 void ResumeCounter(); // 0x57a810
+
+// declared for the units that call them (tools/declhome.py --move)
+extern __int64 gCounterStart;                    // 0xc0fd30
+extern float gGameFPS;                          // 0xc0fd44
+extern int gPrevTimeInMsNonClipped;                             // 0xc0fd5c
+extern unsigned gPPPPrevTimeInMs;                            // 0xc0fd60
+extern int gPPPrevTimeInMs;                                             // 0xc0fd64
+extern int gPPrevTimeInMs;                                             // 0xc0fd68
+extern int gTimeInMsNonClipped;                                             // 0xc0fd70
+void EndUserPause();                                                           // 0x57a910
+__int64 GetMillisecondTime();                // 0x57a590: fallback counter (no performance counter)
+__int64 GetPerformanceCounter();      // 0x57a570
+void InitialiseTimer();                        // 0x57a5b0
+void ShutdownTimer();                        // 0x57a690
+void StartUserPause(); // 0x57a900: pause the timer
+void StreamingDisableTimer();              // 0x57a8b0
+void StreamingEnableTimer(); // 0x57a920
+unsigned TimerFreq();                                    // 0x57a840
+void UpdateTimerVariables(float ticks);    // (Timer.cpp)
+extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20

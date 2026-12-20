@@ -20,6 +20,8 @@
 #include "GameFlags.h"
 #include "Pad.h"
 #include "KeyboardState.h"
+#include "AnimBlendAggregate.h"
+#include "Streaming.h"
 int* g_d18988; // 0xd18988
 int* g_d18984; // 0xd18984
 
@@ -34,9 +36,6 @@ CScratchBuf_ColPlugin gColPluginBuf; // 0xd19c28 (.bss; the 0x4000 bytes 0x7786d
 void Func_778970(char* p); // 0x778970
 int gLiveBlockCount; // 0xd189a0 live block count
 int gLiveBlockBytes; // 0xd189a4 live block bytes (including the block header)
-extern char gCutsceneProcessing;                     // 0xbd6f3e
-void MakeSpaceFor(unsigned bytes); // 0x40f2e0
-void Func_4dfc70();                       // 0x4dfc70
 int g_d1898c; // 0xd1898c
 int gPushedValues[16]; // 0xd18a80 pushed values
 int gPushedCount; // 0xd18ac0 pushed count

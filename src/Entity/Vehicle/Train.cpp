@@ -45,10 +45,7 @@ extern CVector gTrainStations[6] = {CVector(1741.0f, -1954.0f, 15.0f), CVector(1
 __declspec(noinline) void SetTrainSpeed(CTrain* p0, float a1); // 0x7060e0
 float gFloatTable[6]; // 0xcb91e8
 float gTrackLengths[4]; // 0xcb91a0
-extern char gTrain;                                               // 0xcb91b9
 int CTrain::GenTrain_Status; // 0xcb91c0 name: Android CTrain::GenTrain_Status
-extern float gTrackLengths[4];                                    // 0xcb91a0
-extern float gFloatTable[6];                              // 0xcb91e8
 // ---- train generation and removal (callees by address, layouts by offset)
 int CTrain::GenTrain_Track; // 0xcb91b0 name: Android CTrain::GenTrain_Track
 unsigned int CTrain::GenTrain_TrainConfig; // 0xcb91b4 name: Android CTrain::GenTrain_TrainConfig

@@ -33,6 +33,8 @@
 #include "SpecialPedVoice.h"
 #include "AEPedSpeechAudioEntityData.inc"
 #include "GameLogic.h"
+#include "Hash.h"
+#include "Stats.h"
 
 // Names inferred from UpdateJetPack: sound 0 uses |sin(angle)|; sound 1 stays fixed.
 // Start/end are not numeric min/max: sound 0's end value is lower than its start.
@@ -83,7 +85,6 @@ float gGameAccelerationConst_AEPedSpeechAudioEntity2 = 0.0004f;       // 0x93831
 // 0x4ee310 target: ?GetAudioPedType@CPedModelInfo@@QAEFXZ
 // 0x4ee320 target: ?GetNextVoice@CPedModelInfo@@QAEFXZ
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 SpecialPedVoice gSpeechModelVoices_936b28[0x2d] = {
     {5, 4, 1, 0},         {5, 4, 1, 0},  {5, 4, 1, 0},         {8, 4, 1, 0},         {8, 4, 1, 0},
     {8, 4, 1, 0},         {6, 4, 1, 0},  {6, 4, 1, 0},         {6, 4, 1, 0},         {0, 4, 1, 0},
@@ -130,7 +131,6 @@ CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
 // initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
 // +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
-float GetStatValue(unsigned short a0); // 0x56f540
 int Func_4448b0(CVector v);           // 0x4448b0 (1: gang territory)
 // Shared audio state storage.
 // names (gCJ*, gAPlayerSpeaking, gAllSpeechDisabled, g*ConversationHappening, gPlayerConversationPed,

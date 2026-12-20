@@ -8,10 +8,10 @@
 #pragma inline_depth(0)
 #include "CarEnterExit.h" // 0x674f20 CCarEnterExit::GetPositionToOpenCarDoor
 #include "PedPlacement.h"
+#include "Crime.h"
+#include "DataGlobals.h"
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // emits the out-of-line copy of CTaskSimpleCarWaitForDoorNotToBeInUse::CTaskSimpleCarWaitForDoorNotToBeInUse for 0x66bc00 (the header inline; some callers inline it)
 CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CVehicle* a0, int a1, int a2) {

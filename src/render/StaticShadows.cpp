@@ -75,6 +75,7 @@
 #include "BlendHelpers.h"
 #include "FindPlayer.h"
 #include "CollisionTests.h"
+#include "ControllerCameraDrafts.h"
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 
 // Declarations of everything used from other units.
@@ -101,16 +102,11 @@ float MAX_DISTANCE_PED_SHADOWS = 15.0f; // 0x94d39c
 CPermanentShadow aPermanentShadows[48]; // 0xce5b30
 float gGameAccelerationConst_RealTimeShadow = 0.0004f; // 0x94d184
 
-void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 void CastPlayerShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
                                             float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
                                             float zDist, float scale, CPolyBunch** polys, char* flag, int type);
 void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,
                                  int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk); // 0x749840
-void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                                          unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 
 // shadow textures; index table; empty shadows; the shadow polygon free list
 // 0x746420

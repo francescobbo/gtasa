@@ -28,22 +28,13 @@
 #include "rw_api.h"
 #include "RwTexture.h"
 #include "RwStream.h"
+#include "Font.h"
+#include "RwHelpers.h"
+#include "Win32Platform.h"
 
 // Callees and data of Func_765890 (draft; placeholders, addresses in comments).
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a);           // 0x54da10
-void ProcessWindowMessages();                                                            // 0x77aa40
-void InitFontPerFrame();                                                            // 0x737110
-void SetDefaultRenderStates();                                                            // 0x7615a0
 void DrawLoadingScreen();                                                            // 0x59c870
-void FontSetBackground(unsigned char a, unsigned char b);                                                // 0x736e90
-void FontSetProportional(unsigned char a);                                                       // 0x736e80
-void FontSetScale(float x, float y);                                            // 0x736c00
-void FontSetWrapx(float a);                                                     // 0x736d70
-void FontSetOrientation(unsigned char a);                                                       // 0x736ef0
-void FontSetColor(CRGBA c);                                                     // 0x736ca0
-void FontSetFontStyle(unsigned char a);                                                       // 0x736d30
-void PrintString(float x, float y, const char* c);                            // 0x738180
-void FontRender();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
 
 // 0x765890

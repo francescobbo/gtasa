@@ -10,8 +10,8 @@
 #include "PlayerPed.h"
 #include "PlayerInfo.h"
 #include "AEAudioPlatform.h"
+#include "GameFlags.h"
 
-bool BloodOn();     // 0x54d750
 
 // This unit inlines the ctor (0x652200 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}

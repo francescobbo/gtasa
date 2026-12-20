@@ -42,40 +42,34 @@
 #include "Radar.h"
 #include "WeaponProjectiles.h"
 #include "CollisionTests.h"
+#include "BlendHelpers.h"
+#include "ColStore.h"
+#include "Garages.h"
+#include "RwHelpers.h"
+#include "ScriptBrainsAndTaskHelpers.h"
+#include "Streaming.h"
+#include "Train.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
 unsigned short gModelId_93ff3c = 65535; // 0x93ff3c
 unsigned short g_93ff40 = 65535; // 0x93ff40
 unsigned short MI_GRASSPLANT = 65535; // 0x93ff80 name: Android MI_GRASSPLANT; FileLoader string "grassplant"
 
-void AddTxdRef(int slot); // 0x766060
 // the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
-void ClearModelFlag4(int id);                          // 0x40a130
-void RemoveFromWaitingForBrain(CEntity* o, short brain); // 0x46fc20
-void RemoveColRef(int slot);                           // 0x41b560
-void AddColRef(int slot);                              // 0x41b530
-void ReleaseTxdAndRemoveIfUnused(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
-extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
 void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o
-bool IsModelGarageDoor(int model);                                                                              // 0x44bae0
 unsigned short g_93ff44 = 65535; // 0x93ff44
 unsigned short g_93ff48 = 65535; // 0x93ff48
 unsigned short g_93ff4c = 65535; // 0x93ff4c
 float Func_548aa0(float f); // 0x548aa0 (rounds up)
 float g_9435d8 = 0.5f; // 0x9435d8 0.5
-float BlendLightingNibbles(unsigned char packed, float scale);        // 0x5b5f80
-int GetClumpPluginInt(void* obj);                            // 0x767220 (the clump's alpha)
-void SetClumpPluginInt(void* obj, int v);                    // 0x767200
 void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
 void RwFrameUpdateObjects(void* f);                          // 0x825120 (RenderWare)
-CEntity* FindNearestTrain(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
-void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
 float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
-void* GetFirstAtomic(void* clump);  // 0x761690
 int IsBuildingAtomic(RpAtomic* atomic); // 0x5f3a10
 // the chain records at 0xc09ae0 (Stats.cpp): +0x308, +0x30c segment length, +0x31c
-bool Func_5b5f10(int model);                              // 0x5b5f10
 bool Func_56c090(CEntity* e);                             // 0x56c090 e is the held entity of a chain
 float g_9435e4 = 0.3f; // 0x9435e4 0.3 the largest heading step of a swinging object
 float g_9435e0 = 0.02f; // 0x9435e0 0.02 its largest turn speed

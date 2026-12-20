@@ -59,79 +59,36 @@
 #include "Cheats.h"
 #include "Conversations.h"
 #include "ControllerCameraDrafts.h"
+#include "AEAudioGameState.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "CollisionTests.h"
+#include "Font.h"
+#include "Hash.h"
+#include "PathSteering.h"
+#include "PedTypes.h"
+#include "Stats.h"
+#include "TextFunctions.h"
 // definitions of globals that the original unit defined in its preamble
 char gCheatString[30]; // 0x9e0c38 typed keys, newest first; name: Android CCheat::m_CheatString
 char gCheated; // 0x9e0cb4
 
-void NinjaCheat();
-void VillagePeopleCheat();
 __declspec(noinline) void Func_43be70(int a0);
-extern unsigned gCheatHashes_914448[0x5c];
-extern float gTimeScale;
-extern char gCheated;
-extern char gCheatString[30];
 // declarations of the functions and externs of the original unit (one line each, no member functions)
-void BeachPartyCheat();
-void FunhouseCheat();
-void CountrysideInvasionCheat();
-void ReleaseWeather();
-extern float gTimeScale;
-void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
-void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake);
-void JoinCarWithRoadAccordingToMission(CVehicle* v);
-float FindMaxSteerAngle(CVehicle* v);
-void SetPlaneHeadingToDestination(CVehicle* param_1);
-void GetAIHeliToAttackPlayer(CHeli* veh);
 void GetAIPlaneToAttackPlayer(CVehicle* param_1);
-void Func_424f10(CVehicle* param_1);
 void Func_424fb0(CPlane* p0);
 void Func_425020(CHeli* p0);
-void GetAIPlaneToDoDogFightAgainstPlayer(CVehicle* param_1);
-void SteerAICarParkPerpendicular(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
 void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
 void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);
-void SteerAICarParkParallel(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
-extern void (*gCheatFunctions[0x5c])();
-extern char gCutsceneRunning;
-extern char gCheated;
-unsigned GetUppercaseKey(const char* s);
-void IncrementStat(unsigned short stat, float v);
-void SetPedSlots(int* models);
-void EverybodyAttacksPlayerCheat();
-void MoreBulkCall_43b160();
-int GetPedTypeBit(int a0);
-void SetStatValue(unsigned short stat, float v);
-float GetStatValue(unsigned short stat);
-void StrUpper(char* key);
-extern char gStatNameBuf[356];
-void ClearScriptTimers();
-void PrintMessage(char* text, unsigned duration, short flag, char addToBrief);
-void PrintMessageNow(const char* text, int time, short style, char brief);
-float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy);
 
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
-extern float gGameAccelerationConst_Cheats; // 0x9141bc
-void SetPedSlots(int* models); // 0x40ce10
-void SetPedSlots(int* models); // 0x40ce10
-extern char gCutsceneRunning;                       // 0xbd6f3d
 unsigned gCheatHashes_914448[0x5c] = {0xde4b237d, 0xb22a28d1, 0x5a783fae, 0xeeccea2b, 0x42af1e28, 0x555fc201, 0x2a845345, 0xe1ef01ea, 0x771b83fc, 0x5bf12848, 0x44453a17, 0xfcff1d08, 0xb69e8532, 0x8b828076, 0xdd6ed9e9, 0xa290fd8c, 0x3484b5a7, 0x43db914e, 0xdbc0dd65, 0, 0xd08a30fe, 0x37bf1b4e, 0xb5d40866, 0xe63b0d99, 0x675b8945, 0x4987d5ee, 0x2e8f84e8, 0x1a9aa3d6, 0xe842f3bc, 0xd5c6a4e, 0x74d4fcb1, 0xb01d13b8, 0x66516ebc, 0x4b137e45, 0, 0x78520e33, 0x3a577325, 0xd4966d59, 0x5fd1b49d, 0xa7613f99, 0x1792d871, 0xcbc579df, 0x4fedccff, 0x44b34866, 0x2ef877db, 0x2781e797, 0x2bc1a045, 0xb2afe368, 0xfa8dd45b, 0x8ded75bd, 0x1a5526bc, 0xa48a770b, 0xb07d3b32, 0x80c1e54b, 0x5dad0087, 0x7f80b950, 0x6c0fa650, 0xf46f2fa4, 0x70164385, 0, 0x885d0b50, 0x151bdcb3, 0xadfa640a, 0xe57f96ce, 0x40cf761, 0xe1b33eb9, 0xfeda77f7, 0x8ca870dd, 0x9a629401, 0xf53ef5a5, 0xf2aa0c1d, 0xf36345a8, 0x8990d5e1, 0xb7013b1b, 0xcaec94ee, 0x31f0c3cc, 0xb3b3e72a, 0xc25cdbff, 0xd5cf4eff, 0x680416b1, 0xcf5fda18, 0xf01286e9, 0xa841cc0a, 0x31ea09cf, 0xe958788a, 0x2c83a7c, 0xe49c3ed4, 0x171ba8cc, 0x86988dae, 0x2bdd2fa1}; // 0x914448
-extern char gCheated;                                       // 0x9e0cb4
-unsigned GetUppercaseKey(const char* s);                    // 0x54d060
-void IncrementStat(unsigned short stat, float v);     // 0x572cd0
-void SetStatValue(unsigned short stat, float v); // 0x570900 (Stats.cpp)
-void MoreBulkCall_43b160();                     // 0x43b160
-int GetPedTypeBit(int a0);   // 0x6251d0
 // 0x899270 target: ??__EgGameAccelerationConstX10_Cheats@@YAXXZ
 float gGameAccelerationConstX10_Cheats = gGameAccelerationConst_Cheats * 10.0; // 0x9e0c0c
-void SetPedSlots(int* models); // 0x40ce10
-void EverybodyAttacksPlayerCheat();             // 0x43c1f0
 
 // 0x43a770
 void ToggleCheat(int index) {

@@ -72,11 +72,11 @@
 #include "BugstarMessage.h"
 #include "VehicleModelInfo.h"
 #include "AccidentManager.h"
+#include "FileIO.h"
+#include "Hash.h"
 
 // Boundary: CDirectory (0x541ba0-0x541de0); CRecordBuffer::SaveToFile (0x541d20) sits inside the run (unproven).
 extern CHandShaker gHandShaker[6];                  // 0xbfc0c0: six CHandShaker entries (see 0x51a240; the static initializer's count)
-int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-unsigned HashKeyUpper(const char* s); // 0x54d090 (crc of the uppercased name)
 
 // 0x541ba0 target: ??0CDirectory@@QAE@XZ
 CDirectory::CDirectory() {

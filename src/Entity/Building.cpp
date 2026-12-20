@@ -3,9 +3,9 @@
 #include "Building.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
-extern ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0
+#include "Pools.h"
+#include "Streaming.h"
 
-void StreamingRemoveModel(int id);      // 0x408cd0
 
 // CBuilding: an entity of type 1 that uses collision
 // 0x403e00

@@ -37,37 +37,24 @@
 #include "Pools.h"
 #include "ColModel.h"
 #include "Font.h"
+#include "FileIO.h"
+#include "ShadowLights.h"
+#include "SpriteDraw.h"
+#include "Stats.h"
+#include "TextFunctions.h"
+#include "TheScripts.h"
+#include "TxdStore.h"
+#include "Weather.h"
+#include "World.h"
 // Boundary: unproven: objmap low confidence (run 0x734240-0x738350). The font and GXT string code (GxtStrcpy is inlined into UpperGxtStr, so they stay together).
 
-FILE* FileOpen(const char* name, const char* mode);
-int FileClose(FILE* f);
-void SetWorkDir(const char* dir);
-char* LoadLine(FILE* f);
 void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle);
-extern float gWeatherA;
-extern float gWeatherB;
-void WorldRemove(class CEntity* e);
 void RenderPlaneTrails();
 extern char gDeletingObjects;
-void ClearSomething_73eab0();
-void WorldAdd(CEntity* e);
-void FlushSpriteBuffer_756b20();
-void FlushSpriteBatch();
-unsigned char FontMapChar(unsigned char c, char mode);
-float FontCharWidth(unsigned char c);
-void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-void RenderFontBuffer();
-int FindTxdSlot(const char* name);
-void RemoveTxdSlot(int slot);
 extern unsigned char gFontNewLine;
 extern unsigned char gFontToken;
 extern char* gFontBufferPtr;
-void InitSpriteBuffer();
-extern unsigned short gScriptTextIndex;
 unsigned short GxtStrlen(const char* s);
-void ExpandKeyTokens(char* s);
-extern char gStatNameBuf[356];
-int ProcessString_737b90(char draw, float x0, float y, const char* s);
 void ShutdownEscalators();
 
 void Func_7342d0();
@@ -80,33 +67,8 @@ void ShutdownEscalators();
 void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
-char* GxtStrcat(char* dst, const char* s);
 char* CopyGxtStringAtOffset(char* dst, const char* src, int offset);
 unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src);
-void Func_735da0(unsigned char* s);
-int GxtCharStrlen(const char* s);
-float GlyphWidth_735dd0(unsigned char c);
-bool LoadFontValues();
-void PrintChar_736170(float x, float y, unsigned char c);
-const char* Func_736660(const char* s);
-const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow, char* letter);
-void UpperGxtStr(char* s);
-unsigned char FontMapChar(unsigned char c, char mode);
-unsigned char ToGameChar(unsigned char c);
-void FreeFontSprites_54b(bool buttonsOnly);
-void Func_736c70(float a, float b);
-unsigned char Func_736f30(unsigned char c);
-float ScriptTextCharWidth(unsigned char c);
-float FontCharWidth(unsigned char c);
-void InitFontPerFrame();
-void RenderFontBuffer();
-void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-int ProcessString_737b90(char draw, float x0, float y, const char* s);
-void Func_738080(float x, float y, const char* s);
-void FontGetTextRect(CRect* r, float x, float y, const char* s);
-void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
-                          float u2, float v2, float u3, float v3); // 0x757d90
-void FlushSpriteBuffer_756b20(); // 0x756b20
 
 extern unsigned char gFontProps[2][0xd2];
 extern short gLineIndices_94cf18[38];
@@ -124,18 +86,10 @@ CStaticLifetimeAnchor gStatic_89caf0;
 CSprite2d gFontSprites[2]; // 0xcd20a8 (CFont::Sprite in gta-reversed)
 CSprite2d gButtonSprites[15]; // 0xcd1ffc (CFont::ButtonSprite in gta-reversed; 1..4 are up, down, left, right)
 
-int FindTxdSlot(const char* name);               // 0x765ea0
-void RemoveTxdSlot(int slot);                    // 0x766310
 extern unsigned char gFontNewLine; // 0xcd1c55
 extern unsigned char gFontToken;   // 0xcd1c54
 extern char* gFontBufferPtr;       // 0xcd1c50: write pointer into the buffer at 0xcd1c58
-void InitSpriteBuffer();                // 0x753b70
-extern unsigned short gScriptTextIndex;  // 0xabc4d8
 unsigned short GxtStrlen(const char* s);               // 0x6cb670
-void ExpandKeyTokens(char* s);              // 0x6cbc50
-void RenderFontBuffer(); // 0x737150: render the queued text
-extern char gStatNameBuf[356]; // 0xbfe9b0
-int ProcessString_737b90(char draw, float x0, float y, const char* s); // 0x737b90
 
 // GXT (8-bit) string copy
 // 0x735c40

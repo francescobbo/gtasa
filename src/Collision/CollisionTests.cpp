@@ -42,6 +42,10 @@
 #include "Sector.h"
 #include "World.h"
 #include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
+#include "ColStore.h"
+#include "FindPlayer.h"
+#include "IplStore.h"
+#include "Streaming.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 bool CCollision::bCamCollideWithVehicles = true; // 0x914117
 bool CCollision::bCamCollideWithObjects = true; // 0x91411c
@@ -51,18 +55,15 @@ float CCollision::relVelCamCollisionVehiclesSqr = 0.010000001f; // 0x914120
 
 unsigned char gTopSphereCastTest; // 0x9dd15d
 CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
-bool TestLineBox(const float*, const float*); // 0x411720
 
 // Unit 0x40ff50-0x419b40 (split from Core/Rect.cpp; start: low objmap boundary, behaviour agrees):
 // collision helpers (box, line, plane link lists); most of the range is unwritten.
 // ---- Collision model helpers (layout from the code below; names from behaviour).
 
 
-void Func_41c180();      // 0x41c180
 int gCollisionInMemory; // 0x9dd14c name: Android CCollision::ms_collisionInMemory (CCollision::Init)
 // the sphere against a box (min, max, surface +0x18, light +0x1a): the box point nearest the centre, if
 // within the radius and nearer than *minDistSq, fills the col point (normal from it to the centre, depth)
-void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850: choose the nearest face for a centre inside the box
 int gNumLineSphereTests; // 0x9dd148 (+2 per hit)
 __declspec(noinline) void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850
 int gNumTempEntities_9dd154; // 0x9dd154
@@ -77,7 +78,6 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 float gGameAccelerationConst_CollisionTests = 0.0004f; // 0x914130
-bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
 unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
 bool ProcessLineBox(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
 bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
@@ -90,24 +90,12 @@ CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 int gSkipCount_9e053c; // 0x9e053c
 CEntity* gSkipEntity_9e0540; // 0x9e0540
 int gSkipFrames_914138 = 30; // 0x914138
-bool IsObjectIgnored(CEntity* e);                       // 0x57d140
-extern int g_9dd108; // 0x9dd108
-extern int g_9dd10c; // 0x9dd10c
-extern int g_9dd110; // 0x9dd110
-extern int g_9dd114; // 0x9dd114
-extern int gSweepListCount;                                              // 0x9dd150
-extern char g_9dd15c_4196;                                             // 0x9dd15c
-CVector* FindPlayerSpeed(int player);                                  // 0x560d60
 CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
 extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 float gSweepEpsilon_914118 = 0.001f; // 0x914118
 extern float gLastRadiusUsedInCollisionPreventionOfCamera;             // 0xbfc0a0
 // 0x899000 target: ??__EgGameAccelerationConstX10_CollisionTests@@YAXXZ
 float gGameAccelerationConstX10_CollisionTests = gGameAccelerationConst_CollisionTests * 10.0; // 0x9dd160
-void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
-void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-void Func_41c260_4149(); // 0x41c260
 
 // 0x40ffa0
 void CBox::Set(const CVector& mn, const CVector& mx) {

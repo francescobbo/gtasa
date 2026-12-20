@@ -46,6 +46,16 @@
 #include "GameLogic.h"
 #include "Clothes.h"
 #include "WeaponEffects.h"
+#include "AnimBlendAggregate.h"
+#include "CEventLeaderEntryExit.h"
+#include "CarCtrl.h"
+#include "CollisionTests.h"
+#include "PedTypes.h"
+#include "Radar.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "WeaponProjectiles.h"
+#include "World.h"
 
 extern unsigned char gGangColR[12]; // 0x944164
 extern unsigned char gGangColG[12]; // 0x944170
@@ -53,56 +63,33 @@ extern unsigned char gGangColB[12]; // 0x94417c
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
 int gPlayerIdleAnimBlock_c98f94; // 0xc98f94
-float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
-void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
 float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
 void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                                                                                                                 // 0x5fba50 anim delete callback (ResetTurnSpeed)
-void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 CAnimBlendAssociation* BlendAnimation_b_627(RwObject* clump, int group, int id, float delta); // 0x4de870 (second name: the original keeps two calls, MSVC merges them)
 // Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
-void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
-extern char g_c100b7;                                                                                       // 0xc100b7
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
-float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
 unsigned char GetTagAlpha(CEntity* e);                     // 0x4a3410 the glass's alpha
 bool IsTag(CEntity* e);                        // 0x4a3130
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-void RemoveDistantCar(CVehicle* vehicle); // 0x426990
 float __fastcall Func_7772e0(CWeaponInfo* info);                                   // 0x7772e0 the weapon's reach
 void Func_73b830();                      // 0x73b830
-void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
 void* EventNew(int size);                // 0x4bd3d0
 bool IsTag(CEntity* e); // 0x4a3130
 // ---- for 0x62a550 / 0x62adb0
 class CTask;
 bool Func_625f00();                                             // 0x625f00
 unsigned GetRealFrameMilliseconds();                                         // 0x468270
-int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
 // ---- 0x62c1a0 the player's per-frame control
 void Func_73b830();                                                              // 0x73b830
 void Func_73b7e0(float f);                                                       // 0x73b7e0
-float GetStatModifier(int stat);                                                     // 0x570260
-int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
-void Func_4255a0(CVehicle* veh);                                                       // 0x4255a0
-int RandomRange(int lo, int hi);                                                 // 0x407320
-char WeAreInInteriorTransition();                                                              // 0x440df0
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
 // Constants are the original's float/double literals (names unproven).
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
 // to take over, plays the short event branch. Callee roles are inferred from their use only.
-int Func_5701b0();                                     // 0x5701b0
-float GetStatValue(unsigned short a0);                           // 0x56f540
-void IncrementStat(unsigned short stat, float v);                          // 0x572cd0
-void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370
-int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
-void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
-void ChangeBlipColour(unsigned handle, int colour);                       // 0x5a0c80
-void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 // draft: keeps the best candidate `other` for `self` (ecx): within maxDist, not blocked by the
 // weapon test 0x628f80, scored by the heading difference to `angle`. Ghidra types param_2 as float;
 // it is used as a pointer here. Scoring and the weight formula are reconstructed from the asm shape.

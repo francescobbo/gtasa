@@ -26,6 +26,7 @@
 #include "VectorOutOfLineCalls.h"
 #include "World.h"
 #include "PedPlacement.h"
+#include "PedObstacleRouting.h"
 ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
 CPedAttractorManager* gPedAttractorManager; // 0xc96714
 
@@ -36,7 +37,6 @@ extern std::vector<CTask*> gAttractorTasks; // 0xc9671c
 // The shelter attractor's offsets (filled by 0x60b1c0): a std::vector<CVector> as the original keeps it
 // (MSVC 2010: first, last, end, then the empty allocator at +0xc).
 extern Vec3Vector g_c9672c; // 0xc9672c
-int IsWanderPathClear(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
 // the shelter's places: 5 random points within 2 of the centre, at least 1 apart (made on first use)

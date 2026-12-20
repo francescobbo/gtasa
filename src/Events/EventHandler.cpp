@@ -41,11 +41,11 @@
 #include "Maths.h"
 #include "tasks/TaskPlaceholders.h"
 #include "TheScripts.h"
+#include "FormationHelpers.h"
+#include "Streaming.h"
 
 // Functions and data of other units used here (no header declares them yet).
-char GetTaskMoveState(CTask* t); // 0x6c7c70 (a move state from the task's type)
 bool Func_4bacc0(CEntity* building); // 0x4bacc0
-int RandomRange(int lo, int hi); // 0x407320
 CVector* ComputeEvasiveStepMoveDir(CVector* out, CPed* ped, CEntity* vehicle); // 0x67a1a0 (Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp)
 
 

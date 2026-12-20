@@ -77,3 +77,26 @@ typedef char CTrain_size_check[sizeof(CTrain) == 0x6ac || sizeof(void*) != 4 ? 1
 
 // Defined in Train.cpp
 extern float gGameAccelerationConstX10_Train1; // 0xcb919c
+
+// declared for the units that call them (tools/declhome.py --move)
+extern float gTrackLengths[4];                                    // 0xcb91a0
+extern char gTrain;                                               // 0xcb91b9
+extern float gFloatTable[6];                              // 0xcb91e8
+void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** last, int node, int track, bool b); // 0x7078c0
+void DisableRandomTrains(char a0);                                                                                          // 0x706060
+CTrain* FindCaboose(CTrain* param_1);                                                                                                         // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
+CEntity* FindNearestTrain(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
+void InitTrains();                         // 0x7077a0
+char IsNextStationAllowed(CTrain* v);                                                          // 0x7075a0
+void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
+void ReleaseMissionTrains();                                                                                                                       // 0x706e20
+void ReleaseOneMissionTrain(class CTrain* param_1);                                                         // 0x7060b0
+void RemoveAllTrains();                                                                                                                       // 0x706d60
+void RemoveMissionTrains();                                                                                                 // 0x706ce0 (over the vehicle pool)
+void RemoveOneMissionTrain(class CTrain* p);                                                               // 0x706070
+void SetTrainCruiseSpeed(CVehicle* train, float v);                                                                             // 0x706120 byte +0x3d0
+void SetTrainPosition(class CTrain* param_1, CVector pos);                                         // 0x707480
+void SetTrainSpeed(CTrain* p0, float a1);                                                                             // 0x7060e0
+void ShutdownTrains();                        // 0x705b50
+void SkipToNextAllowedStation(CTrain* v);                                               // 0x707630
+void UpdateTrains();                             // 0x705b80

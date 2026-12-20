@@ -49,46 +49,29 @@
 #include "PedAttractor.h"
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
-void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
-int Func_56f630();                                            // 0x56f630
-const char* Func_570ae0();                                    // 0x570ae0 the criminal rating text
-void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the stat-change message
+#include "CarCtrl.h"
+#include "Crime.h"
+#include "FindPlayer.h"
+#include "Font.h"
+#include "HudMessages.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "Sprite2d.h"
+#include "SpriteDraw.h"
+#include "Stats.h"
+#include "Timer.h"
 CVector gMapFallbackPosition; // 0xc0187c
 class CEntity;
 class CPed;
 struct RwRect;
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void DefinedState();         // 0x7612a0
-void StreamingEnableTimer(); // 0x57a920
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void DefinedState();                                    // 0x7612a0
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 extern char gInvertControls;            // 0xc007a2
-void StreamingDisableTimer();              // 0x57a8b0
 extern char gInvertControls;                    // 0xc007a2
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-CVehicle* Func_560e30(int player);                         // 0x560e30
-void StreamingDisableTimer();             // 0x57a8b0
-void StreamingEnableTimer();              // 0x57a920
 class CVehicle;
 class CObject;
-extern char g_9e0c01; // 0x9e0c01
 // the aiming overlay: for each of 5 trail levels (colour halved per level) 3 rings x 4 sprites around the
 // stored crosshair position; the trail arrays are [player][5] (time, y, x), shifted down each call
-void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
 
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;

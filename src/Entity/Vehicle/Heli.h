@@ -96,3 +96,14 @@ void SteerAIHeliToLand(CHeli* heli); // 0x42cad0
 void SteerAIHeliToKeepEntityInView(CHeli* heli); // 0x42cc60
 void FireHeliRocketsAtTarget(CHeli* heli, CEntity* target); // 0x42d070
 void GetAIPlaneToDoDogFight(CHeli* plane); // 0x42b4a0 (typed CHeli here: the reconstruction reads heli fields)
+
+// declared for the units that call them (tools/declhome.py --move)
+class CPlayerPed;
+CHeli* GenerateHeli(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
+int InitHelis();                                                                                                                                                           // 0x6f8e10
+void Post_SearchLightCone();            // 0x6f8ff0
+void Pre_SearchLightCone();            // 0x6f8f40
+void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
+void SpecialHeliPreRender();                            // 0x6f9070
+void SwitchPoliceHelis(bool a0);        // 0x6f9120 (Heli.cpp)
+unsigned char TestSniperCollision(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)

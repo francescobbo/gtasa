@@ -21,3 +21,11 @@ void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, uns
                                 short intensity, float rhw, unsigned char a); // 0x755310
 void RenderBufferedOneXLUSprite2D(float x, float y, float w, float h, unsigned char* rgba, short intensity,
                                   unsigned char a); // 0x7564f0
+
+// declared for the units that call them (tools/declhome.py --move)
+struct CIm2DVertex;
+void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
+                      unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
+void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                   short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
+void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0

@@ -72,3 +72,6 @@ public:
 
     CTask* m_pSubTask; // +0x8, owned (deleted by the dtor and SetSubTask)
 };
+
+// declared for the units that call them (tools/declhome.py --move)
+bool IsInTaskPool(CTask* p); // 0x639b30

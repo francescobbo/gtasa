@@ -66,32 +66,39 @@
 #include "Stats.h"
 #include "Font.h"
 #include "GameLogic.h"
-extern char gMsg[8]; // 0x9e3aa4
+#include "AEAudioUtility.h"
+#include "Cheats.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "Hash.h"
+#include "HudDraw.h"
+#include "HudMessages.h"
+#include "MenuRows.h"
+#include "PostEffects.h"
+#include "Radar.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "SaveGame.h"
+#include "Sprite2d.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "TheScripts.h"
+#include "TheZones.h"
+#include "Timer.h"
+#include "TxdStore.h"
+#include "WeaponEffects.h"
+#include "Win32Platform.h"
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
-extern int gHelpState;
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
-extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern MenuPage gMenuPages[44];
 extern unsigned char gMissionPackGame;
 extern char gField_c33931;
 #define gTime2 gTime2
-extern float gTimeStepMin;                       // 0xc0fd48
-extern float gGameFPS;                          // 0xc0fd44
-extern unsigned gPPPPrevTimeInMs;            // 0xc0fd60
-extern int gPPPrevTimeInMs;                             // 0xc0fd64
-extern int gPPrevTimeInMs;                             // 0xc0fd68
-extern int gPrevTimeInMsNonClipped;                             // 0xc0fd5c
-extern int gTimeInMsNonClipped;                             // 0xc0fd70
-extern __int64 (*g_pfnReadCounter)();            // 0xc0fd20
-extern __int64 gCounterStart;                    // 0xc0fd30
-bool FileSeek(FILE* f, int offset, int origin); // 0x548930
-void SetUserFilesWorkDir();                      // 0x548800
 extern unsigned char gClockShownLastFrame;
-extern unsigned char gCounterOnLastFrame [4];
 extern unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
-extern int gHudDrawClock;
 extern int gWeaponState;
 extern int gWeaponFadeTimer;
 extern int gWeaponTimer;
@@ -112,7 +119,6 @@ extern int gVehNameState;
 extern int gVehNameFade;
 extern int gVehNameTime;
 extern const char* gLastVehicleName;
-extern int gHelpState;             // 0xc3559c
 extern int gHelpFade;
 extern int gHelpTime;
 extern int gZoneState;
@@ -122,142 +128,66 @@ extern float gHelpBoxWidth;
 extern float gHelpYOff;
 extern float gOddJob2OffTimer;
 extern float gOddJob2XOffset;
-extern float gHelpLines;
-extern float gHelpMessageStatValue;
 extern short gClockFlashFrames;
 extern short gOddJob2Timer;
-extern short gFlashItem;
 extern short gOddJob2On;
 extern int gZoneNameTimer;              // 0xc35a60
 extern int gZoneState;              // 0xc35a58
-extern float gHelpMessageStatValue;            // 0xc35590
-extern float gHelpLines;          // 0xc3558c
 extern int gHelpTime;             // 0xc355a4
 extern int gHelpFade;             // 0xc355a0
-extern int gHelpState;            // 0xc3559c
 extern int gVehNameTime;          // 0xc35580
 extern int gVehNameFade;          // 0xc3557c
 extern int gVehNameState;         // 0xc35578
-void Sprite2dInitPerFrame();                           // 0x756aa0
 extern CSprite2d gLoadingSprites[7];                   // 0xc36454
-extern CSprite2d gFistSprite[6];                       // 0xc3630c
 extern int gLoadingScreenIndex;
 extern bool gLoadingFading;
 extern bool gLoadingScreenFading;
 extern bool gField_c3642f;
 extern bool gField_c36432;
 extern unsigned char gLoadingAlpha;
-int AddTxdSlot(const char* name);                      // 0x7662c0
-bool LoadTxd(int slot, const char* path);              // 0x7666f0
-void AddTxdRef(int slot);                              // 0x766060
-void PushCurrentTxd();                                 // 0x765cd0
-void SetCurrentTxd(int slot);                          // 0x766020
-void PopCurrentTxd();                                  // 0x765ce0
-DWORD RsTimer();                                   // 0x637260: time in ms
 extern bool gLoadingInited;
 extern float gLoadingLastTime;
-void SetDefaultRenderStates();                      // 0x7615a0: default render states
 __declspec(noinline) void DrawLoadingScreen(); // 0x59c870: draws the loading screen
 void DrawLoadingBar();                      // 0x59cc50: loading bar
-void ShowFrame(RwCamera* cam);             // 0x637290: show the frame
 extern int gLoadingScreenIndex;          // 0x940a04
 extern bool gLoadingFading;              // 0xc3642c
 extern bool gLoadingScreenFading;               // 0xc3642e
 extern unsigned char gLoadingAlpha;      // 0xc36430
 extern char gSnapShotActive;             // 0xce94eb
-void UpdateTimerVariables(float ticks);    // (Timer.cpp)
-void StreamingEnableTimer();      // (Timer.cpp)
-void StreamingDisableTimer();             // 0x57a8b0
-void MakeSpaceFor(unsigned size);         // 0x40f2e0: make streaming space
-void ImGonnaUseStreamingMemory();                       // 0x407e80
-void IHaveUsedStreamingMemory();                       // 0x407e90
-void Func_54c2f0(int a, bool flush);      // 0x54c2f0
-void PushCurrentTxd();                    // 0x765cd0
-void PopCurrentTxd();                     // 0x765ce0
-int FindTxdSlot(const char* name);        // 0x765ea0
-int AddTxdSlot(const char* name);         // 0x7662c0
-bool LoadTxd(int slot, const char* file); // 0x7666f0
-void AddTxdRef(int slot);                 // 0x766060
-void SetCurrentTxd(int slot);             // 0x766020
 // sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
-extern int gRadioStats[14];                                  // 0xc0c080
-extern char gCheated;                                  // 0x9e0cb4
-int RandomTrackIndex(int lo, int hi);                  // 0x4e4240: random int
-void ClearBlipByHandle(int p);                               // 0x5a5520
-void Func_572640(int a);                               // 0x572640
 __declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
-void RemoveTxd(int slot);                              // 0x7664d0
 extern char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
 extern tSpriteNameMask gFrontendSprites3[2];
-void SetNormalGame(); // 0x54d6c0
-void SetFrenchGame(); // 0x54d6e0
 extern float gMouseSensitivityMin_9409a8;
-void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
-void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
-void LoadRequestedModels();         // 0x40f5b0
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void Func_764920(int a);       // 0x764920
 void Func_7646e0(int a);       // 0x7646e0
 extern int gLastCountedPage;
 extern unsigned char gLastPageEntryCount;
-void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 extern char gInvertControls;                     // 0xc007a2
 void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
-bool IsVideoModeExclusive();                                                           // 0x779d00: exclusive video mode
 void ReleaseMouseDevice();                                                           // 0x77ade0: release the mouse device
 HRESULT CreateMouseDevice(bool exclusive);                                    // 0x77ab60
 void SwitchOffMenu(unsigned char i);                                            // 0x59d750
-void EndUserPause();                                                           // 0x57a910
-void StreamingEnableTimer();                                                  // 0x57a920: timer update
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54da10: begin a cleared frame
 void Func_54dbc0();                                                           // 0x54dbc0: end the frame
 extern unsigned g_c35470;
 extern short g_c3546c;
 extern char g_c35468;
-extern char gCheated;                                                         // 0x9e0cb4
-void Func_779cc0(int mode);             // 0x779cc0
-void Func_5a2e50();                    // 0x5a2e50
 void StopPadsShaking();                    // 0x552b40
-void StartUserPause(); // 0x57a900: pause the timer
-void Func_5a2c80();                                  // 0x5a2c80
-const CVector* FindMapPlayerPosition(int player);    // 0x560fe0
-void WorldToRadar(float* radar, float* world);        // 0x5a06c0
-float LimitRadarPoint(float* radar);                     // 0x5a0420
-void RadarToScreen(float* screen, float* radar);       // 0x5a0620
-void DrawRadarMapTile(int x, int y, CRect rect);     // 0x5a3950
-void DrawRadarTerritories(int map);           // 0x5a3a80
-void DrawBlips();                                  // 0x5a59f0
-bool GetCurrentZoneLockedOrUnlocked(float x, float y);                  // 0x585a70
-void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
 extern char gMapTilesVisible;
 extern unsigned gMapTilesStart;
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
-extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
-extern short gRadarLegendSprites_5a3[175];           // 0xc36498
-extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
-bool LoadSlot(int slot);                         // 0x5ecdb0: load slot
-bool __stdcall DeleteSlot(char s);                 // 0x636ec0: delete slot
-char __stdcall SaveSlot(char s);                 // 0x636e50: save slot
-void SetUserFilesWorkDir();                         // 0x548800
 extern char g_c35478;
 extern char g_c35479;
 extern char g_c3547a;
-int GxtCharStrlen(const char* s);                          // 0x735ce0
-char* GxtStrcat(char* dst, const char* s);             // 0x735c70
 char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
-char* SaveSlotName(int slot);                                 // 0x5ec940
-char* SaveSlotDate(int slot);                          // 0x636ae0
-char** GetVideoModeNames();                                   // 0x779b40
 void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (MemoryMgr.cpp: RwUInt32 hint)
 extern char gGxtBuf2[552];               // 0xca7a20
-void Sprite2dInitPerFrame();           // 0x756aa0
-void InitFontPerFrame();                    // 0x737110
-void SetDefaultRenderStates();                    // 0x7615a0
 extern unsigned char gPageBackgroundSprite;
 extern unsigned g_c35488;
 extern unsigned g_c35484;
@@ -266,10 +196,7 @@ extern char g_c35480;
 extern int g_9409cc;
 extern int g_9409c8;
 extern char g_9409c6;
-int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
 void SetRecipNearClip();                    // 0x7569a0
-void RenderFontBuffer();               // 0x737150: render the text buffer
-int FileWrite(FILE* f, const void* buf, int size); // 0x548910
 extern const int gSettingsVersion_8b0308;
 extern char g_9409d0;
 extern char g_9409d1;
@@ -278,19 +205,9 @@ extern int g_c354ac;
 extern unsigned g_c354a8;
 extern unsigned g_c354a4;
 extern unsigned gMapLastInput;
-bool GetRightMouseButtonJustDown();                                                                 // 0x586a90
-int SetCoordBlip(unsigned char type, CVector pos, int color, int display, const char* name); // 0x5a09f0
-void SetBlipSprite(int handle, int sprite);                                          // 0x5a0f50
 char CheckForAccept(int id);                                                          // 0x59d7c0
 char CheckForSelected(int id);                                                          // 0x59d7f0
-void SetActiveMenuItem(unsigned char menu, unsigned char value);                         // 0x59f150
-char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
-                 char background, char align);                                         // 0x59f3d0
-void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
-                 const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
-                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
 int* GetJustPressedKey(int* key); // 0x551ef0: keyboard key pressed now
-void ApplyVideoMode();                     // 0x743af0: apply the video mode
 int RsEventHandler(int event, void* param); // 0x637a10
 extern unsigned gBindingPromptTime_c35490;
 extern bool gBindingPromptVisible_c3548d;
@@ -300,57 +217,29 @@ extern const int gVehicleBindingLabels_8b0388[25];
 extern unsigned gControlsBlinkTime_c3549c;
 extern bool gControlsBlink_c35498;
 extern unsigned gBindingRepeatTime_c354a0;
-void RemoveTxdSlot(int slot);                    // 0x766310
 extern int gZoneState;     // 0xc35a58
-extern int gHelpState;                                                                            // 0xc3559c (permanent)
-extern float gHelpMessageStatValue;                                                                            // 0xc35590
-void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
-void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
-bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
-extern char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
 extern float gOddJob2OffTimer;            // 0xc354c8
 extern short gOddJob2On;            // 0xc36304
-extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
-extern char gTakePhoto;                   // 0xd16229
-extern char gCutsceneProcessing;                   // 0xbd6f3e
-extern char gDrawSubtitlesBeforeFade;                   // 0xabb8eb
-void DrawAreaName();                     // 0x596e00
-void DrawScriptText(int a);                // 0x5985a0
-void DrawSubtitles();                     // 0x598790
-void DrawMissionTitle();                     // 0x5998d0
-void DrawOddJobMessage(int a);                // 0x5992a0
 extern const char* gDisplayedName;
 extern int gZoneState;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gNameFade; // 0xc35a5c fade (0..1000)
 extern int gZoneNameTimer;                    // 0xc35a60: time shown (ms)
 extern char gDisplayHud;
-extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
-void DrawRadarMap();                 // 0x5a3fb0: radar map
-void DrawBlips();                 // 0x5a59f0: radar blips
 extern int gVehNameFade;                // 0xc3557c (0..1000)
 extern int gVehNameTime;                // 0xc35580: time shown (ms)
-float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
-void DrawScriptSprites(char beforeFade);                                                      // 0x469980 (script rectangles / sprites of this pass)
-extern int gHelpState;                     // 0xc3559c: 0 off, 1 shown, 2 fade in, 3 fade out, 4 fade to the next
 extern int gHelpTime;                      // 0xc355a4 (ms shown)
 extern int gHelpFade;                      // 0xc355a0 (0..600)
-extern float gHelpLines;                   // 0xc3558c (lines + 3: seconds to show)
-extern float gHelpMessageStatValue;                     // 0xc35590
 extern float gHelpBoxWidth;                     // 0x9409e8 (box width, 200 by default)
 extern float gHelpYOff;                    // 0x9409ec
 extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
-extern char gUseMessageFormatting;           // 0xabbe37 (script-set subtitle position)
 extern char gDrawingVitalStats; // 0xc36302 (a wider HUD element shown)
 extern float gBigMessageX0; // 0xc354f0 (slide position)
 extern float gBigMessageAlpha0; // 0xc354d4 (alpha)
 extern float gBigMessageAlpha2; // 0xc354dc (text alpha)
-extern char gDrawOddJobTitleBeforeFade;                  // 0xabb8f6 (which pass draws the style 3 text)
 extern float gBigMessageX1; // 0xc354f4 (slide position)
 extern float gBigMessageAlpha1; // 0xc354d8 (alpha)
-unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
-void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 extern char gStarsShown;
 struct CTask;
 extern int gWeaponState;                                           // 0xc35534 weapon
@@ -365,23 +254,8 @@ extern int gEnergyLostState;                                           // 0xc355
 extern int gEnergyLostFadeTimer;                                           // 0xc35568
 extern int gEnergyLostTimer;                                           // 0xc3556c
 extern int gLastTimeEnergyLost;                                           // 0xc35570 (the value shown)
-void DrawHealthBar(int player, int x, int y);              // 0x595410
-void DrawArmourBar(int player, int x, int y);              // 0x5951d0
-void DrawBreathBar(int player, int x, int y);              // 0x5952f0
-void DrawWeaponIcon(CPed* ped, int x, int y, float alpha); // 0x599ee0
 extern char gDrawingVitalStats;         // 0xc36302
 extern char gDisplayedHelperTextForTripSkip;
-void DrawCrossHairs();           // 0x59a7f0
-void DrawPlayerInfo();           // 0x59b2f0
-void DrawWanted();           // 0x59a0f0
-void DrawVehicleName();           // 0x597240
-void DrawMissionTimers();           // 0x597560
-void DrawVitalStats();           // 0x595890
-void DrawRadar();           // 0x5966f0
-void DrawFecTskBox();           // 0x596520
-void DrawBlipMarkers();       // 0x5a2f10
-void DrawHelpText();           // 0x597b40
-void DrawSuccessFailedMessage();           // 0x598c10
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 extern char gLoadingTitle_c363d8 [0x50];
 extern char gLoadingText_c36388 [0x50];
@@ -395,23 +269,18 @@ extern float gLoadingProgress;
 extern float gLoadingBarTime_c36448;
 extern float gLoadingScreenPauseTime;                     // 0xc3643c
 extern char g_c36378 [16];
-void RemoveTxdSlot(int slot);          // 0x766310
 extern int gLoadingCount_940a08; // 0x940a08 loading steps so far (0x8c in all)
 extern int gLoadingFirst_940a0c;
 extern float gLoadingProgress;   // 0xc36440: percent
 extern float gLoadingLastTime;   // 0xc3644c: seconds
-DWORD GetTimeMsPrecise();        // 0x779260
 extern CMenuPanel* gScriptMenuPanels [2];
-extern char gMenuInUse [2];
 void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
-void FillGridWithCarColours(unsigned char menu);     // 0x59f170
 extern char gActiveScriptMenu;
 extern float gGameAccelerationConst_MenuMgr1;
 extern float gGameAccelerationConst_MenuMgr2;
 extern float gGameAccelerationConst_MenuMgr3;
 extern float gGameAccelerationConst_MenuMgr4;
-void ProcessWindowMessages();     // 0x77aa40
 void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
 unsigned short GxtStrlen(const char* s); // 0x6cb670
@@ -421,22 +290,12 @@ extern bool gField_c36431_59c;
 void Func_59d820(unsigned char menu);              // 0x59d820
 void DisplayStandardMenu(unsigned char menu, char active); // 0x59de10
 void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
-extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (gDeadCode_bc5dc1) is 128 * 4 + 1
-void FontGetTextRect(CRect* r, float x, float y, const char* s); // 0x7380b0 the text's screen rect
-extern char gStatsC[8];                     // 0xc0bc28 the last mission's text key ("" at the start)
-extern short gCurrStatId;                      // 0xc0c6f4 (the value is a percentage when set)
-int GetCriminalRatingRank();                          // 0x56f710 the criminal rating's rank
-int FormatStatLine(int i, unsigned char page); // 0x571120 stat line i of a page into 0xca7c48 / 0xca7a20 (99999: the line count)
 void InsertString(char* s, const char* sub); // 0x6cbb40 the string inserted into s
-void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA& c); // 0x758150
 extern char gBriefArrowOn_9409c5;
 extern unsigned gBriefArrowTime_c35464;
 extern unsigned char gStatsPage_9409c4;
 extern float gStatsScroll_9409c0;
 extern unsigned gStatsScrollTime_c35458;
-int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 // 0x89b1a0 target: ??__EgHudColours@@YAXXZ
 // 0x89d850 target: ??__FgHudColours@@YAXXZ
 CHudColours gHudColours; // 0xc3633c
@@ -450,7 +309,6 @@ extern tSpriteNameMask gFrontendSprites2[8];
 struct CWeaponInfo;
 extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
-void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
 
 static void RenderLoadingFrame() {
     if (!RwCameraBeginUpdate(gRwCamera))

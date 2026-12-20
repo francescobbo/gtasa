@@ -73,3 +73,60 @@ bool StreamAmbulanceAndMedic(char load); // 0x40a780
 bool StreamFireEngineAndFireman(char load); // 0x40ac30
 int GetDefaultAmbulanceModel(); // 0x407fd0
 int GetDefaultFireEngineModel(); // 0x408070
+
+// declared for the units that call them (tools/declhome.py --move)
+class CDirectory;
+class CEntity;
+class CSector;
+struct CStreamingInfo;
+extern bool gLoadingBigModel;                                     // 0x95c4cc
+extern bool gHarvesterModelsRequested;                                        // 0x95c4cd
+extern int gChannelError;                                         // 0x95c780
+extern int gOldSectorX;                                          // 0x95c784
+extern int gOldSectorY;                                          // 0x95c788
+extern int gNumPriorityRequests;                                  // 0x95c78c
+extern int gLastCullZone;                                          // 0x95c790
+extern char gIplLoadingDisabled;       // 0x95c796
+extern short gGangPedsLoaded;                                     // 0x95c798
+extern int gImgLastPos;                                    // 0x95c84c
+extern int gMaxEntrySize;                                                                     // 0x95c88c
+extern int gIsInitialised;                                          // 0x9dd094
+extern int gPedTypeGroups[30];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
+int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
+void ClearStreamingFlags(unsigned char mask); // 0x407ce0
+void DeleteAllRwObjects(); // 0x409450
+void DeleteRwObjectsAwayFrom(float* pos);                                      // 0x409580
+void DeleteRwObjectsNotInArea(int area);                        // 0x409870
+void DisableCopBikes(char a0);                                                                                                                                                   // 0x407fb0
+void FlushChannels();                                                             // 0x40f660
+void ForceLayerToRead(int a);                           // 0x407cb0
+extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
+int GetLoadedPedModel(int start); // 0x4082b0
+bool HasVehicleUpgradeLoaded(int id);                    // 0x407a30
+void IHaveUsedStreamingMemory();                                                   // 0x407e90
+void ImGonnaUseStreamingMemory();                                                   // 0x407e80
+void InitImageList(); // 0x408720
+bool IsSpecialModelLoaded(int slot);                                     // 0x4081e0 special model loaded (Streaming.cpp)
+void LoadInitialPeds();                            // 0x40e580
+void LoadInitialVehicles();                            // 0x408200
+void LoadInitialWeapons();                            // 0x40a5b0
+void LoadRequestedModels();                                                                                           // 0x40f5b0
+void MaybeSetModelDeletable(int id);  // 0x40ca50
+void ReInitStreaming();     // 0x40f760
+void ReleasePedSlots();             // 0x40c220
+void ReleaseSomePedSlots();            // 0x40cfd0
+void RemoveAllPedModels();   // 0x40be70
+void RemoveBigBuildings();  // 0x409750
+void RemoveRequestedModels();                                                  // 0x40f6e0
+void RemoveScript(int script); // 0x40d3c0
+void RequestSpecialChar(int slot, const char* name, int flags); // 0x40c3c0 request special model (slot + 0x122)
+void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
+void SetPedSlots(int* models);  // 0x40ce10
+void SetPopulationEnabled(char on);                            // 0x407cd0
+void SetSpecialCharDeletable(int slot);                     // 0x40c440
+void ShutdownStreaming();           // 0x408850
+void StartRenderEntities();                                     // 0x409af0
+void StreamSpecialPeds(int a0);                        // 0x40cc20
+extern unsigned gImgPositions[6];                   // 0x95c874: same declaration as Streaming.cpp
+void Update();                 // 0x40f870
+void UpdateMemoryUsed();          // 0x407d60

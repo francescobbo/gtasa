@@ -26,13 +26,13 @@
 #include "AnimManager.h"
 #include "Crime.h"
 #include "Clock.h"
+#include "PedObstacleRouting.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "WeaponProjectiles.h"
 
-void RequestModel(int id, int flags);    // 0x408b00
-float GetStatModifier(int);         // 0x570260
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
 int gAeDoubleHitDelaysMs[3] = {300, 400, 500}; // 0x946710 name: Android file static AE_DOUBLE_HIT_DELAYS_MS (TaskAttack.cpp)
-int ComputePedShotSide(CPed* ped, CVector* target);                                  // 0x60d170
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
 // This unit inlines the dtor below (0x5faa00 is its out-of-line copy, in PedMethods.cpp): it saw an inline definition.
 inline CEventSoundQuiet::~CEventSoundQuiet() {

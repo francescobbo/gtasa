@@ -7,13 +7,12 @@
 #include "AnimBlendAssoc.h"
 #include "AnimStaticAssoc.h"
 #include "AnimManager.h"
+#include "DataGlobals.h"
+#include "Stats.h"
+#include "WeaponProjectiles.h"
+#include "tasks/TaskPlaceholders.h"
 
-CAnimBlendAssociation* GetAssociation(RwObject*, int);          // 0x4e07c0
 
-extern float gTimeStep;                                                    // 0xc0fd50
-extern char gCheatActive[0x5c]; // 0x9e0c58
-float GetStatModifier(int which);                                                    // 0x570260
-bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 float gCastDraft_945c4c = 1.0f; // 0x945c4c
 float gCastDraft_945c50 = 0.5f; // 0x945c50
 float gCastDraft_945c54 = 15.0f; // 0x945c54

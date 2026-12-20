@@ -7,9 +7,9 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "rw_api.h"
 #include "GameFlags.h"
+#include "AnimBlendAggregate.h"
+#include "RwHelpers.h"
 
-CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags);                       // 0x4e09a0
-void* GetAnimHierarchyFromSkinClump(void* clump);                                        // 0x761890
 
 // 0x63f830
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {

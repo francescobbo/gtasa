@@ -65,10 +65,10 @@
 #include "rw_api.h"
 #include "World.h"
 #include "MenuMgr.h"
+#include "CollisionTests.h"
 
 void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch();
-void ColModelGetTrianglePlanes(class CColModel* col);                               // 0x417100
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
 
 // what 0x749500 gets in esi: the light direction, the projection into shadow texture space, the

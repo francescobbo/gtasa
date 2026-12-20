@@ -4,19 +4,14 @@
 #include "Text.h"
 #include "Screen.h"
 #include "FrontendRect.h"
+#include "Font.h"
+#include "Timer.h"
 
-extern unsigned gTime2; // 0xc0fd78
 extern const int gFootBindingLabels_8b0318[28]; // 0x8b0318
 extern const int gVehicleBindingLabels_8b0388[25]; // 0x8b0388
 unsigned gControlsBlinkTime_c3549c; // 0xc3549c
 bool gControlsBlink_c35498; // 0xc35498
 
-void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
-void FontSetWrapx(float a);                          // 0x736d70: wrap x
-void FontSetFontStyle(unsigned char a);                  // 0x736d30: font style
-void FontSetScale(float x, float y);                // 0x736c00: scale
-void FontSetColor(CRGBA c);                  // 0x736ca0: colour
-void PrintString(float x, float y, const char* s);  // 0x738180
 
 // name: Android CMenuManager::DrawControllerBound(69, bool): the same two calls
 // 0x592790

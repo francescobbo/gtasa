@@ -19,8 +19,8 @@
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
 #include "CarEnterExit.h"
-bool BloodOn();                                                                                // 0x54d750
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+#include "GameFlags.h"
+#include "WaterLevel.h"
 
 // 0x6528a0
 CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {

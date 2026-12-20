@@ -98,6 +98,29 @@
 #include "GameLogic.h"
 #include "Garages.h"
 #include "TheScripts.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "Clock.h"
+#include "CollisionTests.h"
+#include "ControllerCameraDrafts.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "HudDraw.h"
+#include "HudMessages.h"
+#include "MenuRows.h"
+#include "PedPopulation.h"
+#include "PedTypes.h"
+#include "PostEffects.h"
+#include "Radar.h"
+#include "SaveGame.h"
+#include "Shopping.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "TheZones.h"
+#include "TimeCycle.h"
+#include "Timer.h"
+#include "WaterLevel.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 // names (here and gNumGarages, gGarageLastTimeHelpMessage, gCamShouldBeOutside, gNoResprays below): Android
 // CGarages statics (same CGarages::Init/Save order; SET_FREE_RESPRAYS 0x335, SET_NO_RESPRAYS 0xa14)
@@ -109,39 +132,22 @@ int gCarsCollected; // 0x9e3a94
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 extern char gScriptCoopGameGoingOn;                                      // 0x9e2306
 extern int gNumAfterDeathStartPoints;                                       // 0x9e230c
 
 
 
-extern char gbLARiots;                                                                                // 0xbffc14
-bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
-float GetStatValue(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
-extern char gCutsceneProcessing;                                                                                 // 0xbd6f3e
-extern char gByte;                                                                                    // 0x9146a0 wasted costs money
-extern char gPenaltyForArrestApplies;                                                                             // 0x9146a1 busted costs money
 extern char gLimitPlayerDistance;                                                                                 // 0x9146a2
 extern char gFadeInAfterNextDeath;                                                                                 // 0xababfa
 extern char gFadeInAfterNextArrest;                                                                                 // 0xababf9
 extern float g2PlayerStartHeading;                                                                                // 0x9e2300 restart heading (radians)
 extern CVector g2PlayerStartLocation;                                                                              // 0x9e244c restart position
-extern char gCountDownToCarsAtStart;                                                                                 // 0x9e0c00
-extern char gCountDownToPedsAtStart;                                                                                 // 0xc9bd1f
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                   // 0x594cb0
-void PrintBig(const char* text, unsigned time, unsigned short style);                                 // 0x6ccc90
-void Func_572640(int a);                                                                              // 0x572640
-void Func_572980();                                                                                   // 0x572980
 void UpdateSkip();                                                                                    // 0x445230 (defined below)
 void Func_775fc0_445();                                                                               // 0x775fc0
-int RandomRange(int lo, int hi);                                                                      // 0x407320
 void ClearPrints(bool keep);                                                                          // 0x6cb810
-void Func_4256c0();                                                                                   // 0x4256c0
-void Func_44d3c0();                                                                                   // 0x44d3c0
-void ClearArea(CVector* centre, float radius, bool a3);                                               // 0x583470
 void Func_465160(CVector pos, CVector* outPos, float* outHeading);                                    // 0x465160
 void Func_465390(CVector pos, CVector* outPos, float* outHeading);                                    // 0x465390
 void RestorePedsWeapons(CPlayerPed* ped);                                                             // 0x444ac0
@@ -155,22 +161,14 @@ void Func_568dc0();                                                             
 // follow-player and off screen / out of sight -> false; within the limit -> true; else only when dir
 // points towards the other player
 extern float gTwoPlayerMaxDistance;                                     // 0x9146a4 two-player max distance
-void LoadSceneCollision(CVector* pos);                                  // 0x40ff50
-void StreamingLoadScene(float* pos);                                      // 0x40fd60
-void SetHudMessage(const char* s);                              // 0x595090
-void SetStatValue(unsigned short stat, float value);                    // 0x570900
 
-void Func_585ee0(bool off); // 0x585ee0
 
-void ClearBlip(unsigned type, int entity); // 0x5a52d0
-CTask* GetWanderTaskByPedType(CPed* ped);  // 0x69ece0
 
 extern int gGangWarsState;                                                                              // 0x9e2604
 extern float gGangWarsProvocation;                                                                            // 0x9e25fc
 unsigned CalculateTimeTillNextAttack();                                                           // 0x446c80
 int ReleasePedsInAttackWave(char blips, char wander);                                             // 0x448b40 (count of peds released; defined above)
 void MakeEnemyGainInfluenceInZone(int gang, int amount);                                          // 0x448ed0
-void Func_585ee0(bool off);                                                                       // 0x585ee0
 void UpdateTerritoryUnderControlPercentage();                                                     // 0x446ce0
 void StartOffensiveGangWar();                                                                     // 0x448f50
 bool CreateAttackWave(int wave, int n);                                                           // 0x4476d0
@@ -180,14 +178,8 @@ void DoStuffWhenPlayerVictorious();                                             
 void StartDefensiveGangWar();                                                                     // 0x447220
 bool CreateDefendingGroup(int unused);                                                            // 0x448290 (the callers push an argument it never reads)
 void StrengthenPlayerInfluenceInZone(int a);                                                      // 0x448e50
-void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
-void ChangeBlipDisplay(int handle, int display);                                        // 0x5a0f00
-void ClearBlipByHandle(int blip);                                                                       // 0x5a5520
-void StreamGangs(CVector*);                                                                       // 0x40b630
-void PrintMessageNow(const char* text, int time, short style, char brief);                        // 0x6ccaa0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 
-extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 
 extern float gGangWarsProvocation;             // 0x9e25fc
 
@@ -201,121 +193,40 @@ void EndGangWar(char);                      // 0x4493d0
 // Drafted functions (25 functions)
 // ============================================================================
 
-extern int gPedTypeGroups[30];        // 0x945d98
 
-void StreamingDisableTimer();                                                  // 0x57a8b0
-float Func_57a4c0(CVector pos);                                                // 0x57a4c0
-void RemoveRequestedModels();                                                  // 0x40f6e0
-void DeleteRwObjectsAwayFrom(float* pos);                                      // 0x409580
-void UpdateMemoryUsed();                                                            // 0x407d60
-void Func_54c670(int);                                                         // 0x54c670
 void RequestObjectsInDirection(CVector* pos, float heading, int unused);                     // 0x56be00 (every caller pushes a third int)
-void StreamingEnableTimer();                                                   // 0x57a920
-void IncrementStat(unsigned short stat, float v);                       // 0x572cd0
-void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260
 // GetWeaponInfo (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
-void __stdcall Func_573df0();                                                                           // 0x573df0 (never reads ecx: a plain stdcall)
-void DeleteRwObjectsNotInArea(int);                                                                     // 0x409870
-void Func_44d000();                                                                                     // 0x44d000
-void RemoveLoadedShopPrices();                                                                                     // 0x4a0db0
-void ResetWastedText();                                                                                     // 0x5951b0
-void StreamZonePeds(CVector*);                                                                          // 0x40b0e0
 void Func_578940(char);                                                                                 // 0x578940
-void ScriptResetForEffects();                                                                                     // 0x740290
 void Func_5bc2b0(CPed* ped);                                                                            // 0x5bc2b0
-void FindNearestWaterAndItsFlow();                                                                                     // 0x724300
-void InitRandomOrder(int);                                                                              // 0x422900
-int GetRandomOrderItem(int);                                                                            // 0x422930
-float Func_586140(CZone* a, CZone* b);                                                                  // 0x586140
-int SetCoordBlip(unsigned char type, CVector pos, int unused, int display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
-void SetBlipSprite(int handle, int v);                                                                 // 0x5a0f50
-void RequestModel(int id, int flags);                                                            // 0x408b00
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,
-                    CNodeAddress* nodeB, float* t, bool cars, int noClosest);             // 0x425a60
-int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
-void ChangeBlipScale(int, int);                                                           // 0x5a0ea0
-void ChangeBlipColour(unsigned handle, int colour);                                       // 0x5a0c80
-int PickGangCar(int);                                                                     // 0x632290
-CAutomobile* GenerateOneEmergencyServicesCar(int modelIndex, CVector target);                                // 0x42d630
-char JoinCarWithRoadSystemGotoCoors(CEntity*, CVector*, int, bool);                                       // 0x4317b0
-void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                               // 0x422980
-int GetPedTypeBit(int a0);                                                                // 0x6251d0
 CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                         // 0x434170
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone);                                         // 0x585e90
 
 void Func_73b830(); // 0x73b830
 
 extern CNodeAddress gS_9ef5bc[8];                                                       // 0x9ef5bc (defined below); also read as dwords
-extern int gCarsCollected;                                                                // 0x9e3a94
-extern int gBankVansCollected;                                                                // 0x9e3a90
-extern int gPoliceCarsCollected;                                                                // 0x9e3a8c
-extern int gCarTypesCollected[4];                                                             // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4];                                                   // 0x9e2668 (defined below)
-extern unsigned gGarageMsgStart;                                                        // 0x9e3ab0
-extern unsigned gGarageMsgEnd;                                                          // 0x9e3aac
-void InsertNumbers(const char* s, int a, int b, int c, int d, int e, int f, char* out); // 0x6cb9c0
-
-extern char gMsg[8];             // 0x9e3aa4 key
-extern unsigned gGarageMsgStart; // 0x9e3ab0
-extern unsigned gGarageMsgEnd;   // 0x9e3aac
-extern int gMsgNum1;             // 0x9e3aa0
-extern int gMsgNum2;             // 0x9e3a9c
-
-void RequestModel(int id, int flags);   // 0x408b00
-void RequestVehicleUpgrade(int id, int flags); // 0x409010
-bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
-
-extern char gNoResprays; // 0x9e3a75
 
 
 
-int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-unit inlining)
+
+
+
 
 // CGarage::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char gCamShouldBeOutside;                                                                  // 0x9e3a74
-extern char gNoBombCharge;                                                             // 0x9e3a77 (bomb shops don't charge)
-extern char gRespraysAreFree;                                                   // 0x9e3a76 (resprays don't charge)
-extern char gNoResprays;                                                                  // 0x9e3a75
-extern int gLastResprayGarage;                                                         // 0x9e3a6c
-extern unsigned gCarColours[128];                                                      // 0xbc5bc0 (RGBA)
-CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
-void IncrementStat(unsigned short stat, float v);                               // 0x572cd0
-float GetStatValue(unsigned short stat);                                                // 0x56f540
-void SetStatValue(unsigned short stat, float v);                                       // 0x570900
-void RequestModel(int id, int flags);                                           // 0x408b00
-void Func_57fcb0(float x0, float y0, float x1, float y1);                              // 0x57fcb0
 void DestroyVehicleAndDriverAndPassengers(CVehicle* v);                                             // 0x70c3a0
-bool CanBeResprayed_44a890(CVehicle* v);                                               // 0x44a890
-void GiveDetonator_44b530();                                                           // 0x44b530
-int StoredCarsIndex_44b9c0(int type);                                                  // 0x44b9c0
-int Func_44d460(char type);                                                            // 0x44d460
 
-void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
-                                 bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
 
-extern char gCamShouldBeOutside;               // 0x9e3a74
 
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
-void RequestModel(int id, int flags); // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
-void StreamingRemoveModel(int id);                                                // 0x408cd0
 extern char g_9e6a6f;                                                           // 0x9e6a6f: extra position pending
-CVector* FindPlayerCoors(CVector* out, int player);                      // 0x560ce0
-void RequestModel(int id, int flags);                                    // 0x408b00
-void StreamingRemoveModel(int id);                                                // 0x408cd0
-float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 
 extern CNodeAddress g_9ea710[5000];                                        // 0x9ea710 (defined below) nodes whose distance (+0xe) to reset to 0x7ffe
-void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
 
-extern unsigned int gGarageMsgEnd;   // 0x9e3aac
-extern unsigned int gGarageMsgStart; // 0x9e3ab0
 
 extern unsigned int g_9e69e4;                // 0x9e69e4
-extern char gStatNameBuf[356];               // 0xbfe9b0
 extern unsigned int g_9ef5f4;                // 0x9ef5f4
 
 extern unsigned int _ftol2_sse();                               // 0x853e30

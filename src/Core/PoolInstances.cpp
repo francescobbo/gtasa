@@ -44,20 +44,19 @@
 #include "PedAttractor.h"
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
-void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
-int Func_56f630();                                            // 0x56f630
-const char* Func_570ae0();                                    // 0x570ae0 the criminal rating text
-void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the stat-change message
+#include "CarCtrl.h"
+#include "ControllerCameraDrafts.h"
+#include "FindPlayer.h"
+#include "HudMessages.h"
+#include "Stats.h"
+#include "World.h"
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
 struct PoolSlot_564930;
 class CVehicle;
 
 
-extern char g_9e0c01; // 0x9e0c01
 
-extern CVector gMapFallbackPosition; // 0xc0187c
 struct PoolSlot_564970;
 struct PoolSlot_5649e0;
 struct PoolSlot_564a50;
@@ -85,12 +84,9 @@ struct PoolSlot_5650a0;
 struct PoolSlot_5650e0;
 struct PoolSlot_565120;
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
-void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 // Draft pool helpers (object pool, slot size 0x19c), first pass.
 class CObject;
 bool Func_76cd00(CObject* obj);      // 0x76cd00
-void WorldRemove(class CEntity* e);        // 0x57c480
-void WorldAdd(class CEntity* e);           // 0x57c410
 
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;

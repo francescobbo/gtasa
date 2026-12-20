@@ -11,13 +11,12 @@
 #include "PedIK.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Weapon.h" // CWeaponInfo* GetWeaponInfo(int type, char skill) // 0x7771e0
+#include "CarCtrl.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
 
 
 
-extern int gPedTypeGroups[30];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
-extern int gCurrentWorldZone;                             // 0xc9d014
-void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
-int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

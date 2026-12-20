@@ -30,9 +30,13 @@
 #include "JoyStruct.h"
 #include "rw_api.h"
 #include "Game.h"
+#include "Cheats.h"
+#include "FileIO.h"
+#include "LoadingScreen.h"
+#include "PostEffects.h"
+#include "Timer.h"
+#include "Win32Platform.h"
 CJoySticks AllValidWinJoys; // 0xd1dc90
-extern int gUseDefaultVideoMode; // 0x94db14
-extern int gWindowActive; // 0x94db20
 int gWinMainState; // 0xd19020
 int gSubsystemEventSent; // 0xd1dc48
 
@@ -42,10 +46,6 @@ struct IMediaControl* gMediaControl; // 0xd1dc38 (DataGlobalsC.h; that header cl
 void DebugPrintf(const char* fmt, ...);                           // 0x421900 (gets "Active"/"Inactive")
 void ReleaseMovieObject();                                   // 0x77ae90
 void ActivateMenuOnFocus();                                          // 0x54b9c0
-int SetVideoWindowPosition();                                           // 0x77a820
-void WaitForMovieState(int a);                                     // 0x77a010
-int HandleMovieEvents();                                           // 0x77a040
-void SetupBackBufferVertex();                                          // 0x7437b0
 void SkipCutscene();                                          // 0x5cc720
 bool TranslateVirtualKey(LPARAM* out, LPARAM lParam, WPARAM vk); // 0x77b850, al
 int SendKeyboardEvent(int msg, void* arg);                   // 0x6373c0
@@ -58,43 +58,26 @@ int RsEventHandler(int msg, void* arg);                           // 0x637a10, e
 // noalias only to match: lets argc live in a register and its stack slot be shared (frame 0x1ac);
 // the original probably knew this from the callee being in the same file.
 __declspec(noalias) char** ParseCommandLine(char* cmdLine, int* argc); // 0x77a520, returns argv
-HWND CreateMainWindow(HINSTANCE hInstance);                       // 0x779560
 HRESULT CreateMouseDevice(bool b);                                // 0x77ab60
 void InitJoystickInfo();                                               // 0x77cd20 (same unit)
-void SetUserFilesWorkDir();                                       // 0x548800
-FILE* FileOpen(const char* name, const char* mode);               // 0x5488a0, jmp to CRT 0x856e69 (fopen-like)
-int FileClose(FILE* f);                                           // 0x548970, jmp to CRT 0x856b31 (fclose-like)
-void SetWorkDir(const char* s);                                   // 0x548760
 void RsMouseSetPos(CVector2D* v);                             // 0x6372f0, jmp 0x7793e0
 void PlayMovieInWindow(int nShow, const char* movie);                   // 0x77b5d0, plays a movie (strings)
-void ReleaseMovieObjects();                                       // 0x77a8c0
 void UpdatePads();                                               // 0x552d70
 void InitLoadingScreen(int a);                                    // 0x59cba0
 void DoPCTitleFadeIn(int a);                                          // 0x59d160
 bool InitialiseCoreDataAfterRW();                                               // 0x5dd290
 void DoPCTitleFadeOut(int a);                                          // 0x59d2b0
-void InitialiseGame();                                               // 0x54e920
 DWORD TimerRead();                                                // 0x57a890
-unsigned TimerFreq();                                             // 0x57a840
-void ResetCheats();                                               // 0x43a850
 void StopPadsShaking();                                               // 0x552b40 (empty)
-void StreamingDisableTimer();                                     // 0x57a8b0
-int FreeVideoModeNames();                                         // 0x779ad0
 void ShutdownMemoryMgr();                                               // 0x778600 (empty)
 
 // ---- Globals ----
 int gMaxFPS; // 0xca3db8 (fild) name: Android skeleton RsGlobal.maxFPS (RsInitialize sets 30)
 extern int gQuitFlag;      // 0xca3dbc quit flag
-extern int gUseDefaultVideoMode;
-extern int gWindowActive;
-extern int gVideoMode;
 extern bool gAnisotropySupported; // 0xd1400c (TxdStreamRead.cpp)
 extern int gWinMainState; // state machine
-extern bool gMode32Bit; // 0xd1dc28 32-bit mode (Win32Platform.cpp)
 int gSkipIntroMovies; // 0xd1dc2c (bss; defined nowhere else) name: behaviour (set on WM_ACTIVATEAPP deactivation in state 0; skips Logo.mpg and ends the movie states)
 extern int gSubsystemEventSent;
-extern int gAppActive; // 0xd1dc4c (Win32Platform.cpp)
-extern int gMultipleSubSystems;
 
 extern bool gGammaSaved; // 0xd1dc29 (Pad.cpp)
 int gWindowResizeAdjusted; // 0xd1dfb4 (bss; defined nowhere else)
@@ -105,7 +88,6 @@ extern float gPadRY; // 0xd18b14
 extern float gPadLX; // 0xd18b18
 extern float gPadLY; // 0xd18b1c
 
-extern const char* gWindowClassName; // 0x94db28 "Grand theft auto San Andreas" (see SingleInstance.cpp)
 
 // name: behaviour: the lpfnWndProc RegisterMainWindowClass registers
 // 0x77c230

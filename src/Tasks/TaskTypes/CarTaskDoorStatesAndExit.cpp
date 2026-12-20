@@ -39,17 +39,19 @@
 #include "CarEnterExit.h"
 #include "Garages.h"
 #include "PedPlacement.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
+#include "CarRoadLinks.h"
+#include "Crime.h"
+#include "DataGlobals.h"
+#include "Maths.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
 
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 // the ped set out of the car: off the vehicle's seat (driver: +0x10 says whether to keep the engine,
 // the car becomes a plain physical, a model-5 state 1; a cop leaves the siren off), the door / seat
 // counts undone, its speed cleared unless warping, a stationary bike flagged; then its default task
 // (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
-CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
-float LimitAngle(float a);  // 0x54ca40
 // ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
@@ -58,12 +60,8 @@ float gBmxPushoffForceMult = 0.01f; // 0x9479ac (0.01) name: Android BMX_PUSHOFF
 float gBmxPushoffStartFrame = 10.0f; // 0x9479b0 (10.0) name: Android BMX_PUSHOFF_START_FRAME
 // ---- bulk pass (helper A): the rest of the row ----
 float gSeatOffset_ca6418[3]; // 0xca6418
-void JoinCarWithRoadSystem(CVehicle* v);                                                                      // 0x4314d0
 CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                                      // 0x434170
 void CleanUpThisVehicle(CVehicle* veh);                                                                       // 0x48bba0
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                             // 0x54cae0
 CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                                        // 0x4ddc10
 void SlowDragAnimFinished_66d250(CAnimBlendAssociation* assoc, void* p1);                               // 0x66d250
 void FallOutAnimFinished_66e0b0(CAnimBlendAssociation* assoc, void* p1);                                       // 0x66e0b0

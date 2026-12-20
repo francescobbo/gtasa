@@ -56,8 +56,9 @@
 #include "rw_api.h"
 #include "World.h"
 #include "events/EventGlobalGroup.h"
+#include "DataGlobals.h"
+#include "PedTypes.h"
 // Declarations the other pieces of the old Entity/Ped/PedIntelligenceCore.cpp had at file level.
-extern unsigned short gScanCode; // 0xc100c0
 extern float g_945744_621; // 0x945744 (defined in EventScanner.cpp)
 extern float g_945748_621; // 0x945748
 extern float g_94574c_621; // 0x94574c
@@ -74,7 +75,6 @@ float gGameAccelerationConst_PedIntelligenceCounters = 0.0004f; // 0x94576c
 float gGameAccelerationConstX10_PedIntelligenceCounters = gGameAccelerationConst_PedIntelligenceCounters * 10.0; // 0xc97e84
 // 0x89dc20 target: ??__FgInterestingEvents@@YAXXZ
 CInterestingEvents gInterestingEvents; // 0xc97e88
-int GetPedTypeBit(int);  // 0x6251d0
 // 0x8b764c: the static-counter threshold (30) other task units compare against; its own unit's code never reads it (the original loads it from memory elsewhere)
 const int CPedIntelligence::ms_iStaticCounterStuckCount = 30; // 0x8b764c
 

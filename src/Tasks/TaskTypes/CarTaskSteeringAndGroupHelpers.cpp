@@ -9,11 +9,8 @@
 #include "VehicleAnimGroup.h"
 #include "Timer.h"
 #include "DataGlobalsC.h"
+#include "SimpleBikeAI.h"
 
-float GetCarToGoToCoors(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
-float GetCarToGoToCoorsStraightLine(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
-float GetCarToGoToCoorsAccurate(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
-float GetCarToGoToCoorsRacing(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 
 // 0x66a250
 bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* p) {

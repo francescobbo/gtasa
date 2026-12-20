@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "DataGlobals.h"
+#include "Stats.h"
 
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
 // Ownership inferred from monotone .bss order between surrounding globals.
@@ -41,7 +42,6 @@ extern int gListBValue[10];                          // 0xabac18
 
 CVector gPos; // 0xabadb4
 extern float gExtraHospitalRestartHeading;               // 0xabac04
-float GetStatValue(unsigned short stat); // 0x56f540
 CVector gExtraPoliceStationRestartCoors; // 0xabadc0
 extern float gExtraPoliceStationRestartHeading;   // 0xababfc
 // static initializers (.text$yc 0x898fa0-) and the globals they set

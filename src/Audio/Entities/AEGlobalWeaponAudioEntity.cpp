@@ -13,6 +13,9 @@
 #include "Placeable.h"
 #include <math.h>
 #include "Timer.h"
+#include "AutoPilot.h"
+#include "FindPlayer.h"
+#include "Streaming.h"
 float gfRocketFrequencyVariations[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
 float gGameAccelerationConst_AEGlobalWeaponAudioEntity = 0.0004f; // 0x91e76c
 // 0x91e778..0x91e787 are four scalars, not an array: +4 is a float (3.3f) between the times
@@ -30,9 +33,6 @@ int gAmbienceState; // 0xbf098c
 // 0x4e9a60 target: ?SetRollOffFactor@CAESound@@QAEXM@Z
 
 // ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
-float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
-int RandomRange(int lo, int hi);                           // 0x407320 (random int)
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

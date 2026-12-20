@@ -97,31 +97,22 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "FileIO.h"
+#include "CarCtrl.h"
+#include "Crime.h"
+#include "Font.h"
+#include "PedPopulation.h"
+#include "SaveFiles.h"
+#include "Stats.h"
 class CEntity;
 class CPed;
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 
 
 struct RwRect;
 
 
 
-extern char gStatNameBuf[356];    // 0xbfe9b0
 float g_93f8b4_54c = 1.0f; // 0x93f8b4
 float g_93f8b8_54c = 1.0f; // 0x93f8b8
-extern int gMaxNumberOfCarsInUse;       // 0x9141a8
-extern int gMaxNumberOfPedsInUse;       // 0x945cb8
 // 0x54cf20
 void Func_54cf20() {
     SetWorkDir("");

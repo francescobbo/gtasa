@@ -63,7 +63,6 @@
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 class CPed;
-int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                                // 0x488ad0
 
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.

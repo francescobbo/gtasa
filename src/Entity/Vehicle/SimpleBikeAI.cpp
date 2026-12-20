@@ -50,19 +50,14 @@
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
 #include "SimpleBikeAI.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "PedPopulation.h"
+#include "Pickups.h"
+#include "Streaming.h"
+#include "Weather.h"
 
 // Defined in other units (their headers, where one exists, are included above).
-unsigned char NoPolice();  // 0x760870
-bool PoliceAbandonCars();  // 0x760880
-void JoinCarWithRoadSystem(CVehicle* v);  // 0x4314d0
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* pos, int a, bool b);  // 0x4317b0
-float FindMaxSteerAngle(CVehicle* v);  // 0x429a70 the vehicle's steer limit
-float GetFactor(char v);  // 0x425920
-CVehicle* SlowVehicleAtPathNode(CVehicle* vehicle);  // 0x425790
-char ShouldCarStopForBridge(CVehicle* v);  // 0x4a38e0
-int RandomRange(int lo, int hi);  // 0x407320
-extern char gZoneGangStrengthSum;  // 0xc98fcc
-extern char gUseCarAI[16];  // 0x9f50c0 per car recording slot: AI stays on while set
 float kPoliceSwitchDistanceFar = 50.0f;  // 0x8a1f30 (the original's 50.0f return operand of FindSwitchDistanceFar)
 
 // Defined in this file.

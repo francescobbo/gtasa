@@ -7,9 +7,8 @@
 #include "Matrix.h"
 #include "Vector.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Maths.h"
 
-float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x688620
 float CTaskGangHassleVehicle::GetTargetHeading(CPed*) {

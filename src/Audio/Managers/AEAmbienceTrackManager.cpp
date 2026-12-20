@@ -12,9 +12,9 @@
 #include "Zone.h"
 #include "Camera.h"
 #include "MenuMgr.h"
+#include "Stats.h"
 // the object at 0x93c998 (CAudioEngine) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
 class CAudioEngine; // Audio.h
-int Func_56f630();  // 0x56f630
 
 // placeholder: the ambience track player (0x4e1900 per frame, 0x4e1040 picks the track): state +8
 // (0 start, 1 starting, 2 ready, 3 playing, 4..7 stopping, 8 idle), script track +0xc, the track's

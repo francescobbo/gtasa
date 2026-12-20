@@ -50,3 +50,40 @@ int FindPlayerByPedVehicle(CVehicle* vehicle); // 0x57d200
 void RemoveReferencesToDeletedObject(CEntity* e); // 0x57e7e0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
+
+// declared for the units that call them (tools/declhome.py --move)
+class CColLine;
+class CPtrNode;
+extern float g_c100ac;                                                                                            // 0xc100ac
+extern char gProcessCutsceneOnly;                          // 0xc100b5
+extern char g_c100b7;                                                                                       // 0xc100b7
+extern char g_c100b9;              // 0xc100b9
+extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
+void ClearArea(CVector* centre, float radius, bool a3);                                         // 0x583470 clear area
+void ClearVehicleTarget(CEntity* target);                                                                                // 0x57f360 (World.cpp)
+void ClearWorldForRestart();                        // 0x57d5d0
+void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
+                                 bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
+void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
+void Func_57c3d0(); // 0x57c3d0
+void Func_57c620();                      // 0x57c620
+int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
+void Func_57e170(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out); // 0x57e170
+void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator);   // 0x57e8f0
+void Func_57eaf0(float x, float y, float z, float radius, CEntity* by); // 0x57eaf0
+void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator);      // 0x57ecd0
+int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade);              // 0x57ee60
+void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2); // 0x57fa60
+void Func_57fb50(bool on);                                 // 0x57fb50
+void Func_57fba0(CVector pos, float radius); // 0x57fba0
+void Func_57fcb0(float x0, float y0, float x1, float y1);                              // 0x57fcb0
+void Func_57fea0();                                        // 0x57fea0
+void Func_581770();                             // 0x581770
+void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
+void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x5825a0 (World.cpp)
+void Func_584990(float x, float y, float z, float radius);                        // 0x584990
+bool IsObjectIgnored(CEntity* e);                       // 0x57d140
+void RemoveVehiclesInBox(float x1, float y1, float z1, float x2, float y2, float z2);                              // 0x57f890 vehicles inside the box removed
+void ShutdownWorld();                        // 0x57d250
+void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
+                                 float f); // 0x5847d0

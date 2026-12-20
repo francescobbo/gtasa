@@ -25,15 +25,10 @@
 #include "RwStream.h"
 #include "BoneTableEntry.h"
 #include "RwHelpers.h"
+#include "TimeCycle.h"
 
 float gLightMult = 1.0f; // 0x94c614
 extern CVector gTimeCycVec;                                      // 0xc0f74c
-float Func_578d80();                                             // 0x578d80
-float Func_578da0();                                             // 0x578da0
-float Func_578dc0();                                             // 0x578dc0
-float GetAmbientRed_Obj();                                             // 0x578de0
-float GetAmbientGreen_Obj();                                             // 0x578df0
-float GetAmbientBlue_Obj();                                             // 0x578e00
 
 // 0x761e80
 void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm) {

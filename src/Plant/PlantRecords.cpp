@@ -27,6 +27,8 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "WaterLevel.h"
+#include "TimeCycle.h"
+#include "Weather.h"
 
 extern CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
 extern CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
@@ -36,10 +38,6 @@ struct CPlantSurfProp;
 // 0x89b910 target: ??__EgPlantColour@@YAXXZ
 // 0x89dab0 target: ??__FgPlantColour@@YAXXZ
 CRGBAGlobal gPlantColour(255, 255, 255, 255); // 0xc90990
-float Func_578d80();                         // 0x578d80
-float Func_578da0();                         // 0x578da0
-float Func_578dc0();                         // 0x578dc0
-extern float gWind;                 // 0xd0d040
 float gWindTable_93f6f8[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f}; // 0x93f6f8
 
 // 0x5f7270

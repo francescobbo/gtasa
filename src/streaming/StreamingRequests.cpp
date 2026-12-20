@@ -11,9 +11,8 @@
 #include "Vector2D.h"
 #include "StreamingInfo_407.h"
 #include "QuadTreeNode.h"
+#include "Streaming.h"
 
-void RequestModel(int id, int flags);         // 0x408b00
-void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // 0x4044d0
 bool IsModelLoaded_4044d0(int id) { return gStreamingInfo[id].loadState == 1; }

@@ -66,140 +66,55 @@
 #include "rw_api.h"
 #include "World.h"
 #include "MenuMgr.h"
+#include "BlendHelpers.h"
+#include "CollisionTests.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "HudDraw.h"
+#include "PedPopulation.h"
+#include "PostEffects.h"
+#include "RwHelpers.h"
+#include "RwSkinLights.h"
+#include "ShadowLights.h"
+#include "SpriteDraw.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "Timer.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
+#include "Weather.h"
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
-void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 
-extern float gfLaRiotsLightMult;
-void Func_762e20();
-void Func_762de0();
-void Func_742fd0();
-void Func_740610();
 __declspec(noinline) void Func_7421d0(unsigned char a);
-int FindTxdSlot(const char* name);
-void PushCurrentTxd();
-void SetCurrentTxd(int slot);
-void PopCurrentTxd();
 extern RwRaster* gRasterFrontBuffer;
-void SaveRenderStates();
-void SetRenderStates();
-void RestoreRenderStates();
-extern int gD_cdb08c;
-extern int gD_cdb090;
-extern bool gNightVision;
 extern int g_cdb230;
-extern bool gInfraredVision;
-extern char gPfxFade;
-extern char gCCTV;
 extern float gNightVisionSwitchOnFXCount;
-void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b);
 extern int g_cdb220;
 extern int g_cdb224;
 extern int g_cdb228;
 extern int g_cdb22c;
-extern char g_cdb1e5;
-void Func_762d30();
-void Func_762db0();
-extern int gNumTempVerts;
 extern CIm2DVertex gQuadVerts[1536];
-extern int gNumTempIndices;
 extern int gRadW;
 extern int gRadH;
-float IntPow(float x, int n);
 DWORD TimerRead();
-unsigned TimerFreq();
-CVector* FindPlayerSpeed(int player);
-extern float g_93f8ac;
 extern char gSpeedFXUserFlagCurrentFrame;
-extern char gCutsceneProcessing;
 extern char gSnapShotActive;
-extern char gStatNameBuf[356];
-bool WheelEffectsInterior();
-bool PlayerNoRain();
-void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHazeFX(float intensity, bool mask);
-void SpeedFx_742390(float speed);
-void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
-void RenderPedWeapons();
-void SetUserFilesWorkDir();
-void SetWorkDir(const char* dir);
 void SaveScreenJpeg(RwCamera* camera, const char* path);
-extern char g_cdb1ff;
-void* GetFirstAtomic(void* clump);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float uv);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
-void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm);
 void StoreRealTimeShadow(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch();
-void ColModelGetTrianglePlanes(class CColModel* col);
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane);
-extern float gWeatherA;
-void InitSpriteBuffer();
-void FlushSpriteBatch();
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern CPermanentShadow aPermanentShadows[48];
-float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short ShadowIndexList[24];
-CVector* FindPlayerCoors(CVector* out, int player);
-float DistToLine(const CVector* a, const CVector* b, const CVector* p);
-extern float g_94d1e0;
-extern int g_94d224;
 
-void ClearSomething_73eab0();
-float Func_73fd10(float a0);
-float Func_73fd30(float a0);
-void Func_73fdf0(float a0);
-void* Func_73fe10(int a, int b, int w, int h);
-void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char g, unsigned char b, unsigned char a, void* raster);
-void Func_73fcc0(float f);
-void Func_740140(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7);
-void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3);
-void Func_740260();
-void Func_7402c0(char on);
-void Func_7402e0(char on);
-void ScriptDarknessFilterSwitch(char fade, int alpha);
-void Func_740300(char a0);
-void Func_740360(char a0);
-void NightVisionSetLights();
-void Func_7405f0();
-void Func_7421d0(unsigned char a);
-void ScriptResetForEffects();
-void NightVision_740370(int unused);
-void ScanLines_742220();
-void Func_73f080();
-bool GetGroundZCached_73f090(float x, float y, float z, float* out);
-float IntPow(float x, int n);
-void InfraredPedColour(CPed* ped);
-void InfraredSetLights();
-void Func_740610();
-void HeatHazeFX(float intensity, bool mask);
-void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void SpeedFx_742390(float speed);
-void Func_742710();
-void Func_742740();
-void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
-bool PickupSpecialCoronaZone();
-void Func_7428d0(unsigned c1, unsigned c2);
-void Func_742790(RwRaster* raster, unsigned c);
-float Func_742fb0(float x, int n);
-void InfraredVision_7432b0(unsigned c, unsigned c2);
-void Grain_742a50(int a, char refill);
-void Func_743490();
-void ApplyVideoMode();
-void RenderPostEffects();
-void Func_742fd0();
-void SetupBackBufferVertex();
-void Func_743a50();
-void UpdateRainEffects();
 RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
-void SaveRenderStates();
-void SetRenderStates();
-void RestoreRenderStates();
 void ShutdownShadows();
 void GeneratePolysForStaticShadow(short i);
-void RenderFogEffect();
 void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
 void SetRenderModeForShadowType(unsigned char type);
@@ -217,82 +132,14 @@ void RemoveOilInArea(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
 void InitRtShadowRange_89cda0();
 
-extern float gHeatHazeAmount_cdb1f8_pfx;
-extern char gPfxFade;
-extern int g_94d224;
-extern unsigned gScanlineCol_94d22c;
-extern int gQualityMode;
-extern int gQualityModeMade;
-extern int gD_94d218;
-extern int gRandom3Min;
-extern int gRandom3Max;
-extern int gD_cdb1f0;
-extern int gD_cdad38[180];
-extern int gD_cdaa68[180];
-extern int gD_cda798[180];
-extern float g_94d1ec[4];
-extern char gAlphaMaskMode_cdb1e9_740;
-extern int gRadUOff_94d248_741;
-extern int gRadVOff_94d24c_741;
-extern char gRadUseScreen_94d235_741;
-extern char gRadFilterAdd_94d234_741;
-extern char gRadOpaque_cdb1f7_741;
 extern CSpeedFxStep gSpeedFxTable_94d2b8_7423[7];
-extern unsigned char gSpeedFxAlpha_94d230_7423;
-extern short gQuadIndices_94d29c[6];
-extern float gInfraredBlur_94d1e8;
 extern int gNoiseSeedCount_cdb23c;
-extern float gSpeedFxRadius_cdb214;
-extern float gSpeedFxAngle_cdb20c;
-extern char gPfxDisabled_cdb1fd;
 extern unsigned gPfxInit_cdb250;
 extern float gPfxPedValue_cdb24c;
-extern float gPfxPedMax;
-extern float g_94d290;
-extern float g_94d298;
-extern float gPfxCol1Scale_94d288;
-extern float gPfxCol2Scale_94d28c;
-extern char gPfxSpeedRing_cdb1f4;
-extern char gColourFilterOn_94d237;
-extern unsigned gRadLimit_94d228;
-extern char gHeatHazeForce_cdb1f5;
-extern char gHeatHaze1_94d1b9;
-extern char gHeatHaze2_94d1ba;
-extern float g_94d1e0;
-extern int gNightVisionPasses_94d1dc;
-extern int gNightVisionGrain_94d1d8;
-extern unsigned gInfraredCol1_94d1fc;
-extern unsigned gInfraredCol2_94d200;
-extern int gInfraredGrain_94d1e4;
-extern char g_cdb1f6;
-extern char gRadUseTc_cdb1fc;
-extern unsigned gRadLimitA_94d240;
-extern int gRadArg2_94d238;
-extern int gRadArg3_94d23c;
-extern int gRadArg4_94d244;
-extern char g_cdb1ff;
 extern int gRainGrainLevel_cdb248;
-extern char gGrain_cdb1da;
-extern int gGrainAlpha_94d1c4;
-extern float gHeatHaze;
-extern float gHeatHazeFXControl;
-extern float gUnderWaterLevel;
-extern char gUnderWaterFade_94d236;
-extern float gUnderWaterFadeDist_94d270;
-extern unsigned gUnderWaterCol_94d26c;
 extern float gUnderWaterTime_cdb244;
-extern float gUnderWaterXScale_94d25c;
-extern float gUnderWaterYScale_94d260;
-extern int gUnderWaterN_94d258;
-extern float gUnderWaterA_94d264;
-extern float gUnderWaterB_94d268;
-extern char gTakePhoto;
-extern char gPhotoFlag;
 extern char gPhotoPending_cdb241;
 extern char gPhotoSave_cdb240;
-extern int gShadowGradientFrom_94d360;
-extern int gShadowGradientTo_94d364;
-extern int gSavedRS_cdb1b0[10];
 extern float gFogSizes[8];
 extern CPolyBunch* gShadowPolyFree;
 extern int IndicesToBeStored;
@@ -337,7 +184,6 @@ CStaticShadow aStaticShadows[48]; // 0xce4f30
 CIm2DVertex gCameraRasterQuad[4]; // 0xcdb008 (the camera raster's screen quad, 0x7437b0)
 struct RwRaster* gCameraRaster; // 0xcdb1e0
 char gHeatHazeFX; // 0xcdb1e8 name: Android CPostEffects::m_bHeatHazeFX
-extern char gCCTV; // 0xcdb1eb
 float g_cda790; // 0xcda790
 char g_cdb1e5; // 0xcdb1e5
 bool gNightVision; // 0xcdb1e6 name: Android CPostEffects::m_bNightVision
@@ -367,10 +213,6 @@ int gNumPointLights; // 0xcda008
 
 // ---- post-effect helpers (placeholder names)
 // RenderWare: RwRenderStateSet(state, (void*)value), through the device
-void SaveRenderStates();
-void SetRenderStates();
-void RestoreRenderStates();
-void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b); // 0x7626b0
 
 // 0x73eab0
 void ClearSomething_73eab0() {

@@ -14,11 +14,12 @@
 #include <stdio.h>
 #include <math.h>
 #include "rw_api.h"
+#include "Hash.h"
+#include "Streaming.h"
+#include "TxdStore.h"
 CTxdPool* gTxdPool; // 0xd14018
 
 // Unit 0x765c20-0x7667c0 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary, behaviour agrees): txd store.
-void* Func_765c20(void*, int, int);                                                  // 0x765c20
-void* Func_765c40(void*, int, int);                                                  // 0x765c40
 void* Func_765c50(void* dst, const void* src, RwInt32, RwInt32);                    // 0x765c50
 int gTxdPluginOffset; // 0xd14024 name: Android TxdStore.cpp static ms_txdPluginOffset
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
@@ -57,13 +58,8 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd);                        
 
 void* gSavedTxd; // 0xd1401c
 short gTxdSlots[4]; // 0xd14010 four slots named "*"
-unsigned HashKeyUpper(const char* s); // 0x54d090 (Pad.cpp)
 int gTxdLastSlotFound; // 0xd14020 name: Android CTxdStore::ms_lastSlotFound
-void StreamingRemoveModel(int id); // 0x408cd0
-unsigned HashKeyUpper(const char* s);          // 0x54d090 (Pad.cpp)
-RwTexture* FindTextureInTxdChain(const char* name); // 0x765d60
 RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName); // 0x765d50
-extern int gTxdPluginOffset; // 0xd14024: texture dictionary parent pointer plugin
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

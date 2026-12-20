@@ -16,3 +16,6 @@ public:
     virtual void ProcessCollision(); // 0x547a00 (name from behaviour)
     virtual void PreRender();        // 0x403f20 (name from behaviour)
 };
+
+// declared for the units that call them (tools/declhome.py --move)
+bool IsBuildingPointerValid(CBuilding* p);      // 0x4040f0

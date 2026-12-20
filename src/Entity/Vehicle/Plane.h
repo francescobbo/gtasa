@@ -72,3 +72,7 @@ public:
 void FlyAIPlaneInCertainDirection(CVehicle* plane); // 0x424610
 void TestWhetherToFirePlaneGuns(CVehicle* plane, CEntity* target); // 0x42b0f0
 void PossiblyFireHSMissile(CVehicle* plane, CEntity* target); // 0x42b1d0
+
+// declared for the units that call them (tools/declhome.py --move)
+void InitPlaneGenerationAndRemoval();                        // 0x6ffb30
+void SwitchAmbientPlanes(bool on);                                  // 0x701af0

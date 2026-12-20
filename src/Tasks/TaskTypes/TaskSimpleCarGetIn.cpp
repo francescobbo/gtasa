@@ -10,12 +10,12 @@
 #include "VehicleAnimGroup.h"
 #include "CarEnterExit.h"
 #include "PedPlacement.h"
+#include "Crime.h"
+#include "DataGlobals.h"
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
 extern float gBmxPushoffStartFrame;
 extern float gBmxPushoffForceMult;
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0
 CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {

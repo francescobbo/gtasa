@@ -42,6 +42,23 @@
 #include "RpAtomic.h"
 #include "World.h"
 #include "Shadows.h"
+#include "AEPedSpeechAudioEntity.h"
+#include "AnimBlendAggregate.h"
+#include "CarCtrl.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "FirstAnimAssociation.h"
+#include "GameFlags.h"
+#include "Hash.h"
+#include "IplStore.h"
+#include "PedPopulation.h"
+#include "RwHelpers.h"
+#include "SaveGame.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "TimeCycle.h"
+#include "Timer.h"
 char g_c4fd30[8][0x20]; // 0xc4fd30
 CVector g_c51090_la; // 0xc51090
 class CEntity* gCutsceneObjects[50]; // 0xc50f88
@@ -69,22 +86,16 @@ char gCutModelNames_c50938[50][32]; // 0xc50938
 char gCutAnimNames_c502f8[50][32]; // 0xc502f8
 char gCutAnimNotFirst_c4faa4[52]; // 0xc4faa4
 int gNumCutModels_c51058; // 0xc51058
-extern int gNumUncompressedAnims;              // 0xc51064
 char g_c4ed68; // 0xc4ed68
 float g_c4eddc; // 0xc4eddc
 float g_c4edd8; // 0xc4edd8
-extern float gPedDensityMultiplier;                         // 0x945cb0
-extern float gCarDensityMultiplier; // 0x9141a4
 char g_c51074; // 0xc51074
 int g_c51070; // 0xc51070
-extern int gExtraColourOn;                           // 0xc0f694
-extern int gExtraColour;                           // 0xc0d05c
 int gCutsceneState; // 0xbd6f38 cutscene state (1 loading, 2 running)
 float gCutsceneTime_c50f78; // 0xc50f78 seconds
 int gNumExtraCutModels; // 0xbd6f44
 char gCutsceneAnimNames[50][32]; // 0xbd68f8 (50 entries: gap to 0xbd6f38 = 50*32, peek)
 char gExtraCutAnimNames[50][32]; // 0xbd62b8 (50 entries: gap to 0xbd68f8 = 50*32, peek)
-extern char gStatNameBuf[356];                        // 0xbfe9b0
 CCutAudioEntry gCutAudio_9436e8[152] = { // 0x9436e8 (cutscene name -> audio track); 152 entries: null name at entry 151 (peek), the loops at lines 4003/4547 stop there
     {"BCESAR2", 626},
     {"BCESAR4", 627},
@@ -240,38 +251,18 @@ CCutAudioEntry gCutAudio_9436e8[152] = { // 0x9436e8 (cutscene name -> audio tra
     {0, 0},
 };
 CDirectory* gCutDir; // 0xbd62b4
-void StreamingRemoveModel(int id);                               // 0x408cd0
-unsigned HashKeyUpper(const char* s);                          // 0x54d090
 void Func_578940(char a0);                                     // 0x578940
 void Func_5788f0(int v, char instant);                         // 0x5788f0
-void SetIplExtraPos(const CVector* pos);                       // 0x4045f0
-void SetPopulationEnabled(char on);                            // 0x407cd0
-void StreamingLoadScene(float* pos);                             // 0x40fd60
-void Func_4dfc30(const char* name);                            // 0x4dfc30 (uncompress an animation)
-void RequestModel(int id, int flags);                   // 0x408b00
-void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
-void LoadAllRequestedModels(bool priorityOnly);        // 0x40fc00
 
 void Func_6cc760(int g);                                              // 0x6cc760
-extern char gIplLoadingDisabled;                                      // 0x95c796
-void MakeSpaceFor(unsigned bytes);                                    // 0x40f2e0
-void ImGonnaUseStreamingMemory();                                                   // 0x407e80
-void IHaveUsedStreamingMemory();                                                   // 0x407e90
-void LoadAnimFile(void* st, bool compress, const char* uncompressed); // 0x4dea80
 char gCutAnimsLoaded; // 0xbd6f3c
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
-int FileClose(FILE* f);                             // 0x548970
 char gCutCamLoaded; // 0xc51076
 struct CCutsceneObject;
 int gNumCutObjects_c51054; // 0xc51054
-void* GetFirstAtomic(void* clump);                     // 0x761690
-void* GetAnimHierarchyFromSkinClump(void* clump);      // 0x761890
 CCutsceneObject* Func_5cb180(int model);                          // 0x5cb180 creates a cutscene object, returns it
 void Func_5cb260(const char* anim, CCutsceneObject* object);      // 0x5cb260
 
 float gSplineGap_9436e0 = 32.0f; // 0x9436e0 (32.0 ms)
-char* LoadLine(FILE* f); // 0x547000
 // the cutscene camera (cam mode 0x11): position (+0x19c), target and front (+0x190), up from the
 // roll spline (+0x1b4), FOV (+0xb4) from the camera's 4 splines (0x5ca030) at the cutscene time (+0x90 ms)
 // (the 4 args of 0x5ca180 are unused; types from the caller 0x534e40)
@@ -281,44 +272,19 @@ float g_c4ed50; // 0xc4ed50
 // loads <name>.IFP (animations) and <name>.DAT (camera splines) from ANIM\CUTS.IMG, state 2
 CEntity* gCutRemoved_c4f9d8[50]; // 0xc4f9d8
 void ClearPrints(bool keep);  // 0x6cb810
-extern char gCutsceneProcessing;     // 0xbd6f3e
 char gCutsceneUseLodMultiplier; // 0xbd6f3f name: Android CCutsceneMgr::ms_useLodMultiplier
 char g_91c1f0 = 1; // 0x91c1f0
-void Func_4de060();           // 0x4de060
-void ClearIplExtraPos();                       // 0x404620
-void EnableAllPedSpeech();                     // 0x4eed50
-extern char gProcessCutsceneOnly;                          // 0xc100b5
-void Func_54c670(int a0);                      // 0x54c670
 char gCutsceneLoaded; // 0xc51075 (cutscene loaded from the script)
-void LoadInitialPeds();                            // 0x40e580
-void LoadInitialWeapons();                            // 0x40a5b0
-void LoadInitialVehicles();                            // 0x408200
 int gNumSavedWeapons_c4ed6c; // 0xc4ed6c
 int gSavedWeaponTypes_c4eda4[13]; // 0xc4eda4
 int gSavedWeaponAmmo_c4ed70[13]; // 0xc4ed70
-void SetModelIsDeletable(int id);       // 0x40a060
-void ClearModelFlag4(int id);                          // 0x40a130
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-void StreamZonePeds(CVector* pos);                     // 0x40b0e0
-void ForceLayerToRead(int a);                           // 0x407cb0
-extern int gPluginAnim;              // 0xbd6f4c
 extern char gCutCamLoaded;          // 0xc51076
 extern char gCutsceneLoaded;        // 0xc51075
-extern char gCutsceneProcessing;        // 0xbd6f3e
 extern CDirectory* gCutDir; // 0xbd62b4
-void RemoveAllPedModels();   // 0x40be70
-void UpdateMemoryUsed();          // 0x407d60
-void Func_54c670(int a0);    // 0x54c670
 int g_c51050; // 0xc51050
 bool Func_5f8ea0(CVector* cam);                      // 0x5f8ea0 (render/CustomPipelines.cpp)
 void StopPadsShaking();                                  // 0x552b40
-void* GetAnimHierarchy(void* clump); // 0x4dbc50 the clump's first animation (assoc)
-void StreamingEnableTimer();         // 0x57a920
-void SetIplExtraPos(const CVector* pos);                                       // 0x4045f0
-void DisableAllPedSpeech();                                                    // 0x4eed40
-void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(RwObject* clump, int model);                                      // 0x5cb0b0
-bool IsSkipPressed();                                                          // 0x4dfea0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
@@ -334,7 +300,6 @@ CDirectory gPlayerImgDir; // 0xc4ed14
 // 0x89b7a0 target: ??__EgCutsceneAssocGroup@@YAXXZ
 // 0x89da90 target: ??__FgCutsceneAssocGroup@@YAXXZ
 CAnimBlendAssocGroup gCutsceneAssocGroup; // 0xc5107c (name from its use: the association group of the cutscene's anims)
-CAnimBlendFrameData* FindFrameFromName(RwObject* clump, const char* name); // 0x4e0b70
 
 // 0x5c9ba0
 void Func_5c9ba0(float* out, float* spl, float t, unsigned* idx) {

@@ -50,9 +50,9 @@
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
+#include "ColAccel.h"
 float Func_634b00(float a0, float a1); // 0x634b00
 
-bool ColAccelIsCached(); // 0x5cd100
 
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
 // resolved from the original unit (declarations of names used by this file)

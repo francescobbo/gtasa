@@ -19,6 +19,8 @@
 #include "VehicleModelInfo.h"
 #include "DataGlobalsC.h"
 #include "Camera.h"
+#include "ColStore.h"
+#include "FileIO.h"
 int* gColAccelSectionSize; // 0xc510c4 name: Android CColAccel::m_iSectionSize
 
 // Unit 0x5cd100-0x5cddb0 (split from Collision/BoxOwner.cpp; start: low objmap boundary, end of the CCutsceneObject
@@ -32,14 +34,10 @@ CColAccelColBounds* gColAccelColBounds; // 0xc510bc 256 entries
 CColAccelEntry* gColAccelColItems; // 0xc510d0 name: Android CColAccel::mp_caccColItems
 int gColAccelNumColItems; // 0xc510d4 name: Android CColAccel::m_iNumColItems
 // new col model: CColModel::operator new (0x41a9b0) and its ctor (thiscall at 0x41a8c0, returns this), defined in Collision/ColModel.cpp
-void IncludeModelIndex_41b5b0(int slot, int id); // 0x41b5b0
 CColAccelIpl* gColAccelIplItems; // 0xc510d8 name: Android CColAccel::mp_caccIPLItems
 int gColAccelNumIplItems; // 0xc510dc name: Android CColAccel::m_iNumIPLItems
 int gColAccelNumSections; // 0xc510e0 name: Android CColAccel::m_iNumSections
 int gColAccelNumColBounds; // 0xc510e4 name: Android CColAccel::m_iNumColBounds
-FILE* FileOpenWrite(const char* name);             // 0x5488b0
-int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-int FileClose(FILE* f);                            // 0x548970
 const char* gColAccelCacheName = "MODELS\\CINFO.BIN"; // 0x943c08 "MODELS\CINFO.BIN" name: Android CColAccel::mp_cCacheName
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

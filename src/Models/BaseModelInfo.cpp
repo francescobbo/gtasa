@@ -24,27 +24,22 @@
 #include "FrameSearch.h"
 #include "VehicleUpgradeName.h"
 #include "ModelStores.h"
+#include "CustomPipelines.h"
+#include "RwHelpers.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
 void CompareName(int);                 // 0x8559f4
-void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
-int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
-void SetVehicleAtomicPipeline(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0
 int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
-int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
-int FindTxdSlot(const char* name);          // 0x765ea0
-int AddTxdSlot(const char* name);           // 0x7662c0
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);   // 0x7616f0
 C2dEffectStore* Get2dEffectStore();             // 0x4cfac0
 // CBaseModelInfo (0x4ce9c0-0x4cee00): an object file of its own. The callers in the other model info units
 // (0x4ce3d0, 0x4ce850, 0x4cee70, 0x4cee90) do not see these bodies: they call them and reload `this` after.
 
-void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
-void* GetFirstAtomic(void* clump); // 0x761690
 
 // 0x4ce9c0
 void CBaseModelInfo::Func_4ce9c0(int a0) {

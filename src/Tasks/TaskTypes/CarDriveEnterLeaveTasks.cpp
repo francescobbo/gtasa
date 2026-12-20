@@ -19,13 +19,13 @@
 #include "Timer.h"
 #include "CarEnterExit.h"
 #include "EventHandler.h"
-int RandomRange(int lo, int hi); // 0x407320
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
 class CPed;
 
-CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 int gCarDriveAnims_947560[12] = {359, 360, 361, 362, 363, 367, 368, 369, 370, 371, 372, 386}; // 0x947560 ..0x947590 anim ids looked for on the driver
-extern char gCarIsBeingCreated;                  // 0x9e0c02
-void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // ---- the slots and ctors written in the bulk pass (address order)
 class CEvent;
 

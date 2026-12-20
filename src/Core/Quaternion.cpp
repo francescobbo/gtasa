@@ -5,11 +5,11 @@
 #include "Quaternion.h"
 #include <windows.h>
 #include <math.h>
+#include "AnimBlendAggregate.h"
 
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
 // bits 3-4 the first axis: K. Shoemake's encoding, Graphics Gems IV; the tables give the axis sequence)
 // angles from the rotation part
-void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSin); // 0x4da620
 
 // 0x5b27a0
 void CQuaternion::Get(RwMatrix* m) {

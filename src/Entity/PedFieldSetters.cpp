@@ -47,28 +47,25 @@
 #include "PlayerPed.h"
 #include "PlayerPedData.h"
 #include "PedAttractorManager.h"
+#include "CarEnterExit.h"
+#include "HudDraw.h"
+#include "VisibilityPlugins.h"
+#include "World.h"
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
-extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 // Boundary: one dispatcher function per file (the object boundary is unproven; the head globals are shared by the extern lines).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
-float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
 extern const int gStandStillTime;                    // 0x8b89c4
-void WorldRemove(class CEntity* e);                                  // 0x57c480
-void WorldAdd(class CEntity* e);                                     // 0x57c410
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth()
 // commands 1400-1499; written lazily: a command not written yet stops at its original case label
-void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
-void SetClumpPluginInt(void* obj, int v);                         // 0x767200
-int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
 
 

@@ -29,6 +29,7 @@
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"
 #include "Timer.h"
+#include "LoadingScreen.h"
 unsigned __int64 gAudioStartTimeMs; // 0xbd87a0
 // name: Android CAEAudioUtility::m_sfLogLookup[50][2] (StaticInitialise), split into these five here
 float gLogLookup[50][2]; // 0xbd87a8 name: Android CAEAudioUtility::m_sfLogLookup (ratio, dB)
@@ -74,8 +75,6 @@ extern char gRadioLastGameClockHours;          // 0xbf2251
 extern unsigned char gRadioTimeoutHours;       // 0xbf2250
 void LoadPedAudioBanks(); // 0x5d46e0
 void InitialisePoliceScannerState(); // 0x5d4b30
-void PauseLoadingScreen();  // 0x59cbe0
-void ContinueLoadingScreen(); // 0x59cbf0
 
 // 0x5d40a0
 int CAEAudioHardware::AllocateChannels(unsigned short n) {

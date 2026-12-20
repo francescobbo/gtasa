@@ -6,9 +6,7 @@
 #include <string.h>
 #include "AEMP3BankLoader.h"
 #include "AEAudioUtility.h"
-int OpenFileSlot(const char* name, int unused); // 0x4068d0
-unsigned CdStreamGetStatus(int ch);                          // 0x406460
-int ReadSectors(int ch, void* buf, unsigned pos, int count); // 0x406af0
+#include "CdStream.h"
 
 // 0x4ea760
 CAEMP3BankLoader::CAEMP3BankLoader() {

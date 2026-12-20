@@ -11,20 +11,20 @@
 #include "RwGlobals.h"
 #include "rw_api.h"
 #include "Camera.h"
+#include "DataGlobals.h"
+#include "WaterLevel.h"
 
 int gFxBlendModes_9157dc[11] = { // 0x9157dc RwBlendFunction by the prim's src/dst blend index (11 entries: an RTTI type descriptor follows at 0x915808)
     rwBLENDZERO, rwBLENDONE, rwBLENDSRCCOLOR, rwBLENDINVSRCCOLOR, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA,
     rwBLENDDESTALPHA, rwBLENDINVDESTALPHA, rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
 };
 extern int gFxBlendModes_9157dc[11]; // defined in FxEmitter_c.cpp
-extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
 void FxRenderBegin(void* raster, int a1, int a2); // 0x4a7cb0
 void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                     float u1, float v1, float u2, float v2, float u3, float v3,
                     int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
 void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 void RotateIntoFrame(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
 
 // 0x4a81e0

@@ -79,3 +79,8 @@ void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
 bool RequestPlayerConversation(CPed* ped); // 0x4ee730
 void ReleasePlayerConversation(); // 0x4ee7d0
 typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) == 0x100 || sizeof(void*) != 4 ? 1 : -1];
+
+// declared for the units that call them (tools/declhome.py --move)
+void DisableAllPedSpeech();                                                    // 0x4eed40
+void EnableAllPedSpeech();                     // 0x4eed50
+int FindVoice_4eeb80(const char* name, short type);  // 0x4eeb80

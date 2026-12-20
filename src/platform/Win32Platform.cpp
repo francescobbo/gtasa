@@ -29,6 +29,9 @@
 #include "rw_api.h"
 #include "utils.h"
 #include "MenuMgr.h"
+#include "GameFlags.h"
+#include "PostEffects.h"
+#include "Win32Platform.h"
 // Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
 int gUseDefaultVideoMode = 1; // 0x94db14 name by behaviour: look for 800x600x32 fullscreen until the menu takes the mode
 int gWindowActive = 1; // 0x94db20
@@ -44,7 +47,6 @@ IMediaSeeking* gMediaSeeking; // 0xd1dc44 name: its DirectShow interface
 // WinMain object starts at or before 0x778fa0): small Windows API wrappers. Names from the API semantics.
 // Same objects as in SingleInstance.cpp (shared header once WinMain.cpp is finished).
 const char* gWindowTitle; // 0xca3dac
-void SetupBackBufferVertex();              // (RealTimeShadow.cpp)
 char gUserFilesDir[256]; // 0xd1deb0
 char gGalleryDir[256]; // 0xd1ddb0
 char gUserTracksDir[256]; // 0xd1dcb0
@@ -52,7 +54,6 @@ extern volatile bool gLoadingInited;             // 0xc36428 volatile as in menu
 int RsEventHandler(int msg, void* arg);    // 0x637a10: event dispatcher
 void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
 RwMemoryFunctions gMemoryFunctions = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (name: psGetMemoryFunctions returns it) (passed to 0x8279b0 by 0x637b20)
-extern const char* gWindowClassName; // 0x94db28
 extern const GUID gIID_IDirectDraw7 = {0x15e65ec0, 0x3b9c, 0x11d2, {0xb9, 0x2f, 0x00, 0x60, 0x97, 0x97, 0xea, 0x5b}}; // 0x8a2edc: IID_IDirectDraw7 {15e65ec0-3b9c-11d2-b92f-00609797ea5b}
 typedef HRESULT(WINAPI* DirectDrawCreateExFn)(GUID* guid, void** dd, REFIID iid, IUnknown* outer);
 void DebugPrintf(const char* fmt, ...); // 0x421900: empty debug printf
@@ -64,8 +65,6 @@ int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
 // library calls; their shapes match RwEngineGetNumSubSystems / GetSubSystemInfo /
 // GetCurrentSubSystem / SetSubSystem / GetNumVideoModes / GetVideoModeInfo / SetVideoMode
 // (from memory, unverified), so they stay unnamed.
-int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
-INT_PTR CALLBACK VideoModeDialogProc(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
 int gVideoModeSelected; // 0xd1dc5c selection done before
 int gNumSubSystems; // 0xd1dc50
 RwSubSystemInfo gSubSystems[16]; // 0xd18b20
@@ -74,15 +73,8 @@ unsigned gDeviceSelectTscHigh; // 0xd1dc64 rdtsc high (name by behaviour: writte
 unsigned gDeviceSelectTscLow; // 0xd1dc68 rdtsc low (name by behaviour, as above)
 int gMultipleSubSystems; // 0xd1dc78 more than one subsystem (name by behaviour: RwEngineGetNumSubSystems > 1)
 int gVideoMode = -1; // 0x94db24
-extern int gUseDefaultVideoMode;                                 // 0x94db14: insist on 800x600x32 fullscreen
 bool gMode32Bit; // 0xd1dc28 32-bit mode
-extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
-extern int gVideoMode;        // 0x94db24: current video mode
 int gAppActive; // 0xd1dc4c name by behaviour: IsAppActive's flag, set while WinMain runs the foreground loop
-void Func_54d6a0();           // 0x54d6a0 (Pad.cpp)
-void SetNormalGame();           // 0x54d6c0
-void SetFrenchGame();           // 0x54d6e0
-void Func_54d700();           // 0x54d700
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
@@ -105,7 +97,6 @@ CStaticLifetimeAnchor gStatic_89d130;
 extern int gQuitFlag; // 0xca3dbc quit flag
 int gTamperKitArmed = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
 // Declarations for 0x779e40 / 0x77a040 (this unit only).
-void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not written yet)
 extern int gWinMainState;     // 0xd19020: WinMain state
 extern int gSubsystemEventSent; // 0xd1dc48: set to 1 once the subsystem event is sent
 

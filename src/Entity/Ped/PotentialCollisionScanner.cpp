@@ -29,13 +29,12 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 #include "PedSlots.h"
+#include "AEAudioPlatform.h"
+#include "AEAudioUtility.h"
+#include "PedObstacleRouting.h"
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
-bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
-bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
-bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
-bool IsPlayerInSpecialArea();                                                                                     // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                                                                           // 0x620010
 
 // 0x622570

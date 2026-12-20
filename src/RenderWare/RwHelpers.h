@@ -28,3 +28,12 @@ void* GetAnimHierarchyFromClump(void* clump); // 0x761960
 void* FindTextureByKey(void* dictionary, unsigned key); // 0x761cc0
 void DefinedState(); // 0x7612a0 (name: Android DefinedState, RwStuff)
 void LittleTest(); // 0x551d80 (defined in Pad.cpp; name: Android LittleTest)
+
+// declared for the units that call them (tools/declhome.py --move)
+struct RpClump;
+struct RpGeometry;
+struct RpMaterial;
+void Func_761260();                                                     // 0x761260
+void Func_761270();                                     // 0x761270
+void Func_761290();                                                    // 0x761290
+void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900

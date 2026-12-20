@@ -19,6 +19,7 @@
 #include "Weapon.h"
 #include "Placeable.h"
 #include "Timer.h"
+#include "AnimBlendAggregate.h"
 // Only the jetpack callback references this BSS setting in the native executable.
 static float g_bf09d8 = 0; // 0xbf09d8
 float gGameAccelerationConst_AEPedAudioEntity = 0.0004f; // 0x91e7b8
@@ -43,7 +44,6 @@ class CAESound;
 
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,
 // +0x158 the wind loop's current volume)
-void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 
 #define PED (m_pPed)
 #define WINDVOL (this->m_windVolume)

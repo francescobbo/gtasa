@@ -1,11 +1,11 @@
 // Boundary: unproven: a name-to-key lookup by type code (hash, weapon type, model id). The original calls 0x4a09d0 from 0x4a1850; it is a separate object from CFx.cpp (found by inlining trial).
 
 #include "Common.h"
+#include "Hash.h"
+#include "ModelInfoClasses.h"
+#include "Weapon.h"
 
 class CBaseModelInfo;
-CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-int FindWeaponType(const char* name);                          // 0x7772a0
-unsigned HashKeyUpper(const char* s);                          // 0x54d090
 
 // 0x4a09d0
 int ResolveNameToKey(const char* param_1, int param_2) {

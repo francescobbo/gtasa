@@ -38,27 +38,25 @@
 #include "rw_api.h"
 #include "events/EventGlobalGroup.h"
 #include "HandlingMgr.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "ModelInfoClasses.h"
+#include "RwHelpers.h"
+#include "Stats.h"
+#include "Weather.h"
+#include "World.h"
+#include "tasks/TaskPlaceholders.h"
 
-float GetPercentageProgress();                                         // 0x56f8c0
-extern char bForceProcessControl;            // 0xc100b6
 CVector gBikeAngularDamping_94a578 = CVector(0.9995f, 0.9f, 0.95f); // 0x94a578
-float GetStatModifier(int kind);             // 0x570260
-bool MapCouldMoveInThisArea(float x, float y);          // 0x4258f0
-extern float gWetRoads;                      // 0xd0d058
-extern float gGameAccelerationConstX10_Bike;       // 0xca8898
 int gBikeWheelStates_6e[2]; // 0xca82fc
 static float gBikeWheelDrive_6e;   // 0xca830c
 float gBikeStoppieDamping_94a5d4 = 0.05f; // 0x94a5d4
 float gBikeWheelieLean_94a5d8 = -0.1f; // 0x94a5d8
 float gBikeWheelieMoveScale_94a5dc = 0.01f; // 0x94a5dc
-void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 CVector gBmxGripRight_94a590 = CVector(0.25f, 0.29f, 0.525f);  // 0x94a590 (model 510)
 CVector gMtbGripRight_94a59c = CVector(0.25f, 0.21f, 0.69f);   // 0x94a59c (model 509)
 CVector gBikeGripRight_94a584 = CVector(0.25f, 0.29f, 0.525f); // 0x94a584
 CVector gBikeGripBone_94a5b4 = CVector(-0.075f, -0.03f, 0.0f); // 0x94a5b4 (in bone 0x18's space)
-RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 
 // 0x6e3e90
 tBikeHandlingData* CHandlingMgr::Func_6e3e90(unsigned char a0) { return &m_aBikeHandling[a0 - 162]; }

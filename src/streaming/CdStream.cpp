@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include "Queue.h"
 #include "StreamChannel.h"
+#include "CdStream.h"
+#include "rw_api.h"
 
 // CD stream: file table, channel table, request ring and reader thread, 0x4063e0-0x406c40.
 // One object by address run (gta-reversed CdStreamInfo.cpp hooks 0x4063e0, 0x406460, 0x406560).
@@ -26,12 +28,8 @@ unsigned g_95c490; // 0x95c490 end of the last request (pos + count)
 int gCdStreamChannelCount; // 0x95bc04 channel count
 int gCdNumOpenFiles; // 0x95bc88 name from behaviour: SyncAllChannels closes file slots below it; only ever set to 0
 
-void* RwMallocAlign(unsigned int size, unsigned int align, unsigned int hint); // 0x778710 (rw_api.h: RwUInt32)
-void RwFreeAlign(void* p);                            // 0x778740
 
 
-extern unsigned g_95c490; // 0x95c490: sector after the last read
-int OpenFileSlot(const char* name, int unused); // 0x4068d0
 
 // GetFileSize of the handle in slot 0.
 // 0x4063e0

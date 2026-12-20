@@ -15,6 +15,7 @@
 #include "RpLight.h"
 #include "FileIO.h"
 #include "app_light.h"
+#include "PostEffects.h"
 // Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
 float gAmbientCol2[3]; // 0xd13c1c
 float gAmbientCol[4]; // 0xd13c2c
@@ -32,11 +33,8 @@ unsigned char g_94d838[8] = {0, 255, 0, 0, 255, 255}; // 0x94d838
 unsigned char g_94d840[8] = {0, 0, 255, 0, 255, 0, 255}; // 0x94d840
 unsigned char g_94d848[8] = {0, 0, 0, 255, 0, 255, 255}; // 0x94d848
 unsigned g_d13c68; // 0xd13c68
-void StreamingDisableTimer();                                  // 0x57a8b0
-void StreamingEnableTimer();                                  // 0x57a920
 float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
 float gSavedAmbCol_d13bc4[4]; // 0xd13bc4
-extern float g_94d1ec[4];            // 0x94d1ec
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

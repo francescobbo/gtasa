@@ -10,24 +10,19 @@
 #include "AnimBlendAssocGroup.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
+#include "AnimBlendAggregate.h"
+#include "Hash.h"
+#include "ModelInfoClasses.h"
+#include "RwHelpers.h"
+#include "RwSkinLights.h"
 
 // ---- static associations and association groups (exe bring-up). Static association (0x14,
 // vtable 0x8a6278): node count +4, anim id +6, group +8, flags +0xa, nodes +0xc (sequence per
 // clump frame), hierarchy +0x10. Group (0x14): block +0, associations +4, count +8, first anim id
 // +0xc, group id +0x10. Clump anim data (plugin 0xbd6f4c, 0x14): frame count +8, frames +0x10
 // (0x18 each: flags +0, position +4, frame / key +0x10, node id +0x14).
-extern int gPluginAnim;                                        // 0xbd6f4c
-CAnimBlendFrameData* FindFrameFromNameKey(RwObject* clump, unsigned key);   // 0x4e0be0
-CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone);        // 0x4e04c0
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 
-CBaseModelInfo* GetModelInfoByKey(unsigned key, int* id);              // 0x4cfa10
-CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
-extern int g_b26098;                                                           // 0xb26098 the model search's start
-void InitClumpAnimData(RwObject* clump);                                           // 0x4e0da0
-void* GetFirstAtomic(void* clump);                                             // 0x761690
-RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                              // 0x762330
 CAnimBlendHierarchy* Func_4d89a0(CAnimBlendHierarchy* p0);
 void UnlinkAnimLink_4d89c0(void** link);
 

@@ -49,19 +49,14 @@
 #include "AudioEngine.h"
 #include "Placeable.h"
 #include "World.h"
-extern int gCarCounts[7];
-CVector* FindPlayerCentreOfWorld(int player);
-CVehicle* Func_560e30(int player);
+#include "CarCtrl.h"
+#include "FindPlayer.h"
+#include "ModelInfoClasses.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
+#include "TheZones.h"
+#include "VisibilityPlugins.h"
 bool Func_73e3d0(CVector p, float r);
-extern CIdList gAppropriateCars;
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel(int id, int flags);
-bool IsBoatModel(int model);
-void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
-CPed* AddPed(int type, int model, CVector* p, bool a);
-int RandomRange(int lo, int hi);
-void SetClumpPluginInt(void* clump, int a);
-extern char gCutsceneProcessing;
 extern char gVehicleNames[2940];
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);

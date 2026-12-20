@@ -6,8 +6,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "Timer.h"
+#include "PedObstacleRouting.h"
 
-bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
 
 // The TASK_FINISHED case of CreateSubTask, inlined on both paths in the original
 static inline CTask* CreateFinished_64cec0(CPed* p) {

@@ -48,9 +48,9 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
+#include "Heli.h"
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 bool IsPointWithinSearchLight(CVector* p, int idx); // 0x498c60
-void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // const-reference view of IsPointWithinSearchLight (0x498c60): lets the caller pass a CVector temporary
 static inline bool IsPointWithinSearchLightRef_4993c0(const CVector& p, int idx) { return IsPointWithinSearchLight((CVector*)&p, idx); }

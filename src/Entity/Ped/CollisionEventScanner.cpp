@@ -56,9 +56,9 @@
 #include "rw_api.h"
 #include "World.h"
 #include "events/EventGlobalGroup.h"
+#include "PedTypes.h"
+#include "WeaponProjectiles.h"
 // Declarations the other pieces of the old Entity/Ped/PedIntelligenceCore.cpp had at file level.
-int GetPedTypeBit(int pedType); // 0x6251d0
-bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern float gImpactScale; // 0x9459bc (defined in PedIntelligence.cpp)
 extern float gHardHitSoundImpact; // 0x9459b0
 extern float gMinHitSoundImpact; // 0x9459b4

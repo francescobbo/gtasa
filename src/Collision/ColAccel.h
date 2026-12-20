@@ -37,3 +37,17 @@ struct CColAccelIpl {
     int entity, lod, model, lodModel;
     unsigned what;
 };
+
+// declared for the units that call them (tools/declhome.py --move)
+class CColModel;
+class CIplDef;
+struct CColDef;
+extern int gColAccelCacheState; // 0xc510cc
+void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
+void ColAccelAdd_5cd260(int colSlot, CColModel* col); // 0x5cd260
+void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
+bool ColAccelIsCached(); // 0x5cd100
+void ColAccelLoad_5cd300();                  // 0x5cd300
+void EndColAccelCache();                                             // 0x5cd110
+void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
+void startCache();                                                  // 0x5cd7d0

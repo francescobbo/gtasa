@@ -9,9 +9,9 @@
 #include "Vehicle.h"
 #include <stdlib.h>
 #include "tasks/TaskComplexClasses.h"
-int IsVeryBusy();                  // 0x4078a0
+#include "AEAudioPlatform.h"
+#include "Streaming.h"
 
-int RandomRange(int lo, int hi);       // 0x407320
 // Animation IDs 299..302 are DRNKBR_PRTL, SMKCIG_PRTL and their _F variants
 // in gta-reversed's AnimationEnums.h. Models 103 and 105 select the latter.
 // 0x686d90

@@ -72,14 +72,12 @@
 #include "BugstarMessage.h"
 #include "VehicleModelInfo.h"
 #include "AccidentManager.h"
+#include "Clock.h"
+#include "SaveGame.h"
+#include "Stats.h"
 
 // Boundary: unproven: game clock and time of day (0x53ae90-0x53b260), named by the clock globals it uses (gClockHours, gClockMinutes, ...); contiguous run between the camera and the controller config.
-extern unsigned char gStoredGameClockMinutes; // 0xbfd4bd
-extern char gStoredGameClockHours;          // 0xbfd4be
-extern char gStoredGameClockDays;          // 0xbfd4bf
 short g_bfd4c0; // 0xbfd4c0
-extern unsigned char gStoredGameClockMonths; // 0xbfd4c2
-extern char gClockHasBeenStored;          // 0xbfd4bc
 int gClockLastTick; // 0xbfd4cc
 int gMsPerGameMinute; // 0xbfd4d0 name: Android CClock::ms_nMillisecondsPerGameMinute
 unsigned char gClockMonth; // 0xbfd4c9
@@ -88,8 +86,6 @@ unsigned char gClockHours; // 0xbfd4c7
 unsigned char gClockMinutes; // 0xbfd4c6
 unsigned short gClockSeconds; // 0xbfd4c4
 unsigned char gClockDayOfWeek; // 0xbfd4c3
-extern int gClockLastTick;            // 0xbfd4cc
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
 
 // name: Android CClock::Initialise
 // 0x53ae90

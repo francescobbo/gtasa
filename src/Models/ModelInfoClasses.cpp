@@ -33,20 +33,19 @@
 #include "rw_api.h"
 #include "RpHAnimHierarchy.h"
 #include "RwMatrixWeights.h"
-void AddTxdRef(int);                   // 0x766060
-int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
-void SetVehicleAtomicPipeline(RpAtomic*);                 // 0x5f18a0
-void* GetFirstAtomic(void* clump);                // 0x761690
-void* GetAnimHierarchyFromClump(void* clump);        // 0x761960
+#include "AnimBlendAggregate.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "Hash.h"
+#include "ModelInfoClasses.h"
+#include "NodeNamePlugin.h"
+#include "RwHelpers.h"
+#include "TxdStore.h"
 
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
-int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
-RpAtomic* SetupMatFxAtomic(RpAtomic* atomic, void* data); // 0x5f18f0 (an RpClumpForAllAtomics callback: callers push 2 args)
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
-unsigned HashKeyUpper(const char* s); // 0x54d090
-RwFrame* FillFrameArrayCB_4cf3f0(RwFrame* frame, void* table); // 0x4cf3f0
 C2dEffectStore g2dEffectStore; // 0xbc3a20 name: Android ms_2dEffectStore
 RwObjectNameIdAssocation g_lit_916250[13] = { // 0x916250 (12-byte entries: name, id, flags; ends with a null name)
     {"Smid", 1, 0},
@@ -63,7 +62,6 @@ RwObjectNameIdAssocation g_lit_916250[13] = { // 0x916250 (12-byte entries: name
     {"Slowerlegr", 11, 0},
     {0, 0, 0},
 };
-RpAtomic* Fn_lit_767db0(RpAtomic* atomic);       // 0x767db0
 // names: Android ModelInfo.cpp ms_<x>ModelStore (ms_lodModelStore = gLodAtomicModelStore)
 // 0x899b10 target: ??__EgAtomicModelStore@@YAXXZ
 // 0x89d3f0 target: ??__FgAtomicModelStore@@YAXXZ
@@ -92,18 +90,10 @@ CVehicleStore_b96d98 gVehicleModelStore; // 0xb96d98
 // 0x899cc0 target: ??__EgPedModelStore@@YAXXZ
 // 0x89d4f0 target: ??__FgPedModelStore@@YAXXZ
 CPedStore_bbf040 gPedModelStore; // 0xbbf040
-int FindTxdSlot(const char* name); // 0x765ea0
-int AddTxdSlot(const char* name);  // 0x7662c0
 int g_b26098; // 0xb26098 last model found
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump); // 0x7616f0
-void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                                       // 0x7616f0
-void* GetFirstAtomic(void* clump);                                         // 0x761690
-void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
-void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi);                               // 0x767fb0
-RpAtomic* Func_4cef70(RpAtomic* a0, void* a1);                                 // 0x4cef70
-const char* GetFrameNodeName(void* frame);                                      // 0x763c00
 // ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
 // the last entry's pad holds float bits (0x39a3d70a = 0.0003125f) as the exe has them
 PedHitSphere gPedHitSpheres_9162f4[12] = {
@@ -122,9 +112,7 @@ PedHitSphere gPedHitSpheres_9162f4[12] = {
 }; // 0x9162f4
 extern RwMatrix* gTmpMatrixA;                         // 0xbffbf0
 RwMatrix* gTmpMatrixB; // 0xbffbf4
-void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 void* CreateRtAnimation(RpHAnimHierarchy* hanim);                     // 0x4e0290
-void InitClumpAnimData(RwObject* clump);                                  // 0x4e0da0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
@@ -133,8 +121,6 @@ float gGameAccelerationConst_ModelInfoClasses = 0.0004f; // 0x916104
 float gGameAccelerationConstX10_ModelInfoClasses = gGameAccelerationConst_ModelInfoClasses * 10.0; // 0xb1280c
 // ---- bulk pass (slice 3)
 extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
-FILE* FileOpenWrite(const char* name);            // 0x5488b0
-int FileWrite(FILE* f, const void* buf, int size); // 0x548910
 
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780

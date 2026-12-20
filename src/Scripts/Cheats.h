@@ -17,3 +17,19 @@ void TankerCheat(); // 0x43caf0
 void DozerCheat(); // 0x43cbf0
 void StuntPlaneCheat(); // 0x43cc00
 void MonsterTruckCheat(); // 0x43cc10
+
+// declared for the units that call them (tools/declhome.py --move)
+extern char gCheated;                 // 0x9e0cb4
+void BeachPartyCheat();
+void CountrysideInvasionCheat();
+void DoCheats();                                // 0x43bf50
+void EverybodyAttacksPlayerCheat();             // 0x43c1f0
+void FunhouseCheat();
+void MoreBulkCall_43b160();                     // 0x43b160
+void NinjaCheat();
+void ResetCheats();             // 0x43a850
+void ToggleCheat(int a);        // 0x43a770
+void VillagePeopleCheat();
+extern unsigned gCheatHashes_914448[0x5c];
+extern char gCheatString[30];
+extern void (*gCheatFunctions[0x5c])(); // 0x9142d8

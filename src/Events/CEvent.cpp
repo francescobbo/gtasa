@@ -46,12 +46,16 @@
 #include "CarEnterExit.h"
 #include "TheScripts.h"
 #include "Weather.h"
+#include "Crime.h"
+#include "Maths.h"
+#include "PedRelations.h"
+#include "PedTypes.h"
+#include "Stats.h"
+#include "Streaming.h"
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float CPedAcquaintanceScanner::ms_fThresholdDotProduct; // 0xc97e7c (a facing threshold)
 float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f; // 0x9158ac the original reads it as a float (fld dword at 0x4bcef4); it was a double made of these 4 bytes and the next 4
-float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
@@ -63,14 +67,7 @@ extern CDelayedGroupEvent gDelayedGroupEvents[8]; // 0xb12788 scripted vehicle e
 
 typedef char CEventBuildingCollision_size_check[sizeof(CEventBuildingCollision) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
-int GetPedTypeBit(int type); // 0x6251d0
 int GetPedGroupIndex(void* g);  // 0x613a50
-float GetStatModifier(int which);                                                                                                            // 0x570260
-int RandomRange(int lo, int hi);                                                                                                             // 0x407320
-bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
-bool PoliceDontCareAboutCrimesAgainstPedType(int pedType); // 0x625400
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 // 0x899a70 target: ??__EgDelayedEvents@@YAXXZ
 // 0x89d3b0 target: ??__FgDelayedEvents@@YAXXZ
 CDelayedEvent gDelayedEvents[8]; // 0xb12728

@@ -10,20 +10,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "Hash.h"
+#include "TxdStore.h"
 // ---- Effects project loading (0x5d4d60-0x5d7250): the effects .fxp text file read into the
 // FxSystemBP / FxEmitterBP_c / FxInfo_c / FxInterpInfo*_c objects (class names from RTTI where the
 // vtables give them; the rest placeholders, fields by offset). Keywords from the file's own strings.
 FILE* Func_4b2940(const char* name, const char* mode);   // 0x4b2940 (FileOpen)
 bool Func_4b2950(FILE* f, char* buf, int size);          // 0x4b2950 (FileReadLine)
 void Func_4b2960(FILE* f);                               // 0x4b2960 (FileClose)
-int AddTxdSlot(const char* name);                        // 0x7662c0
-bool LoadTxd(int slot, const char* path);                // 0x7666f0
-void AddTxdRef(int slot);                                // 0x766060
-void PushCurrentTxd();                                   // 0x765cd0
-void SetCurrentTxd(int slot);                            // 0x766020
-void PopCurrentTxd();                                    // 0x765ce0
 void* RwTextureRead(const char* name, const char* mask); // 0x828300
-unsigned HashKeyUpper(const char* s);                    // 0x54d090
 
 enum { kFxTextureNameBytes = 32 };
 

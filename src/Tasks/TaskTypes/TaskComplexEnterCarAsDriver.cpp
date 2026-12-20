@@ -2,8 +2,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "DataGlobals.h"
 
-extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
 // 0x664120

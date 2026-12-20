@@ -23,6 +23,7 @@
 #include "Entity.h"
 #include "Zone.h"
 #include "World.h"
+#include "ScriptBrainsAndTaskHelpers.h"
 char gAmbOn_93c64c = 1; // 0x93c64c
 float gAmbSpeed_93c650 = 1.0f; // 0x93c650
 float gAmbFlip_93c658 = 0.07f; // 0x93c658
@@ -36,7 +37,6 @@ CEntity* gWindHitA_bfb094; // 0xbfb094
 
 // ---- 0x511160 and its helpers
 class CEntity;
-int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 float gAmbSpeed_bfb07c = 0;               // 0xbfb07c
 float gAmb_93c630 = -33.0f;               // 0x93c630
 float gAmb_93c634 = 0.6f;  // 0x93c634

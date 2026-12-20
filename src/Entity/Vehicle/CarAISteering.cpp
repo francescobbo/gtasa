@@ -61,6 +61,13 @@
 #include "Conversations.h"
 #include "World.h"
 #include "Task.h"
+#include "AEAudioGameState.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "CollisionTests.h"
+#include "FindPlayer.h"
+#include "PathSteering.h"
+#include "SimpleBikeAI.h"
 
 // prototypes and externs for functions defined in other units (one per line)
 static CCarPathLink* CarLink_42f(unsigned short l);
@@ -73,40 +80,10 @@ static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v);
 static int NumLinks_42d(unsigned a);
 static CVector LinkNodePosition_42d(const CPathNode* node);
 
-bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
-                                        const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
-                                        const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
-                                        bool obstacleWider);
-extern short gWeatherRegion;              // 0xd0d064
 unsigned int gForbiddenNode = 65535; // 0x914840
-float DistToInfiniteLine(const CVector* a, const CVector* b, const CVector* p); // 0x411380
-void CarHasReasonToStop(CVehicle* v);                                         // 0x41cf00
-void AddPoliceCarOccupants(CVehicle* v, bool flag);                                 // 0x41cf20
-void AddAmbulanceOccupants(CAutomobile* v);                                         // 0x41d350
-void AddFiretruckOccupants(CAutomobile* v);                                         // 0x41d4b0
-void TellOccupantsToLeaveCar(CVehicle* v);                                         // 0x41d610
-void SetUpCarOccupants(CVehicle* veh, int pedType, int minPass, int a, int b, int maxPass);                                                                                    // 0x422980
-int ChoosePoliceCarModel(int noFifth);                                                                                                                                                                     // 0x422b70
-bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
-float FindPercDependingOnDistToLink(CBmx* v, unsigned short link);                                                                                                                                             // 0x423a40
-void FindIntersection2Lines(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
-void ClipTargetOrientationToLink(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a3, bool a4);                                                                                                                                    // 0x4317b0
-float AvoidSteeringObstacles(CPlaceable* v, CEntity* target, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
-void SteerTowardDestination(CVehicle* v, CEntity* target, float x, float y, float* steer, float* gas, float* brake, char* handbrake);                                                                                // 0x435500
-void StopPlaybackRecordedCarInSlot(int slot);                                                                                                                                                                   // 0x45dd00
-char ShouldCarStopForBridge(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
-CVector* FindPlayerCentreOfWorld(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
-void SlowCarOnRailsDownForTrafficAndLights(CVehicle* v);               // 0x436c40
-bool PickNextNodeAccordingStrategy(CVehicle* v);               // 0x434cd0
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-CVehicle* SlowVehicleAtPathNode(CVehicle* veh); // 0x425790
-bool PickNextNodeToFollowPath(CVehicle* vehicle_);
 void TriggerDogFightMoves(CVehicle* veh, CVehicle* other);                // 0x42aeb0
 void GetAIPlaneToAttackPlayer(CVehicle* veh);
-void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 
 static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes[l >> 10][l & 0x3ff]; }
 static float* EntityPos_427520(CPlaceable* e) {

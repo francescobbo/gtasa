@@ -58,86 +58,48 @@
 #include <new>
 #include "Cheats.h"
 #include "Conversations.h"
+#include "AEAudioGameState.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "CollisionTests.h"
+#include "FindPlayer.h"
+#include "Font.h"
+#include "Hash.h"
+#include "PathSteering.h"
+#include "PedTypes.h"
+#include "Stats.h"
+#include "TextFunctions.h"
 // copied from the original unit: file-local helpers used by the functions of this file
 // prototypes of the file-local helpers below
 static inline CColModel* ColOf_439140(CEntity* e);
 static inline float* PosOf_439140(CPlaceable* e);
 
-void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y, float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 // declarations of the functions and externs of the original unit (one line each, no member functions)
-void BeachPartyCheat();
-void FunhouseCheat();
-void CountrysideInvasionCheat();
-void ReleaseWeather();
-extern float gTimeScale;
-void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
-void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
-CVector* FindPlayerCoors(CVector* out, int player);
-void JoinCarWithRoadAccordingToMission(CVehicle* v);
-float FindMaxSteerAngle(CVehicle* v);
-void SetPlaneHeadingToDestination(CVehicle* param_1); // 0x424ea0
-void GetAIHeliToAttackPlayer(CHeli* veh); // 0x4312e0
 void GetAIPlaneToAttackPlayer(CVehicle* param_1); // 0x42b390
-void Func_424f10(CVehicle* param_1); // 0x424f10
 void Func_424fb0(CPlane* p0); // 0x424fb0
 void Func_425020(CHeli* p0); // 0x425020
-void GetAIPlaneToDoDogFightAgainstPlayer(CVehicle* param_1); // 0x431280
-void SteerAICarParkPerpendicular(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
 void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
 void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x437e00
-void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x434f80
-void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
-CVector* FindPlayerSpeed(int player);
-CPhysical* FindPlayerEntity(int player);
-void SteerAICarParkParallel(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
-extern void (*gCheatFunctions[0x5c])();
-extern char gCutsceneRunning;
-extern char gCheated;
-unsigned GetUppercaseKey(const char* s);
-void IncrementStat(unsigned short stat, float v);
-void SetPedSlots(int* models);
-void EverybodyAttacksPlayerCheat();
-void MoreBulkCall_43b160();
-int GetPedTypeBit(int a0);
-void SetStatValue(unsigned short stat, float v);
-float GetStatValue(unsigned short stat);
-void StrUpper(char* key);
-extern char gStatNameBuf[356];
 extern const unsigned short gYesSuffixWord;
 extern const unsigned short gNoSuffixWord;
-void ClearScriptTimers();
-void PrintMessage(char* text, unsigned duration, short flag, char addToBrief);
-void PrintMessageNow(const char* text, int time, short style, char brief);
-float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy);
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // resolved from the original unit (declarations of names used by this file)
-void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* veh, CEntity* target, float tx, float ty, float vx, float vy,
-                  float* steer, float* gas, float* brake, char* handbrake);               // 0x4358d0
 void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* veh_, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
 void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
 void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
 void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
-void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
-                  float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
 void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* veh_, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
 void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
 void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
 void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
-void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
-                  float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
-void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
-                  float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
-extern void (*gCheatFunctions[0x5c])(); // 0x9142d8
 char gCheatActive[0x5c]; // 0x9e0c58
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gTimeScale; // 0xc0fd58
 
 static inline CColModel* ColOf_439140(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel; }
 static inline float* PosOf_439140(CPlaceable* e) {

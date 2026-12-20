@@ -330,3 +330,8 @@ public:
 };
 // Base CPed ends at 0x79c; the ped pool stores cop-sized slots (0x7c4).
 typedef char CPed_size_check[sizeof(CPed) == 0x79c || sizeof(void*) != 4 ? 1 : -1];
+
+// declared for the units that call them (tools/declhome.py --move)
+extern CVector aStdBonePosisions[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
+void AddWeaponPedForPC(CPed* ped);                                               // 0x600940
+bool IsPedPointerValid(CPed* ped);              // 0x604f30

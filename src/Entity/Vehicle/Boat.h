@@ -56,3 +56,7 @@ extern float gWakeLifetime; // 0x94a624 (defined in Boat.cpp)
 extern float gWakeCounterScale; // 0xca8968 = 1.2 / gWakeLifetime (dynamic initialiser, Buoyancy.cpp)
 extern CVehicle* gNearBoats[4]; // 0xca8944 (the boats near the camera, set by FillBoatList; Boat.cpp)
 void FillBoatList(); // 0x6f3810 (name: Android CBoat::FillBoatList: collects the boats near the camera into gNearBoats)
+
+// declared for the units that call them (tools/declhome.py --move)
+extern float g_94a628;           // 0x94a628
+extern float g_94a62c;           // 0x94a62c

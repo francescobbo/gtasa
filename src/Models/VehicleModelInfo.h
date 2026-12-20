@@ -156,3 +156,14 @@ int GetMaxPassengersForModel(int id); // 0x4d2ca0
 void SetupEditableMaterials(CVehicle* vehicle); // 0x4d2fe0
 int Func_4d2a20(int a0);         // 0x4d2a20
 int Func_4d2a30(int a0, int a1); // 0x4d2a30
+
+// declared for the units that call them (tools/declhome.py --move)
+struct RwFrame;
+extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
+extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0
+void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
+void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
+void DeleteVehicleColourTextures();                        // 0x4d2a50
+void LoadVehicleExtras();                                 // 0x4d2a60
+void RestoreVehicleMaterials(RwObject*);  // 0x4d2780
+void ShutdownEnvironmentMaps();                        // 0x4d2ab0

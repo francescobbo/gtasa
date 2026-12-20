@@ -21,10 +21,13 @@
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "StreamingInfo_407.h"
 #include "Task.h"
+#include "FindPlayer.h"
+#include "HudDraw.h"
+#include "ScriptBrainsAndTaskHelpers.h"
+#include "Streaming.h"
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
-extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 // CBrains: start / request of script brains, and the waiting-for-brain list, at 0x4724f0-0x472670 (class proven by the names).
@@ -32,10 +35,7 @@ extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 // commands 1800-1899 dispatcher (src/Scripts/RunningScriptCommands1800.cpp). Placeholder names; fields by offset.
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
-CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
-void RequestModel(int id, int flags);  // 0x408b00
 
-void AddToWaitingForBrain(CEntity* e, short brain); // 0x46fbc0
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains

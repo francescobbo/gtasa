@@ -96,23 +96,14 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Crime.h"
+#include "Font.h"
+#include "SaveFiles.h"
+#include "Win32Platform.h"
 unsigned char gDraft_940014 = 1; // 0x940014
 unsigned char gDraft_c007a3; // 0xc007a3
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Sprite2dInitPerFrame(); // 0x756aa0
 void UpdatePads();          // 0x552d70
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 extern char gInvertControls;            // 0xc007a2
-bool IsVideoModeExclusive();                       // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/PlatformHelpers.cpp)
 void Func_552b60();             // 0x552b60
 struct RwRect;

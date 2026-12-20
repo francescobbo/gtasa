@@ -56,38 +56,31 @@
 #include "StreamingInfo_407.h"
 #include "TheScripts.h"
 #include "Shopping.h"
+#include "Font.h"
+#include "IplStore.h"
+#include "PedTypes.h"
+#include "Radar.h"
+#include "ScriptBrainsAndTaskHelpers.h"
+#include "Streaming.h"
+#include "TheZones.h"
+#include "Train.h"
 CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
 int gSuppressedVehicleModels[0x28]; // 0xabc2b0
 int gVehicleModelsBlockedByScript[0x14]; // 0xabc260
 
 
 
-void RequestModel(int id, int flags); // 0x408b00
 static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 extern int gOpenSequence;       // 0x946bb8
-void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
-int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
-int FindIplSlot(const char* name);           // 0x404ba0
-void RequestIplAndIgnore(int slot);          // 0x405950
-int GetPedTypeBit(int a0); // 0x6251d0
-void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
-int GetNavZoneIndexByName(const char* name, int type); // 0x586840 navigation zone index by name
 extern int gChainControl;         // 0xc09ad8
 extern int g_945740;              // 0x945740
 // declarations for commands 0x770-0x7a6 (part 1)
-void RemoveIplAndIgnore(int slot);   // 0x405990
-void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 class CTrain* FindCarriage(class CTrain* veh, unsigned char b); // 0x706190
-int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
 class CEntity* GetNearestTag(float* pos);                  // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)
 char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
-void RemoveOneMissionTrain(class CTrain* p);                                                               // 0x706070
-void ReleaseOneMissionTrain(class CTrain* param_1);                                                         // 0x7060b0
-void SetTrainPosition(class CTrain* param_1, CVector pos);                                         // 0x707480
-void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 // 0x899640 target: ??__EgBrains@@YAXXZ
 CBrains gBrains; // 0xb08648
 

@@ -19,22 +19,18 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "PathFind.h"
+#include "CarEnterExit.h"
+#include "Maths.h"
+#include "Streaming.h"
 // The original signature takes the position by value (CVector, 12 bytes on the stack):
 // call through a member-pointer cast so the arguments copy like the original.
 typedef bool (InteriorGroup_c::*FindClosestInteriorInfoFn)(int, CVector, float, InteriorInfo_t**, Interior_c**, float*);
 
-int RandomRange(int lo, int hi); // 0x407320
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                                        // 0x54ca40
 // ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
-extern float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
-float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
 void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
 // Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
 int _ftol2_sse(); // 0x853e30
-int RandomRange(int lo, int hi); // 0x407320
 
 // This unit inlines the dtor (0x6a0200 is its out-of-line copy, in CEventInteriorUseInfo.cpp): it saw an inline definition.
 inline CEventInteriorUseInfo::~CEventInteriorUseInfo() {}

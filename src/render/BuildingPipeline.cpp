@@ -9,22 +9,13 @@
 #include "RpAtomic.h"
 #include "MaterialPipeParam.h"
 #include "PipeObjectKind.h"
+#include "AEAudioGameState.h"
+#include "CustomPipelines.h"
+#include "Timer.h"
 
-extern float gfLaRiotsLightMult;            // 0x943ff0 day/night balance
-extern unsigned short gClockSeconds; // 0xbfd4c4 clock seconds
-extern unsigned char gClockMinutes;  // 0xbfd4c6 clock minutes
-extern unsigned char gClockHours;    // 0xbfd4c7 clock hours
 
 int GetPipelineId(RpAtomic* atomic);                    // 0x763d10
-void Func_5f1d60();                                     // 0x5f1d60
-void Func_5f25b0(int a0);                               // 0x5f25b0
 RwRGBA* GetExtraColours_5f2940(RpGeometry* geo);        // 0x5f2940
-int CreateBuildingDNPipe();                                      // 0x5f2bd0
-RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic);     // 0x5f2c90
-int Func_5f2de0();                                      // 0x5f2de0
-void DestroyBuildingPipe();                                     // 0x5f2e80
-int CreateBuildingPipe();                                      // 0x5f3850
-RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic); // 0x5f3910
 
 // 0x5f3950
 void Func_5f3950(float a0) { gfLaRiotsLightMult = a0; }

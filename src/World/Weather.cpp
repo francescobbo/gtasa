@@ -69,28 +69,23 @@
 #include "World.h"
 #include "Weather.h"
 #include "events/EventClasses.h"
+#include "CollisionTests.h"
+#include "FindPlayer.h"
+#include "RwHelpers.h"
+#include "SpriteDraw.h"
+#include "Streaming.h"
+#include "TimeCycle.h"
 // ---- External data and prototypes (declared once, here)
 extern CWaterCannon gWaterCannons[3]; // 0xd0c498 (defined below)
 extern CAEWeatherAudioEntity gWeatherAudio; // 0x94d6c8 (defined below)
 extern char gSnapShotActive; // 0xce94eb
-extern int gNumTempIndices; // 0xced2a0
-extern int gNumTempVerts; // 0xced22c
-extern int gFogReduction; // 0xc0d060
-void ReleaseStencilShadowRecords(char kind); // 0x75a4c0
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
-void LittleTest(); // 0x551d80
-void Sprite2dInitPerFrame(); // 0x756aa0
 float __CIatan2(); // 0x8547ea
 float __CIcos(); // 0x854350 (cos, per Core/Matrix.cpp)
 signed char* FindWeatherTypesList(); // 0x75cb80 the weather cycle of the current region (WeatherCycle.cpp)
-void UpdateWeatherRegion(CVector* coors); // 0x75cc60
-void AddSandStormParticles(); // 0x75ce50
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 __declspec(noinline) bool WheelEffectsInterior(); // 0x7608d0
 __declspec(noinline) bool PlayerNoRain(); // 0x7608e0
 void* operator_new_852ef2(unsigned n); // 0x852ef2 (allocation)
-int RandomRange(int lo, int hi); // 0x407320
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 // names of gScriptsForceRain, gWhenToPlayLightningSound, gForcedWeatherType, gRain, gSandstorm, gInTunnelness,

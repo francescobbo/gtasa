@@ -2,9 +2,9 @@
 #include "Common.h"
 #include "Placeable.h"
 #include "Ped.h"
+#include "Wanted.h"
 
 CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
-void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
 
 // Tail recursion, not a loop: the original tests the count once, keeps the slot test at the top and jumps back to it.
 // 0x57c160

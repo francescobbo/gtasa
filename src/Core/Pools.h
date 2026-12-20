@@ -33,3 +33,9 @@ extern ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac
 extern ObjectPool<CBuilding>* gBuildingPool;     // 0xc018b0 (0x38-byte slots)
 extern ObjectPool<CCutsceneObject>* gObjectPool; // 0xc018b4
 extern ObjectPool<CDummy>* gDummyPool;           // 0xc018b8 (0x38-byte slots)
+
+// declared for the units that call them (tools/declhome.py --move)
+class CPtrNode;
+void CheckPoolsEmpty();                    // 0x567550
+void InitialisePools(); // 0x566000
+void ShutDownPools();               // 0x567600

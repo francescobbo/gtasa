@@ -16,9 +16,9 @@
 #include "KeyFrameCompressed.h"
 #include "KeyFrameTransCompressed.h"
 #include "rw_api.h"
+#include "Hash.h"
+#include "MemoryMgr.h"
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
-void* RwMemoryMove(void* a0);         // 0x778760
 
 // 0x4d9540
 void* CAnimBlendSequence::GetUncompressedFrame_4d9540(int i) {

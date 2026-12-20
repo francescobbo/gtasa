@@ -8,7 +8,7 @@
 #include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
+#include "Stats.h"
 
 // 0x652200
 CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}

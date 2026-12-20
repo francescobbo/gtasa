@@ -55,17 +55,15 @@
 #include "Credits.h"
 #include "TxdStore.h"
 #include "Weather.h"
+#include "AEAudioPlatform.h"
+#include "GameFlags.h"
+#include "RwSkinLights.h"
+#include "ScriptEffects.h"
 
 // Functions defined in other units
-bool Func_54c250(); // 0x54c250
-bool IsPlayerInSpecialArea(); // 0x4449a0
 unsigned char Func_41cae0(); // 0x41cae0 (returns false)
 
 // Globals defined in other units
-extern float gLightMult; // 0x94c614 (screen flare strength)
-extern float gWeatherB;
-extern float gGameAccelerationConst_CoronaB;
-extern float gHeadLightsSpectrum; // 0xd0d020
 
 // Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
 

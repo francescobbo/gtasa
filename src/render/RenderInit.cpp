@@ -98,6 +98,21 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "Heli.h"
+#include "AnimBlendAggregate.h"
+#include "Crime.h"
+#include "CustomPipelines.h"
+#include "Font.h"
+#include "Glass.h"
+#include "LoadingScreen.h"
+#include "MarkerQueue.h"
+#include "NodeNamePlugin.h"
+#include "SaveFiles.h"
+#include "ScriptEffects.h"
+#include "SpriteDraw.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
+#include "WaterLevel.h"
+#include "Weather.h"
 char gClearColours[8]; // 0xbfff40 the clear colour, then a second colour at +4
 bool gGammaSaved; // 0xd1dc29
 D3DGAMMARAMP gSavedGamma; // 0xd19028
@@ -108,38 +123,23 @@ class CEntity;
 class CPed;
 void Func_54b8e0();                                      // 0x54b8e0
 void RsRwTerminate();              // 0x637440
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
 void RenderSky();                                   // 0x72bc60
 void Func_569a80();                                 // 0x569a80
 void RenderCoronaReflections();                     // 0x730110
 void Func_569b30();                                 // 0x569b30
-void RenderWater();                                 // 0x728ae0
 void UpdateStaticShadows();                         // 0x7476d0
 void RenderStaticShadows();                         // 0x747b60
 void RenderStoredShadows();                         // 0x74a120
 void RenderBirds();            // 0x72ab60
 void RenderSkidmarks();        // 0x74c9f0
 void Func_56cdc0();            // 0x56cdc0
-void Func_73a930();            // 0x73a930
 void Func_7342d0();            // 0x7342d0
-void WaterCannonsRender();            // 0x75bf50
-void Pre_SearchLightCone();            // 0x6f8f40
 void Func_6fc590();            // 0x6fc590
 void Func_499910();            // 0x499910
-void Post_SearchLightCone();            // 0x6f8ff0
 void RenderWeaponEffects();    // 0x776040
-void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
-void RenderFogEffect(); // 0x73f370
-void FontRender();                        // 0x737b80
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
-extern char gRenderingMirror;            // 0xce9504
 RwImage* RsGrabScreen(RwCamera* camera);     // 0x637980
-float CalcHorizonCoors();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_734b80();                 // 0x734b80 (the plane trails pass: calls RenderPlaneTrails)
 
@@ -153,27 +153,13 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); //
 
 // Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
 // (library code): 0x784590, 0x7fb030, 0x8014b0, 0x7f8e00, 0x8452d0, 0x800150, 0x77d760.
-int Func_763b80();  // 0x763b80
-int Func_7675a0();  // 0x7675a0
-int RpAnimBlendPluginAttach(); // 0x4e0310
-bool Func_765c70(); // 0x765c70
 int Func_5f39c0();  // 0x5f39c0
-int Func_5f1880();  // 0x5f1880
 int Func_5b3be0();  // 0x5b3be0
 bool Func_419d00(); // 0x419d00
-bool Func_72a160(); // 0x72a160
 int Func_763ca0();  // 0x763ca0
-void FontSetAlphaFade(float a);                             // 0x736da0
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void RenderSkyBackdrop();   // 0x72c930
-void Sprite2dInitPerFrame(); // 0x756aa0
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
 
 // name: Android Terminate3D (ShutdownRenderWare + RsRwTerminate)
 // 0x54dc90

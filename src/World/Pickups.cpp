@@ -56,6 +56,20 @@
 #include "WeaponProjectiles.h"
 #include "GameLogic.h"
 #include "TheScripts.h"
+#include "CarCtrl.h"
+#include "CarRoadLinks.h"
+#include "CollisionTests.h"
+#include "Corona.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "Garage.h"
+#include "ModelInfoClasses.h"
+#include "PostEffects.h"
+#include "SpriteDraw.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "Timer.h"
 unsigned short gModel_93fe54 = 65535; // 0x93fe54
 unsigned short gModel_93fe78 = 65535; // 0x93fe78
 tPickupMessage ms_Messages[16]; // 0x9f0098
@@ -87,22 +101,9 @@ int gNumPlayBackFiles; // 0x9f7030
 int ms_PickUpsCollected[20]; // 0x9f0040
 char gPickupDisplayHelpMessage = 10; // 0x914870 name: Android CPickups::DisplayHelpMessage
 extern int ms_PickUpsCollected[20];             // 0x9f0040
-char Func_54d7c0();                             // 0x54d7c0
-bool GermanGame();                             // 0x54d720
-char Func_76dd30(int a);                        // 0x76dd30
 unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
-extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
-void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 unsigned char gPickupColours_459[0x36][8] = {128, 128, 128, 0, 0, 0, 128, 63, 128, 128, 128, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 128, 255, 128, 0, 0, 0, 128, 63, 100, 100, 255, 0, 0, 0, 128, 63, 255, 255, 100, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63}; // 0x9148d8 54 rows: index 0x35 is used (line 391); row 54 at 0x914a88 is float data (0x39a3d70a), not a colour row (every row has 00 00 80 3f at +4)
-bool PickupSpecialCoronaZone();                // 0x742760
-bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
-                     bool checkNear); // 0x7539f0
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g,
-                    unsigned char b, unsigned char a, CVector* pos, float size, float farClip, unsigned char texture,
-                    char flare, char reflection, char checkObstacles, char unk, float angle, char longDistance,
-                    float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
-CObject* CreateObject(int model, bool unused);          // 0x5b9160 (Object.cpp)
 int g_9f505c; // 0x9f505c
 int g_9f5058; // 0x9f5058
 extern unsigned short gDefaultAmmo_914878[48];                                                                // 0x914878: per weapon type
@@ -115,21 +116,14 @@ unsigned g_9f0030_45b; // 0x9f0030
 CVector g2PlayerStartLocation; // 0x9e244c name: Android CGameLogic::vec2PlayerStartLocation
 float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartHeading
 int Func_458cd0(int slot);                                                                                  // 0x458cd0
-char Func_54d7c0();                                                                                         // 0x54d7c0
-CVector* FindPlayerCoors(CVector* out, int player);                                                  // 0x560ce0
-void StreamingRemoveModel(int id);   // 0x408cd0
-void RequestModel(int id, int flags); // 0x408b00
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 float gGameAccelerationConst_Pickups1 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
-extern unsigned gPPPPrevTimeInMs;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
-void StopPlaybackRecordedCarInSlot(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
-void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
 // 0x8994b0 target: ??__EgGameAccelerationConstX10_Pickups1@@YAXXZ
 float gGameAccelerationConstX10_Pickups1 = gGameAccelerationConst_Pickups1 * 10.0; // 0x9ef5f8
 float gGameAccelerationConst_Pickups2 = 0.0004f; // 0x914a94
@@ -142,15 +136,6 @@ float gGameAccelerationConstX10_Pickups3 = gGameAccelerationConst_Pickups3 * 10.
 // 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
 CPhoneBooth g_9ef608[50]; // 0x9ef608
 CMatrix AddMatrices_5b26e0(const CMatrix& left, const CMatrix& right); // 0x5b26e0
-bool Func_54d7d0();                                            // 0x54d7d0
-bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
-void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
-float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
-void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
-void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
-bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
-bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
-void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0
 
 // 0x458e20
 void CPickups::Init() {

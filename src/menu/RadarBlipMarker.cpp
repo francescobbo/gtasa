@@ -2,8 +2,8 @@
 #include "Common.h"
 
 #include "Camera.h"
+#include "TheScripts.h"
 
-void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, unsigned color1, unsigned color2); // 0x48b350
 
 // 0x5a16b0
 void ShowRadarMarker(CVector position, unsigned color, float scale) {

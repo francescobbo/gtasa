@@ -50,109 +50,78 @@
 #include "rw_api.h"
 #include "RwHelpers.h"
 #include "Game.h"
+#include "AnimBlendAggregate.h"
+#include "CdStream.h"
+#include "CollisionTests.h"
+#include "Crime.h"
+#include "CustomPipelines.h"
+#include "EntryExitManager.h"
+#include "Font.h"
+#include "Garages.h"
+#include "HudMessages.h"
+#include "LicensePlates.h"
+#include "MemoryMgr.h"
+#include "ModelInfoClasses.h"
+#include "PedGroup.h"
+#include "Plane.h"
+#include "Pools.h"
+#include "Radar.h"
+#include "Replay.h"
+#include "SaveFiles.h"
+#include "SaveGame.h"
+#include "Shopping.h"
+#include "Sprite2d.h"
+#include "Streaming.h"
+#include "TheScripts.h"
+#include "TheZones.h"
+#include "TimeCycle.h"
+#include "Timer.h"
+#include "Train.h"
+#include "TxdStore.h"
+#include "VehicleModelInfo.h"
+#include "WaterLevel.h"
+#include "Weather.h"
+#include "Win32Platform.h"
 class CEntity;
 class CPed;
 void ResetGameLogicState(char keep);                                                                                                                                         // 0x4441f0
-bool GenericLoad(bool* versionMismatch);                                                                                                                                     // 0x5ed1d0
 void SetD3DResourcePooling(char on);                                                                                                                                                   // 0x764d40
-int FindTxdSlot(const char* name);                                                                                                                                           // 0x765ea0
-void RemoveTxdSlot(int slot);                                                                                                                                                // 0x766310
-bool RestoreForStartLoad();                                                                                                                                                          // 0x636de0
 void ShutDownVehicleRecording();                                                                                                                                                          // 0x45dcc0
-void* RwMemoryMove(void* a0);                            // 0x778760
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void StreamingEnableTimer(); // 0x57a920
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 extern int gGameTxdSlot;             // 0xbffbb8
-extern int gCurrLevel;             // 0xbffbdc
 extern unsigned char gMissionPackGame;   // 0xbffbe0
 extern std::vector<CTask*> gAttractorTasks; // 0xc9671c (the attractor code's task list, Entity/Ped/PedAttractor.cpp)
 extern int gDeadPedWalkingTimer;             // 0xc97e80
 extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 extern CColData gStrikeColData;   // 0xca508c its data
 extern CPtrListDouble gList; // 0xca3e04
-void ReInitialiseHud();                        // 0x5948e0
-void InitialiseTimer();                        // 0x57a5b0
-void InitTrains();                         // 0x7077a0
-void FinishReplayPlayback();                        // 0x463900
-void EmptyReplayBuffer();                        // 0x4634c0
 void ShutdownMovingThings();                        // 0x734fa0
-void UndoBuildingSwaps();                        // 0x486710
-void RestoreScriptObjects();               // 0x486750
 void ShutdownRopes();                        // 0x56d0b0
-void ClearWorldForRestart();                        // 0x57d5d0
-void ShutdownTimer();                        // 0x57a690
-void ReInitStreaming();     // 0x40f760
-void RemoveRadarSections();                        // 0x5a1eb0
 void InitSetPieces();                        // 0x49f480
 void InitConversations();                        // 0x43cd50
 void ClearPedToPlayerConversations();                        // 0x43d0e0
 void ShutdownPedType();                        // 0x6254e0
 void ShutdownSpecialFX();                        // 0x74f780
-void ResetZonesRevealed();                        // 0x585a50
-void ShutdownEntryExitManagerForRestart();     // 0x443870
-void ShutdownShoppingForRestart();                        // 0x4a15d0
 void ShutdownTagsForRestart();                        // 0x4a30a0
 void ShutdownStuntJumpsForRestart();                        // 0x4a2f00
-void RemoveBigBuildings();  // 0x409750
-void InitTimeCycleForRestart();                        // 0x578c80
 void InitWeaponEffects();                  // 0x775da0
-void InitPlaneGenerationAndRemoval();                        // 0x6ffb30
-void InitRadioStationPositionList();                        // 0x636c50
-void ProcessWindowMessages();                        // 0x77aa40
-void StreamingDisableTimer();              // 0x57a8b0
-void LoadCollisionAroundCamera();   // 0x410790
-void ReleaseAllStencilShadowObjects();            // 0x75a0a0
-void ShutdownPlantMgr();                        // 0x5f76c0
-void ShutdownGrassRenderer();                        // 0x5f6750
-void ShutdownTrains();                        // 0x705b50
 void ShutdownBirds();                        // 0x72a5d0
-void InitialiseGarageAudio();              // 0x44a090
 void ShutdownStuntJumps();                        // 0x4a3000
 void ShutdownWeapons();                        // 0x76d640
 void ShutdownRenderer();                        // 0x569200
-void ShutdownWorld();                        // 0x57d250
-void ShutdownEntryExitManager();          // 0x4437b0
-void ShutdownModelInfos();          // 0x4d05e0
-void ShutdownAnimManager();         // 0x4de2f0
-void ReleaseCutsceneAnimTable();           // 0x4dfff0
-void DeleteVehicleColourTextures();                        // 0x4d2a50
-void ShutdownEnvironmentMaps();                        // 0x4d2ab0
-void ShutdownRadar();                        // 0x5a2c00
-void ShutdownStreaming();           // 0x408850
-void FreeUnreferencedTxdSlots();                   // 0x7666a0
-void ShutdownCollision();           // 0x414960
-void ShutdownWaterLevel();                        // 0x720110
 void ShutdownClouds();                        // 0x72b3b0
 void ShutdownShadows();                        // 0x7465f0
 void ShutdownCoronas();                        // 0x72f4a0
 void ShutdownSkidmarks();                  // 0x74c920
 void ShutdownWeaponEffects();              // 0x775eb0
-void ShutdownTimeCycle();                        // 0x578c70
-void CleanUpPedGroupsForShutDown();              // 0x617520
 void CleanUpTaskSequencesForShutdown();                   // 0x6551a0
 void FlushInformGroupEvents();                        // 0x4b3c00
 void FlushInformFriendsEvents();                        // 0x4b3a70
-void ShutDownPools();               // 0x567600
-void ShutdownCarFXRenderer();                        // 0x5f1850
 void ShutdownBuildingRenderer();                        // 0x5f39b0
 void ShutdownLightTexture();                        // 0x4d1690
 void ShutdownVehicle();                        // 0x70a9a0
-void ShutdownCarPlateMgr();                        // 0x7324c0
 void ShutdownRoadsignMgr();                        // 0x732f00
 void ShutdownClimb();                        // 0x6a5970
 void ReleaseScriptTxd();                        // 0x46ab90
-void SyncAllChannels();                    // 0x406730
 void ReleasePooledD3DResources();                        // 0x764c70
 
 

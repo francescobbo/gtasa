@@ -97,22 +97,13 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "FileIO.h"
+#include "Crime.h"
+#include "Font.h"
+#include "SaveFiles.h"
+#include "Win32Platform.h"
 class CEntity;
 class CPed;
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 
-char* GetUserFilesDir();        // 0x778fa0 (Entity/Vehicle/VehicleRender.cpp)
 
 struct RwRect;
 
@@ -120,7 +111,6 @@ struct RwRect;
 
 char gCurrentDir[128]; // 0xbfedc0 _getcwd + "\\"
 char gWorkDir[128]; // 0xbfed40 gCurrentDir + subdirectory, chdir'ed to
-extern char gCurrentDir[128];   // 0xbfedc0: the game's start directory (the root of SetDir)
 
 // 0x548680
 void Func_548680() {

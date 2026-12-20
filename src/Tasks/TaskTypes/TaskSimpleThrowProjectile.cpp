@@ -9,8 +9,8 @@
 #include "Weapon.h"
 #include "Fx.h"
 #include "Timer.h"
+#include "RwHelpers.h"
 
-void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
 RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);                                 // 0x7f9920 bone matrices
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x8225a0

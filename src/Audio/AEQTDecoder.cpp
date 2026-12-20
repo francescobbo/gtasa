@@ -10,10 +10,6 @@
 
 static bool s_bQTInitialised; // 0xbf1368
 
-OSErr InitQT();
-OSErr GetMovieMedia(char* fileName, Movie* outMovie, Media* outMedia);
-OSErr GetSoundDescriptionInfo(Media inMedia, Ptr* outDecompressionParams, tQTSoundFormat* outFormat);
-Boolean SoundConverterFillBufferDataProc(SoundComponentDataPtr* outData, void* inRefCon);
 
 // 0x4f2a20
 CAEQTDecoder::CAEQTDecoder(char* fileName, int streamId) : CAEStreamingDecoder(NULL) {

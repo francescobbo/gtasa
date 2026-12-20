@@ -50,3 +50,7 @@ int ComputeEntityHitSideFromPlanes(const CVector* pos, const CVector* normals, c
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                                                // 0x60fa40
 void ComputeEntityBoundingSphere(CEntity* ped, CEntity* entity, CColSphere* sphere);                        // 0x60fad0
 bool ComputeClosestSurfacePointFromCorners(const CVector* pos, const CVector* corners, CVector* closestPoint); // 0x60ea20
+
+// declared for the units that call them (tools/declhome.py --move)
+int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
+bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0

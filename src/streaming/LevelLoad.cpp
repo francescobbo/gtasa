@@ -96,28 +96,19 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Crime.h"
+#include "Font.h"
+#include "Hash.h"
+#include "ModelInfoClasses.h"
+#include "SaveFiles.h"
 class CEntity;
 class CPed;
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 
 
 struct RwRect;
 
 
 extern CColPool* gColPool;                 // 0x9e055c
-unsigned HashKeyUpper(const char* s);                                            // 0x54d090
-CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId);         // 0x4cfa80
 bool SetProcObjFlag(CBaseModelInfo* mi);                                                       // 0x5f7390
 
 CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020

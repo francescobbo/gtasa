@@ -26,10 +26,10 @@
 #include "RwStream.h"
 #include "BoneTableEntry.h"
 #include "RwHelpers.h"
+#include "Hash.h"
 
 typedef void* (*FrameCB_761)(void* frame, void* data);
 char g_94d814_761 = 1; // 0x94d814
-unsigned HashKeyUpper(const char* name); // 0x54d090
 extern DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 // Local declarations for callees of the drafts below (defined elsewhere).
 RpMaterial* Func_761bc0(RpMaterial* material, void* data);                             // 0x761bc0

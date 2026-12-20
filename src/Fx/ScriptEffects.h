@@ -11,3 +11,23 @@ void Func_72b260(const CVector& start, const CVector& end); // 0x72b260
 unsigned short Func_729d80(unsigned short id); // 0x729d80 1, 2, 3 or 4
 unsigned short Func_729db0(unsigned short id); // 0x729db0 2, 4, 8 or 16
 unsigned short Func_729df0(unsigned short id); // 0x729df0 1, 2, 3 or 0
+
+// declared for the units that call them (tools/declhome.py --move)
+struct CBird;
+struct CScriptedEffectPairs;
+struct RwStream;
+extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
+extern int gScrIds[0x40];              // 0xcc5f10
+void Func_729710(int i);
+int Func_729fb0(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
+void* Func_72a070(void* obj, int, int);
+bool Func_72a160(); // 0x72a160
+void Func_72a1c0(); // 0x72a1c0
+void InitScriptEffects();                           // 0x729e50
+extern int g2dfxTxd_94beac;
+extern float gBirdOffsetX_94bec4[6];
+extern float gBirdOffsetY_94bedc[6];
+extern float gBirdOffsetZ_94bef4[6];
+extern float gGameAccelerationConstX10_ScriptEffects;
+extern float gGameAccelerationConst_CoronaB;
+extern unsigned char g_cc9ed8_72a;

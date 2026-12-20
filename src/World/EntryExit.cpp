@@ -33,17 +33,26 @@
 #include "Task.h"
 #include "Shadows.h"
 #include "EntryExitManager.h"
+#include "Clock.h"
+#include "ColStore.h"
+#include "GameFlags.h"
+#include "Garages.h"
+#include "HudMessages.h"
+#include "IplStore.h"
+#include "PedPopulation.h"
+#include "Shopping.h"
+#include "Streaming.h"
+#include "TheScripts.h"
+#include "TimeCycle.h"
+#include "WaterLevel.h"
 
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
 float g_914688 = 3.0f; // 0x914688
-extern CEntryExit* gEntryExitStack[4];         // 0x9e2200 (the entry/exit stack, defined in save/SaveGame.cpp)
-extern char gBurglaryHousesEnabled;                                // 0x9e2210
 char g_9e2211; // 0x9e2211
 CEntity* g_9e2298; // 0x9e2298
 CEntryExit* gCurrentEntryExit; // 0x9e229c (the owner's type: EntryExitManager.cpp)
 int gEntryExitState; // 0x9e22a4 name: Android CEntryExitManager::ms_exitEnterState
-extern CEntryExit* gEntryExitActive;                               // 0x9e22ac
 char g_9e22c0[8]; // 0x9e22c0
 float g_9e22c8; // 0x9e22c8
 float g_9e22cc; // 0x9e22cc
@@ -57,36 +66,12 @@ unsigned char g_9e22f2; // 0x9e22f2
 unsigned char g_9e22f3; // 0x9e22f3
 CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
-extern char gLoadingPriority;                                // 0xc07783
-void SetIplExtraPos(const CVector* pos); // 0x4045f0
-void SetPopulationEnabled(char on); // 0x407cd0
-void ClearStreamingFlags(unsigned char mask); // 0x407ce0
-extern void AddModelsToRequestList(float* pos, int flags);                                                                                                                 // 0x40e5a0
-extern void LoadAllRequestedModels(bool onlyPriority);                                                                                                                            // 0x40fc00
-extern void StreamingLoadScene(float* pos);                                                                                                                        // 0x40fd60
-void AddCollisionNeededAtPosn(CVector* param_1); // 0x41b0f0
-extern void Func_440e00(CEntryExit* ee);                                                                                                                        // 0x440e00
-extern void Func_441770();                                                                                                                                 // 0x441770
-extern void ResetAreaCodeForVisibleObjects();                                                                                                                                 // 0x441810
-int FindEntryExit(const char* name, unsigned char want, unsigned char reject); // 0x441a80
-extern void RemoveEntryExit(int idx);                                                                                                                          // 0x4428b0
-extern void Func_44d3c0();                                                                                                                                 // 0x44d3c0
 extern void ProcessScripts();                                                                                                                                 // 0x46ef30
-extern void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);                                                                                                             // 0x48bfe0
-extern void RemoveLoadedShopPrices();                                                                                                                                 // 0x4a0db0
-extern void LoadShop(char* ee);                                                                                                                         // 0x4a1b80
 extern void SetCamPositionForFixedMode(void* pos, void* look);                                                                                                            // 0x518640 (gta-reversed, by behaviour)
 extern void TakeControlNoEntity(void* pos, int a, int b);                                                                                                          // 0x519060 (gta-reversed, by behaviour)
-bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
-void Func_54c2f0(int unused, bool flush); // 0x54c2f0
 void Func_5788f0(int v, char instant); // 0x5788f0
 extern void Func_578940(char a);                                                                                                                           // 0x578940
-float Func_57a4c0(CVector pos); // 0x57a4c0 (TimeCycle.cpp; the callers copy a CVector)
-extern void SetZoneName(const char* text, int v);                                                                                                                // 0x594c80
 extern void Func_5bc2b0(CPed* ped);                                                                                                                     // 0x5bc2b0
-extern void RemoveAllRandomPeds();                                                                                                                                 // 0x62fd70
-extern void CreatePopulationAround();                                                                                                                                 // 0x633fc0
-extern void FindNearestWaterAndItsFlow();                                                                                                                                 // 0x724300
 extern void RwCameraSetFarClipPlane(RwCamera* a, float b);                                                                                                                 // 0x822ab0
 extern void* operator_new_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 

@@ -14,6 +14,11 @@
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "AEAudioGameState.h"
+#include "HudMessages.h"
+#include "SaveFiles.h"
+#include "TheScripts.h"
+#include "TheZones.h"
 unsigned CTimer::m_FrameCounter; // 0xc0fd40
 
 unsigned gCounterPerMs; // 0xc0fd24
@@ -35,24 +40,12 @@ __int64 g_counterAtSuspend; // 0xc0fd28
 __int64 gCounterStart; // 0xc0fd30 , total counter ticks spent suspended
 bool g_counterSuspendEnabled; // 0xc0fd38
 
-extern float gTimeScale;              // 0xc0fd58
-extern float gTimeStepMin;            // 0xc0fd48
 float gSlowMotionScale; // 0xc0fd54
 float gGameFPS; // 0xc0fd44
 char gSlowMotionActive; // 0xc0fd7c
-extern int gPPPrevTimeInMs;                  // 0xc0fd64
-extern int gPPrevTimeInMs;                  // 0xc0fd68
-extern int gPrevTimeInMsNonClipped;                  // 0xc0fd5c
-extern int gTimeInMsNonClipped;                  // 0xc0fd70
-extern __int64 gCounterStart;         // 0xc0fd30
-__int64 GetPerformanceCounter();      // 0x57a570
-__int64 GetMillisecondTime();                // 0x57a590: fallback counter (no performance counter)
 
 float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
 extern char gSnapShotActive;          // 0xce94eb
-CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-void SetZoneName(const char*, int); // 0x594c80
-DWORD RsTimer(); // 0x637260: time in ms
 
 // 0x57a570
 __int64 GetPerformanceCounter() {

@@ -128,3 +128,11 @@ public:
 };
 typedef char CCutsceneObject_size_check[sizeof(CCutsceneObject) == 0x19c || sizeof(void*) != 4 ? 1 : -1];
 extern unsigned short gNumTempObjects; // 0xc41b10
+
+// declared for the units that call them (tools/declhome.py --move)
+extern unsigned short g_93ff44;                               // 0x93ff44
+extern unsigned short g_93ff48;                               // 0x93ff48
+extern unsigned short g_93ff4c;                               // 0x93ff4c
+CObject* CreateObject(int model, bool unused); // 0x5b9160 (Object.cpp; the callers push 0 as a 2nd argument)
+CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
+void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)

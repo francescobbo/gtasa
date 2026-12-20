@@ -15,21 +15,14 @@
 #include "tasks/TaskTimer.h"
 #include "CarEnterExit.h"
 #include "PedPlacement.h"
+#include "Crime.h"
+#include "DataGlobals.h"
+#include "PedObstacleRouting.h"
 
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);
-unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to, CPointRoute* route, int direction);
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances);
-extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
-void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
-unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
-                          CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
 
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,

@@ -3,9 +3,9 @@
 #include "AnimBlendAssoc.h"
 #include "AnimBlendAssocGroup.h"
 #include "rw_min.h"
+#include "AnimBlendAggregate.h"
 
 // the animation plugin's offset in a clump (defined in AnimBlendAggregate.cpp)
-extern int gPluginAnim; // 0xbd6f4c
 
 // like 0x4ddc10, synced to the given association (if movement)
 // 0x4ddca0

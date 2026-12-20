@@ -31,12 +31,12 @@
 #include "rw_api.h"
 #include "RwTexture.h"
 #include "RwStream.h"
+#include "LoadingScreen.h"
 
 
 // ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
 void UpdatePads();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
-void LoadingScreen(const char* title, const char* text, const char*);              // 0x54e240
 int gQuitFlag; // 0xca3dbc wait-loop done flag
 
 // 0x7657e0

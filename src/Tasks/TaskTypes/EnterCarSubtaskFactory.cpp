@@ -28,11 +28,12 @@
 #include "DamageMgr.h"
 #include "events/EventGlobalGroup.h"
 #include "CarEnterExit.h"
+#include "GameLogic.h"
+#include "HudMessages.h"
+#include "SaveGame.h"
 
 extern const float gEnterCarMaxDragSpeed;        // 0x8ba1cc 0.1f
 extern const float gEnterCarPlayerMaxDragSpeed;  // 0x8ba1d0 0.2f
-extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 
 extern const float gEnterCarTargetRadius;       // 0x8b9c7c 0.5f
 extern const float gEnterCarSlowDownDistance;   // 0x8b9c80 4.0f
@@ -41,9 +42,7 @@ extern const int gEnterCarMaxSeekTime;          // 0x8b9c88 30000
 // ---- 0x662780 CTaskComplexEnterCar::CreateNextSubTask (CreateNextSubTask), for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp ----
 // (needs "Task.h", "tasks/TaskComplexClasses.h", "Placeable.h", "PedIntelligence.h", "PedGroup.h",
 // "events/EventClasses.h")
-extern int gGameLogicState; // 0x9e2358
 // for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp (headers as Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp; also <stdlib.h>)
-extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
 
 // 0x661d10
 CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {

@@ -25,16 +25,16 @@
 #include "VehicleAnimGroup.h"
 #include "DataGlobals.h"
 #include "RideAnimData.h"
+#include "CustomPipelines.h"
+#include "TxdStore.h"
+#include "VehicleModelInfo.h"
 
 struct Obj_70a910 {
     char pad_0[0x2fa];
     short field_2fa[1]; // +0x2fa
 };
 
-extern float gfLaRiotsLightMult; // 0x943ff0
-void RestoreVehicleMaterials(RwObject*);  // 0x4d2780
 void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level); // 0x5f1b40
-void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
 
 // 0x70a910
 // A short table at +0x2fa of an object whose class is not identified: the function is not referenced anywhere in the

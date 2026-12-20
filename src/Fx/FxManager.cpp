@@ -8,6 +8,9 @@
 #include "FxManager.h"
 #include "rw_api.h"
 #include "RwCamera.h"
+#include "CustomPipelines.h"
+#include "Hash.h"
+#include "TxdStore.h"
 
 // units.txt row 0x4b05a0-0x4b1260: the effects manager CFxManager (include/FxManager.h, include/Fx.h).
 // Boundary: the list (src/Fx/List.cpp, 0x4b02b2-0x4b05a0) is a separate object: the manager calls it and never inlines it.
@@ -16,9 +19,6 @@
 // their address neighbours (unproven: objmap low confidence).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
-extern float gfLaRiotsLightMult; // 0x943ff0 (0..1, darkens the effects)
-unsigned HashKeyUpper(const char* s); // 0x54d090
-void RemoveTxdSlot(int);                  // 0x766310
 // 0x899970 target: ??__EgFxManager@@YAXXZ
 // 0x89d340 target: ??__FgFxManager@@YAXXZ
 CFxManager gFxManager; // 0xb12650

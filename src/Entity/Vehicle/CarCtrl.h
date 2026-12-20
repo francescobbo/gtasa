@@ -65,3 +65,25 @@ void InitRandomOrder(int n);                                                    
 int GetRandomOrderItem(int i);                                                                 // 0x422930 CCarCtrl::FindSequenceElement
 char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp);                       // 0x423410 CCarCtrl::FindPathDirection
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
+
+// declared for the units that call them (tools/declhome.py --move)
+class CHeli;
+class CPhysical;
+class CPlane;
+extern float gGameAccelerationConst_Cheats; // 0x9141bc
+extern char g_9e0c01; // 0x9e0c01
+void Func_4224e0(); // 0x4224e0
+void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
+void Func_424f10(CVehicle* param_1); // 0x424f10
+void Func_4255a0(CVehicle* veh);                                                       // 0x4255a0
+void Func_4256c0();                                                                                   // 0x4256c0
+void InitCarCtrl();                        // 0x4225b0
+char IsKeptCar(CVehicle* v);                // 0x425660
+void RemoveKeptCar(CEntity* v); // 0x425690
+void SetPlaneHeadingToDestination(CVehicle* param_1); // 0x424ea0
+bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
+                                        const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
+                                        const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
+                                        bool obstacleWider);
+void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
+void Update_4256d0();                           // 0x4256d0

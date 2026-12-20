@@ -8,11 +8,11 @@
 #include "PedIntelligence.h"
 #include <stdlib.h>
 #include "Timer.h"
+#include "Streaming.h"
 
 // the anim started on the first call; now and then (5%) a look-at, 3..8 s: the scanned closest ped
 // (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
 // when the timer runs out (the look-at ended)
-int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the

@@ -48,9 +48,9 @@
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
+#include "CarCtrl.h"
+#include "ColAccel.h"
 
-bool ColAccelIsCached(); // 0x5cd100
 
 
 // 0x41c750

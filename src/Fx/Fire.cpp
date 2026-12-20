@@ -98,23 +98,13 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "Game.h"
+#include "Crime.h"
+#include "Font.h"
+#include "SaveFiles.h"
+#include "Streaming.h"
+#include "TheScripts.h"
 class CEntity;
 class CPed;
-int RandomRange(int lo, int hi);                                                                                                                                             // 0x407320
-int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
-void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void Sprite2dInitPerFrame(); // 0x756aa0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-void FontRender();                        // 0x737b80
 
 
 struct RwRect;

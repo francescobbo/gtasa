@@ -35,8 +35,14 @@
 #include "rw_api.h"
 #include "RpAtomic.h"
 #include "KeyFrameTrans.h"
+#include "AnimBlendAggregate.h"
+#include "CarEnterExit.h"
+#include "FirstAnimAssociation.h"
+#include "RwHelpers.h"
+#include "RwSkinLights.h"
+#include "Stats.h"
+#include "World.h"
 void InitPedRelations();        // 0x6258b0
-void InitInteriorAnimOffsets(); // 0x675fc0
 
 // Owner unknown: these accessors alone establish the two fields.
 struct Obj_5fab90 {
@@ -45,18 +51,9 @@ struct Obj_5fab90 {
     char pad_10[8];
     char field_18;
 };
-void* GetAnimHierarchy(void* clump); // 0x4dbc50
-CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0); // 0x4e09e0
-void* GetFirstAtomic(void* clump);                                                // 0x761690
-RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
-void* GetFirstObject(void* frame);            // 0x761730
 unsigned short gFlashDuration = 10000; // 0x944198 flash duration
 int gFlashAlphaScale = 350; // 0x94507c flash alpha scale
-float GetStatValue(unsigned short a0); // 0x56f540
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 char g_945080 = 1; // 0x945080 (halves the first angle)
-void WorldAdd(class CEntity* e); // 0x57c410
-void WorldRemove(CEntity* entity); // 0x57c480
 int GetAnimHierarchy(int);              // 0x4dbc50
 int GetNextAnim(int);              // 0x4e09e0
 // this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
@@ -65,8 +62,6 @@ extern unsigned short gFlashDuration;                                           
 float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 // The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
 // offset table through the attached matrix while the skin is not updated.
-extern CVector aStdBonePosisions[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
-void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
 
 // 0x5faa00
 CEventSoundQuiet::~CEventSoundQuiet() {

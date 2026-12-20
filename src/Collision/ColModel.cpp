@@ -25,14 +25,13 @@
 #include "DataGlobalsC.h"
 #include "AEAudioPlatform.h"
 #include "rw_api.h"
+#include "Streaming.h"
 
 
 // ---- written by the second bulk pass (address order) ----
 
 ObjectPool<CColModel>* gColModelPool; // 0xc018bc name: Android CPools::ms_pColModelPool
 bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
-void RequestModel(int id, int flags);         // 0x408b00
-void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // n rounded up to a multiple of 4
 // 0x419d70

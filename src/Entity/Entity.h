@@ -187,3 +187,7 @@ typedef char CEntity_size_check[sizeof(CEntity) == 0x38 || sizeof(void*) != 4 ? 
 
 // Defined in Entity.cpp
 bool IsEntityPointerValid(CEntity* entity); // 0x542c00
+
+// declared for the units that call them (tools/declhome.py --move)
+struct RpMaterial;
+extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c

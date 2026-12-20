@@ -26,19 +26,12 @@
 #include "Sprite2d.h"
 #include "FxManager.h"
 #include "AEAudioGameState.h"
+#include "Font.h"
+#include "SpriteDraw.h"
 void RwTextureDestroy(void* tex); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
-void GxtStrcpy(const char* src, char* dst);                              // (Font.cpp)
-void FontSetScale(float x, float y);                                     // (Font.cpp)
-void FontSetColor(CRGBA c);                                       // (Font.cpp)
-void FontSetFontStyle(unsigned char a);                                       // (Font.cpp)
-void FontSetWrapx(float a);                                               // (Font.cpp)
-void FontSetRightJustifyWrap(float a);                                               // (Font.cpp)
-void FontSetEdge(unsigned char edge);                                    // (Font.cpp)
-void FontSetOrientation(unsigned char a);                                       // (Font.cpp)
-void PrintString(float x, float y, const char* s);                       // (Font.cpp)
 extern CIm2DVertex gQuadVerts[1536];                                     // 0xd012a8 1536 entries (see SpriteDraw.cpp)
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
@@ -49,17 +42,9 @@ int gSprite2dNextBufferIndex; // 0xd0bab0 name: Android CSprite2d::nextBufferInd
 int gSprite2dNextBufferVertex; // 0xd0bab4 name: Android CSprite2d::nextBufferVertex
 
 static const float kTexelBias = 0.0009765625f; // 1/1024
-void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
-void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
-                 float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x756e80
 // quad vertices from four corners (colours per corner)
-void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                            const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
-                            const CRGBA& c4); // 0x756d00
 // circle as a triangle fan around the centre (sin/cos from the 256-entry table)
 // draft: constants read from the exe (pi, 180, 256, 2*pi, 64, 0.5); ROUND approximated
-extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)
-extern int gNumTempVerts;            // 0xced22c
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0

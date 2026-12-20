@@ -14,3 +14,79 @@ void IncrementStat(unsigned short stat, float v); // 0x572cd0
 extern char gStatNameBuf[356]; // 0xbfe9b0
 void SetStatValue(unsigned short stat, float v); // 0x570900
 void AddSignedStatDelta(int stat, float value); // 0x573ee0
+
+// declared for the units that call them (tools/declhome.py --move)
+struct CStatDisplayEntry;
+struct CStatLineEntry;
+extern char gShowUpdateStats;                       // 0x940296
+extern int gTimesMissionAttempted[100];                         // 0xc0bef0 (400 bytes)
+extern int gRadioStats[14];                                  // 0xc0c080
+extern float gStatTypesFloat[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
+extern short gCurrStatId;                      // 0xc0c6f4 (the value is a percentage when set)
+extern CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
+extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 one per stat line of AR_STATS.DAT (runs to gStatTypesInt)
+void CheckStatMessages_56fed0(); // 0x56fed0
+void DecrementStat(unsigned short stat, float v);                // 0x570810
+int FormatStatLine(int i, unsigned char page); // 0x571120 stat line i of a page into 0xca7c48 / 0xca7a20 (99999: the line count)
+intptr_t Func_56f430(CVector* pos);                           // 0x56f430
+bool Func_56f5c0();                               // 0x56f5c0
+int Func_5701b0();                                     // 0x5701b0
+void Func_570940(int a, int b);                                    // 0x570940
+void Func_570a10(unsigned short a, int b);                        // 0x570a10
+void Func_572640(int a);                                                                              // 0x572640
+void Func_572980();                                                                                   // 0x572980
+void Func_572f40(unsigned short stat, float value);    // 0x572f40
+void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
+void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
+void __stdcall Func_573df0();                                                                           // 0x573df0 (never reads ecx: a plain stdcall)
+void Func_573e70(int n);                // 0x573e70
+int GetCriminalRatingRank();                          // 0x56f710 the criminal rating's rank
+void InitStats();                          // 0x572b60
+void ProcessRecords_56f490();                      // 0x56f490
+void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
+void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
+void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
+void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
+unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
+void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
+extern char gStatValBuf_bfe850 [352];
+extern unsigned int gBranchDraft_c0c72c;
+extern unsigned int gBranchDraft_c0c730;
+extern unsigned int gBranchDraft_c0c738;
+extern unsigned int gBranchDraft_c0c73c;
+extern unsigned int gDraft_c0b420;
+extern unsigned char gExerciseMessage_573;
+extern unsigned gLungStatTime_573;
+extern unsigned gNumStatMessages_c0c6f8;
+extern char gStatMessageShown;
+extern float g_9407cc;
+extern float g_9407d0;
+extern float g_9407d4;
+extern float g_9407d8;
+extern float g_9407dc;
+extern float g_9407e0;
+extern float g_9407e4;
+extern float g_9407e8;
+extern float g_9407ec;
+extern float g_9407f0;
+extern float g_9407f4;
+extern float g_9407f8;
+extern float g_9407fc;
+extern float g_940800;
+extern float g_940804;
+extern float g_940808;
+extern float g_94080c;
+extern float g_940810;
+extern float g_940814;
+extern float g_940818;
+extern float g_94081c;
+extern float g_940820;
+extern float g_940824;
+extern float g_940828;
+extern float g_94082c;
+extern float g_940830;
+extern float g_940834;
+extern float g_940838;
+extern float g_94083c;
+extern unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
+extern int gStatTypesInt[0xdf]; // 0xc0c228 the int stats, stat 0x78 and up

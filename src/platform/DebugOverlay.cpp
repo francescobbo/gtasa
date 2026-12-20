@@ -14,19 +14,9 @@
 #include "RwGlobals.h"
 #include "PtrRange.h"
 #include "UnidentifiedObjects.h"
+#include "Font.h"
 
 // Unit 0x778130-0x778630 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary).
-void GxtStrcpy(const char* src, char* dst);        // (Font.cpp)
-void FontSetScale(float x, float y);               // (Font.cpp)
-void FontSetColor(CRGBA c);                 // (Font.cpp)
-void FontSetFontStyle(unsigned char a);                 // (Font.cpp)
-void FontSetWrapx(float a);                         // (Font.cpp)
-void FontSetRightJustifyWrap(float a);                         // (Font.cpp)
-void FontSetDropColor(CRGBA c);                  // (Font.cpp)
-void FontSetEdge(unsigned char edge);              // (Font.cpp)
-void FontSetProportional(unsigned char a);                 // (Font.cpp)
-void FontSetOrientation(unsigned char a);                 // (Font.cpp)
-void PrintString(float x, float y, const char* s); // (Font.cpp)
 
 int gTriggerA_d18880[16]; // 0xd18880 debug trigger display counters
 int gTriggerB_d188c0[16]; // 0xd188c0

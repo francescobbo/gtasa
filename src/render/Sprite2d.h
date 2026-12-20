@@ -42,3 +42,26 @@ void DrawRect(const CRect& rc, const CRGBA& c); // 0x757690
 void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
                   char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
 bool CanUseStencilShadows(); // 0x7587a0
+
+// declared for the units that call them (tools/declhome.py --move)
+struct CIm2DVertex;
+extern float gSpriteNearZ;                                                     // 0xd0bab8
+void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                     const CRGBA& c); // 0x758150
+void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
+void FlushSpriteBuffer_756b20(); // 0x756b20
+void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
+                 float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x756e80
+void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
+void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
+void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                            const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
+                            const CRGBA& c4); // 0x756d00
+void SetSpriteMaskVertices_757430(int count, const float* positions, float z); // 0x757430
+void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
+                          float u2, float v2, float u3, float v3); // 0x757d90
+void SetSpriteVertices(const CRect& rect, const CRGBA& bl, const CRGBA& br,
+                       const CRGBA& tl, const CRGBA& tr); // 0x756b70
+void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv,
+                                      CRGBA color); // 0x757010
+void Sprite2dInitPerFrame();   // 0x756aa0

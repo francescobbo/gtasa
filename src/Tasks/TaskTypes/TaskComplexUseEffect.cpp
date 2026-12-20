@@ -11,10 +11,10 @@
 #include "Event.h"
 #include "Wanted.h"
 #include "events/EventClasses.h"
+#include "ScriptEffects.h"
 
 // the attractor manager as seen from here (0x608cd0 creates it)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
-int GetEffectIndex(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
 
 // 0x654510
 CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e) {

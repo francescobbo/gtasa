@@ -3,11 +3,9 @@
 #include "Common.h"
 #include "ColModel.h"
 #include "ProjectileInfo.h"
+#include "WeaponProjectiles.h"
 
 extern CColModel gPelletTestCol; // 0xd16230
-void ShutdownBulletInfos(); // 0x768d70
-void ShutdownExplosions(); // 0x769660
-void ShutdownShotInfos(); // 0x76ced0
 void ShutdownWeaponInfo(); // 0x7771d0
 
 // 0x76d640

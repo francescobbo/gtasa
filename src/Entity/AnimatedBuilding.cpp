@@ -18,14 +18,14 @@
 #include "BaseModelInfo.h"
 #include "FileObjectInstance.h"
 #include "tColFileHeader234.h"
+#include "Glass.h"
+#include "MemoryMgr.h"
+#include "Object.h"
 
 // Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
 // arrays), then the arrays, copied into one block after a CColData whose pointers are
 // rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
-void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
 extern CColPool* gColPool; // 0x9e055c
-bool IsGlassModel(CEntity* e);                  // 0x46f6c0
-void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 
 // 0x5479b0
 CAnimatedBuilding::CAnimatedBuilding() {}

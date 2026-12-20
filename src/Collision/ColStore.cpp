@@ -48,32 +48,20 @@
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
+#include "ColAccel.h"
+#include "ColStore.h"
+#include "Streaming.h"
 
 char gCheckCollisionPosn; // 0x9e0554 name: Android ColStore.cpp static gCheckCollisionPosn
 CQuadTreeNode* gColQuadTree; // 0x9e0558
-extern CVector gCollisionPosn; // 0x9e0568
-extern float gGameAccelerationConst_ColStore4; // 0x91414c
-void RequestModel(int id, int flags);         // 0x408b00
-void StreamingRemoveModel(int id);                     // 0x408cd0
-bool ColAccelIsCached(); // 0x5cd100
 CColPool* gColPool; // 0x9e055c
-void RequestModel(int id, int flags);                                  // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority);                        // 0x40fc00
-void StreamingRemoveModel(int id);                                              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
 int gColEntityAreaCode; // 0x9e0550 name: Android ColStore.cpp static entityAreaCode
 void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
-void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
-void RequestModel(int id, int flags); // 0x408b00
-extern char gIplLoadingDisabled;       // 0x95c796
 CVector gCollisionPosn; // 0x9e0568 name: Android ColStore.cpp static gCollisionPosn
-void StreamingRemoveModel(int id); // 0x408cd0
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void StoreColBounds(CColDef d);         // 0x5cd400
 void LoadColBounds(CColDef* d);         // 0x5cd490
-bool ColAccelIsCached();                     // 0x5cd100
-void ColAccelLoad_5cd300();                  // 0x5cd300
 // 0x899020 target: ??__EgGameAccelerationConstX10_ColStore4@@YAXXZ
 float gGameAccelerationConstX10_ColStore4 = gGameAccelerationConst_ColStore4 * 10.0; // 0x9e054c
 float gGameAccelerationConst_ColStore1 = 0.0004f; // 0x914160

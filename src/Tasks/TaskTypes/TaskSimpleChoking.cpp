@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Timer.h"
+#include "Streaming.h"
 
-int RandomRange(int lo, int hi);  // 0x407320
 
 
 static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

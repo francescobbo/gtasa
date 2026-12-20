@@ -100,50 +100,44 @@
 #include "Game.h"
 #include "Credits.h"
 #include "Heli.h"
+#include "Crime.h"
+#include "CustomPipelines.h"
+#include "Font.h"
+#include "Garages.h"
+#include "Glass.h"
+#include "HudDraw.h"
+#include "LoadingScreen.h"
+#include "MarkerQueue.h"
+#include "MirrorZone.h"
+#include "PedPopulation.h"
+#include "PointLight.h"
+#include "PostEffects.h"
+#include "Replay.h"
+#include "SaveFiles.h"
+#include "Timer.h"
+#include "VisibilityPlugins.h"
+#include "WaterLevel.h"
+#include "Weather.h"
 extern char gClearColours[8];
-extern char gJustLoadedDontFadeInYet; // 0xca3c74
-extern char gStillToFadeOut; // 0xca3c75
-extern unsigned g_ca3c78_54e; // 0xca3c78
 unsigned g_946378_54e = 1750; // 0x946378 1750
 short gDeadCode_bfff20; // 0xbfff20
 class CEntity;
 class CPed;
 DWORD TimerRead();                                       // 0x57a890
-unsigned TimerFreq();                                    // 0x57a840
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Sprite2dInitPerFrame();                                           // 0x756aa0
-void Func_541b70();                                                    // 0x541b70
-void Func_761290();                                                    // 0x761290
-void ShowFrame(RwCamera* cam);                                           // 0x637290
-void StreamingEnableTimer(); // 0x57a920
 void SetRecipNearClip();          // 0x7569a0
-void Sprite2dInitPerFrame(); // 0x756aa0
-void InitFontPerFrame();          // 0x737110
 void UpdatePads();          // 0x552d70
-int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7782d0();                                    // 0x7782d0
-void Func_54e9a0();                                    // 0x54e9a0
-void DrawAfterFade();                                    // 0x599b80
-void FontRender();                                     // 0x737b80
-void Func_541b70();                                    // 0x541b70
-void Func_761290();                                    // 0x761290
-void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
 extern int gQuitFlag;                                   // 0xca3dbc
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
 void LoadingScreenStep();                                        // 0x59d660
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
-void DrawMirror();                                                                                                                        // 0x7527d0
-void Func_54e2b0();                                                                                                                       // 0x54e2b0
-void RenderPedWeapons();                                                                                                                  // 0x7676a0
-extern char gRenderingMirror;            // 0xce9504
 
 
 bool InitialiseOnceBeforeRW();                                       // 0x54b8c0
 void FinalShutdown();                                       // 0x54b990
 int AttachPlugins();                                      // 0x54dbf0
 void Terminate3D();                                       // 0x54dc90
-void Idle(void* arg);                              // 0x54ecc0
 int Initialise3D(HWND arg);                               // 0x5dca20
 struct RwRect;
 void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); // 0x763d50
@@ -152,67 +146,42 @@ int RsInitialize();                                        // 0x637460 (Entity/P
 
 
 
-void Func_73f080();                                 // 0x73f080
 void Func_734b80();                                 // 0x734b80
 void RenderSky();                                   // 0x72bc60
-void Func_5f1890();                                 // 0x5f1890
 void Func_569a80();                                 // 0x569a80
 void RenderCoronaReflections();                     // 0x730110
 void Func_569b30();                                 // 0x569b30
 void Func_569250();                                 // 0x569250
-void RenderWater();                                 // 0x728ae0
 void Func_569210();                                 // 0x569210
 void UpdateStaticShadows();                         // 0x7476d0
 void RenderStaticShadows();                         // 0x747b60
 void RenderStoredShadows();                         // 0x74a120
-void Func_5f7860();                                 // 0x5f7860
 void RenderCloudBottoms();                          // 0x72d710
-void RenderRainStreaks();                           // 0x75d610
 void RenderSunReflection();                         // 0x7305b0
-bool RenderStencilShadows();                        // 0x75a140
-extern int gMirrorsOn;                              // 0xce9500
 char gRenderingMirror; // 0xce9504
 float gSmallestZUnit = 5.9604645e-8f; // 0x93fd70
 float gDegreeShadowZBufferFix = 2.0f; // 0x93fd74
 void RenderBirds();            // 0x72ab60
 void RenderSkidmarks();        // 0x74c9f0
 void Func_56cdc0();            // 0x56cdc0
-void Func_73a930();            // 0x73a930
 void Func_7342d0();            // 0x7342d0
-void Func_768070();            // 0x768070
 void RenderCoronas();          // 0x72f8b0
-void WaterCannonsRender();            // 0x75bf50
-void RenderWaterFog();         // 0x721e00
 void RenderLowFog();           // 0x72ef20
 void RenderVolumetricClouds(); // 0x72e600
-void Pre_SearchLightCone();            // 0x6f8f40
 void Func_6fc590();            // 0x6fc590
 void Func_499910();            // 0x499910
-void Post_SearchLightCone();            // 0x6f8ff0
 void RenderWeaponEffects();    // 0x776040
-void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
-void RenderFogEffect(); // 0x73f370
 void Func_569dd0();            // 0x569dd0
-void RenderPostEffects();      // 0x743b00
 const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
-void DisplayReplayText();                    // 0x460870
-void DeadCode_62d150();                          // 0x62d150
-void DrawHud();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
-void PrintGarageMessages();               // 0x44a660
-void FontRender();                        // 0x737b80
 unsigned gLastFrameTime; // 0xbfff48 last frame time
 unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
-extern int gNumPointLights;           // 0xcda008
 void ProcessGameStep();                   // 0x54bc50
 void RsMouseSetPos(CVector2D* v);          // 0x6372f0
 void ConstructRenderList();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
-void Func_57c620();                      // 0x57c620
 void RenderMirror();                     // 0x7538c0
-void Func_54e510();                       // 0x54e510
-void Func_54e5d0();                       // 0x54e5d0
 
 // 0x54e240
 void LoadingScreen(const char* title, const char* text, const char*) {

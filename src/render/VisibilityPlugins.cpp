@@ -30,6 +30,8 @@
 #include "rw_api.h"
 #include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
 #include "Camera.h"
+#include "RwHelpers.h"
+#include "app_light.h"
 CLinkList<AlphaObjectInfo> gAlphaList; // 0xd14068
 CLinkList<AlphaObjectInfo> gAlphaBoatAtomicList; // 0xd140c0
 CLinkList<AlphaObjectInfo> gAlphaEntityList; // 0xd14118
@@ -61,8 +63,6 @@ float g_d1403c; // 0xd1403c
 float g_d14040; // 0xd14040
 float g_d14044; // 0xd14044
 float g_d14048; // 0xd14048
-extern float g_d1404c;        // 0xd1404c
-extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic
 extern float gStreamRange;   // 0xc077a4
 extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
 __declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
@@ -70,9 +70,6 @@ void RenderOneEntity_569290(CEntity* e); // 0x569290
 float gVehicleElevationAngle_d14028; // 0xd14028
 float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 typedef int (*RenderStateSet_768)(int state, int value);
-void Func_762be0(); // 0x762be0
-void Func_762b10(); // 0x762b10
-void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
 CVector gParachuteOffset_94d8b4 = CVector(0.1f, -0.15f, 0.0f); // 0x94d8b4
 CVector gLeftGunAxis_94d8a8 = CVector(1.0f, 0.0f, 0.0f);       // 0x94d8a8
 CVector gLeftGunOffset_94d89c = CVector(0.04f, -0.05f, 0.0f);  // 0x94d89c

@@ -40,27 +40,25 @@
 #include "PedAttractorManager.h"
 #include "Darkel.h"
 #include "PedGroups.h"
+#include "Maths.h"
+#include "PedObstacleRouting.h"
+#include "PedPopulation.h"
+#include "Stats.h"
+#include "Streaming.h"
 
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 
 
-int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
-
-void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 
 
-CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
-
-int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
 
 
-int RandomRange(int low, int high); // 0x407320
+
+
 
 const int CTaskComplexFleePoint::ms_iFleeTime = 1000000; // 0x8ba77c (.rdata int)
 
-float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
 float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold = 1.0f; // 0x9484d4

@@ -57,83 +57,46 @@
 #include "World.h"
 #include "MenuMgr.h"
 #include "Game.h"
+#include "AEAudioPlatform.h"
+#include "AnimBlendAggregate.h"
+#include "Clock.h"
+#include "CollisionTests.h"
+#include "ControllerCameraDrafts.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "HudDraw.h"
+#include "Replay.h"
+#include "SaveGame.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "WeaponProjectiles.h"
+#include "Weather.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gReplayMode;          // 0xabaa48
-extern char gStatNameBuf[356]; // 0xbfe9b0 (Stats.cpp)
-extern float gInterp; // 0xd0d05c
 extern char gLiftCam; // 0xce94ea
-extern char gDebugReplayKeys;        // 0x914ac4
 
-extern unsigned char gbFirstPersonRunThisFrame;                           // 0xbfc060
-CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend); // 0x4e0820
-CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                                        // 0x4e08b0
-extern CCamera* gReplaySavedCamera; // 0x9f74c4 (defined below)
-extern char gDebugReplayKeys;           // 0x914ac4
 
 void StorePedAnimation_45f6d0(CPed* ped, tReplayAnimState* out); // 0x45f6d0
-extern char gCutsceneProcessing; // 0xbd6f3e
-extern int gEntryExitState;                                    // 0x9e22a4
-void Func_464d40();                                        // 0x464d40 playback step
-void RecordThisFrame_462de0();                             // 0x462de0
-void Func_464970(int a, float b, float c, float d, int e); // 0x464970
-void Func_4609b0();                                        // 0x4609b0
-void Func_464c20();                                        // 0x464c20 (loads replay.rep)
-void FinishReplayPlayback();                                        // 0x463900 finish playback
-void InitReplay();                                        // 0x462c70
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
-void ClearReplayRecordedFlags();                                        // 0x4619f0 (below)
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 
-void Func_462d80(); // 0x462d80 (the buffer is full)
 
-void DeleteClumpAssociationsByFlags(RwObject* clump, int flags); // 0x4e0730
-extern CPlayerInfo gReplayPlayerInfo; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
-extern unsigned gPPPPrevTimeInMs;       // 0xc0fd60
-extern int gPPrevTimeInMs;            // 0xc0fd68
-extern int gTimeInMsNonClipped;            // 0xc0fd70
-extern int gPPPrevTimeInMs;            // 0xc0fd64
-extern int gCurrLevel;            // 0xbffbdc
 
 void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_3);                                                  // 0x5b34c0 (Core/Matrix.cpp)
 void WorldRemove(void* ent);                                                                                                // 0x57c480
 void WorldAdd(void* ent);                                                                                                // 0x57c410
-void SetUserFilesWorkDir();                                                                                                         // 0x548800
-FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0 (Pad.cpp)
-FILE* FileOpenWrite(const char* name);                // 0x5488b0
-int FileRead(FILE* f, void* buf, int size);          // 0x5488f0
-int FileWrite(FILE* f, const void* buf, int size);   // 0x548910
-int FileClose(FILE* f);                              // 0x548970
-void SetWorkDir(const char* dir);                                                                                          // 0x548760
-void RequestModel(int model, int flags);                                                                                     // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void* operator_new_852ef2(unsigned int sz);                                                                                         // 0x852ef2
-void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek);                                               // 0x53b260 (Camera.cpp)
-void LoadCollisionAroundCamera();                                                                                                         // 0x410790
-void StreamingLoadScene(float* pos);                                                                                              // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
-void ReleaseVehicleStencilShadowRecords();                                                                                                         // 0x75a5f0
 void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0_445();                                    // 0x775fc0
-void InitFxRecords_769590();                                    // 0x769590
 void Func_734ac0();                                       // 0x734ac0
 
 // Forward declarations for internal drafted functions
 void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3);
 CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock* clothes);
-void Func_4616c0();
-void Func_461940();
-void Func_461a70();
-CPed* Func_461bd0();
-void Func_461ff0();
 __declspec(noinline) bool Func_462670(unsigned int param_1);
 __declspec(noinline) bool Func_462780(unsigned int param_1);
-void RestoreStateAfterPlayback();
-void Func_4637d0();
-void Func_463850();
-void Func_463a40();
 unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned int* param_3);
 // names of the gReplay* globals: behaviour (Android has no replay code)
 int gReplayRecordOffset; // 0x9f7534 write offset of the record into gReplayRecordBuffer

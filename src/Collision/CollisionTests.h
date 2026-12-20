@@ -39,3 +39,30 @@ void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, float* minT); // 0x411500
 bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float* tri); // 0x4165f0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
+
+// declared for the units that call them (tools/declhome.py --move)
+class CColTrianglePlane;
+struct CColBox;
+struct CColTriangle;
+struct CCompressedVector;
+struct CSphereSweepCandidate;
+extern int g_9dd108; // 0x9dd108
+extern int g_9dd10c; // 0x9dd10c
+extern int g_9dd110; // 0x9dd110
+extern int g_9dd114; // 0x9dd114
+extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
+extern int gSweepListCount;                                              // 0x9dd150
+extern char g_9dd15c_4196;                                             // 0x9dd15c
+float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
+void Func_410780();                             // 0x410780
+void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850: choose the nearest face for a centre inside the box
+void Func_414940(); // 0x414940
+void LoadCollisionAroundCamera();   // 0x410790
+void LoadSceneCollision(CVector* pos);                                  // 0x40ff50
+bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6); // 0x416040
+void ShutdownCollision();           // 0x414960
+bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
+bool TestLineBox(const float*, const float*); // 0x411720
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
+bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
+void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0

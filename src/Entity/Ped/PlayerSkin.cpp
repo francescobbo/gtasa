@@ -16,25 +16,19 @@
 #include "TxdPool.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
+#include "Stats.h"
+#include "TxdStore.h"
+#include "app_light.h"
 int gSkinTxdSlot; // 0xcd9f78
-void RemoveTxdSlot(int); // 0x766310
 
 // Boundary: unproven: objmap high confidence at the start (0x73e810); the player skin texture dictionary and the skin preview.
-void PushCurrentTxd();                                   // 0x765cd0
-void SetCurrentTxd(int slot);                            // 0x766020
-void PopCurrentTxd();                                    // 0x765ce0
 
-int AddTxdSlot(const char* name); // 0x7662c0 (below)
-void CreateEmptyTxd(int slot);    // 0x765fe0 (below)
-void AddTxdRef(int slot);         // 0x766060 (below)
 extern int gSkinTxdSlot;          // 0xcd9f78
 
 extern int gSkinTxdSlot; // 0xcd9f78
-extern char gStatNameBuf[356];                                                                // 0xbfe9b0
 RpClump* gSkinClump_cd9f7c; // 0xcd9f7c the player skin preview clump
 float gSkinAngle_cd9f80; // 0xcd9f80 degrees
 unsigned gSkinTime_cd9f84; // 0xcd9f84
-void SetAmbientColour(const float* rgba);                                            // 0x762c00
 
 // An empty "skin" texture dictionary slot, referenced.
 // 0x73e810

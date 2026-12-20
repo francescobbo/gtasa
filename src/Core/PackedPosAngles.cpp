@@ -19,15 +19,15 @@
 #include "Matrix.h"
 #include "AEAudioGameState.h"
 #include "PackedPosAngles.h"
+#include "RwHelpers.h"
+#include "rw_api.h"
 
 
 CIm3DVertex gLineVerts_cd41f0[2]; // 0xcd41f0
-void LittleTest();                                                  // 0x551d80
 short gLineIndices_94d11c[38] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, -10486, 14755, 0, 1, 2, 0, 2, 3, 1, 0, -32640, -128, 1, 0, -10486, 14755}; // 0x94d11c
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 CIm2DVertex gLine2D_cd41b8[2]; // 0xcd41b8 two 2d vertices
 struct RwIm2DVertex;
-int RwIm2DRenderLine(RwIm2DVertex* vertices, int numVertices, int vert1, int vert2); // 0x761d30 Im2D line (rw_api.h's SDK prototype)
 
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280

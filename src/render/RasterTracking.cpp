@@ -19,10 +19,11 @@
 #include "CQuadVertex.h"
 #include "RwResEntry.h"
 #include "ModelInfoClasses.h"
+#include "RwHelpers.h"
+#include "VisibilityPlugins.h"
 
 enum { kRasterStreamChunkBytes = 1024 };
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-extern int g_b26098;                 // 0xb26098
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 IDirect3DSurface9* gBackBuffer; // 0xd23770
@@ -91,8 +92,6 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 
 #define RWALLOC(list) (gRwEngineInstance->memoryAlloc(list, 0x30411))
 
-RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
-void* GetFirstObject(void* frame);                                        // 0x761730 (RwHelpers.cpp)
 void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
 HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out); // 0x764880 (D3DResourceSystem.cpp)
 void ReleaseIndexBuffer(IDirect3DIndexBuffer9* ib);               // 0x764fd0 (D3DResourceSystem.cpp)

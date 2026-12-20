@@ -54,59 +54,40 @@
 #include "World.h"
 #include "SpriteDraw.h"
 #include "RwTexture.h"
+#include "ColStore.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "LoadingScreen.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "ShadowLights.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
+#include "WaterLevel.h"
+#include "Weather.h"
+#include "app_light.h"
 // Boundary: unproven: objmap low confidence (run 0x74c880-0x753ae0: skidmarks, 3d markers, checkpoints, mirrors).
 // Split by address run (units.txt). The data and prototypes of the other files are declared here.
-extern int gSavedRS_cdb1b0[10];
-int FindTxdSlot(const char* name);
-void PushCurrentTxd();
-void SetCurrentTxd(int slot);
-void PopCurrentTxd();
-CVector* FindPlayerCoors(CVector* out, int player);
-CVector* FindPlayerCentreOfWorld(int player);
 extern char gSnapShotActive;
-extern char gStatNameBuf[356];
-void LittleTest();
 void ShutdownMarkers3d();
 extern float gMarkerPhase;
-void SetDir(const char* dir);
-void RequestModel(int id, int flags);
-void LoadAllRequestedModels(bool onlyPriority);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 extern int gNumActiveMarkers;
 extern char g_ce94e8;
-void Func_762b20();
-void SetAmbientColour(const float* rgba);
-void SetDirectionalColour(const float* rgba);
-CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic);
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);
 void DirectionArrowsDraw_74d5a0();
-bool HasCollisionLoaded(float* pos, int area);
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
-void Func_762a80(float brightness);
-void Func_762ae0();
 extern int gMirrorFlags;
 extern char gLiftCam;
 extern void* gFinishFlagTex;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
-void RenderFrameRecs();
-void RenderTimedLines();
-void RenderQueuedMarkers();
-void RenderQueuedQuads();
-void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
-extern char gRenderingMirror;
-void DefinedState();
-void Func_54e2b0();
-void RenderPedWeapons();
-void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
 struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p);
 void CreateMirrorRasters_74f480();
-void Func_752dd0(CMatrix* m);
-extern float gfLaRiotsLightMult;
 C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
-int RsCameraBeginUpdate(RwCamera* cam); // 0x6372a0
 void InitSkidmarks();
 void ShutdownSkidmarks();
 void ClearSkidmarks();
@@ -129,15 +110,8 @@ void CreateMirrorRasters_74f480();
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
 void ShutdownSpecialFX();
 void Func_74f7e0(int weaponType);
-void Func_750390();
-void Func_750400();
 void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz);
-void RenderFrameRecs();
-void RenderTimedLines();
-void RenderQueuedMarkers();
-void RenderQueuedQuads();
 RpClump* MakeMarkerClump_751(const char* model);
-void InitMarkers3d_751540();
 int AddDiamond(float x, float y, float z, int colour);
 void RemoveDiamond(int i);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
@@ -146,17 +120,11 @@ RpAtomic* Func_74ead0(RpAtomic* atomic, void* data);
 void Func_74eaf0(void* clump);
 void ShutdownMarkers3d();
 RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data);
-void Render3dMarkers();
 void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int a, float dx, float dy, float dz);
 void DirectionArrowsDraw_74d5a0();
-void Func_752dd0(CMatrix* m);
-void InitCheckpoints();
-void Func_753180();
-void Func_7531a0();
 void RenderMirror();
 static void FreeMirrorRasters_753();
 void SetupMirrors();
-void DrawMirror();
 void RenderSkidmarks();
 void SetQuadIndices(short* idx, short base);
 
@@ -168,20 +136,12 @@ extern char g_ce94e8;
 extern int g_ce94b8_74e;
 extern char gLiftCam;
 extern void* gFinishFlagTex;
-extern CIm3DVertex gStreakVertices[4];
-extern short gStreakIndexList[12];
 extern int gNumBrightLights;
 extern int gNumShinyTexts;
-extern float gArrowV_94d3dc[6];
-extern float gArrowU_94d3f4[6];
-extern short gArrowIdx_94d40c[12];
-extern float gDiscRadius_94d4a8;
 extern int gNumActiveMarkers;
 extern unsigned char gMarkerColour_ce9408[4];
 extern float gMarkerAmbient_ced20c[4];
 extern float gMarkerDirectional_ced1fc[4];
-extern unsigned char gLastMarkerAlpha_94d4a4;
-extern unsigned char gMarkerConeAlpha;
 extern unsigned gSkidColours_94d3b4[4];
 extern float gGameAccelerationConstX10_C3dMarker;
 extern float gGameAccelerationConstX10_C3dMarkerB;
@@ -201,10 +161,8 @@ short gQuadIndices_94d424[6] = {0, 1, 2, 0, 2, 3}; // 0x94d424
 float gGameAccelerationConst_C3dMarker = 0.0004f; // 0x94d3d0
 float gGameAccelerationConst_C3dMarkerB = 0.0004f; // 0x94d49c
 
-struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p); // 0x7603b0 the mirror zone containing p
 extern int gMirrorFlags;                                 // 0xce9400
 void CreateMirrorRasters_74f480();                       // 0x74f480
-void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix
 
 // 0x753480
 void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,

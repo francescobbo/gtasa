@@ -19,7 +19,12 @@
 #include "ColLine.h"
 #include "rw_min.h"
 #include "rw_api.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
+#include "DataGlobals.h"
+#include "PathSteering.h"
+#include "Shadows.h"
+#include "SimpleBikeAI.h"
+#include "Stats.h"
+#include "VehicleMissionInputs.h"
 
 
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
@@ -31,14 +36,7 @@ float gBmxHop510_94a5ec = 0.087f; // 0x94a5ec
 float gBmxLean510_94a5f0 = 0.02f; // 0x94a5f0
 float gBmxLeanPhase_ca889c; // 0xca889c
 // the player's pad (0x6260e0); its stick / button readers (Pad.cpp)
-float GetStatModifier(int kind);      // 0x570260
-float GetStatModifier(int kind);         // 0x570260
-void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
-void MoveSimpleBike(CVehicle* bike);     // 0x438c50
-void DriveBikeAI(CVehicle* bike);        // 0x43a050
 char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
-void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
-void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
 
 // 0x6ee6d0
 CBmx::~CBmx() {

@@ -4,8 +4,8 @@
 #include "FileIO.h"
 #include <stdio.h>
 #include <string.h>
+#include "Weather.h"
 
-extern float gWetRoads; // 0xd0d058 road wetness
 
 // 0x573f40
 void CSurfaceInfos::LoadAdhesionTable() {

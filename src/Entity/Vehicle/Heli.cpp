@@ -44,16 +44,11 @@
 #include "WeaponProjectiles.h"
 #include "Weather.h"
 #include "World.h"
+#include "ControllerCameraDrafts.h"
+#include "Corona.h"
 
 extern unsigned int gUnprovenDraftRecords[]; // keep extern: no use in our source, count not proven (peek: the original also refers to 0xcef2c4) // 0xcef2c0 (9-word records)
 
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 
 bool CHeli::bPoliceHelisAllowed = 1; // 0x94b360 name: Android CHeli::bPoliceHelisAllowed
 

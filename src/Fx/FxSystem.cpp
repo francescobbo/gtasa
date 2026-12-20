@@ -9,11 +9,11 @@
 #include "FxManager.h"
 #include "AEAudioPlatform.h"
 #include "rw_api.h"
+#include "Hash.h"
+#include "RwHelpers.h"
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
-void* GetAnimHierarchyFromSkinClump(void* clump);  // 0x761890
 class CFxManager;
 
-unsigned HashKeyUpper(const char* s); // 0x54d090
 
 // 0x4b1560
 void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }

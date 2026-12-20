@@ -48,10 +48,10 @@
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
+#include "CarCtrl.h"
+#include "ColAccel.h"
 
-bool ColAccelIsCached(); // 0x5cd100
 
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
 // triangle plane (10 bytes), CColData::m_pTrianglePlanes (+0x1c)
 // the triangle's plane: normal (shorts of 1/4096) of (c - a) x (b - a), distance (short of 1/128) and the

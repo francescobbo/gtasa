@@ -6,10 +6,10 @@
 #include "ColData.h"
 #include "AEAudioPlatform.h"
 #include "Vector.h"
+#include "DataGlobalsC.h"
 
 // the record list heads (Weather.cpp defines them)
 extern CStencilShadowObject* gStencilShadowFreeList; // 0xd0bba0
-extern struct CStencilShadowObject* gStencilShadowUsedList; // 0xd0bba4
 // moves rec from the list *from to the front of *to (Weather.cpp)
 void MoveRec(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec); // 0x759870
 

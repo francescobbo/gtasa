@@ -46,27 +46,31 @@
 #include "Scripted2dEffects.h"
 #include "UnidentifiedObjects.h"
 #include "PedAttractorManager.h"
+#include "AnimBlendAggregate.h"
+#include "CarEnterExit.h"
+#include "HudDraw.h"
+#include "PedPopulation.h"
+#include "PedTypes.h"
+#include "Pickups.h"
+#include "ScriptEffects.h"
+#include "Streaming.h"
+#include "TheScripts.h"
+#include "VisibilityPlugins.h"
+#include "World.h"
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
-extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 // Boundary: one dispatcher function per file (the object boundary is unproven; the head globals are shared by the extern lines).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
-float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
 extern const int gStandStillTime;                    // 0x8b89c4
-void WorldRemove(class CEntity* e);                                  // 0x57c480
-void WorldAdd(class CEntity* e);                                     // 0x57c410
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth(1)
-void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
-void SetClumpPluginInt(void* obj, int v);                         // 0x767200
-int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 
 extern const int gGoToTime_8bae04 = 20000;                  // 0x8bae04
@@ -78,30 +82,15 @@ int gOpenSequence = -1; // 0x946bb8
 extern const int g_8b9668 = 20000;    // 0x8b9668 the original holds 0x4e20 here (it was 10000)
 extern const unsigned short g_8bbd8c = 20000; // 0x8bbd8c
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
-bool IsPlaybackGoingOnForCar(CVehicle* veh);                         // 0x45dd80
-int GetActualScriptThingIndex(int handle, unsigned char type);          // 0x488d00
-extern unsigned short gScriptTextIndex;                           // 0xabc4d8
-void DecrementStat(unsigned short stat, float v);                            // 0x570810
-void Func_572f40(unsigned short stat, float v);                   // 0x572f40
-void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
-int GetScriptThingHandle_488ad0(int index, unsigned char type);          // 0x488ad0
 int FindFreeSequence(char missionCleanup);                        // 0x655200
 extern int gOpenSequence;                                         // 0x946bb8
-int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
-int RandomRange(int lo, int hi);                                  // 0x407320
 extern const int g_8bae24 = 50000; // 0x8bae24
 float g_94882c_15 = 0.5f; // 0x94882c
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0
 void Func_45df80(CVehiclePoolSlot* param_1);          // 0x45df80
-extern CPtrListDouble gListMovingEntityPtrs;                     // 0xc100cc
 void Func_61cb80(int index, char* out);                    // 0x61cb80 sprintf of a decision maker name
 int Func_6243d0(const char* name, unsigned char type, bool group);                 // 0x6243d0 -> index
-int Func_729fb0(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
-extern int gScrIds[0x40];                      // 0xcc5f10
-void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
-void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
-void DecrementStat(unsigned short stat, float v);                            // 0x570810
 
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {

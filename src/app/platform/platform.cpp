@@ -10,20 +10,16 @@
 #include "RwFileFunctions.h"
 #include "CPointListOwner.h"
 #include "rw_api.h"
+#include "LoadingScreen.h"
+#include "Win32Platform.h"
 
 // Unit 0x637310-0x638000 (split from Entity/Ped/PlayerPedControl.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
-int AppEventHandler(int msg, void* arg);      // 0x54f000: game-side handler, 2 = not handled
-int SelectVideoDevice();                // 0x77a220
-void psTerminate();                     // 0x779910
 int Func_77b340();                      // 0x77b340
 RwMemoryFunctions* psGetMemoryFunctions();       // 0x779510
-int psInstallFileSystem();                      // 0x779520: returns 1
-void psNativeTextureSupport();                     // 0x779530
 RwBool RsRwInitialize(HWND hWnd);             // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see SingleInstance.cpp); names from usage only.
-extern const char* gWindowTitle; // 0xca3dac
 extern int gMaxFPS;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
 extern int gQuitFlag;             // 0xca3dbc quit flag
 int gKeyboardInputDeviceType; // 0xca3dc4 name: Android RsInitialize RsGlobal.keyboard.inputDeviceType (= rsKEYBOARD 0)
@@ -41,10 +37,8 @@ InputHandler gPadHandler; // 0xca3de4 pad handler
 
 
 int RsEventHandler(int msg, void* arg);
-char* CopyPathWithBackslashes_779460(const char* path); // 0x779460
 float gXaxis[3] = {1.0f}; // 0x9465d0 (see below) name: Android skeleton.cpp static Xaxis
 float gYaxis[3] = {0.0f, 1.0f}; // 0x9465dc (see below) name: Android skeleton.cpp static Yaxis
-char Func_779500();                            // 0x779500
 float gZaxis[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8 name: Android skeleton.cpp static Zaxis
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -74,12 +68,9 @@ CViewPreset* gViewPresets; // 0xca3de8
 extern float gXaxis[3];                                                         // 0x9465d0 (rotation axis)
 extern float gYaxis[3];                                                         // 0x9465dc (rotation axis)
 RwImage* psGrabScreen(RwCamera* camera); // 0x7792a0
-void LayoutBulkCall_7794e0(void* p); // 0x7794e0
 // Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
 extern int g_ca3dec; // 0xca3dec
-int ShowWarningMessageBox(const char* text); // 0x7791d0
 void Func_637990(const char* text); // 0x637990 (ErrorMessageBox.cpp)
-int ShowErrorMessageBox(const char* text); // 0x7791b0
 
 // Input device handler: 0 keyboard, 1 mouse, 2 pad (from the handlers registered by 0x7780e0).
 // 0x637310

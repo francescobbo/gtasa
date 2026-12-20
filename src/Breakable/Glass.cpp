@@ -36,6 +36,11 @@
 #include "Camera.h"
 #include "DataGlobalsC.h"
 #include "Glass.h"
+#include "CollisionTests.h"
+#include "DataGlobals.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "World.h"
 
 // Unit 0x738350-0x73b280 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): lights.
 float gCentersWithTriangle[10]; // 0xcd20c8 name: Android glass.cpp CentersWithTriangle
@@ -44,33 +49,14 @@ void* gList_cd20f0[31]; // 0xcd20f0
 unsigned gCount_cd2170; // 0xcd2170
 // appends to the list (at most 31)
 class CEntity;
-extern unsigned short gScanCode;          // 0xc100c0
-void SetWorkDir(const char* dir);                                        // 0x548760
-FILE* FileOpen(const char* name, const char* mode);                      // 0x5488a0
-char* LoadLine(FILE* f);                                                 // 0x547000
-int FileClose(FILE* f);                                                  // 0x548970
 char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100: index col * 10 + row, col < 10 and row < 10 in Func_73b240)
-extern float gCentersWithTriangle[10];                                   // 0xcd20c8
 int gNumVerts_cd20c0; // 0xcd20c0
 int gNumIndices_cd20c4; // 0xcd20c4
 int gNumVerts_cd20b8; // 0xcd20b8
 int gNumIndices_cd20bc; // 0xcd20bc
-void Func_738840();                                                      // 0x738840
-void Func_7388d0();                                                      // 0x7388d0
-unsigned char Func_738760(const CVector* n);                             // 0x738760
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 CFallingGlassPane* Func_738710();                                        // 0x738710
-void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
-void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
-void ClearScanCodes();                          // 0x57c660
 unsigned gLastGlassHit_cd3528; // 0xcd3528
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-extern char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100, see line 266)
-extern int gNumVerts_cd20c0;   // 0xcd20c0
-extern int gNumIndices_cd20c4; // 0xcd20c4
-extern int gNumVerts_cd20b8;        // 0xcd20b8
-extern int gNumIndices_cd20bc;      // 0xcd20bc
 int gNumVerts_cd20b0; // 0xcd20b0
 int gNumIndices_cd20b4; // 0xcd20b4
 // static initializers (.text$yc 0x898fa0-) and the globals they set

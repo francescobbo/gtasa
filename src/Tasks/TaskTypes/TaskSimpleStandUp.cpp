@@ -7,10 +7,10 @@
 #include "tasks/TaskPlaceholders.h"
 #include <new>                                     // placement new for the sub task ctors
 #include "AnimManager.h"
+#include "Streaming.h"
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
-void RequestModel(int id, int flags);        // 0x408b00
 
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {

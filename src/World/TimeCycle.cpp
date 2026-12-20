@@ -14,10 +14,17 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "MenuMgr.h"
-extern float gInTunnelness; // 0xd0d084
+#include "PedPopulation.h"
+#include "PostEffects.h"
+#include "RwSkinLights.h"
+#include "SaveGame.h"
+#include "ShadowLights.h"
+#include "TimeCycle.h"
+#include "TimeInfo.h"
+#include "Weather.h"
+#include "app_light.h"
 
 // Unit 0x578960-0x57a570 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
-extern float g_93f8ac; // 0x93f8ac
 float gExtraColourInter; // 0xc0d054 name: Android CTimeCycle::m_ExtraColourInter
 int gExtraColourOn; // 0xc0f694 name: Android CTimeCycle::m_bExtraColourOn
 
@@ -26,23 +33,12 @@ int gExtraColourOn; // 0xc0f694 name: Android CTimeCycle::m_bExtraColourOn
 CTimeCycleBox gTimeCycleBoxes_c0f758[32]; // 0xc0f758 32 boxes: the gap to the next global (0xc0fc58) is 32 x 0x28
 int gNumTimeCycleBoxes_c0f690; // 0xc0f690
 CColourSet gCurColours; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
-extern bool gNightVision;                     // 0xcdb1e6
-extern bool gInfraredVision;                     // 0xcdb1e7
-bool PickupSpecialCoronaZone();           // 0x742760
 unsigned char gTimeCycleHours_940840[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24}; // 0x940840 the hours of the 8 time-cycle entries + 24 at [8]: 9 entries, the while loop in the time-cycle update stops at [cur + 1] <= 8 (time is clamped to 23.999)
 unsigned char gTable_940860[8] = {30, 30, 30, 50, 60, 60, 50, 35}; // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
 int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
 extern short gOldWeather_c0fd18; // 0xc0fd18
 extern short gNewWeather_c0fd1c; // 0xc0fd1c
-extern float gInterp;                                                                                 // 0xd0d05c
-extern float gLightMult;                                                                              // 0x94c614
 int gFogReduction; // 0xc0d060 name: Android CTimeCycle::m_FogReduction
-extern int gTimeCycleIndex; // 0xc0d064
-extern float gTcAmbBase[3]; // 0xc0d048
-extern float gExtraColourInter; // 0xc0d054
-extern int gExtraColourWeatherType; // 0xc0d058
-extern int gExtraColour; // 0xc0d05c
-extern int gExtraColourOn; // 0xc0f694
 extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
 // GameStartup.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
 extern unsigned char gTimeCyc[8][23]; // 0xc0f188
@@ -72,11 +68,7 @@ extern unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
 extern short gTimeCycFarClip[8][23]; // 0xc0e3e0
 extern short gTimeCycFogStart[8][23]; // 0xc0e270
 void CalcPedShadowValues(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
-bool PlayerNoRain();                                                                                           // 0x7608e0
-bool WheelEffectsInterior();                                                                                   // 0x7608d0
 void CalcColoursForPoint(CVector p, CColourSet* out); // 0x578e80
-extern float gExtraColourInter;                               // 0xc0d054
-extern int gExtraColourOn;                                 // 0xc0f694
 
 // 0x578960
 void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,

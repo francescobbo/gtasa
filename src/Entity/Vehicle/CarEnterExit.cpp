@@ -36,25 +36,22 @@
 #include "World.h"
 #include "Camera.h"
 #include "PedPlacement.h"
-int GetPedTypeBit(int pedType);                   // 0x6251d0
+#include "CollisionTests.h"
+#include "PedTypes.h"
+#include "Streaming.h"
+#include "rw_api.h"
 
-extern float g_947f40; // 0x947f40
-bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
-void RequestModel(int id, int flags);   // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // Ownership inferred from monotone .bss order between surrounding globals.
 float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 char gSeatOffsetsDone_ca6410; // 0xca6410
 extern float gSeatOffset_ca6418[3];             // 0xca6418
 float gSitOffset_ca6424[3]; // 0xca6424
-extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 float gGameAccelerationConst_CarEnterExit1 = 0.0004f; // 0x9479c0
 float g_947f40 = 500.0f; // 0x947f40 (read from a writable global in the original, never written)
 RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                          // 0x81fdd0 (RenderWare)
-void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
 // 0x89c020 target: ??__EgGameAccelerationConstX10_CarEnterExit1@@YAXXZ
 float gGameAccelerationConstX10_CarEnterExit1 = gGameAccelerationConst_CarEnterExit1 * 10.0; // 0xca640c
 float gGameAccelerationConst_CarEnterExit2 = 0.0004f; // 0x947f50

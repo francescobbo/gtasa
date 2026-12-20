@@ -35,3 +35,26 @@ RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic); // 0x7679e0
 RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic); // 0x7685e0
 void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 unsigned short Func_766a40(void* atomic); // 0x766a40 the atomic's visibility flags (word +2 of plugin 0x94d87c)
+
+// declared for the units that call them (tools/declhome.py --move)
+class CEntity;
+struct RwCamera;
+extern float g_d1404c;        // 0xd1404c
+RpAtomic* Fn_lit_767db0(RpAtomic* atomic);       // 0x767db0
+void FreeRenderBuffers_54b();                           // 0x767620
+void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, compared by address)
+int Func_7675a0();  // 0x7675a0
+void Func_767900(RwObject* rwObject);  // 0x767900
+void Func_768040();                  // 0x768040
+void Func_768070();            // 0x768070
+void Func_768300();                                                     // 0x768300
+void Func_768560(); // 0x768560
+void Func_768bd0();                // 0x768bd0
+void Func_768be0();                                                           // 0x768be0
+RpAtomic* RenderCutsceneAtomic(RpAtomic* atomic);                                                        // 0x767e50 (passed by address as the callback's data)
+void RenderPedWeapons();                    // 0x7676a0
+void RenderQueuedVehicleAtomics(); // 0x7684d0
+RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
+void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
+void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi);                               // 0x767fb0
+extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic

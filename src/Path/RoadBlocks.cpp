@@ -33,18 +33,18 @@
 #include "NodeAddress.h"
 #include "RGBA.h"
 #include "PathFind.h"
+#include "CarRoadLinks.h"
+#include "FindPlayer.h"
+#include "PedPopulation.h"
+#include "Streaming.h"
+#include "VisibilityPlugins.h"
 extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNodes)
-CVector* FindPlayerCoors(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
 
 
 
-int GetLoadedCopCar(int a0);                                                  // 0x407ef0
-int PickRiotRoadBlockCar();                                                          // 0x6322b0
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
-void JoinCarWithRoadSystem(CVehicle* v);                                                    // 0x4314d0
-void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
 
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done

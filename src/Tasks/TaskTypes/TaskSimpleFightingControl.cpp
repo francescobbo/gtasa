@@ -12,8 +12,8 @@
 #include "Vector.h"
 #include "Timer.h"
 #include "MeleeCombo.h"
+#include "Streaming.h"
 
-int RandomRange(int lo, int hi);          // 0x407320
 
 // 0x63d6f0
 CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {

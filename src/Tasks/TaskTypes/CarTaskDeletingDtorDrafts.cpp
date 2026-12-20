@@ -12,9 +12,9 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "Timer.h"
+#include "CarEnterExit.h"
+#include "PedObstacleRouting.h"
 
-bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
-int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
 
 // This unit inlines the ctors (0x664120 and 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
 inline CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}

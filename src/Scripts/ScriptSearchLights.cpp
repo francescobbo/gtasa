@@ -44,16 +44,13 @@
 #include "PedRelations.h"
 #include "Checkpoints.h"
 
-int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 
 tScriptCheckpoint gScrN[0x14]; // 0xabba00
 tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0
 tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0
 short gNumberOfScriptCheckpoints; // 0xabb9f8 name: Android CTheScripts::NumberOfScriptCheckpoints
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
-int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 void Func_74f3a0(int id, short type); // 0x74f3a0
-int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
 static inline CVector MakeVector(float x, float y, float z) {

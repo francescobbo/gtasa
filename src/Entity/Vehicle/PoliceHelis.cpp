@@ -12,6 +12,8 @@
 #include "Heli.h"
 #include "World.h"
 #include "StreamingInfo_407.h"
+#include "FindPlayer.h"
+#include "Weather.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 unsigned int CHeli::TestForNewRandomHelisTimer; // 0xcb9048 name: Android CHeli::TestForNewRandomHelisTimer (data layout order)
 HeliSearchLight CHeli::HeliSearchLights[4]; // 0xcb9050 name: Android CHeli::HeliSearchLights (data layout order)
@@ -19,10 +21,6 @@ CHeli* gHelis[2]; // 0xcb903c
 unsigned int CHeli::NumberOfSearchLights; // 0xcb9044 name: Android CHeli::NumberOfSearchLights
 
 unsigned gNextHeliTime_cb9038; // 0xcb9038
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-CHeli* GenerateHeli(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
-bool PlayerNoRain();                                   // 0x7608e0
-void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 static inline bool HeliGone_6fc(CHeli* h) {
     return (h->m_physicalFlags & 0x20000000) || (h->m_vehicleFlagBytes[3] & 0x40);

@@ -8,11 +8,11 @@
 #include "AnimBlendAssoc.h"
 #include "CarEnterExit.h"
 #include "PedPlacement.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
+#include "Crime.h"
+#include "DataGlobals.h"
 
 #pragma inline_depth(0)
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 // emits the out-of-line copy of CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside for 0x66b050

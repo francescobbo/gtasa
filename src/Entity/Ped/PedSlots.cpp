@@ -27,6 +27,8 @@
 #include "PedIntelligence.h"
 #include "C2dEffect.h"
 #include "Formation.h"
+#include "FindPlayer.h"
+#include "World.h"
 int gNumCoverPoints; // 0xca3df4 name: Android CCover::m_NumPoints
 
 // Unit 0x638000-0x6399c0 (split from Entity/Ped/PlayerPedControl.cpp; start: medium objmap boundary; objmap's object
@@ -34,8 +36,6 @@ int gNumCoverPoints; // 0xca3df4 name: Android CCover::m_NumPoints
 extern CPtrListDouble gList; // 0xca3e04
 CCoverPoint gCoverPoints[100]; // 0xca3e08
 class CTask;
-void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 
 
 CPedSlots* gPedSlots_ca48f8; // 0xca48f8

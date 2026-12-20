@@ -47,6 +47,18 @@
 #include "rw_api.h"
 #include "Font.h"
 #include "GameLogic.h"
+#include "HudDraw.h"
+#include "MenuRows.h"
+#include "Radar.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "Sprite2d.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "Timer.h"
+#include "TxdStore.h"
+#include "WeaponEffects.h"
 bool CHud::m_Wants_To_Draw_Hud; // 0xc3552a
 
 // gHudDontDisplay*/gHudForceDisplayWithCounters: Android CHud::bScript* (opcodes 0x9ba, 0x9b9, 0x9ee, 0x581);
@@ -66,12 +78,10 @@ char gHelpMessageToPrint[0x190]; // 0xc355a8
 char gLastHelpMessage[0x190]; // 0xc35738
 char gHelpMessage[0x190]; // 0xc358c8
 char gHudMessage[0x190]; // 0xc36168
-extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
 int gHelpState; // 0xc3559c
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
-extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 // ---- merged from the exe bring-up (build/exe/pending) ----
 #define gTime2 gTime2
 extern unsigned char gClockShownLastFrame;
@@ -98,7 +108,6 @@ extern int gVehNameState;
 extern int gVehNameFade;
 extern int gVehNameTime;
 extern const char* gLastVehicleName;
-extern int gHelpState;             // 0xc3559c
 extern int gHelpFade;
 extern int gHelpTime;
 extern int gZoneState;
@@ -114,54 +123,19 @@ extern short gClockFlashFrames;
 extern short gOddJob2Timer;
 short gFlashItem; // 0xc36300
 extern short gOddJob2On;
-extern float gHelpMessageStatValue;            // 0xc35590
-extern float gHelpLines;          // 0xc3558c
-extern CSprite2d gFistSprite[6];                       // 0xc3630c
 extern int gLoadingScreenIndex;
 extern bool gLoadingFading;
-int AddTxdSlot(const char* name);                      // 0x7662c0
-bool LoadTxd(int slot, const char* path);              // 0x7666f0
-void AddTxdRef(int slot);                              // 0x766060
-void PushCurrentTxd();                                 // 0x765cd0
-void SetCurrentTxd(int slot);                          // 0x766020
-void PopCurrentTxd();                                  // 0x765ce0
-void SetDefaultRenderStates();                      // 0x7615a0: default render states
 __declspec(noinline) void DrawLoadingScreen(); // 0x59c870: draws the loading screen
 void DrawLoadingBar();                      // 0x59cc50: loading bar
-void ShowFrame(RwCamera* cam);             // 0x637290: show the frame
-int FindTxdSlot(const char* name);        // 0x765ea0
-bool LoadTxd(int slot, const char* file); // 0x7666f0
 // sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
 __declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
-void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-void WorldToRadar(float* radar, float* world);        // 0x5a06c0
-float LimitRadarPoint(float* radar);                     // 0x5a0420
-void RadarToScreen(float* screen, float* radar);       // 0x5a0620
-char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
-                 char background, char align);                                         // 0x59f3d0
-void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
-                 const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
-                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
-void RemoveTxdSlot(int slot);                    // 0x766310
-void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
-void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
-bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
-extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
-extern char gCutsceneProcessing;                   // 0xbd6f3e
-float GetStatValue(unsigned short stat);   // 0x56f540
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 extern CMenuPanel* gScriptMenuPanels [2];
 void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 unsigned short GxtStrlen(const char* s); // 0x6cb670
-void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA& c); // 0x758150
-int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
-extern char gStatNameBuf[356];                             // 0xbfe9b0
-float GetStatModifier(int which); // 0x570260
 struct CWeaponInfo;
 struct CTask;
 

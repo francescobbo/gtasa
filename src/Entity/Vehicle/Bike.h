@@ -132,3 +132,6 @@ struct CRideAnimData;
 struct tBikeHandlingData;
 bool ApplyBikeImpact(CVehicle* v, float impulse, unsigned short piece, CEntity* source, CVector* point, CVector* direction); // 0x6e4170 (Entity/Vehicle/BikeControl.cpp)
 void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
+
+// declared for the units that call them (tools/declhome.py --move)
+extern float gGameAccelerationConstX10_Bike;       // 0xca8898

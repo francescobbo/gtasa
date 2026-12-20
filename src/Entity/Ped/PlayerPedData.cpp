@@ -45,20 +45,17 @@
 #include "PedAttractor.h"
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
-void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
-int Func_56f630();                                            // 0x56f630
-const char* Func_570ae0();                                    // 0x570ae0 the criminal rating text
-void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the stat-change message
+#include "CarCtrl.h"
+#include "FindPlayer.h"
+#include "HudMessages.h"
+#include "Stats.h"
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
 class CVehicle;
 class CObject;
 
 
-extern char g_9e0c01; // 0x9e0c01
 
-extern CVector gMapFallbackPosition; // 0xc0187c
 
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;

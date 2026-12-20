@@ -5,10 +5,8 @@
 #include <stdio.h>
 #include "Fx.h"
 #include "UnidentifiedObjects.h"
+#include "FileIO.h"
 
-bool FileReadLine(FILE* f, char* buf, int size);    // 0x548950
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileClose(FILE* f);                             // 0x548970
 
 // 0x4b2940
 FILE* Func_4b2940(const char* name, const char* mode) { return FileOpen(name, mode); }

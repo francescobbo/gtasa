@@ -2,9 +2,9 @@
 #include "BaseModelInfo.h"
 #include "Entity.h"
 #include "RpAtomic.h"
+#include "CustomPipelines.h"
 // Boundary: unproven: five one-line helpers from the 0x5420c3 run (render pipeline wrappers, the time step,
 // the creating-damaged flag, a model flag test). Their own objects are not known; grouped by address run.
-void SetupAtomicPipeline(RpAtomic* atomic, int a);              // 0x5f2cd0
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline); // 0x5f2dc0
 extern char gCreatingDamaged;                                   // 0xb12810
 

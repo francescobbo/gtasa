@@ -30,15 +30,14 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 #include "PedSlots.h"
+#include "AEAudioPlatform.h"
+#include "AEAudioUtility.h"
+#include "PedObstacleRouting.h"
 // Declarations the other pieces of the old Entity/Ped/PotentialCollisionScanner.cpp had at file level.
-bool IsPlayerInSpecialArea(); // 0x4449a0
 bool Func_620010(CPed* param_1, CPed* param_2); // 0x620010
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
-bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
-bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
-bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // ---- decision makers: add (see 0x5dcab0)
 extern unsigned char gDecisionMakerTypes[20]; // 0xc97e28: type of each maker
 

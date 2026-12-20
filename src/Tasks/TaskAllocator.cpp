@@ -21,11 +21,11 @@
 #include "Timer.h"
 #include "InterestingEvents.h"
 #include "Common.h"
+#include "Streaming.h"
 
 ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 char gForcePlaceAroundCover; // 0xca70b4 forces the place-around-cover path of 0x6c96c0
 __declspec(noinline) void ComputeClosestPeds(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
-int RandomRange(int lo, int hi);                                               // 0x407320
 
 static inline CVector* Pos_6c9(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float RandomFraction() { return (rand() & 0xffff) * 0.000030517578125; }

@@ -38,6 +38,18 @@
 #include "AEAudioGameState.h"
 #include "rw_api.h"
 #include "ScriptEffects.h"
+#include "AnimBlendAggregate.h"
+#include "Building.h"
+#include "ControllerCameraDrafts.h"
+#include "CustomPipelines.h"
+#include "Dummy.h"
+#include "Entity.h"
+#include "FirstAnimAssociation.h"
+#include "Glass.h"
+#include "RwHelpers.h"
+#include "RwSkinLights.h"
+#include "WaterLevel.h"
+#include "World.h"
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short MI_SINGLESTREETLIGHTS1 = 65535; // 0x93fda0
 unsigned short MI_SINGLESTREETLIGHTS2 = 65535; // 0x93fda4
@@ -54,61 +66,41 @@ unsigned short g_93ffa4 = 65535; // 0x93ffa4
 unsigned short g_93ffc8 = 65535; // 0x93ffc8
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
-bool IsGlassModel(CEntity* e);                 // 0x46f6c0
 bool IsMITrafficLight(int model);                // 0x4a3ae0
 void AddTag(CEntity* e);       // 0x4a30d0
 
-void* GetFirstAtomic(void* clump);               // 0x761690
-void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data); // 0x5426f0
 class CBuilding;
-bool IsBuildingPointerValid(CBuilding* p);      // 0x4040f0
-bool IsPedPointerValid(CPed* ped);              // 0x604f30
 bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
-bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
 CPtrNode* PtrNodeSingleAlloc(size_t);             // 0x567e30
 void PtrNodeSingleFree(CPtrNode* n);              // 0x567e40
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
-void* GetFirstAtomic(void* clump);                                                // 0x761690
-RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic*, void*);                                         // 0x762330
 void RemoveEntity(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
 int gNumBuildingsWithRw; // 0xbfeb1c
-extern CPtrListDouble gListMovingEntityPtrs;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
-extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
 bool IsTag(CEntity* e);                                                   // 0x4a3130
 void ResetTagAlpha(CEntity* e);                                                    // 0x4a31c0
-void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
-void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
-int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
-void RemoveEntryExit(int i);                                 // 0x4428b0
 void* RenderRoadSign_734130(RpAtomic* fx, CVector* cam); // 0x734130 (2d effect type 7)
 void RenderTagForPC(RwObject* atomic); // 0x4a32c0
 void RenderEntity(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
 typedef int (*RwRenderStateFn_543)(int state, void* value);
 int gNumCulled_bfeb20; // 0xbfeb20
 float gWind; // 0xd0d040 wind strength
-void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
-void UpdateClumpAnim(RwObject* clump, float step, bool onScreen); // 0x4dd630
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
 void DisplayActualLight(CPlaceable* e);                                                                       // 0x4a4050
 void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
-void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 void RegisterCoronaWithTexture(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
 void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
-bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

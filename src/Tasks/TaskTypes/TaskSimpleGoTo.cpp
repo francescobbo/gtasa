@@ -11,13 +11,10 @@
 #include "Vector.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vehicle.h"
+#include "SimpleBikeAI.h"
 // the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
 extern float g_PedIkDiffDot;                                // 0xca649c
 
-float GetCarToGoToCoors(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
-float GetCarToGoToCoorsStraightLine(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
-float GetCarToGoToCoorsAccurate(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
-float GetCarToGoToCoorsRacing(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 
 // 0x691060 target: ??0CTaskSimpleGoTo@@QAE@HPAUCVector@@M@Z
 

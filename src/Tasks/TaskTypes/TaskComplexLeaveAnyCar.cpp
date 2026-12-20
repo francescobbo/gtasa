@@ -20,7 +20,7 @@
 #include "IkMgr.h"
 #include "Timer.h"
 #include "CarEnterExit.h"
-int RandomRange(int lo, int hi); // 0x407320
+#include "Streaming.h"
 class CPed;
 
 
