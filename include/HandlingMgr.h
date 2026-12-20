@@ -34,4 +34,4 @@ public:
 };
 typedef char CHandlingMgr_size_check[sizeof(CHandlingMgr) == 0xc624 || sizeof(void*) != 4 ? 1 : -1];
 extern CHandlingMgr gHandlingMgr; // 0xcaca10
-extern float gStep0004_1; // 0x94a640 (0.0004f; defined in HandlingMgr.cpp; Buoyancy.cpp scales it by 10)
+extern float gGameAccelerationConst_Buoyancy; // 0x94a640 (0.0004f; defined in HandlingMgr.cpp; Buoyancy.cpp scales it by 10)

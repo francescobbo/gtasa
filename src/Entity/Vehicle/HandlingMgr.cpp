@@ -101,7 +101,7 @@ extern float gDoorMaxSpeed_6f5;
 extern float gDoorOpenThreshold_6f5;
 extern CBuoyancy gBuoyancy;
 extern float gDamageGroupFactor[7];
-extern float gTractionBase_Door;
+extern float gGameAccelerationConst_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
 extern float g_94a6bc;
@@ -109,7 +109,7 @@ extern float g_94a6c8;
 extern float gPanelDampingMode2;
 extern float gPanelDamping;
 
-float gStep0004_1 = 0.0004f; // 0x94a640
+float gGameAccelerationConst_Buoyancy = 0.0004f; // 0x94a640
 CHandlingMgr gHandlingMgr; // 0xcaca10
 
 extern char gVehicleNames[2940]; // 0x94a7d0: 210 handling ids of 0xe chars ("LANDSTAL", ...)
@@ -147,9 +147,9 @@ int CHandlingMgr::GetHandlingId(const char* name) {
 
 // 0x6f8540
 void __stdcall Func_6f8540(tHandlingData* o) {
-    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / gTractionBase_Door;
+    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / gGameAccelerationConst_Door;
     o->m_transmissionData.m_MaxVelocity = o->m_transmissionData.m_MaxVelocity / g_94b358_6f3;
-    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / gTractionBase_Door;
+    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / gGameAccelerationConst_Door;
     float v = o->m_transmissionData.m_EngineAcceleration;
     if (o->m_transmissionData.m_nDriveType == '4') {
         v = v * (float)4.0;
@@ -167,11 +167,11 @@ void CHandlingMgr::ConvertDataToGameUnits(tHandlingData* p) {
     tHandlingData* car = p;
     int gears = car->m_nPercentSubmerged & 0xff; // sic: the name of the local is Ghidra's; +0x20 is the percent submerged
     // the two scale factors are writable globals in the original (0x94b354, 0x94b358: read, never written)
-    float a = car->m_transmissionData.m_EngineAcceleration * gTractionBase_Door;
+    float a = car->m_transmissionData.m_EngineAcceleration * gGameAccelerationConst_Door;
     car->m_transmissionData.m_EngineAcceleration = a;
     float b = car->m_transmissionData.m_MaxVelocity * g_94b358_6f3;
     car->m_transmissionData.m_MaxVelocity = b;
-    car->m_fBrakeDeceleration *= gTractionBase_Door;
+    car->m_fBrakeDeceleration *= gGameAccelerationConst_Door;
     car->m_fMassRecpr = 1.0f / car->m_fMass;
     car->m_fBuoyancyConstant = (float)(car->m_fMass * 0.008f * 100.0 / gears);
     car->m_fCollisionDamageMultiplier = (float)(car->m_fCollisionDamageMultiplier * 2000.0 / car->m_fMass);
@@ -275,7 +275,7 @@ bool Func_6f89f0(short a0) { return a0 == 19; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 // 0x89c730 target: ??__EgHandlingMgr@@YAXXZ
 
 // Separate retail leaf entries return incoming ECX without accessing storage.

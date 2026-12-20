@@ -329,12 +329,12 @@ extern unsigned char gTimeCycWaterFogAlpha[8][23]; // 0xc0d2a0
 extern unsigned char gTimeCycDirectionalMult[8][23]; // 0xc0d1e8
 extern int gExtraColour; // 0xc0d05c
 extern int gExtraColourWeatherType; // 0xc0d058
-extern float g_940114;
-extern float g_940128;
-extern float g_940150;
-extern float g_9401ec;
-extern float g_9407c4;
-extern float g_940858;
+extern float gGameAccelerationConst_ColourSet1;
+extern float gGameAccelerationConst_ColourSet2;
+extern float gGameAccelerationConst_ColourSet3;
+extern float gGameAccelerationConst_ColourSet4;
+extern float gGameAccelerationConst_ColourSet5;
+extern float gGameAccelerationConst_ColourSet6;
 extern unsigned int gDraft_c0b420;
 extern unsigned int gBranchDraft_c0c72c;
 extern unsigned int gBranchDraft_c0c730;

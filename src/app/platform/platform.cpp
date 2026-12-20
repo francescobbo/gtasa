@@ -49,19 +49,19 @@ char Func_779500();                            // 0x779500
 float gZaxis[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8 name: Android skeleton.cpp static Zaxis
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9463c4 = 0.0004f; // 0x9463c4
-// 0x89be70 target: ??__Eg_ca3d9c@@YAXXZ
-float g_ca3d9c = g_9463c4 * 10.0; // 0xca3d9c
-float g_946614 = 0.0004f; // 0x946614
-// 0x89be90 target: ??__Eg_ca3e00@@YAXXZ
-float g_ca3e00 = g_946614 * 10.0; // 0xca3e00
-float g_946628 = 0.0004f; // 0x946628
-// 0x89bec0 target: ??__Eg_ca48fc@@YAXXZ
-float g_ca48fc = g_946628 * 10.0; // 0xca48fc
-float g_94663c = 0.0004f; // 0x94663c
-// 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
-float g_ca4900 = g_94663c * 10.0; // 0xca4900
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_platform1 = 0.0004f; // 0x9463c4
+// 0x89be70 target: ??__EgGameAccelerationConstX10_platform1@@YAXXZ
+float gGameAccelerationConstX10_platform1 = gGameAccelerationConst_platform1 * 10.0; // 0xca3d9c
+float gGameAccelerationConst_platform2 = 0.0004f; // 0x946614
+// 0x89be90 target: ??__EgGameAccelerationConstX10_platform2@@YAXXZ
+float gGameAccelerationConstX10_platform2 = gGameAccelerationConst_platform2 * 10.0; // 0xca3e00
+float gGameAccelerationConst_platform3 = 0.0004f; // 0x946628
+// 0x89bec0 target: ??__EgGameAccelerationConstX10_platform3@@YAXXZ
+float gGameAccelerationConstX10_platform3 = gGameAccelerationConst_platform3 * 10.0; // 0xca48fc
+float gGameAccelerationConst_platform4 = 0.0004f; // 0x94663c
+// 0x89bee0 target: ??__EgGameAccelerationConstX10_platform4@@YAXXZ
+float gGameAccelerationConstX10_platform4 = gGameAccelerationConst_platform4 * 10.0; // 0xca4900
 extern int gMouseHandlerSet;          // 0xca3dd4
 extern InputHandler gMouseHandler; // 0xca3dd8
 extern int gPadHandlerSet;          // 0xca3de0

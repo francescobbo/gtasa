@@ -52,7 +52,7 @@
 char gCheckCollisionPosn; // 0x9e0554 name: Android ColStore.cpp static gCheckCollisionPosn
 CQuadTreeNode* gColQuadTree; // 0x9e0558
 extern CVector gCollisionPosn; // 0x9e0568
-extern float g_91414c; // 0x91414c
+extern float gGameAccelerationConst_ColStore4; // 0x91414c
 void RequestModel(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
 bool ColAccelIsCached(); // 0x5cd100
@@ -76,17 +76,17 @@ void StoreColBounds(CColDef d);         // 0x5cd400
 void LoadColBounds(CColDef* d);         // 0x5cd490
 bool ColAccelIsCached();                     // 0x5cd100
 void ColAccelLoad_5cd300();                  // 0x5cd300
-// 0x899020 target: ??__Eg_9e054c@@YAXXZ
-float g_9e054c = g_91414c * 10.0; // 0x9e054c
-float g_914160 = 0.0004f; // 0x914160
-// 0x899040 target: ??__Eg_9e0564@@YAXXZ
-float g_9e0564 = g_914160 * 10.0; // 0x9e0564
-float g_914170 = 0.0004f; // 0x914170
-// 0x899060 target: ??__Eg_9e0578@@YAXXZ
-float g_9e0578 = g_914170 * 10.0; // 0x9e0578
-float g_914188 = 0.0004f; // 0x914188
-// 0x899230 target: ??__Eg_9e0ba8@@YAXXZ
-float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
+// 0x899020 target: ??__EgGameAccelerationConstX10_ColStore4@@YAXXZ
+float gGameAccelerationConstX10_ColStore4 = gGameAccelerationConst_ColStore4 * 10.0; // 0x9e054c
+float gGameAccelerationConst_ColStore1 = 0.0004f; // 0x914160
+// 0x899040 target: ??__EgGameAccelerationConstX10_ColStore1@@YAXXZ
+float gGameAccelerationConstX10_ColStore1 = gGameAccelerationConst_ColStore1 * 10.0; // 0x9e0564
+float gGameAccelerationConst_ColStore2 = 0.0004f; // 0x914170
+// 0x899060 target: ??__EgGameAccelerationConstX10_ColStore2@@YAXXZ
+float gGameAccelerationConstX10_ColStore2 = gGameAccelerationConst_ColStore2 * 10.0; // 0x9e0578
+float gGameAccelerationConst_ColStore3 = 0.0004f; // 0x914188
+// 0x899230 target: ??__EgGameAccelerationConstX10_ColStore3@@YAXXZ
+float gGameAccelerationConstX10_ColStore3 = gGameAccelerationConst_ColStore3 * 10.0; // 0x9e0ba8
 // names of gColModelBBox..gColModelWeapon: Android CTempColModels::ms_colModel<Name> (same order and setup)
 CColModel gColModelBBox; // 0x9e057c: clump (hier) models' col model (0x5ce6c0)
 // 0x89d190 target: ??__FgCutColModels@@YAXXZ
@@ -95,8 +95,8 @@ CColModel gCutColModels[20]; // 0x9e05b0
 CColModel gColModelPed1; // 0x9e0970: ped models' col model (0x5d1e20)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_91414c = 0.0004f; // 0x91414c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_ColStore4 = 0.0004f; // 0x91414c
 // 0x89d1c0 target: ??__FgColModelPed2@@YAXXZ
 CColModel gColModelPed2; // 0x9e09a0
 // 0x89d1d0 target: ??__FgColModelDoor1@@YAXXZ

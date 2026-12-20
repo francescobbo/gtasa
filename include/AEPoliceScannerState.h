@@ -30,7 +30,7 @@ extern CAEPoliceScannerAudioEntity* gScannerPSControlling; // 0xbf1354
 extern short gScannerPlaybackState;                        // 0xbf1358
 extern unsigned gNextNewScannerDialogueTime;                     // 0xbf135c
 extern float gScannerClickVolumeOffset;                        // 0xbf1360
-extern float gHdrConst0004_Scanner;                        // 0x938380
+extern float gGameAccelerationConst_AEPoliceScannerAudioEntity;                        // 0x938380
 extern unsigned gScannerDialogueIntervalMs;                     // 0x938388
 extern unsigned gScannerLoadDelayMs;                     // 0x93838c
 extern unsigned gScannerLoadTimeoutMs;                     // 0x938390

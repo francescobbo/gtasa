@@ -212,8 +212,8 @@ extern float gMarkerDirectional_ced1fc[4];
 extern unsigned char gLastMarkerAlpha_94d4a4;
 extern unsigned char gMarkerConeAlpha;
 extern unsigned gSkidColours_94d3b4[4];
-extern float g_ce688c;
-extern float g_ce9508;
+extern float gGameAccelerationConstX10_C3dMarker;
+extern float gGameAccelerationConstX10_C3dMarkerB;
 extern C3dMarker gMarkerArray[32];
 
 RwRaster* gMirrorRaster; // 0xce94f8
@@ -228,8 +228,8 @@ float gMirrorDist_ce9404; // 0xce9404
 CVector gMirrorNormal_ced1a0; // 0xced1a0
 CIm2DVertex gMirrorScreenQuad_ce9390[4]; // 0xce9390
 short gQuadIndices_94d424[6] = {0, 1, 2, 0, 2, 3}; // 0x94d424
-float g_94d3d0 = 0.0004f; // 0x94d3d0
-float g_94d49c = 0.0004f; // 0x94d49c
+float gGameAccelerationConst_C3dMarker = 0.0004f; // 0x94d3d0
+float gGameAccelerationConst_C3dMarkerB = 0.0004f; // 0x94d49c
 
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p); // 0x7603b0 the mirror zone containing p
@@ -415,4 +415,4 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

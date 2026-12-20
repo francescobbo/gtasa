@@ -213,10 +213,10 @@ extern float gMirrorDist_ce9404;
 extern CVector gMirrorNormal_ced1a0;
 extern CIm2DVertex gMirrorScreenQuad_ce9390[4];
 extern short gQuadIndices_94d424[6];
-extern float g_94d3d0;
-extern float g_ce688c;
-extern float g_94d49c;
-extern float g_ce9508;
+extern float gGameAccelerationConst_C3dMarker;
+extern float gGameAccelerationConstX10_C3dMarker;
+extern float gGameAccelerationConst_C3dMarkerB;
+extern float gGameAccelerationConstX10_C3dMarkerB;
 extern C3dMarker gMarkerArray[32];
 
 CSkidmark gSkidmarks[32]; // 0xce6890

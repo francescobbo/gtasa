@@ -236,19 +236,19 @@ __declspec(noinline) void Func_5f6770(CVector* p0); // 0x5f6770
 __declspec(noinline) void Func_5f67c0(float a0);    // 0x5f67c0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstCustomPipelines = 0.0004f; // 0x943fe0
-// 0x89b8c0 target: ??__EgAccelConstX10CustomPipelines@@YAXXZ
-float gAccelConstX10CustomPipelines = gAccelConstCustomPipelines * 10.0; // 0xc8fb34
-float g_944078 = 0.0004f; // 0x944078
-// 0x89b8e0 target: ??__Eg_c8fd24@@YAXXZ
-float g_c8fd24 = g_944078 * 10.0; // 0xc8fd24
-float g_9440c4 = 0.0004f; // 0x9440c4
-// 0x89b9a0 target: ??__Eg_c960c8@@YAXXZ
-float g_c960c8 = g_9440c4 * 10.0; // 0xc960c8
-float g_9440e8 = 0.0004f; // 0x9440e8
-// 0x89b9c0 target: ??__Eg_c960cc@@YAXXZ
-float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_CustomPipelines1 = 0.0004f; // 0x943fe0
+// 0x89b8c0 target: ??__EgGameAccelerationConstX10_CustomPipelines1@@YAXXZ
+float gGameAccelerationConstX10_CustomPipelines1 = gGameAccelerationConst_CustomPipelines1 * 10.0; // 0xc8fb34
+float gGameAccelerationConst_CustomPipelines2 = 0.0004f; // 0x944078
+// 0x89b8e0 target: ??__EgGameAccelerationConstX10_CustomPipelines2@@YAXXZ
+float gGameAccelerationConstX10_CustomPipelines2 = gGameAccelerationConst_CustomPipelines2 * 10.0; // 0xc8fd24
+float gGameAccelerationConst_CustomPipelines3 = 0.0004f; // 0x9440c4
+// 0x89b9a0 target: ??__EgGameAccelerationConstX10_CustomPipelines3@@YAXXZ
+float gGameAccelerationConstX10_CustomPipelines3 = gGameAccelerationConst_CustomPipelines3 * 10.0; // 0xc960c8
+float gGameAccelerationConst_CustomPipelines4 = 0.0004f; // 0x9440e8
+// 0x89b9c0 target: ??__EgGameAccelerationConstX10_CustomPipelines4@@YAXXZ
+float gGameAccelerationConstX10_CustomPipelines4 = gGameAccelerationConst_CustomPipelines4 * 10.0; // 0xc960cc
 // the object is not identifiable: its dtor is empty
 // 0x89b900 target: ??__EgStatic_89b900@@YAXXZ
 // 0x89daa0 target: ??__FgStatic_89b900@@YAXXZ

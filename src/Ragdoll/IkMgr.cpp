@@ -35,13 +35,13 @@ char gClampToJointLimits = 1; // 0x946362 clamp to the joint limits
 CIkMgr gIkMgr; // 0xca21e0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_945e58 = 0.0004f; // 0x945e58
-// 0x89bd30 target: ??__Eg_c9d018@@YAXXZ
-float g_c9d018 = g_945e58 * 10.0; // 0xc9d018
-float g_946370 = 0.0004f; // 0x946370
-// 0x89bdc0 target: ??__Eg_ca21d8@@YAXXZ
-float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_IkMgr1 = 0.0004f; // 0x945e58
+// 0x89bd30 target: ??__EgGameAccelerationConstX10_IkMgr1@@YAXXZ
+float gGameAccelerationConstX10_IkMgr1 = gGameAccelerationConst_IkMgr1 * 10.0; // 0xc9d018
+float gGameAccelerationConst_IkMgr2 = 0.0004f; // 0x946370
+// 0x89bdc0 target: ??__EgGameAccelerationConstX10_IkMgr2@@YAXXZ
+float gGameAccelerationConstX10_IkMgr2 = gGameAccelerationConst_IkMgr2 * 10.0; // 0xca21d8
 
 // 0x6355d0
 IKChain_c::IKChain_c() {}

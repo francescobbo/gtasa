@@ -45,8 +45,8 @@
 #include "DataGlobalsC.h"
 
 void WorldRemove(class CEntity* e); // 0x57c480
-float g_9433dc = 0.0004f;           // 0x9433dc
-float g_9433f0 = 0.0004f;           // 0x9433f0
+float gGameAccelerationConst_InteriorManager1 = 0.0004f;           // 0x9433dc
+float gGameAccelerationConst_InteriorManager2 = 0.0004f;           // 0x9433f0
 void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 int RandomRange(int lo, int hi);   // 0x407320
 extern unsigned char gFlag_c40ee0;
@@ -65,12 +65,12 @@ void WorldRemove(void* ent);                                                    
 void RequestModel(int id, int flags);                                                                                                                                         // 0x408b00
 void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 extern float gArse1; // 0x945314
-// 0x89b4b0 target: ??__Eg_c3c780@@YAXXZ
-float g_c3c780 = g_9433dc * 10.0; // 0xc3c780
+// 0x89b4b0 target: ??__EgGameAccelerationConstX10_InteriorManager1@@YAXXZ
+float gGameAccelerationConstX10_InteriorManager1 = gGameAccelerationConst_InteriorManager1 * 10.0; // 0xc3c780
 // 0x89d980 target: ??__Fg_interiorMan@@YAXXZ
 InteriorManager_c g_interiorMan; // 0xc3c788
-// 0x89b4f0 target: ??__Eg_c40ee4@@YAXXZ
-float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
+// 0x89b4f0 target: ??__EgGameAccelerationConstX10_InteriorManager2@@YAXXZ
+float gGameAccelerationConstX10_InteriorManager2 = gGameAccelerationConst_InteriorManager2 * 10.0; // 0xc40ee4
 
 static int FloatBits(float f) {
     union {
@@ -135,7 +135,7 @@ void InteriorManager_c::ActivatePeds(char v) { m_ArePedsEnabled = v; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 
 // 0x89b4d0 target: ??__Eg_interiorMan@@YAXXZ
 

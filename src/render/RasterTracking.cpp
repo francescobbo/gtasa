@@ -124,10 +124,10 @@ RwRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags);             
 DWORD gCubeTextureCaps; // 0xd28404 & 0x30000 = mipmapped cube textures
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9177b8 = 0.0004f; // 0x9177b8
-// 0x899d20 target: ??__Eg_bc5e7c@@YAXXZ
-float g_bc5e7c = g_9177b8 * 10.0; // 0xbc5e7c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_RasterTracking = 0.0004f; // 0x9177b8
+// 0x899d20 target: ??__EgGameAccelerationConstX10_RasterTracking@@YAXXZ
+float gGameAccelerationConstX10_RasterTracking = gGameAccelerationConst_RasterTracking * 10.0; // 0xbc5e7c
 void ConvertColourFromRGBA_8338c0(void* out, void* rgba, unsigned format); // 0x8338c0: RW D3D9 driver internal, no SDK name: RGBA to a pixel of the raster format
 void ConvertColourToRGBA_833670(void* out, void* in, unsigned format);     // 0x833670: RW D3D9 driver internal, no SDK name: a pixel of the raster format to RGBA
 void RwImageSetFromRaster_4d7(void* image, RwRaster* r, int a); // 0x833ac0: RW D3D9 driver internal (the raster-to-image path of RwImageSetFromRaster), no SDK name

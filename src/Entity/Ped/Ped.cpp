@@ -114,13 +114,13 @@ float gF_945090_6029 = 5.0f; // 0x945090
 void AddWeaponPedForPC(CPed* ped);                                               // 0x600940
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Ped = 0.0004f; // 0x9441c0 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89ba50 target: ??__EgTractionScale_Ped@@YAXXZ
-float gTractionScale_Ped = gTractionBase_Ped * 10.0; // 0xc96188 (this unit's copy: base * 10)
-float gTractionBase_Ped2 = 0.0004f; // 0x9450a0 (second copy in this file)
-// 0x89ba70 target: ??__EgTractionScale_Ped2@@YAXXZ
-float gTractionScale_Ped2 = gTractionBase_Ped2 * 10.0; // 0xc96710 (second copy in this file)
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Ped1 = 0.0004f; // 0x9441c0 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89ba50 target: ??__EgGameAccelerationConstX10_Ped1@@YAXXZ
+float gGameAccelerationConstX10_Ped1 = gGameAccelerationConst_Ped1 * 10.0; // 0xc96188 (this unit's copy: base * 10)
+float gGameAccelerationConst_Ped2 = 0.0004f; // 0x9450a0 (second copy in this file)
+// 0x89ba70 target: ??__EgGameAccelerationConstX10_Ped2@@YAXXZ
+float gGameAccelerationConstX10_Ped2 = gGameAccelerationConst_Ped2 * 10.0; // 0xc96710 (second copy in this file)
 CColPoint gColPoints_c96190_605[32]; // 0xc96190 32 points: gap 0x580 = 32 * 0x2c (CColPoint), next referenced = next global 0xc96710
 
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e

@@ -218,15 +218,15 @@ extern CVector gMirrorNormal_ced1a0;
 extern CIm2DVertex gMirrorScreenQuad_ce9390[4];
 extern short gQuadIndices_94d424[6];
 extern unsigned gSkidColours_94d3b4[4];
-extern float g_94d3d0;
-extern float g_94d49c;
+extern float gGameAccelerationConst_C3dMarker;
+extern float gGameAccelerationConst_C3dMarkerB;
 
 CRegisteredMotionBlurStreak gMotionBlurStreaks[4]; // 0xce97d0
 tUser3dMarker gUser3dMarkers[5]; // 0xced020
 tDirectionArrow gDirectionArrows[5]; // 0xced0b0
 unsigned char gMarkerColour_ce9408[4]; // 0xce9408 (used by 0x74d490)
-float g_ce688c = g_94d3d0 * 10.0; // 0xce688c
-float g_ce9508 = g_94d49c * 10.0; // 0xce9508
+float gGameAccelerationConstX10_C3dMarker = gGameAccelerationConst_C3dMarker * 10.0; // 0xce688c
+float gGameAccelerationConstX10_C3dMarkerB = gGameAccelerationConst_C3dMarkerB * 10.0; // 0xce9508
 C3dMarker gMarkerArray[32]; // 0xceab20
 
 extern int gMirrorFlags;                                                                  // 0xce9400
@@ -756,8 +756,8 @@ void ShutdownMarkers3d() {
     }
 }
 
-// 0x89cdb0 target: ??__Eg_ce688c@@YAXXZ
-// 0x89cdd0 target: ??__Eg_ce9508@@YAXXZ
+// 0x89cdb0 target: ??__EgGameAccelerationConstX10_C3dMarker@@YAXXZ
+// 0x89cdd0 target: ??__EgGameAccelerationConstX10_C3dMarkerB@@YAXXZ
 
 // 0x89cdf0 target: ??__EgMarkerArray@@YAXXZ
 // 0x89e070 target: ??__FgMarkerArray@@YAXXZ

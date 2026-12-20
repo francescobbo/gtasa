@@ -43,10 +43,10 @@ int FileClose(FILE* f);                            // 0x548970
 const char* gColAccelCacheName = "MODELS\\CINFO.BIN"; // 0x943c08 "MODELS\CINFO.BIN" name: Android CColAccel::mp_cCacheName
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_943c00 = 0.0004f; // 0x943c00
-// 0x89b7c0 target: ??__Eg_c510b8@@YAXXZ
-float g_c510b8 = g_943c00 * 10.0; // 0xc510b8
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_ColAccel = 0.0004f; // 0x943c00
+// 0x89b7c0 target: ??__EgGameAccelerationConstX10_ColAccel@@YAXXZ
+float gGameAccelerationConstX10_ColAccel = gGameAccelerationConst_ColAccel * 10.0; // 0xc510b8
 
 template <class P, class T>
 static void InitPool(P* p, int n) {

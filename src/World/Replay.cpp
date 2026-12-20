@@ -176,11 +176,11 @@ char gReplayLoadedScene; // 0x9f7047 playback loaded the scene at the replay; Fi
 int gReplayFreeCamFrames; // 0x9f749c 60 frames of mouse camera after mouse input in playback
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstReplay = 0.0004f; // 0x914abc
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Replay = 0.0004f; // 0x914abc
 unsigned gReplayLastRecordTime; // 0x9f7504 gTimeMs of the last recorded frame (one every 27 ms)
-// 0x899540 target: ??__EgAccelConstX10Replay@@YAXXZ
-float gAccelConstX10Replay = gAccelConstReplay * 10.0; // 0x9f7038
+// 0x899540 target: ??__EgGameAccelerationConstX10_Replay@@YAXXZ
+float gGameAccelerationConstX10_Replay = gGameAccelerationConst_Replay * 10.0; // 0x9f7038
 // Externs for drafted functions
 int gReplaySavedPedTypeCount1; // 0x9f7054 name: behaviour (the replay saves gPedTypeCounts[0] here before playback and restores it after)
 char g_9f74b7_45f; // 0x9f74b7

@@ -33,13 +33,13 @@ RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInOb
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstBreakManager = 0.0004f; // 0x9434e4
-// 0x89b550 target: ??__EgAccelConstX10BreakManager@@YAXXZ
-float gAccelConstX10BreakManager = gAccelConstBreakManager * 10.0; // 0xc412f4
-float g_94356c = 0.0004f; // 0x94356c
-// 0x89b5a0 target: ??__Eg_c41b08@@YAXXZ
-float g_c41b08 = g_94356c * 10.0; // 0xc41b08
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_BreakManager1 = 0.0004f; // 0x9434e4
+// 0x89b550 target: ??__EgGameAccelerationConstX10_BreakManager1@@YAXXZ
+float gGameAccelerationConstX10_BreakManager1 = gGameAccelerationConst_BreakManager1 * 10.0; // 0xc412f4
+float gGameAccelerationConst_BreakManager2 = 0.0004f; // 0x94356c
+// 0x89b5a0 target: ??__EgGameAccelerationConstX10_BreakManager2@@YAXXZ
+float gGameAccelerationConstX10_BreakManager2 = gGameAccelerationConst_BreakManager2 * 10.0; // 0xc41b08
 // 0x89b570 target: ??__EgBreakMan@@YAXXZ
 // 0x89d990 target: ??__FgBreakMan@@YAXXZ
 CBreakManager gBreakMan; // 0xc41308 name: Android g_breakMan

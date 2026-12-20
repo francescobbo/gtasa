@@ -138,7 +138,7 @@ normalized on-foot threshold; player speech volume boost; frontend/forced speech
 default volume; speech roll-off with/without gVehicleAudioRadioDriver; Pedless
 speech roll-off and volume. Four initializer-only endpoints are explicitly
 gUnusedPedAudioRange1/2Start/End: intended sounds unknown, no guessed wind mode.
-Two unidentified 0.0004 inputs are gSpeechInitScaleBase1/2 (startup multiplies
+Two unidentified 0.0004 inputs are gGameAccelerationConst_AEPedSpeechAudioEntity1/2 (startup multiplies
 each by 10.0); no physical meaning assigned. All storage/types/values preserved.
 Evidence: original relocation references, UpdateJetPack, wind updater 4edce0,
 speech playback; ../gta-reversed corroborates jetpack/speech behavior but has NOP

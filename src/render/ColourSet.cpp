@@ -329,12 +329,12 @@ extern unsigned char gTimeCycWaterFogAlpha[8][23]; // 0xc0d2a0
 extern unsigned char gTimeCycDirectionalMult[8][23]; // 0xc0d1e8
 extern int gExtraColour; // 0xc0d05c
 extern int gExtraColourWeatherType; // 0xc0d058
-float g_940114 = 0.0004f; // 0x940114
-float g_940128 = 0.0004f; // 0x940128
-float g_940150 = 0.0004f; // 0x940150
-float g_9401ec = 0.0004f; // 0x9401ec
-float g_9407c4 = 0.0004f; // 0x9407c4
-float g_940858 = 0.0004f; // 0x940858
+float gGameAccelerationConst_ColourSet1 = 0.0004f; // 0x940114
+float gGameAccelerationConst_ColourSet2 = 0.0004f; // 0x940128
+float gGameAccelerationConst_ColourSet3 = 0.0004f; // 0x940150
+float gGameAccelerationConst_ColourSet4 = 0.0004f; // 0x9401ec
+float gGameAccelerationConst_ColourSet5 = 0.0004f; // 0x9407c4
+float gGameAccelerationConst_ColourSet6 = 0.0004f; // 0x940858
 extern unsigned int gDraft_c0b420;
 extern unsigned int gBranchDraft_c0c72c;
 extern unsigned int gBranchDraft_c0c730;
@@ -368,18 +368,18 @@ extern CStatLineEntry gStatCat6_940558[87]; // 0x940558 87 entries: first 0xff9d
 extern CStatLineEntry gStatCat7_940768[13]; // 0x940768 13 entries: first 0xff9d end entry at index 12
 extern int gTerritoryCounts_446[3];    // 0x9e25cc the top 3 gangs' territory counts (stats 0x14b-0x14d)
 extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
-// 0x89ace0 target: ??__Eg_c019ac@@YAXXZ
-float g_c019ac = g_940114 * 10.0; // 0xc019ac
-// 0x89ad00 target: ??__Eg_c0777c@@YAXXZ
-float g_c0777c = g_940128 * 10.0; // 0xc0777c
-// 0x89ad20 target: ??__Eg_c09aa8@@YAXXZ
-float g_c09aa8 = g_940150 * 10.0; // 0xc09aa8
-// 0x89ad40 target: ??__Eg_c09adc@@YAXXZ
-float g_c09adc = g_9401ec * 10.0; // 0xc09adc
-// 0x89ad60 target: ??__Eg_c0c740@@YAXXZ
-float g_c0c740 = g_9407c4 * 10.0; // 0xc0c740
-// 0x89ad90 target: ??__Eg_c0f698@@YAXXZ
-float g_c0f698 = g_940858 * 10.0; // 0xc0f698
+// 0x89ace0 target: ??__EgGameAccelerationConstX10_ColourSet1@@YAXXZ
+float gGameAccelerationConstX10_ColourSet1 = gGameAccelerationConst_ColourSet1 * 10.0; // 0xc019ac
+// 0x89ad00 target: ??__EgGameAccelerationConstX10_ColourSet2@@YAXXZ
+float gGameAccelerationConstX10_ColourSet2 = gGameAccelerationConst_ColourSet2 * 10.0; // 0xc0777c
+// 0x89ad20 target: ??__EgGameAccelerationConstX10_ColourSet3@@YAXXZ
+float gGameAccelerationConstX10_ColourSet3 = gGameAccelerationConst_ColourSet3 * 10.0; // 0xc09aa8
+// 0x89ad40 target: ??__EgGameAccelerationConstX10_ColourSet4@@YAXXZ
+float gGameAccelerationConstX10_ColourSet4 = gGameAccelerationConst_ColourSet4 * 10.0; // 0xc09adc
+// 0x89ad60 target: ??__EgGameAccelerationConstX10_ColourSet5@@YAXXZ
+float gGameAccelerationConstX10_ColourSet5 = gGameAccelerationConst_ColourSet5 * 10.0; // 0xc0c740
+// 0x89ad90 target: ??__EgGameAccelerationConstX10_ColourSet6@@YAXXZ
+float gGameAccelerationConstX10_ColourSet6 = gGameAccelerationConst_ColourSet6 * 10.0; // 0xc0f698
 // 0x89ade0 target: ??__EgOldWeather_c0fd18@@YAXXZ
 short gOldWeather_c0fd18 = gOldWeather; // 0xc0fd18
 // 0x89adf0 target: ??__EgNewWeather_c0fd1c@@YAXXZ
@@ -593,7 +593,7 @@ void Func_578940(char a0) {
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 
 // the object is not identifiable: its dtor is empty
 

@@ -31,8 +31,8 @@
 extern const GUID gIID_IDirectSound3DListener = {0x279afa84, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}}; // 0x8a279c
 extern const GUID gEaxContextPropertySet = {0x1d4870ad, 0x0def, 0x43c0, {0xa4, 0x0c, 0x52, 0x36, 0x32, 0x29, 0x63, 0x42}}; // 0x8a8af4
 extern const GUID gEaxFxSlot0PropertySet = {0xc4d79f1e, 0xf1ac, 0x436b, {0xa8, 0x1d, 0xa7, 0x38, 0xe7, 0x04, 0x54, 0x69}}; // 0x8a8b04
-float gAudioHardwareInitScaleBase = 0.0004f; // 0x91c214
-float gCollisionAudioInitScaleBase = 0.0004f; // 0x91d97c
+float gGameAccelerationConst_AEAudioHardware1 = 0.0004f; // 0x91c214
+float gGameAccelerationConst_AEAudioHardware2 = 0.0004f; // 0x91d97c
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
 
@@ -41,10 +41,10 @@ class CAEMP3TrackLoader;
 extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x8a0034: EAX.DLL #6 (thunk 0x852be0)
 // Provisional names: these unused per-unit products are 0.0004f * 10.0.
 // Their original purpose is unknown; keep both pinned constants and initializer emissions.
-// 0x899dd0 target: ??__EgAudioHardwareInitScale@@YAXXZ
-float gAudioHardwareInitScale = gAudioHardwareInitScaleBase * 10.0; // 0xbd6f54
-// 0x899e00 target: ??__EgCollisionAudioInitScale@@YAXXZ
-float gCollisionAudioInitScale = gCollisionAudioInitScaleBase * 10.0; // 0xbd6f5c
+// 0x899dd0 target: ??__EgGameAccelerationConstX10_AEAudioHardware1@@YAXXZ
+float gGameAccelerationConstX10_AEAudioHardware1 = gGameAccelerationConst_AEAudioHardware1 * 10.0; // 0xbd6f54
+// 0x899e00 target: ??__EgGameAccelerationConstX10_AEAudioHardware2@@YAXXZ
+float gGameAccelerationConstX10_AEAudioHardware2 = gGameAccelerationConst_AEAudioHardware2 * 10.0; // 0xbd6f5c
 // Provisional lifetime-anchor name: original object identity is unknown; its dtor is empty.
 // 0x899df0 target: ??__EgAudioHardwareLifetimeAnchor@@YAXXZ
 // 0x89d530 target: ??__FgAudioHardwareLifetimeAnchor@@YAXXZ

@@ -45,16 +45,16 @@ extern float gTimeStep;                                    // 0xc0fd50 the time 
 void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_HoldEntity1 = 0.0004f; // 0x949398
-// 0x89c2b0 target: ??__EgHdrConst0004x10_HoldEntity1@@YAXXZ
-float gHdrConst0004x10_HoldEntity1 = gHdrConst0004_HoldEntity1 * 10.0; // 0xca6d90
-float gHdrConst0004_HoldEntity2 = 0.0004f; // 0x949650
-// 0x89c2d0 target: ??__EgHdrConst0004x10_HoldEntity2@@YAXXZ
-float gHdrConst0004x10_HoldEntity2 = gHdrConst0004_HoldEntity2 * 10.0; // 0xca6d98
-float gHdrConst0004_HoldEntity3 = 0.0004f; // 0x949714
-// 0x89c310 target: ??__EgHdrConst0004x10_HoldEntity3@@YAXXZ
-float gHdrConst0004x10_HoldEntity3 = gHdrConst0004_HoldEntity3 * 10.0; // 0xca6e24
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskSimpleHoldEntity1 = 0.0004f; // 0x949398
+// 0x89c2b0 target: ??__EgGameAccelerationConstX10_TaskSimpleHoldEntity1@@YAXXZ
+float gGameAccelerationConstX10_TaskSimpleHoldEntity1 = gGameAccelerationConst_TaskSimpleHoldEntity1 * 10.0; // 0xca6d90
+float gGameAccelerationConst_TaskSimpleHoldEntity2 = 0.0004f; // 0x949650
+// 0x89c2d0 target: ??__EgGameAccelerationConstX10_TaskSimpleHoldEntity2@@YAXXZ
+float gGameAccelerationConstX10_TaskSimpleHoldEntity2 = gGameAccelerationConst_TaskSimpleHoldEntity2 * 10.0; // 0xca6d98
+float gGameAccelerationConst_TaskSimpleHoldEntity3 = 0.0004f; // 0x949714
+// 0x89c310 target: ??__EgGameAccelerationConstX10_TaskSimpleHoldEntity3@@YAXXZ
+float gGameAccelerationConstX10_TaskSimpleHoldEntity3 = gGameAccelerationConst_TaskSimpleHoldEntity3 * 10.0; // 0xca6e24
 
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}

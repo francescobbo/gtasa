@@ -46,10 +46,10 @@ CVector gExtraPoliceStationRestartCoors; // 0xabadc0
 extern float gExtraPoliceStationRestartHeading;   // 0xababfc
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914ad4 = 0.0004f; // 0x914ad4
-// 0x899560 target: ??__Eg_abaa58@@YAXXZ
-float g_abaa58 = g_914ad4 * 10.0; // 0xabaa58
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Restart = 0.0004f; // 0x914ad4
+// 0x899560 target: ??__EgGameAccelerationConstX10_Restart@@YAXXZ
+float gGameAccelerationConstX10_Restart = gGameAccelerationConst_Restart * 10.0; // 0xabaa58
 
 // name: Android CRestart::Initialise
 // 0x464ef0

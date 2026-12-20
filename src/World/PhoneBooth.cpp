@@ -183,22 +183,22 @@ CPhoneBooth* g_9ef5f0; // 0x9ef5f0
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9147b8 = 0.0004f; // 0x9147b8
-// 0x899360 target: ??__Eg_9e2644@@YAXXZ
-float g_9e2644 = g_9147b8 * 10.0; // 0x9e2644
-float g_914810 = 0.0004f; // 0x914810
-// 0x899380 target: ??__Eg_9e3abc@@YAXXZ
-float g_9e3abc = g_914810 * 10.0; // 0x9e3abc
-float g_914824 = 0.0004f; // 0x914824
-// 0x8993d0 target: ??__Eg_9e64f4@@YAXXZ
-float g_9e64f4 = g_914824 * 10.0; // 0x9e64f4
-float g_914838 = 0.0004f; // 0x914838
-// 0x8993f0 target: ??__Eg_9e6a8c@@YAXXZ
-float g_9e6a8c = g_914838 * 10.0; // 0x9e6a8c
-float g_914850 = 0.0004f; // 0x914850
-// 0x899490 target: ??__Eg_9ef5e0@@YAXXZ
-float g_9ef5e0 = g_914850 * 10.0; // 0x9ef5e0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_PhoneBooth1 = 0.0004f; // 0x9147b8
+// 0x899360 target: ??__EgGameAccelerationConstX10_PhoneBooth1@@YAXXZ
+float gGameAccelerationConstX10_PhoneBooth1 = gGameAccelerationConst_PhoneBooth1 * 10.0; // 0x9e2644
+float gGameAccelerationConst_PhoneBooth2 = 0.0004f; // 0x914810
+// 0x899380 target: ??__EgGameAccelerationConstX10_PhoneBooth2@@YAXXZ
+float gGameAccelerationConstX10_PhoneBooth2 = gGameAccelerationConst_PhoneBooth2 * 10.0; // 0x9e3abc
+float gGameAccelerationConst_PhoneBooth3 = 0.0004f; // 0x914824
+// 0x8993d0 target: ??__EgGameAccelerationConstX10_PhoneBooth3@@YAXXZ
+float gGameAccelerationConstX10_PhoneBooth3 = gGameAccelerationConst_PhoneBooth3 * 10.0; // 0x9e64f4
+float gGameAccelerationConst_PhoneBooth4 = 0.0004f; // 0x914838
+// 0x8993f0 target: ??__EgGameAccelerationConstX10_PhoneBooth4@@YAXXZ
+float gGameAccelerationConstX10_PhoneBooth4 = gGameAccelerationConst_PhoneBooth4 * 10.0; // 0x9e6a8c
+float gGameAccelerationConst_PhoneBooth5 = 0.0004f; // 0x914850
+// 0x899490 target: ??__EgGameAccelerationConstX10_PhoneBooth5@@YAXXZ
+float gGameAccelerationConstX10_PhoneBooth5 = gGameAccelerationConst_PhoneBooth5 * 10.0; // 0x9ef5e0
 // 0x899430 target: ??__Eg_9ef530@@YAXXZ
 CNodeAddress g_9ef530[32]; // 0x9ef530
 unsigned int g_9ef5f4; // 0x9ef5f4

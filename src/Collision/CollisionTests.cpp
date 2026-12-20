@@ -77,8 +77,8 @@ extern unsigned short gScanCode;           // 0xc100c0
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914130 = 0.0004f; // 0x914130
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_CollisionTests = 0.0004f; // 0x914130
 extern unsigned short gScanCode;             // 0xc100c0
 bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
 extern CSurfaceInfos gSurfaceInfos;                                                                                                       // 0xc0c750
@@ -112,8 +112,8 @@ CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
 extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 float gSweepEpsilon_914118 = 0.001f; // 0x914118
 extern float gLastRadiusUsedInCollisionPreventionOfCamera;             // 0xbfc0a0
-// 0x899000 target: ??__Eg_9dd160@@YAXXZ
-float g_9dd160 = g_914130 * 10.0; // 0x9dd160
+// 0x899000 target: ??__EgGameAccelerationConstX10_CollisionTests@@YAXXZ
+float gGameAccelerationConstX10_CollisionTests = gGameAccelerationConst_CollisionTests * 10.0; // 0x9dd160
 void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
 void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00

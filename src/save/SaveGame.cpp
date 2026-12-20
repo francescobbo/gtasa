@@ -98,16 +98,16 @@ bool LoadDataFromWorkBuffer(void* data, int size); // 0x5ecd30
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_943fa4 = 0.0004f; // 0x943fa4
-// 0x89b860 target: ??__Eg_c5d10c@@YAXXZ
-float g_c5d10c = g_943fa4 * 10.0; // 0xc5d10c
-float g_943fb8 = 0.0004f; // 0x943fb8
-// 0x89b880 target: ??__Eg_c8fb2c@@YAXXZ
-float g_c8fb2c = g_943fb8 * 10.0; // 0xc8fb2c
-float g_943fcc = 0.0004f; // 0x943fcc
-// 0x89b8a0 target: ??__Eg_c8fb30@@YAXXZ
-float g_c8fb30 = g_943fcc * 10.0; // 0xc8fb30
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_SaveGame1 = 0.0004f; // 0x943fa4
+// 0x89b860 target: ??__EgGameAccelerationConstX10_SaveGame1@@YAXXZ
+float gGameAccelerationConstX10_SaveGame1 = gGameAccelerationConst_SaveGame1 * 10.0; // 0xc5d10c
+float gGameAccelerationConst_SaveGame2 = 0.0004f; // 0x943fb8
+// 0x89b880 target: ??__EgGameAccelerationConstX10_SaveGame2@@YAXXZ
+float gGameAccelerationConstX10_SaveGame2 = gGameAccelerationConst_SaveGame2 * 10.0; // 0xc8fb2c
+float gGameAccelerationConst_SaveGame3 = 0.0004f; // 0x943fcc
+// 0x89b8a0 target: ??__EgGameAccelerationConstX10_SaveGame3@@YAXXZ
+float gGameAccelerationConstX10_SaveGame3 = gGameAccelerationConst_SaveGame3 * 10.0; // 0xc8fb30
 unsigned GetUppercaseKey(const char* str);          // 0x54d060
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0

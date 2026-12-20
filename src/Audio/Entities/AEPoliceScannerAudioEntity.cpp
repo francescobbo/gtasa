@@ -26,9 +26,9 @@ struct ScannerReportSound {
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89a110 target: ??__EgHdrConst0004x10_Scanner@@YAXXZ
-float gHdrConst0004x10_Scanner = gHdrConst0004_Scanner * 10.0; // 0xbf1300
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+// 0x89a110 target: ??__EgGameAccelerationConstX10_AEPoliceScannerAudioEntity@@YAXXZ
+float gGameAccelerationConstX10_AEPoliceScannerAudioEntity = gGameAccelerationConst_AEPoliceScannerAudioEntity * 10.0; // 0xbf1300
 struct CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70 (TheZones.cpp) (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
 
 // Availability test recovered from the original unit; name describes behavior, class ownership unresolved.

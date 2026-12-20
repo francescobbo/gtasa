@@ -52,10 +52,10 @@ bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 
 __declspec(noinline) bool ToScreen_73bbd0(CVector* in, CVector* out);
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d110 = 0.0004f; // 0x94d110
-// 0x89cbb0 target: ??__Eg_cd41b4@@YAXXZ
-float g_cd41b4 = g_94d110 * 10.0; // 0xcd41b4
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Occluder = 0.0004f; // 0x94d110
+// 0x89cbb0 target: ??__EgGameAccelerationConstX10_Occluder@@YAXXZ
+float gGameAccelerationConstX10_Occluder = gGameAccelerationConst_Occluder * 10.0; // 0xcd41b4
 
 // 0x73be00
 void Func_73be00() {

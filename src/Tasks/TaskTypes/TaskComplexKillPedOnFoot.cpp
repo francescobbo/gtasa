@@ -64,10 +64,10 @@ void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_KillPedOnFoot = 0.0004f; // 0x946654
-// 0x89bf00 target: ??__EgHdrConst0004x10_KillPedOnFoot@@YAXXZ
-float gHdrConst0004x10_KillPedOnFoot = gHdrConst0004_KillPedOnFoot * 10.0; // 0xca4904
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskComplexKillPedOnFoot = 0.0004f; // 0x946654
+// 0x89bf00 target: ??__EgGameAccelerationConstX10_TaskComplexKillPedOnFoot@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexKillPedOnFoot = gGameAccelerationConst_TaskComplexKillPedOnFoot * 10.0; // 0xca4904
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp): the local CEventSoundQuiet in FightStrike inlines it.
 inline CEventSoundQuiet::~CEventSoundQuiet() {

@@ -27,8 +27,8 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "MenuMgr.h"
-float g_938dd8 = 0.0004f; // 0x938dd8
-float g_93b9d0 = 0.0004f; // 0x93b9d0
+float gGameAccelerationConst_AERadioTrackManager1 = 0.0004f; // 0x938dd8
+float gGameAccelerationConst_AERadioTrackManager2 = 0.0004f; // 0x93b9d0
 unsigned char gDaysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; // 0x93f66c
 unsigned char gCodePause; // 0xc0fd39
 
@@ -51,11 +51,11 @@ void FontRender();                                  // 0x737b80
 bool ForecastWeather(int weather, int a); // 0x75cbf0 is weather type `weather` in the upcoming cycle window
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89a130 target: ??__Eg_bf1364@@YAXXZ
-float g_bf1364 = g_938dd8 * 10.0; // 0xbf1364
-// 0x89a150 target: ??__Eg_bf226c@@YAXXZ
-float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+// 0x89a130 target: ??__EgGameAccelerationConstX10_AERadioTrackManager1@@YAXXZ
+float gGameAccelerationConstX10_AERadioTrackManager1 = gGameAccelerationConst_AERadioTrackManager1 * 10.0; // 0xbf1364
+// 0x89a150 target: ??__EgGameAccelerationConstX10_AERadioTrackManager2@@YAXXZ
+float gGameAccelerationConstX10_AERadioTrackManager2 = gGameAccelerationConst_AERadioTrackManager2 * 10.0; // 0xbf226c
 
 // name: Android CPad::RadioTrackSkipJustDown (m_bRadioTrackSkip new && !old)
 // 0x4f3260

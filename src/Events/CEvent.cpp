@@ -86,13 +86,13 @@ float gHearingRangeOverride = -1.0f; // 0x9158a4 a hearing range override (-1)
 CDecisionMakers* GetDecisionMakers();  // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9158bc = 0.0004f; // 0x9158bc
-// 0x899a50 target: ??__Eg_b12720@@YAXXZ
-float g_b12720 = g_9158bc * 10.0; // 0xb12720
-float g_915f00 = 0.0004f; // 0x915f00
-// 0x899ad0 target: ??__Eg_b12808@@YAXXZ
-float g_b12808 = g_915f00 * 10.0; // 0xb12808
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_CEvent1 = 0.0004f; // 0x9158bc
+// 0x899a50 target: ??__EgGameAccelerationConstX10_CEvent1@@YAXXZ
+float gGameAccelerationConstX10_CEvent1 = gGameAccelerationConst_CEvent1 * 10.0; // 0xb12720
+float gGameAccelerationConst_CEvent2 = 0.0004f; // 0x915f00
+// 0x899ad0 target: ??__EgGameAccelerationConstX10_CEvent2@@YAXXZ
+float gGameAccelerationConstX10_CEvent2 = gGameAccelerationConst_CEvent2 * 10.0; // 0xb12808
 
 // noinline: the original calls it at both 0x4bd620 sites. MSVC inlined the second copy's body there
 // (extra IsThreatenedBy / IsFriendlyWith calls at 0x4bd620), while the two smaller callers call it.

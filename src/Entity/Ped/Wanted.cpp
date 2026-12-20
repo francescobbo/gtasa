@@ -50,10 +50,10 @@ void SetStatValue(unsigned short stat, float v);       // 0x570900
 void Func_572f40(unsigned short stat, float v);        // 0x572f40
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_940878 = 0.0004f; // 0x940878
-// 0x89ae00 target: ??__Eg_c0fed4@@YAXXZ
-float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Wanted = 0.0004f; // 0x940878
+// 0x89ae00 target: ??__EgGameAccelerationConstX10_Wanted@@YAXXZ
+float gGameAccelerationConstX10_Wanted = gGameAccelerationConst_Wanted * 10.0; // 0xc0fed4
 CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
 void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
 bool MakeRoomForPursuitCop(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4); // 0x57c160 (defined in PursuitCopJoin.cpp)

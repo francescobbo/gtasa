@@ -57,13 +57,13 @@ int CTrain::GenTrain_GenerationNode; // 0xcb91bc name: Android CTrain::GenTrain_
 int gTrainConfigs[16][16] = {537, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 537, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538}; // 0x94b528 name: Android Train.cpp static TrainConfigs[16][16] (0-terminated model lists, one per config; 16 rows: row 16 (0x94b928) is float data)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Trailer = 0.0004f; // 0x94b508 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c7f0 target: ??__EgTractionScale_Trailer@@YAXXZ
-float gTractionScale_Trailer = gTractionBase_Trailer * 10.0; // 0xcb919c (this unit's copy: base * 10, the trailer's traction scale)
-float gTractionBase_Train = 0.0004f; // 0x94b934 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c810 target: ??__EgTractionScale_Train@@YAXXZ
-float gTractionScale_Train = gTractionBase_Train * 10.0; // 0xcb9200 (this unit's copy: base * 10)
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Train1 = 0.0004f; // 0x94b508 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c7f0 target: ??__EgGameAccelerationConstX10_Train1@@YAXXZ
+float gGameAccelerationConstX10_Train1 = gGameAccelerationConst_Train1 * 10.0; // 0xcb919c (this unit's copy: base * 10, the trailer's traction scale)
+float gGameAccelerationConst_Train2 = 0.0004f; // 0x94b934 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c810 target: ??__EgGameAccelerationConstX10_Train2@@YAXXZ
+float gGameAccelerationConstX10_Train2 = gGameAccelerationConst_Train2 * 10.0; // 0xcb9200 (this unit's copy: base * 10)
 float gDerailSpeedScale = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
 float gDerailBendLimit = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
 

@@ -46,7 +46,7 @@ float GetStatModifier(int kind);             // 0x570260
 bool MapCouldMoveInThisArea(float x, float y);          // 0x4258f0
 extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
 extern float gWetRoads;                      // 0xd0d058
-extern float gBikeGripScale;       // 0xca8898
+extern float gGameAccelerationConstX10_Bike;       // 0xca8898
 int gBikeWheelStates_6e[2]; // 0xca82fc
 static float gBikeWheelDrive_6e;   // 0xca830c
 float gBikeStoppieDamping_94a5d4 = 0.05f; // 0x94a5d4
@@ -1195,7 +1195,7 @@ void CBike::ProcessControl() {
                 axles[1] = *RotateVectorTo(&tmp, *matrix, axles[1]);
             }
             float& lean = m_leanInput;
-            grip = (float)(m_gripScale * gBikeGripScale * handling->m_fTractionMultiplier * 0.25);
+            grip = (float)(m_gripScale * gGameAccelerationConstX10_Bike * handling->m_fTractionMultiplier * 0.25);
             const float& steer = m_steerAngle;
             status = m_status;
             if (status != 0 && (m_bikeFlags & 0x10) && !(m_bikeFlags & 8)) {

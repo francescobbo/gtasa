@@ -128,10 +128,10 @@ void* CreateRtAnimation(RpHAnimHierarchy* hanim);                     // 0x4e029
 void InitClumpAnimData(RwObject* clump);                                  // 0x4e0da0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_916104 = 0.0004f; // 0x916104
-// 0x899af0 target: ??__Eg_b1280c@@YAXXZ
-float g_b1280c = g_916104 * 10.0; // 0xb1280c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_ModelInfoClasses = 0.0004f; // 0x916104
+// 0x899af0 target: ??__EgGameAccelerationConstX10_ModelInfoClasses@@YAXXZ
+float gGameAccelerationConstX10_ModelInfoClasses = gGameAccelerationConst_ModelInfoClasses * 10.0; // 0xb1280c
 // ---- bulk pass (slice 3)
 extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 FILE* FileOpenWrite(const char* name);            // 0x5488b0

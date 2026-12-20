@@ -30,10 +30,10 @@ extern ObjectPool<CPedIntelligence>* gPedIntelPool;         // 0xc018d8
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstPools = 0.0004f; // 0x9400fc
-// 0x89acc0 target: ??__EgAccelConstX10Pools@@YAXXZ
-float gAccelConstX10Pools = gAccelConstPools * 10.0; // 0xc018e0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Pools = 0.0004f; // 0x9400fc
+// 0x89acc0 target: ??__EgGameAccelerationConstX10_Pools@@YAXXZ
+float gGameAccelerationConstX10_Pools = gGameAccelerationConst_Pools * 10.0; // 0xc018e0
 // Drafts for 0x567a60 / 0x567bc0 (names are placeholders; the owning class is unknown).
 float g_c01900[7]; // 0xc01900
 float g_c01954[7]; // 0xc01954

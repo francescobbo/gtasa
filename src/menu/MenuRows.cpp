@@ -501,10 +501,10 @@ void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, c
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void FillGridWithCarColours(unsigned char menu);     // 0x59f170
 extern char gActiveScriptMenu;
-extern float g_9409b4;
-extern float g_9409e0;
-extern float g_9409fc;
-extern float g_940a1c;
+extern float gGameAccelerationConst_MenuMgr1;
+extern float gGameAccelerationConst_MenuMgr2;
+extern float gGameAccelerationConst_MenuMgr3;
+extern float gGameAccelerationConst_MenuMgr4;
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void ProcessWindowMessages();     // 0x77aa40
@@ -893,7 +893,7 @@ char CreateMenuPanel(unsigned char type, const char* title, float x, float y, fl
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 
 // 0x59ecd0
 void Func_59ecd0(unsigned char menu, unsigned char col, const char* text) {

@@ -23,7 +23,7 @@
 #include "AudioEngine.h"
 #include "Entity.h"
 #include "Timer.h"
-float gCollisionUnitHeaderScaleBase = 0.0004f; // 0x91da0c
+float gGameAccelerationConst_AECollisionAudioEntity1 = 0.0004f; // 0x91da0c
 tCollisionSurfaceSound gCollisionSurfaceSounds[195] = { // 0x91da18 (first sound, last sound, max play time, hardness) by surface type
     {34, 34, 70, 100}, {34, 34, 70, 100}, {34, 34, 70, 100}, {34, 34, 70, 100},
     {34, 34, 70, 100}, {34, 34, 70, 100}, {34, 34, 70, 100}, {34, 34, 70, 100},
@@ -75,17 +75,17 @@ tCollisionSurfaceSound gCollisionSurfaceSounds[195] = { // 0x91da18 (first sound
     {5, 9, 90, 60}, {11, 11, 0, 30}, {61, 61, 0, 40}, {50, 50, 0, 30},
     {0, 2, 0, 70}, {0, 2, 0, 30}, {4, 6, 0, 40},
 };
-float gCollisionUnitSecondHeaderScaleBase = 0.0004f; // 0x91e654
-float gCollisionUnitThirdHeaderScaleBase = 0.0004f; // 0x91e684
+float gGameAccelerationConst_AECollisionAudioEntity2 = 0.0004f; // 0x91e654
+float gGameAccelerationConst_AECollisionAudioEntity3 = 0.0004f; // 0x91e684
 unsigned short MI_GRASSHOUSE = 65535; // 0x93ff7c name: Android MI_GRASSHOUSE; FileLoader string "grasshouse"
 
 // These three initializer copies multiply their source by ten. Their header provenance is unknown.
-// 0x899e60 target: ??__EgCollisionUnitHeaderScale@@YAXXZ
-float gCollisionUnitHeaderScale = gCollisionUnitHeaderScaleBase * 10.0; // 0xbd8938
-// 0x899e80 target: ??__EgCollisionUnitSecondHeaderScale@@YAXXZ
-float gCollisionUnitSecondHeaderScale = gCollisionUnitSecondHeaderScaleBase * 10.0; // 0xbd893c
-// 0x899ea0 target: ??__EgCollisionUnitThirdHeaderScale@@YAXXZ
-float gCollisionUnitThirdHeaderScale = gCollisionUnitThirdHeaderScaleBase * 10.0; // 0xbd8940
+// 0x899e60 target: ??__EgGameAccelerationConstX10_AECollisionAudioEntity1@@YAXXZ
+float gGameAccelerationConstX10_AECollisionAudioEntity1 = gGameAccelerationConst_AECollisionAudioEntity1 * 10.0; // 0xbd8938
+// 0x899e80 target: ??__EgGameAccelerationConstX10_AECollisionAudioEntity2@@YAXXZ
+float gGameAccelerationConstX10_AECollisionAudioEntity2 = gGameAccelerationConst_AECollisionAudioEntity2 * 10.0; // 0xbd893c
+// 0x899ea0 target: ??__EgGameAccelerationConstX10_AECollisionAudioEntity3@@YAXXZ
+float gGameAccelerationConstX10_AECollisionAudioEntity3 = gGameAccelerationConst_AECollisionAudioEntity3 * 10.0; // 0xbd8940
 // The object's actual type is unknown; its destructor is empty.
 // 0x899ec0 target: ??__EgCollisionAudioLifetimeAnchor@@YAXXZ
 // 0x89d560 target: ??__FgCollisionAudioLifetimeAnchor@@YAXXZ

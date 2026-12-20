@@ -57,10 +57,10 @@ void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
 int CameraBeginUpdate_7791f0(RwCamera* cam); // 0x7791f0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstSaveFiles = 0.0004f; // 0x946394
-// 0x89be50 target: ??__EgAccelConstX10SaveFiles@@YAXXZ
-float gAccelConstX10SaveFiles = gAccelConstSaveFiles * 10.0; // 0xca3c94
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_SaveFiles = 0.0004f; // 0x946394
+// 0x89be50 target: ??__EgGameAccelerationConstX10_SaveFiles@@YAXXZ
+float gGameAccelerationConstX10_SaveFiles = gGameAccelerationConst_SaveFiles * 10.0; // 0xca3c94
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
 extern char gJustLoadedDontFadeInYet;                           // 0xca3c74
 extern char gStillToFadeOut;                           // 0xca3c75

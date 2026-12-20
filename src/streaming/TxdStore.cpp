@@ -66,10 +66,10 @@ RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName); // 0x765d50
 extern int gTxdPluginOffset; // 0xd14024: texture dictionary parent pointer plugin
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstTxdStore = 0.0004f; // 0x94d85c
-// 0x89cf10 target: ??__EgAccelConstX10TxdStore@@YAXXZ
-float gAccelConstX10TxdStore = gAccelConstTxdStore * 10.0; // 0xd13c64
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TxdStore = 0.0004f; // 0x94d85c
+// 0x89cf10 target: ??__EgGameAccelerationConstX10_TxdStore@@YAXXZ
+float gGameAccelerationConstX10_TxdStore = gGameAccelerationConst_TxdStore * 10.0; // 0xd13c64
 
 // Plugin 0x253f2f5 ctor: clears the parent pointer.
 // 0x765c20

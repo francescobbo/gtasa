@@ -99,7 +99,7 @@ extern unsigned gStaticGuard_cac900;
 extern CVector gStaticOffs_cac8f4;
 extern CBuoyancy gBuoyancy;
 extern CHandlingMgr gHandlingMgr;
-extern float gTractionBase_Door;
+extern float gGameAccelerationConst_Door;
 extern float g_94b358_6f3;
 
 float gDoorMaxSpeed_6f5 = 0.5f; // 0x94a6b4

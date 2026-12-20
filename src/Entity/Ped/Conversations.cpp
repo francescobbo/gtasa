@@ -79,10 +79,10 @@ CEntity* gSettingUpConversationPed; // 0x9e0cdc CConversations::m_SettingUpConve
 short CDarkel::Status; // 0x9e21f4
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstConversations = 0.0004f; // 0x9145c4
-// 0x899290 target: ??__EgAccelConstX10Conversations@@YAXXZ
-float gAccelConstX10Conversations = gAccelConstConversations * 10.0; // 0x9e0cbc
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Conversations = 0.0004f; // 0x9145c4
+// 0x899290 target: ??__EgGameAccelerationConstX10_Conversations@@YAXXZ
+float gGameAccelerationConstX10_Conversations = gGameAccelerationConst_Conversations * 10.0; // 0x9e0cbc
 
 // 0x43cc30
 int IsPedTypeFemale(int pedType) {

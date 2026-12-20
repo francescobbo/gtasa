@@ -52,8 +52,8 @@ float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9479c0 = 0.0004f; // 0x9479c0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_CarEnterExit1 = 0.0004f; // 0x9479c0
 float g_947f40 = 500.0f; // 0x947f40 (read from a writable global in the original, never written)
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
@@ -61,20 +61,20 @@ RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                      
 void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
 float LimitAngle(float a);                                                                    // 0x54ca40
 extern float gTimeStep;                                                                       // 0xc0fd50
-// 0x89c020 target: ??__Eg_ca640c@@YAXXZ
-float g_ca640c = g_9479c0 * 10.0; // 0xca640c
-float g_947f50 = 0.0004f; // 0x947f50
-// 0x89c040 target: ??__Eg_ca6414@@YAXXZ
-float g_ca6414 = g_947f50 * 10.0; // 0xca6414
-float g_9481c8 = 0.0004f; // 0x9481c8
-// 0x89c060 target: ??__Eg_ca6460@@YAXXZ
-float g_ca6460 = g_9481c8 * 10.0; // 0xca6460
-float g_9481dc = 0.0004f; // 0x9481dc
-// 0x89c080 target: ??__Eg_ca6464@@YAXXZ
-float g_ca6464 = g_9481dc * 10.0; // 0xca6464
-float g_948390 = 0.0004f; // 0x948390
-// 0x89c0a0 target: ??__Eg_ca6468@@YAXXZ
-float g_ca6468 = g_948390 * 10.0; // 0xca6468
+// 0x89c020 target: ??__EgGameAccelerationConstX10_CarEnterExit1@@YAXXZ
+float gGameAccelerationConstX10_CarEnterExit1 = gGameAccelerationConst_CarEnterExit1 * 10.0; // 0xca640c
+float gGameAccelerationConst_CarEnterExit2 = 0.0004f; // 0x947f50
+// 0x89c040 target: ??__EgGameAccelerationConstX10_CarEnterExit2@@YAXXZ
+float gGameAccelerationConstX10_CarEnterExit2 = gGameAccelerationConst_CarEnterExit2 * 10.0; // 0xca6414
+float gGameAccelerationConst_CarEnterExit3 = 0.0004f; // 0x9481c8
+// 0x89c060 target: ??__EgGameAccelerationConstX10_CarEnterExit3@@YAXXZ
+float gGameAccelerationConstX10_CarEnterExit3 = gGameAccelerationConst_CarEnterExit3 * 10.0; // 0xca6460
+float gGameAccelerationConst_CarEnterExit4 = 0.0004f; // 0x9481dc
+// 0x89c080 target: ??__EgGameAccelerationConstX10_CarEnterExit4@@YAXXZ
+float gGameAccelerationConstX10_CarEnterExit4 = gGameAccelerationConst_CarEnterExit4 * 10.0; // 0xca6464
+float gGameAccelerationConst_CarEnterExit5 = 0.0004f; // 0x948390
+// 0x89c0a0 target: ??__EgGameAccelerationConstX10_CarEnterExit5@@YAXXZ
+float gGameAccelerationConstX10_CarEnterExit5 = gGameAccelerationConst_CarEnterExit5 * 10.0; // 0xca6468
 
 // 0x674a40
 CTask* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {

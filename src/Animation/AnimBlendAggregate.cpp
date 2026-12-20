@@ -131,13 +131,13 @@ void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                 
 extern int gPluginAnim; // 0xbd6f4c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_917820 = 0.0004f; // 0x917820
-// 0x899d40 target: ??__Eg_bc611c@@YAXXZ
-float g_bc611c = g_917820 * 10.0; // 0xbc611c
-float g_91c200 = 0.0004f; // 0x91c200
-// 0x899db0 target: ??__Eg_bd6f48@@YAXXZ
-float g_bd6f48 = g_91c200 * 10.0; // 0xbd6f48
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_AnimBlendAggregate1 = 0.0004f; // 0x917820
+// 0x899d40 target: ??__EgGameAccelerationConstX10_AnimBlendAggregate1@@YAXXZ
+float gGameAccelerationConstX10_AnimBlendAggregate1 = gGameAccelerationConst_AnimBlendAggregate1 * 10.0; // 0xbc611c
+float gGameAccelerationConst_AnimBlendAggregate2 = 0.0004f; // 0x91c200
+// 0x899db0 target: ??__EgGameAccelerationConstX10_AnimBlendAggregate2@@YAXXZ
+float gGameAccelerationConstX10_AnimBlendAggregate2 = gGameAccelerationConst_AnimBlendAggregate2 * 10.0; // 0xbd6f48
 // static initializer of the 180 animation blocks: the inline ctor clears the name and +0x12
 // 0x899d90 target: ??__EgAnimBlocks@@YAXXZ
 CAnimBlock gAnimBlocks[180]; // 0xbd4b90

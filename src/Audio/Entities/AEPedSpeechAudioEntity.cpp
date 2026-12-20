@@ -53,7 +53,7 @@ float gUnusedPedAudioRange2End = 1.6f;       // 0x91e860
 // Threshold after normalizing the ped's movement speed by 0.7 (0x4edce0).
 float gWindRushOnFootSpeedThreshold = 0.5f;  // 0x91e86c
 // Unidentified repeated per-unit initializer inputs, each multiplied by 10.0 at startup.
-float gSpeechInitScaleBase1 = 0.0004f;       // 0x91e884
+float gGameAccelerationConst_AEPedSpeechAudioEntity1 = 0.0004f;       // 0x91e884
 // Names inferred from speech playback: player volume boost, frontend/forced volume, and roll-off.
 float gPlayerSpeechVolumeBoost = 3.0f;      // 0x9382b8
 float gSpeechDefaultVolume = 3.0f;          // 0x9382bc
@@ -61,7 +61,7 @@ float gSpeechRollOffWithRadioDriver = 3.0f; // 0x9382c0
 float gSpeechRollOffWithoutRadioDriver = 2.0f; // 0x9382c4
 float gPedlessSpeechRollOffFactor = 3.5f;    // 0x938304
 float gPedlessSpeechVolume = 12.0f;         // 0x938308
-float gSpeechInitScaleBase2 = 0.0004f;       // 0x938318
+float gGameAccelerationConst_AEPedSpeechAudioEntity2 = 0.0004f;       // 0x938318
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 
@@ -96,9 +96,9 @@ SpecialPedVoice gSpeechModelVoices_936b28[0x2d] = {
     {5, 3, 0, 0},         {5, 3, 0, 0},  {17, 3, 0, 0},        {39, 3, 0, 0},        {51, 3, 0, 0}}; // 0x936b28
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x899f30 target: ??__Eg_bf09e0@@YAXXZ
-float g_bf09e0 = gSpeechInitScaleBase1 * 10.0; // 0xbf09e0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+// 0x899f30 target: ??__EgGameAccelerationConstX10_AEPedSpeechAudioEntity1@@YAXXZ
+float gGameAccelerationConstX10_AEPedSpeechAudioEntity1 = gGameAccelerationConst_AEPedSpeechAudioEntity1 * 10.0; // 0xbf09e0
 // 0x899f50 target: ??__Eg_bf09e4@@YAXXZ
 float g_bf09e4 = g_91e7c4 - g_91e7c0; // 0xbf09e4
 // 0x899f70 target: ??__Eg_bf09e8@@YAXXZ
@@ -121,8 +121,8 @@ float g_bf0a04 = gUnusedPedAudioRange1End - gUnusedPedAudioRange1Start; // 0xbf0
 float g_bf0a08 = gUnusedPedAudioRange2End - gUnusedPedAudioRange2Start; // 0xbf0a08
 // 0x89a0a0 target: ??__Eg_bf0a0c@@YAXXZ
 float g_bf0a0c = 1.0f - gWindRushOnFootSpeedThreshold; // 0xbf0a0c
-// 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
-float g_bf1254 = gSpeechInitScaleBase2 * 10.0; // 0xbf1254
+// 0x89a0c0 target: ??__EgGameAccelerationConstX10_AEPedSpeechAudioEntity2@@YAXXZ
+float gGameAccelerationConstX10_AEPedSpeechAudioEntity2 = gGameAccelerationConst_AEPedSpeechAudioEntity2 * 10.0; // 0xbf1254
 // 0x89a0e0 target: ??__EgSpeechSlots@@YAXXZ
 // 0x89d580 target: ??__FgSpeechSlots@@YAXXZ
 CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258

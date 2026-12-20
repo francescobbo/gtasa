@@ -67,7 +67,7 @@ bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos
 // Globals defined in other units
 extern float gLightMult; // 0x94c614 (screen flare strength)
 extern float gWeatherB;
-extern float g_94c410;
+extern float gGameAccelerationConst_CoronaB;
 extern float gHeadLightsSpectrum; // 0xd0d020
 
 // Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
@@ -147,9 +147,9 @@ int CCoronas::bChangeBrightnessImmediately; // 0xccdfcc
 float gSunDirs[16][3]; // 0xc0fc58 (sun direction per time-cycle index)
 float CCoronas::SunScreenX; // 0xccdfc0
 float CCoronas::SunScreenY; // 0xccdfc4
-float g_cca0b4 = g_94c410 * 10.0; // 0xcca0b4
-float g_94cbec = 0.0004f; // 0x94cbec
-float g_ccdfd4 = g_94cbec * 10.0; // 0xccdfd4
+float gGameAccelerationConstX10_CoronaB = gGameAccelerationConst_CoronaB * 10.0; // 0xcca0b4
+float gGameAccelerationConst_Corona = 0.0004f; // 0x94cbec
+float gGameAccelerationConstX10_Corona = gGameAccelerationConst_Corona * 10.0; // 0xccdfd4
 CStaticLifetimeAnchor gStatic_89ca50;
 CStaticLifetimeAnchor gStatic_89ca60;
 
@@ -1085,12 +1085,12 @@ void CEntity::ProcessLightsForEntity() {
     }
 }
 
-// 0x89ca30 target: ??__Eg_cca0b4@@YAXXZ
+// 0x89ca30 target: ??__EgGameAccelerationConstX10_CoronaB@@YAXXZ
 // the object is not identifiable: its dtor is empty
 // 0x89ca50 target: ??__EgStatic_89ca50@@YAXXZ
 // the object is not identifiable: its dtor is empty
 // 0x89ca60 target: ??__EgStatic_89ca60@@YAXXZ
-// 0x89ca70 target: ??__Eg_ccdfd4@@YAXXZ
+// 0x89ca70 target: ??__EgGameAccelerationConstX10_Corona@@YAXXZ
 
 // 0x89df80 target: ??__FgStatic_89ca50@@YAXXZ
 // 0x89df90 target: ??__FgStatic_89ca60@@YAXXZ

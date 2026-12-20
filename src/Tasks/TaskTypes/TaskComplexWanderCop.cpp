@@ -49,10 +49,10 @@ void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short m
 void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstTaskComplexWanderCop = 0.0004f; // 0x914b34
-// 0x8995a0 target: ??__EgAccelConstX10TaskComplexWanderCop@@YAXXZ
-float gAccelConstX10TaskComplexWanderCop = gAccelConstTaskComplexWanderCop * 10.0; // 0xabaf28
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskComplexWanderCop = 0.0004f; // 0x914b34
+// 0x8995a0 target: ??__EgGameAccelerationConstX10_TaskComplexWanderCop@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexWanderCop = gGameAccelerationConst_TaskComplexWanderCop * 10.0; // 0xabaf28
 // static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
 // 0x8995c0 target: ??__EgRoadBlockNodes@@YAXXZ
 CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)

@@ -63,10 +63,10 @@ void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
 void RequestModel(int id, int flags); // 0x408b00
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914058 = 0.0004f; // 0x914058
-// 0x898fa0 target: ??__Eg_95bb00@@YAXXZ
-float g_95bb00 = g_914058 * 10.0; // 0x95bb00
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_IplStore = 0.0004f; // 0x914058
+// 0x898fa0 target: ??__EgGameAccelerationConstX10_IplStore@@YAXXZ
+float gGameAccelerationConstX10_IplStore = gGameAccelerationConst_IplStore * 10.0; // 0x95bb00
 
 struct PoolSlot_405a60;
 

@@ -36,10 +36,10 @@ float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04
 float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f; // 0x948e08
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_TaskManager = 0.0004f; // 0x94907c
-// 0x89c230 target: ??__EgHdrConst0004x10_TaskManager@@YAXXZ
-float gHdrConst0004x10_TaskManager = gHdrConst0004_TaskManager * 10.0; // 0xca6d5c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskManager = 0.0004f; // 0x94907c
+// 0x89c230 target: ??__EgGameAccelerationConstX10_TaskManager@@YAXXZ
+float gGameAccelerationConstX10_TaskManager = gGameAccelerationConst_TaskManager * 10.0; // 0xca6d5c
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp).
 inline CEventSoundQuiet::~CEventSoundQuiet() {

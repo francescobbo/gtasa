@@ -23,15 +23,15 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float FormationHeaderConst1 = 0.0004f; // 0x949728
-// 0x89c330 target: ??__EFormationHeaderConst1Scaled@@YAXXZ
-float FormationHeaderConst1Scaled = FormationHeaderConst1 * 10.0; // 0xca6e28
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Formation1 = 0.0004f; // 0x949728
+// 0x89c330 target: ??__EgGameAccelerationConstX10_Formation1@@YAXXZ
+float gGameAccelerationConstX10_Formation1 = gGameAccelerationConst_Formation1 * 10.0; // 0xca6e28
 int CFormation::m_aFinalPedLinkToDestinations[8]; // 0xca6e30 (bss)
 int CFormation::m_aPedLinkToDestinations[8];      // 0xca6e50 (bss)
-float FormationHeaderConst2 = 0.0004f; // 0x94973c
-// 0x89c350 target: ??__EFormationHeaderConst2Scaled@@YAXXZ
-float FormationHeaderConst2Scaled = FormationHeaderConst2 * 10.0; // 0xca6e70
+float gGameAccelerationConst_Formation2 = 0.0004f; // 0x94973c
+// 0x89c350 target: ??__EgGameAccelerationConstX10_Formation2@@YAXXZ
+float gGameAccelerationConstX10_Formation2 = gGameAccelerationConst_Formation2 * 10.0; // 0xca6e70
 
 // 0x89c370 target: ??__E?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
 // 0x89de20 target: ??__F?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ

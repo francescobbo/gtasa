@@ -1,8 +1,8 @@
 #include "EffectId.h"
 #include "AEExplosionAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers: the thunks 0x89cf50, 0x89cf70, 0x89cf90,
-// 0x89cfa0, 0x89cfc0, 0x89cfe0, 0x89d000 and 0x89e0f0 / 0x89e110 define g_d14250, g_d143d0, gExplosionAudio_76a,
-// g_d14c18, g_d150f0, g_d1622c and gPelletTestCol in one sequence. Named by its largest part (projectiles,
+// 0x89cfa0, 0x89cfc0, 0x89cfe0, 0x89d000 and 0x89e0f0 / 0x89e110 define gGameAccelerationConstX10_WeaponProjectiles1, gGameAccelerationConstX10_WeaponProjectiles2, gExplosionAudio_76a,
+// gGameAccelerationConstX10_WeaponProjectiles3, gGameAccelerationConstX10_WeaponProjectiles4, gGameAccelerationConstX10_WeaponProjectiles5 and gPelletTestCol in one sequence. Named by its largest part (projectiles,
 // bullets and explosions); CWeapon, CWeaponInfo and CVehicle functions are in the same object.
 #include "tasks/TaskSimpleClasses.h"
 #include "LoadMonitor.h"
@@ -162,25 +162,25 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d8e8 = 0.0004f; // 0x94d8e8
-// 0x89cf50 target: ??__Eg_d14250@@YAXXZ
-float g_d14250 = g_94d8e8 * 10.0; // 0xd14250
-float g_94d8fc = 0.0004f; // 0x94d8fc
-// 0x89cf70 target: ??__Eg_d143d0@@YAXXZ
-float g_d143d0 = g_94d8fc * 10.0; // 0xd143d0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_WeaponProjectiles1 = 0.0004f; // 0x94d8e8
+// 0x89cf50 target: ??__EgGameAccelerationConstX10_WeaponProjectiles1@@YAXXZ
+float gGameAccelerationConstX10_WeaponProjectiles1 = gGameAccelerationConst_WeaponProjectiles1 * 10.0; // 0xd14250
+float gGameAccelerationConst_WeaponProjectiles2 = 0.0004f; // 0x94d8fc
+// 0x89cf70 target: ??__EgGameAccelerationConstX10_WeaponProjectiles2@@YAXXZ
+float gGameAccelerationConstX10_WeaponProjectiles2 = gGameAccelerationConst_WeaponProjectiles2 * 10.0; // 0xd143d0
 // 0x89cf90 target: ??__EgExplosionAudio_76a@@YAXXZ
 // 0x89e0f0 target: ??__FgExplosionAudio_76a@@YAXXZ
 CAEExplosionAudioEntity gExplosionAudio_76a; // 0x94d908
-float g_94d99c = 0.0004f; // 0x94d99c
-// 0x89cfa0 target: ??__Eg_d14c18@@YAXXZ
-float g_d14c18 = g_94d99c * 10.0; // 0xd14c18
-float g_94d9b0 = 0.0004f; // 0x94d9b0
-// 0x89cfc0 target: ??__Eg_d150f0@@YAXXZ
-float g_d150f0 = g_94d9b0 * 10.0; // 0xd150f0
-float g_94d9f8 = 0.0004f; // 0x94d9f8
-// 0x89cfe0 target: ??__Eg_d1622c@@YAXXZ
-float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
+float gGameAccelerationConst_WeaponProjectiles3 = 0.0004f; // 0x94d99c
+// 0x89cfa0 target: ??__EgGameAccelerationConstX10_WeaponProjectiles3@@YAXXZ
+float gGameAccelerationConstX10_WeaponProjectiles3 = gGameAccelerationConst_WeaponProjectiles3 * 10.0; // 0xd14c18
+float gGameAccelerationConst_WeaponProjectiles4 = 0.0004f; // 0x94d9b0
+// 0x89cfc0 target: ??__EgGameAccelerationConstX10_WeaponProjectiles4@@YAXXZ
+float gGameAccelerationConstX10_WeaponProjectiles4 = gGameAccelerationConst_WeaponProjectiles4 * 10.0; // 0xd150f0
+float gGameAccelerationConst_WeaponProjectiles5 = 0.0004f; // 0x94d9f8
+// 0x89cfe0 target: ??__EgGameAccelerationConstX10_WeaponProjectiles5@@YAXXZ
+float gGameAccelerationConstX10_WeaponProjectiles5 = gGameAccelerationConst_WeaponProjectiles5 * 10.0; // 0xd1622c
 // global collision models (static initializers)
 // 0x89d000 target: ??__EgPelletTestCol@@YAXXZ
 // 0x89e110 target: ??__FgPelletTestCol@@YAXXZ

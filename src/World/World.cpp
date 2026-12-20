@@ -132,13 +132,13 @@ extern char g_c100b7;                                                           
 extern char g_c100b9;                                                                                                     // 0xc100b9
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_940894 = 0.0004f; // 0x940894
-// 0x89ae20 target: ??__Eg_c0fee8@@YAXXZ
-float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
-float g_9408b0 = 0.0004f; // 0x9408b0
-// 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
-float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_World1 = 0.0004f; // 0x940894
+// 0x89ae20 target: ??__EgGameAccelerationConstX10_World1@@YAXXZ
+float gGameAccelerationConstX10_World1 = gGameAccelerationConst_World1 * 10.0; // 0xc0fee8
+float gGameAccelerationConst_World2 = 0.0004f; // 0x9408b0
+// 0x89ae40 target: ??__EgGameAccelerationConstX10_World2@@YAXXZ
+float gGameAccelerationConstX10_World2 = gGameAccelerationConst_World2 * 10.0; // 0xc100c8
 float gSnookerTableBounds[6] = {2497.7925f, -1670.3999f, 13.19f, 2495.8525f, -1671.4099f, 12.9f}; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (script command 0x830 sets it; CPhysical 0x558b70 keeps entities inside)
 // 0x89ae90 target: ??__EgSectors@@YAXXZ
 // 0x89d790 target: ??__FgSectors@@YAXXZ

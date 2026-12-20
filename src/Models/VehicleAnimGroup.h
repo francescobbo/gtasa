@@ -33,7 +33,7 @@ public:
     float* ComputeProcessDoorTimes(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = m_processDoorStartTimes[a0], *p2 = m_processDoorStopTimes[a0])
 };
 typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 || sizeof(void*) != 4 ? 1 : -1]; // imul 0x94 at 0xcb9468
-extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to gHeaderConstTenfoldA (0xcba5c0) is 30 * 0x94 (index: handling +0xde)
+extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to gGameAccelerationConstX10_WaterLevel1 (0xcba5c0) is 30 * 0x94 (index: handling +0xde)
 
 class CVehicleAnimGroupData {
 public:

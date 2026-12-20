@@ -49,15 +49,15 @@ __declspec(noalias) float Min(float a, float b); // 0x404350
 // Every unit that includes a certain header gets its own copy of these two floats, the second dynamically
 // initialised as the first * 10.0 (230 copies; the header is unknown: Android's handlingMgr.h has
 // GAME_ACCELERATION_CONST = 0.0004f, which is not proof). This unit holds three copies of the pair.
-float gHdrConst0004_1 = 0.0004f; // 0x9491f0
-// 0x89c250 target: ??__EgHdrConst0004x10_1@@YAXXZ
-float gHdrConst0004x10_1 = gHdrConst0004_1 * 10.0; // 0xca6d60
-float gHdrConst0004_2 = 0.0004f; // 0x949258
-// 0x89c270 target: ??__EgHdrConst0004x10_2@@YAXXZ
-float gHdrConst0004x10_2 = gHdrConst0004_2 * 10.0; // 0xca6d88
-float gHdrConst0004_3 = 0.0004f; // 0x94937c
-// 0x89c290 target: ??__EgHdrConst0004x10_3@@YAXXZ
-float gHdrConst0004x10_3 = gHdrConst0004_3 * 10.0; // 0xca6d8c
+float gGameAccelerationConst_TaskSimpleSwim1 = 0.0004f; // 0x9491f0
+// 0x89c250 target: ??__EgGameAccelerationConstX10_TaskSimpleSwim1@@YAXXZ
+float gGameAccelerationConstX10_TaskSimpleSwim1 = gGameAccelerationConst_TaskSimpleSwim1 * 10.0; // 0xca6d60
+float gGameAccelerationConst_TaskSimpleSwim2 = 0.0004f; // 0x949258
+// 0x89c270 target: ??__EgGameAccelerationConstX10_TaskSimpleSwim2@@YAXXZ
+float gGameAccelerationConstX10_TaskSimpleSwim2 = gGameAccelerationConst_TaskSimpleSwim2 * 10.0; // 0xca6d88
+float gGameAccelerationConst_TaskSimpleSwim3 = 0.0004f; // 0x94937c
+// 0x89c290 target: ??__EgGameAccelerationConstX10_TaskSimpleSwim3@@YAXXZ
+float gGameAccelerationConstX10_TaskSimpleSwim3 = gGameAccelerationConst_TaskSimpleSwim3 * 10.0; // 0xca6d8c
 
 // Helpers written as the original's inline code (no addresses).
 static __forceinline float SwimMax(float a, float b) { return a > b ? a : b; }

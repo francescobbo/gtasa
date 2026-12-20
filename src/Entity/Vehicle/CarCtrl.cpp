@@ -57,7 +57,7 @@ int gLastTimeLawEnforcerCreated; // 0x9e0bf8
 float gTimeNextMadDriverChaseCreated; // 0x9e0bfc a countdown in seconds
 char gCountDownToCarsAtStart; // 0x9e0c00 frames until the initial burst of cars
 char gCarIsBeingCreated; // 0x9e0c02
-float gAccelConstCarCtrl = 0.0004f; // 0x9141bc
+float gGameAccelerationConst_Cheats = 0.0004f; // 0x9141bc
 extern char gCheatActive[0x5c]; // 0x9e0c58
 CPathFind gPaths; // 0x9e6a90
 CVehicle* gCarsToKeep[2]; // 0x9e0bc4
@@ -68,7 +68,7 @@ int PickGangCar(int);             // 0x632290
 void FlyAIPlaneInCertainDirection(CVehicle*);             // 0x424610
 
 // Ownership inferred from .data order between 0x91419c and 0x9141ac.
-float g_91419c = 0.0004f; // 0x91419c
+float gGameAccelerationConst_CarCtrl = 0.0004f; // 0x91419c
 // Unreferenced initialized storage between the surrounding globals in the original.
 float g_9141a0 = 0.00555556f; // 0x9141a0
 float gCarDensityMultiplier = 1.0f; // 0x9141a4
@@ -109,7 +109,7 @@ unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc (their start times: [0] at 0x9e0bbc,
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 extern float gPopCycleNumCopsCars;                          // 0xc98fa4
 extern float gPopCycleNumGangsCars;                          // 0xc98fa8
 extern float gPopCycleNumDealersCars; // 0xc98fac
@@ -133,8 +133,8 @@ void WorldRemove(class CEntity* e);                     // 0x57c480
 extern unsigned short gScanCode;                                                   // 0xc100c0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
 float DotProduct(const CVector& a, const CVector& b);                          // 0x410150
-// 0x899250 target: ??__Eg_9e0bac@@YAXXZ
-float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
+// 0x899250 target: ??__EgGameAccelerationConstX10_CarCtrl@@YAXXZ
+float gGameAccelerationConstX10_CarCtrl = gGameAccelerationConst_CarCtrl * 10.0; // 0x9e0bac
 float GetATanOfXY(float, float); // 0x54cbd0
 int GetLoadedCopCar(int noFifth); // 0x407ef0
 

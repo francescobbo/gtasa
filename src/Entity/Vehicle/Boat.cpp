@@ -74,10 +74,10 @@ float g_94a628 = 0.4f; // 0x94a628
 float g_94a62c = 0.05f; // 0x94a62c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94a600 = 0.0004f; // 0x94a600
-// 0x89c600 target: ??__Eg_ca88a0@@YAXXZ
-float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Boat = 0.0004f; // 0x94a600
+// 0x89c600 target: ??__EgGameAccelerationConstX10_Boat@@YAXXZ
+float gGameAccelerationConstX10_Boat = gGameAccelerationConst_Boat * 10.0; // 0xca88a0
 extern float gTimeStep; // 0xc0fd50
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
 short g_ca8954[4]; // 0xca8954

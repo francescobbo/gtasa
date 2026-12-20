@@ -387,21 +387,22 @@ CTask* CTaskComplexExtinguishFires::CreateFirstSubTask(CPed* p) {
 
 // 0x6c77b0
 CTask* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    if (m_pSubTask->GetTaskType() != 1020) {
-        if (m_pSubTask->GetTaskType() == 903) {
-            CFire* fire = GetNearestFire(ped);
-            if (!fire)
-                return 0;
-            if (m_fireToExt != fire) {
-                m_fireToExt = fire;
-                ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, 1.5f, 2.0f, 0);
-            }
+    if (m_pSubTask->GetTaskType() == 1020) {
+        CFire* fire = GetNearestFire(p);
+        if (fire != m_fireToExt) {
+            if (m_pSubTask->MakeAbortable(p, 1, 0))
+                return CreateFirstSubTask(p);
+        } else
+            return m_pSubTask;
+    } else if (m_pSubTask->GetTaskType() == 903) {
+        CFire* fire = GetNearestFire(p);
+        if (!fire)
+            return 0;
+        if (m_fireToExt != fire) {
+            m_fireToExt = fire;
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, 1.5f, 2.0f, 0);
         }
-        return m_pSubTask;
     }
-    if (GetNearestFire(ped) != m_fireToExt && m_pSubTask->MakeAbortable(ped, 1, 0))
-        return CreateFirstSubTask(ped);
     return m_pSubTask;
 }
 

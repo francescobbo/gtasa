@@ -38,7 +38,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
 void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 // ---- bulk pass
 char Func_761070(void* stream);  // 0x761070 (reads the model's clump)
 void* Func_761120(void* stream); // 0x761120 (RwHelpers.cpp)

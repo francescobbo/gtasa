@@ -655,13 +655,13 @@ void LoadWeaponData();                // 0x5dbd50
 char* LoadLine(FILE* f);                                 // 0x547000
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstGameStartup = 0.0004f; // 0x943f40
-// 0x89b820 target: ??__EgAccelConstX10GameStartup@@YAXXZ
-float gAccelConstX10GameStartup = gAccelConstGameStartup * 10.0; // 0xc5d100
-float g_943f88 = 0.0004f; // 0x943f88
-// 0x89b840 target: ??__Eg_c5d108@@YAXXZ
-float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_GameStartup1 = 0.0004f; // 0x943f40
+// 0x89b820 target: ??__EgGameAccelerationConstX10_GameStartup1@@YAXXZ
+float gGameAccelerationConstX10_GameStartup1 = gGameAccelerationConst_GameStartup1 * 10.0; // 0xc5d100
+float gGameAccelerationConst_GameStartup2 = 0.0004f; // 0x943f88
+// 0x89b840 target: ??__EgGameAccelerationConstX10_GameStartup2@@YAXXZ
+float gGameAccelerationConstX10_GameStartup2 = gGameAccelerationConst_GameStartup2 * 10.0; // 0xc5d108
 // 0x89ae60 target: ??__EgPlayerInfos@@YAXXZ
 // 0x89d770 target: ??__FgPlayerInfos@@YAXXZ
 CPlayerInfo gPlayerInfos[2]; // 0xc100d0

@@ -246,13 +246,13 @@ int gGangBlip; // 0x9e2638 blip
 int g_9e25e4; // 0x9e25e4
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914698 = 0.0004f; // 0x914698
-// 0x8992f0 target: ??__Eg_9e22bc@@YAXXZ
-float g_9e22bc = g_914698 * 10.0; // 0x9e22bc
-float g_9146b8 = 0.0004f; // 0x9146b8
-// 0x899310 target: ??__Eg_9e2370@@YAXXZ
-float g_9e2370 = g_9146b8 * 10.0; // 0x9e2370
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_GangWars1 = 0.0004f; // 0x914698
+// 0x8992f0 target: ??__EgGameAccelerationConstX10_GangWars1@@YAXXZ
+float gGameAccelerationConstX10_GangWars1 = gGameAccelerationConst_GangWars1 * 10.0; // 0x9e22bc
+float gGameAccelerationConst_GangWars2 = 0.0004f; // 0x9146b8
+// 0x899310 target: ??__EgGameAccelerationConstX10_GangWars2@@YAXXZ
+float gGameAccelerationConstX10_GangWars2 = gGameAccelerationConst_GangWars2 * 10.0; // 0x9e2370
 char gCanTriggerGangWarWhenOnAMission; // 0x9e2633 name: Android CGangWars::bCanTriggerGangWarWhenOnAMission
 int g_9e2660_d; // 0x9e2660
 unsigned char* g_9e262c; // 0x9e262c

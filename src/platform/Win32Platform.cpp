@@ -88,13 +88,13 @@ void Func_54d700();           // 0x54d700
 extern CText gText;           // 0x949960
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstWin32Platform = 0.0004f; // 0x94db04
-// 0x89d0c0 target: ??__EgAccelConstX10Win32Platform@@YAXXZ
-float gAccelConstX10Win32Platform = gAccelConstWin32Platform * 10.0; // 0xd187fc
-float g_94db70 = 0.0004f; // 0x94db70
-// 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
-float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Win32Platform1 = 0.0004f; // 0x94db04
+// 0x89d0c0 target: ??__EgGameAccelerationConstX10_Win32Platform1@@YAXXZ
+float gGameAccelerationConstX10_Win32Platform1 = gGameAccelerationConst_Win32Platform1 * 10.0; // 0xd187fc
+float gGameAccelerationConst_Win32Platform2 = 0.0004f; // 0x94db70
+// 0x89d110 target: ??__EgGameAccelerationConstX10_Win32Platform2@@YAXXZ
+float gGameAccelerationConstX10_Win32Platform2 = gGameAccelerationConst_Win32Platform2 * 10.0; // 0xd1dc7c
 // 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
 CMemoryHeap gPool_d189a8; // 0xd189a8
 // 0x89d0f0 target: ??__EgSmallBlockHeap@@YAXXZ

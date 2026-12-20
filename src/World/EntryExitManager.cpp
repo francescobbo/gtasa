@@ -389,11 +389,11 @@ char gBurglaryHousesEnabled;                         // 0x9e2210 name: Android C
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstEntryExitManager = 0.0004f; // 0x9145ec
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_EntryExitManager = 0.0004f; // 0x9145ec
 
-// 0x8992d0 target: ??__EgAccelConstX10EntryExitManager@@YAXXZ
-float gAccelConstX10EntryExitManager = gAccelConstEntryExitManager * 10.0; // 0x9e21f8
+// 0x8992d0 target: ??__EgGameAccelerationConstX10_EntryExitManager@@YAXXZ
+float gGameAccelerationConstX10_EntryExitManager = gGameAccelerationConst_EntryExitManager * 10.0; // 0x9e21f8
 
 unsigned int gGlobalDraft_9e2214; // 0x9e2214
 CEntity* g_9e2218[32];            // 0x9e2218

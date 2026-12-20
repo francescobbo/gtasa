@@ -153,13 +153,13 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float GAME_ACCELERATION_CONST_945bac = 0.0004f; // 0x945bac
-// 0x89bcf0 target: ??__EG_fGravity_c98f9c@@YAXXZ
-float G_fGravity_c98f9c = GAME_ACCELERATION_CONST_945bac * 10.0; // 0xc98f9c
-float GAME_ACCELERATION_CONST_945ca4 = 0.0004f; // 0x945ca4
-// 0x89bd10 target: ??__EG_fGravity_c9bcec@@YAXXZ
-float G_fGravity_c9bcec = GAME_ACCELERATION_CONST_945ca4 * 10.0; // 0xc9bcec
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_PedPopulation1 = 0.0004f; // 0x945bac
+// 0x89bcf0 target: ??__EgGameAccelerationConstX10_PedPopulation1@@YAXXZ
+float gGameAccelerationConstX10_PedPopulation1 = gGameAccelerationConst_PedPopulation1 * 10.0; // 0xc98f9c
+float gGameAccelerationConst_PedPopulation2 = 0.0004f; // 0x945ca4
+// 0x89bd10 target: ??__EgGameAccelerationConstX10_PedPopulation2@@YAXXZ
+float gGameAccelerationConstX10_PedPopulation2 = gGameAccelerationConst_PedPopulation2 * 10.0; // 0xc9bcec
 
 // 0x62d150
 void DeadCode_62d150() {}

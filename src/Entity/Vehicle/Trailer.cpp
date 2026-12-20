@@ -600,7 +600,7 @@ void CTrailer::ProcessSuspension() {
         } else
             m_damageManager.SetWheelStatus(i, 2);
     }
-    ProcessCarWheelPair(0, 1, 0.0f, speeds, pts, m_pHandling->m_fTractionMultiplier * gTractionScale_Trailer * 0.25, 0.0f, 1000.0f, 1);
+    ProcessCarWheelPair(0, 1, 0.0f, speeds, pts, m_pHandling->m_fTractionMultiplier * gGameAccelerationConstX10_Train1 * 0.25, 0.0f, 1000.0f, 1);
     m_damageManager.SetWheelStatus(0, saved[0]);
     m_damageManager.SetWheelStatus(1, saved[1]);
 }

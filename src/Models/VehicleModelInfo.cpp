@@ -104,10 +104,10 @@ unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
 RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_91777c = 0.0004f; // 0x91777c
-// 0x899d00 target: ??__Eg_bc5df8@@YAXXZ
-float g_bc5df8 = g_91777c * 10.0; // 0xbc5df8
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_VehicleModelInfo = 0.0004f; // 0x91777c
+// 0x899d00 target: ??__EgGameAccelerationConstX10_VehicleModelInfo@@YAXXZ
+float gGameAccelerationConstX10_VehicleModelInfo = gGameAccelerationConst_VehicleModelInfo * 10.0; // 0xbc5df8
 // ---- bulk pass (slice 3)
 extern short gOldWeather;                         // 0xd0d070
 

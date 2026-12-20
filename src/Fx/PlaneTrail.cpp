@@ -136,7 +136,7 @@ void FontPrintStringFromBottom(float x, float y, const char* s);
 
 extern unsigned short gCharRemap_94cf70[0x80];
 extern bool gFontsLoaded;
-extern float g_94cf64;
+extern float gGameAccelerationConst_PlaneTrail;
 extern CStaticLifetimeAnchor gStatic_89cae0;
 extern CStaticLifetimeAnchor gStatic_89caf0;
 extern CSprite2d gFontSprites[2];
@@ -157,7 +157,7 @@ char gDeletingObjects; // 0xccef44
 char* gFontBufferPtr; // 0xcd1c50
 unsigned char gFontToken; // 0xcd1c54 icon of the current token
 unsigned char gFontNewLine; // 0xcd1c55
-float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
+float g_ccef48 = gGameAccelerationConst_PlaneTrail * 10.0; // 0xccef48
 
 extern unsigned char gClockHours;                                                     // 0xbfd4c7
 void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010

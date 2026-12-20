@@ -21,18 +21,18 @@
 
 // The dynamic initialisers of the TU: seven float products and the one CBuoyancy object. The 0.0004f sources are
 // plain data (no initialiser of their own); their owner is not known, so they carry the value and an ordinal.
-float gStep0004x10_1 = gStep0004_1 * 10.0;      // 0xca8964
+float gGameAccelerationConstX10_Buoyancy = gGameAccelerationConst_Buoyancy * 10.0;      // 0xca8964
 float gWakeCounterScale = 1.2000000476837158 / gWakeLifetime; // 0xca8968
-float gStep0004_2 = 0.0004f;                    // 0x94a668
-float gStep0004x10_2 = gStep0004_2 * 10.0;      // 0xcac8f0
-float gStep0004_3 = 0.0004f;                    // 0x94a67c
-float gStep0004x10_3 = gStep0004_3 * 10.0;      // 0xcac904
-float gStep0004_4 = 0.0004f;                    // 0x94a6ac
-float gStep0004x10_4 = gStep0004_4 * 10.0;      // 0xcac908
-float gStep0004_5 = 0.0004f;                    // 0x94a6d8
-float gStep0004x10_5 = gStep0004_5 * 10.0;      // 0xcac90c
-float gStep0004_6 = 0.0004f;                    // 0x94a7b8
-float gStep0004x10_6 = gStep0004_6 * 10.0;      // 0xcac930
+float gGameAccelerationConst_Buoyancy1 = 0.0004f;                    // 0x94a668
+float gGameAccelerationConstX10_Buoyancy1 = gGameAccelerationConst_Buoyancy1 * 10.0;      // 0xcac8f0
+float gGameAccelerationConst_Buoyancy2 = 0.0004f;                    // 0x94a67c
+float gGameAccelerationConstX10_Buoyancy2 = gGameAccelerationConst_Buoyancy2 * 10.0;      // 0xcac904
+float gGameAccelerationConst_Buoyancy3 = 0.0004f;                    // 0x94a6ac
+float gGameAccelerationConstX10_Buoyancy3 = gGameAccelerationConst_Buoyancy3 * 10.0;      // 0xcac908
+float gGameAccelerationConst_Buoyancy4 = 0.0004f;                    // 0x94a6d8
+float gGameAccelerationConstX10_Buoyancy4 = gGameAccelerationConst_Buoyancy4 * 10.0;      // 0xcac90c
+float gGameAccelerationConst_Buoyancy5 = 0.0004f;                    // 0x94a7b8
+float gGameAccelerationConstX10_Buoyancy5 = gGameAccelerationConst_Buoyancy5 * 10.0;      // 0xcac930
 CBuoyancy gBuoyancy;                            // 0xcac938
 
 float CBuoyancy::fVolMultiplier = 1.0f;         // 0x94a6f0
@@ -633,13 +633,13 @@ bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* cent
     return r != 0.0f;
 }
 
-// 0x89c620 target: ??__EgStep0004x10_1@@YAXXZ
+// 0x89c620 target: ??__EgGameAccelerationConstX10_Buoyancy@@YAXXZ
 // 0x89c640 target: ??__EgWakeCounterScale@@YAXXZ
-// 0x89c660 target: ??__EgStep0004x10_2@@YAXXZ
-// 0x89c680 target: ??__EgStep0004x10_3@@YAXXZ
-// 0x89c6a0 target: ??__EgStep0004x10_4@@YAXXZ
-// 0x89c6c0 target: ??__EgStep0004x10_5@@YAXXZ
-// 0x89c6e0 target: ??__EgStep0004x10_6@@YAXXZ
+// 0x89c660 target: ??__EgGameAccelerationConstX10_Buoyancy1@@YAXXZ
+// 0x89c680 target: ??__EgGameAccelerationConstX10_Buoyancy2@@YAXXZ
+// 0x89c6a0 target: ??__EgGameAccelerationConstX10_Buoyancy3@@YAXXZ
+// 0x89c6c0 target: ??__EgGameAccelerationConstX10_Buoyancy4@@YAXXZ
+// 0x89c6e0 target: ??__EgGameAccelerationConstX10_Buoyancy5@@YAXXZ
 
 // the implicit ctor/dtor: only the matrix at +0xc (0xcac944) has a dtor, its ctor is empty
 // 0x89c700 target: ??__EgBuoyancy@@YAXXZ

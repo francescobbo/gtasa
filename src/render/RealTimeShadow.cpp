@@ -360,7 +360,7 @@ extern unsigned short ShadowsStoredToBeRendered;
 extern float gRtShadowRange2;
 extern float MAX_DISTANCE_PED_SHADOWS;
 extern CPermanentShadow aPermanentShadows[48];
-extern float g_94d184;
+extern float gGameAccelerationConst_RealTimeShadow;
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gNoiseSeedCount_cdb23c; // 0xcdb23c
@@ -379,9 +379,9 @@ float gShadowFrontY[16]; // 0xc0d168 name: Android CTimeCycle::m_fShadowFrontY (
 float gShadowSideX[16]; // 0xc0d128 name: Android CTimeCycle::m_fShadowSideX
 float gShadowSideY[16]; // 0xc0d0e8 name: Android CTimeCycle::m_fShadowSideY
 void* gShadowTextures[12]; // 0xcdb2f0 car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
-float g_cd8bd4 = g_94d184 * 10.0; // 0xcd8bd4
-float g_94d334 = 0.0004f; // 0x94d334
-float g_cdb218 = g_94d334 * 10.0; // 0xcdb218
+float gGameAccelerationConstX10_RealTimeShadow = gGameAccelerationConst_RealTimeShadow * 10.0; // 0xcd8bd4
+float gGameAccelerationConst_RealTimeShadow1 = 0.0004f; // 0x94d334
+float gGameAccelerationConstX10_RealTimeShadow1 = gGameAccelerationConst_RealTimeShadow1 * 10.0; // 0xcdb218
 float gNightVisionSwitchOnFXCount = g_94d1e0; // 0xcdb21c name: Android CPostEffects::m_fNightVisionSwitchOnFXCount
 int g_cdb220 = gScreenW / 640.0 * 24.0; // 0xcdb220
 int g_cdb224 = gScreenH / 448.0 * 24.0; // 0xcdb224
@@ -390,12 +390,12 @@ int g_cdb22c = gScreenH / 448.0 * 24.0; // 0xcdb22c
 int g_cdb230 = g_94d224; // 0xcdb230
 int gRadW = gScreenW; // 0xcdb234
 int gRadH = gScreenH; // 0xcdb238
-float g_94d358 = 0.0004f; // 0x94d358
-float g_cdb258 = g_94d358 * 10.0; // 0xcdb258
-float g_94d374 = 0.0004f; // 0x94d374
-float g_cdb2b4 = g_94d374 * 10.0; // 0xcdb2b4
-float g_94d3ac = 0.0004f; // 0x94d3ac
-float g_cdb328 = g_94d3ac * 10.0; // 0xcdb328
+float gGameAccelerationConst_RealTimeShadow2 = 0.0004f; // 0x94d358
+float gGameAccelerationConstX10_RealTimeShadow2 = gGameAccelerationConst_RealTimeShadow2 * 10.0; // 0xcdb258
+float gGameAccelerationConst_RealTimeShadow3 = 0.0004f; // 0x94d374
+float gGameAccelerationConstX10_RealTimeShadow3 = gGameAccelerationConst_RealTimeShadow3 * 10.0; // 0xcdb2b4
+float gGameAccelerationConst_RealTimeShadow4 = 0.0004f; // 0x94d3ac
+float gGameAccelerationConstX10_RealTimeShadow4 = gGameAccelerationConst_RealTimeShadow4 * 10.0; // 0xcdb328
 
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (RwHelpers.cpp)
 void* GetFirstAtomic(void* clump);                                             // 0x761690
@@ -1219,8 +1219,8 @@ float CColTrianglePlane::Func_746380() { return (float)(normalX * 0.000244140625
 // 0x7463a0
 float CColTrianglePlane::Func_7463a0() { return (float)(normalY * 0.000244140625); }
 
-// 0x89cbd0 target: ??__Eg_cd8bd4@@YAXXZ
-// 0x89cbf0 target: ??__Eg_cdb218@@YAXXZ
+// 0x89cbd0 target: ??__EgGameAccelerationConstX10_RealTimeShadow@@YAXXZ
+// 0x89cbf0 target: ??__EgGameAccelerationConstX10_RealTimeShadow1@@YAXXZ
 // 0x89cc10 target: ??__EgNightVisionSwitchOnFXCount@@YAXXZ
 // 0x89cc20 target: ??__Eg_cdb220@@YAXXZ
 // 0x89cc40 target: ??__Eg_cdb224@@YAXXZ
@@ -1229,10 +1229,10 @@ float CColTrianglePlane::Func_7463a0() { return (float)(normalY * 0.000244140625
 // 0x89cca0 target: ??__Eg_cdb230@@YAXXZ
 // 0x89ccb0 target: ??__EgRadW@@YAXXZ
 // 0x89ccc0 target: ??__EgRadH@@YAXXZ
-// 0x89ccd0 target: ??__Eg_cdb258@@YAXXZ
+// 0x89ccd0 target: ??__EgGameAccelerationConstX10_RealTimeShadow2@@YAXXZ
 // 0x89ccf0 target: ??__EgRealTimeShadows@@YAXXZ
-// 0x89cd60 target: ??__Eg_cdb2b4@@YAXXZ
-// 0x89cd80 target: ??__Eg_cdb328@@YAXXZ
+// 0x89cd60 target: ??__EgGameAccelerationConstX10_RealTimeShadow3@@YAXXZ
+// 0x89cd80 target: ??__EgGameAccelerationConstX10_RealTimeShadow4@@YAXXZ
 
 // 0x89cda0
 void InitRtShadowRange_89cda0() {

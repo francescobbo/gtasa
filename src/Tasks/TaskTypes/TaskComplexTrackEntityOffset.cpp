@@ -8,13 +8,13 @@
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_TrackEntity1 = 0.0004f; // 0x9484c0
-// 0x89c0c0 target: ??__EgHdrConst0004x10_TrackEntity1@@YAXXZ
-float gHdrConst0004x10_TrackEntity1 = gHdrConst0004_TrackEntity1 * 10.0; // 0xca646c
-float gHdrConst0004_TrackEntity2 = 0.0004f; // 0x9484e8
-// 0x89c0e0 target: ??__EgHdrConst0004x10_TrackEntity2@@YAXXZ
-float gHdrConst0004x10_TrackEntity2 = gHdrConst0004_TrackEntity2 * 10.0; // 0xca6488
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskComplexTrackEntityOffset1 = 0.0004f; // 0x9484c0
+// 0x89c0c0 target: ??__EgGameAccelerationConstX10_TaskComplexTrackEntityOffset1@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexTrackEntityOffset1 = gGameAccelerationConst_TaskComplexTrackEntityOffset1 * 10.0; // 0xca646c
+float gGameAccelerationConst_TaskComplexTrackEntityOffset2 = 0.0004f; // 0x9484e8
+// 0x89c0e0 target: ??__EgGameAccelerationConstX10_TaskComplexTrackEntityOffset2@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexTrackEntityOffset2 = gGameAccelerationConst_TaskComplexTrackEntityOffset2 * 10.0; // 0xca6488
 extern float gTimeStep; // 0xc0fd50
 
 // 0x687f30

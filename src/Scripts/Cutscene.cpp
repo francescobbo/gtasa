@@ -330,13 +330,13 @@ void Func_5cb0b0(RwObject* clump, int model);                                   
 bool IsSkipPressed();                                                          // 0x4dfea0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94362c = 0.0004f; // 0x94362c
-// 0x89b6a0 target: ??__Eg_c4a2a0@@YAXXZ
-float g_c4a2a0 = g_94362c * 10.0; // 0xc4a2a0
-float g_943bb4 = 0.0004f; // 0x943bb4
-// 0x89b780 target: ??__Eg_c51078@@YAXXZ
-float g_c51078 = g_943bb4 * 10.0; // 0xc51078
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Cutscene1 = 0.0004f; // 0x94362c
+// 0x89b6a0 target: ??__EgGameAccelerationConstX10_Cutscene1@@YAXXZ
+float gGameAccelerationConstX10_Cutscene1 = gGameAccelerationConst_Cutscene1 * 10.0; // 0xc4a2a0
+float gGameAccelerationConst_Cutscene2 = 0.0004f; // 0x943bb4
+// 0x89b780 target: ??__EgGameAccelerationConstX10_Cutscene2@@YAXXZ
+float gGameAccelerationConstX10_Cutscene2 = gGameAccelerationConst_Cutscene2 * 10.0; // 0xc51078
 // 0x89b750 target: ??__EgPlayerImgDir@@YAXXZ
 // 0x89da20 target: ??__FgPlayerImgDir@@YAXXZ
 CDirectory gPlayerImgDir; // 0xc4ed14

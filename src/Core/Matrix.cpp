@@ -54,8 +54,8 @@ extern const unsigned char gEulNext_8b1bf8[4] = {1, 2, 0, 1}; // 0x8b1bf8
 // angles from the rotation part
 RwMatrix* RwMatrixUpdate(RwMatrix* matrix); // 0x8260c0
 void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSin); // 0x4da620
-extern float g_943408;
-extern float g_9434d0;
+extern float gGameAccelerationConst_AnimBlendCallbacks1;
+extern float gGameAccelerationConst_AnimBlendCallbacks2;
 
 // 0x5b0b80
 void CMatrix::ConvertToEulerAngles(float* x, float* y, float* z, unsigned order) {

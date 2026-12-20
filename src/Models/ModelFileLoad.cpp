@@ -43,12 +43,12 @@ void StopVehicleTextures();                                                     
 int gLoadingModelId_bfeb30; // 0xbfeb30
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
 void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
-float g_93f7d8 = 0.0004f; // 0x93f7d8
+float gGameAccelerationConst_ModelFileLoad = 0.0004f; // 0x93f7d8
 char Func_761070(void* stream);  // 0x761070 (reads the model's clump)
 void* Func_761120(void* stream); // 0x761120 (RwHelpers.cpp)
 
-// 0x89aad0 target: ??__Eg_bfeb28@@YAXXZ
-float g_bfeb28 = g_93f7d8 * 10.0; // 0xbfeb28
+// 0x89aad0 target: ??__EgGameAccelerationConstX10_ModelFileLoad@@YAXXZ
+float gGameAccelerationConstX10_ModelFileLoad = gGameAccelerationConst_ModelFileLoad * 10.0; // 0xbfeb28
 
 // 0x546f60
 void CShortPosRecord::Func_546f60(char a0) { field_28 = a0; }

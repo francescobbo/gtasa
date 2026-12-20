@@ -14,10 +14,10 @@ float gMonsterWheelDamageScale = 0.05f; // 0x94b3e4 (name from use: the factor o
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_MonsterTruck = 0.0004f; // 0x94b3b8 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c790 target: ??__EgTractionScale_MonsterTruck@@YAXXZ
-float gTractionScale_MonsterTruck = gTractionBase_MonsterTruck * 10.0; // 0xcb9180 (this unit's copy: base * 10)
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_MonsterTruck = 0.0004f; // 0x94b3b8 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c790 target: ??__EgGameAccelerationConstX10_MonsterTruck@@YAXXZ
+float gGameAccelerationConstX10_MonsterTruck = gGameAccelerationConst_MonsterTruck * 10.0; // 0xcb9180 (this unit's copy: base * 10)
 // static: nothing else writes it, so the compiler reads it once before the loop of 0x6fcd50
 static bool gMonsterClampCompression = true; // 0x94b3dc (name from use)
 

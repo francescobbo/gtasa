@@ -56,16 +56,16 @@ extern int gScrIds[0x40]; // 0xcc5f10
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_MobilePhone1 = 0.0004f; // 0x946bc8
-// 0x89bf70 target: ??__EgHdrConst0004x10_MobilePhone1@@YAXXZ
-float gHdrConst0004x10_MobilePhone1 = gHdrConst0004_MobilePhone1 * 10.0; // 0xca5100
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskComplexUseMobilePhone1 = 0.0004f; // 0x946bc8
+// 0x89bf70 target: ??__EgGameAccelerationConstX10_TaskComplexUseMobilePhone1@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexUseMobilePhone1 = gGameAccelerationConst_TaskComplexUseMobilePhone1 * 10.0; // 0xca5100
 // 0x89bf90 target: ??__EgSequences@@YAXXZ
 // 0x89dd70 target: ??__FgSequences@@YAXXZ
 CTaskComplexSequence gSequences[0x40]; // 0xca5108
-float gHdrConst0004_MobilePhone2 = 0.0004f; // 0x94759c
-// 0x89c000 target: ??__EgHdrConst0004x10_MobilePhone2@@YAXXZ
-float gHdrConst0004x10_MobilePhone2 = gHdrConst0004_MobilePhone2 * 10.0; // 0xca6408
+float gGameAccelerationConst_TaskComplexUseMobilePhone2 = 0.0004f; // 0x94759c
+// 0x89c000 target: ??__EgGameAccelerationConstX10_TaskComplexUseMobilePhone2@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexUseMobilePhone2 = gGameAccelerationConst_TaskComplexUseMobilePhone2 * 10.0; // 0xca6408
 // 0x89bfc0 target: ??__EgScriptedBrains@@YAXXZ
 // 0x89dd50 target: ??__FgScriptedBrains@@YAXXZ
 CScriptedBrainEntry gScriptedBrains[48]; // 0xca6108
@@ -1364,7 +1364,7 @@ CTask* CTaskComplexDieInCar::ControlSubTask(CPed* p) {
     if (t->GetTaskType() == 0x2c5 && TaskTimerOut(timer)) {
         if (ped->m_createdBy != 2 && !ped->m_pVehicle->CanPedStepOutCar(0))
             return CreateSubTask(0xd6, ped);
-        return new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
+        return CreateSubTask(0x2c1, ped);
     }
     return t;
 }
@@ -1462,8 +1462,8 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
     }
     if (!IsSunbathingWeather()) {
         if (sunbathe_time.set) {
-            int elapsed = gTimeMs - sunbathe_time.start;
             sunbathe_time.reset = 1;
+            int elapsed = *(volatile unsigned*)&gTimeMs - sunbathe_time.start;
             sunbathe_time.length -= elapsed;
         }
         if (m_pSubTask->GetTaskType() == 0x1a2)

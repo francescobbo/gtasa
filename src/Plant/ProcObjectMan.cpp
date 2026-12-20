@@ -34,13 +34,13 @@ CProcObjectMan gProcObjMan; // 0xc44d20 name: Android g_procObjMan; (its freeNod
 void WorldRemove(CEntity* e); // 0x57c480
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9435b4 = 0.0004f; // 0x9435b4
-// 0x89b5c0 target: ??__Eg_c41b0c@@YAXXZ
-float g_c41b0c = g_9435b4 * 10.0; // 0xc41b0c
-float g_9435d0 = 0.0004f; // 0x9435d0
-// 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
-float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_ProcObjectMan1 = 0.0004f; // 0x9435b4
+// 0x89b5c0 target: ??__EgGameAccelerationConstX10_ProcObjectMan1@@YAXXZ
+float gGameAccelerationConstX10_ProcObjectMan1 = gGameAccelerationConst_ProcObjectMan1 * 10.0; // 0xc41b0c
+float gGameAccelerationConst_ProcObjectMan2 = 0.0004f; // 0x9435d0
+// 0x89b5e0 target: ??__EgGameAccelerationConstX10_ProcObjectMan2@@YAXXZ
+float gGameAccelerationConstX10_ProcObjectMan2 = gGameAccelerationConst_ProcObjectMan2 * 10.0; // 0xc41b14
 void WorldAdd(CEntity* e);     // 0x57c410
 
 // Shape of CPool::IsValidPtr inlined (the out-of-line copy is 0x5b8ea0); written out here because only the

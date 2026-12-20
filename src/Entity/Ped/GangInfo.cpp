@@ -21,13 +21,13 @@ void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
 int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94412c = 0.0004f; // 0x94412c
-// 0x89b9e0 target: ??__Eg_c960d0@@YAXXZ
-float g_c960d0 = g_94412c * 10.0; // 0xc960d0
-float g_94415c = 0.0004f; // 0x94415c
-// 0x89ba00 target: ??__Eg_c960d4@@YAXXZ
-float g_c960d4 = g_94415c * 10.0; // 0xc960d4
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_GangInfo1 = 0.0004f; // 0x94412c
+// 0x89b9e0 target: ??__EgGameAccelerationConstX10_GangInfo1@@YAXXZ
+float gGameAccelerationConstX10_GangInfo1 = gGameAccelerationConst_GangInfo1 * 10.0; // 0xc960d0
+float gGameAccelerationConst_GangInfo2 = 0.0004f; // 0x94415c
+// 0x89ba00 target: ??__EgGameAccelerationConstX10_GangInfo2@@YAXXZ
+float gGameAccelerationConstX10_GangInfo2 = gGameAccelerationConst_GangInfo2 * 10.0; // 0xc960d4
 // 0x89ba20 target: ??__EgGangs@@YAXXZ
 // 0x89db00 target: ??__FgGangs@@YAXXZ
 CGangInfo gGangs[10]; // 0xc960e8

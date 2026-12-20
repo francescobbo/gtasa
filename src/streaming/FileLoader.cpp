@@ -254,13 +254,13 @@ extern int gNumInstances;                                         // 0xc590f0
 extern void* gInstances[4096];                                    // 0xc590f8
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstFileLoader = 0.0004f; // 0x943c1c
-// 0x89b7e0 target: ??__EgAccelConstX10FileLoader@@YAXXZ
-float gAccelConstX10FileLoader = gAccelConstFileLoader * 10.0; // 0xc510e8
-float g_943c30 = 0.0004f;         // 0x943c30
-// 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
-float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_FileLoader1 = 0.0004f; // 0x943c1c
+// 0x89b7e0 target: ??__EgGameAccelerationConstX10_FileLoader1@@YAXXZ
+float gGameAccelerationConstX10_FileLoader1 = gGameAccelerationConst_FileLoader1 * 10.0; // 0xc510e8
+float gGameAccelerationConst_FileLoader2 = 0.0004f;         // 0x943c30
+// 0x89b800 target: ??__EgGameAccelerationConstX10_FileLoader2@@YAXXZ
+float gGameAccelerationConstX10_FileLoader2 = gGameAccelerationConst_FileLoader2 * 10.0; // 0xc5d0f8
 void SetBaseModelInfoFlags(CBaseModelInfo*, unsigned int); // 0x5ce130
 void AddCarGenerator_547920(CFileCarGenerator* c, int ipl); // 0x547920
 

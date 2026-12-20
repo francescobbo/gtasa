@@ -778,10 +778,10 @@ void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, c
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void FillGridWithCarColours(unsigned char menu);     // 0x59f170
 extern char gActiveScriptMenu;
-float g_9409b4 = 0.0004f; // 0x9409b4
-float g_9409e0 = 0.0004f; // 0x9409e0
-float g_9409fc = 0.0004f; // 0x9409fc
-float g_940a1c = 0.0004f; // 0x940a1c
+float gGameAccelerationConst_MenuMgr1 = 0.0004f; // 0x9409b4
+float gGameAccelerationConst_MenuMgr2 = 0.0004f; // 0x9409e0
+float gGameAccelerationConst_MenuMgr3 = 0.0004f; // 0x9409fc
+float gGameAccelerationConst_MenuMgr4 = 0.0004f; // 0x940a1c
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void ProcessWindowMessages();     // 0x77aa40
@@ -821,14 +821,14 @@ void InsertMenu(unsigned char menu, unsigned char col, const char* head, const c
 void SetActiveMenuItem(unsigned char menu, unsigned char value);
 char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive, char background, char align);
 void MenuSystemProcess(int a);
-// 0x89af40 target: ??__Eg_c3392c@@YAXXZ
-float g_c3392c = g_9409b4 * 10.0; // 0xc3392c
-// 0x89b130 target: ??__Eg_c354b4@@YAXXZ
-float g_c354b4 = g_9409e0 * 10.0; // 0xc354b4
-// 0x89b150 target: ??__Eg_c36308@@YAXXZ
-float g_c36308 = g_9409fc * 10.0; // 0xc36308
-// 0x89b260 target: ??__Eg_c36450@@YAXXZ
-float g_c36450 = g_940a1c * 10.0; // 0xc36450
+// 0x89af40 target: ??__EgGameAccelerationConstX10_MenuMgr1@@YAXXZ
+float gGameAccelerationConstX10_MenuMgr1 = gGameAccelerationConst_MenuMgr1 * 10.0; // 0xc3392c
+// 0x89b130 target: ??__EgGameAccelerationConstX10_MenuMgr2@@YAXXZ
+float gGameAccelerationConstX10_MenuMgr2 = gGameAccelerationConst_MenuMgr2 * 10.0; // 0xc354b4
+// 0x89b150 target: ??__EgGameAccelerationConstX10_MenuMgr3@@YAXXZ
+float gGameAccelerationConstX10_MenuMgr3 = gGameAccelerationConst_MenuMgr3 * 10.0; // 0xc36308
+// 0x89b260 target: ??__EgGameAccelerationConstX10_MenuMgr4@@YAXXZ
+float gGameAccelerationConstX10_MenuMgr4 = gGameAccelerationConst_MenuMgr4 * 10.0; // 0xc36450
 // 0x89d830 target: ??__FgFistSprite@@YAXXZ
 CSprite2d gFistSprite[6]; // 0xc3630c
 // 0x89d7d0 target: ??__FgMenu@@YAXXZ

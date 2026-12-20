@@ -152,8 +152,8 @@ float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy);
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float gAccelConstCarCtrl; // 0x9141bc
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+extern float gGameAccelerationConst_Cheats; // 0x9141bc
 void SetPedSlots(int* models); // 0x40ce10
 void RebuildPlayerClothes(CPed*, char);                   // 0x5bc1d0
 void RequestModel(int, int);    // 0x408b00
@@ -175,8 +175,8 @@ void ResortCarLists(); // 0x40bc10
 void SetModelIsDeletable(int);    // 0x40a060
 void ResortCarLists();              // 0x40bc10
 int GetPedTypeBit(int a0);   // 0x6251d0
-// 0x899270 target: ??__Eg_9e0c0c@@YAXXZ
-float g_9e0c0c = gAccelConstCarCtrl * 10.0; // 0x9e0c0c
+// 0x899270 target: ??__EgGameAccelerationConstX10_Cheats@@YAXXZ
+float gGameAccelerationConstX10_Cheats = gGameAccelerationConst_Cheats * 10.0; // 0x9e0c0c
 void SetPedSlots(int* models); // 0x40ce10
 void EverybodyAttacksPlayerCheat();             // 0x43c1f0
 

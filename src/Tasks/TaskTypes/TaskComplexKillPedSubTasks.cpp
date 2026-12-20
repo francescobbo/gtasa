@@ -38,10 +38,10 @@
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_KillPedSubTasks = 0.0004f; // 0x946768
-// 0x89bf20 target: ??__EgHdrConst0004x10_KillPedSubTasks@@YAXXZ
-float gHdrConst0004x10_KillPedSubTasks = gHdrConst0004_KillPedSubTasks * 10.0; // 0xca4ff0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskComplexKillPedSubTasks = 0.0004f; // 0x946768
+// 0x89bf20 target: ??__EgGameAccelerationConstX10_TaskComplexKillPedSubTasks@@YAXXZ
+float gGameAccelerationConstX10_TaskComplexKillPedSubTasks = gGameAccelerationConst_TaskComplexKillPedSubTasks * 10.0; // 0xca4ff0
 // global collision models (static initializers)
 // 0x89bf40 target: ??__EgStrikeColModel@@YAXXZ
 // 0x89dd40 target: ??__FgStrikeColModel@@YAXXZ
@@ -576,202 +576,188 @@ CTask* CTaskComplexKillPedOnFoot::CreateSubTask(int type, CPed* ped) {
     return result;
 }
 
-static inline bool HoldsVehicle(CPed* target) {
-    CVehicle* veh = target->m_pVehicle;
-    return (target->m_nPedFlags & 0x100) && veh && (veh->IsDriver(target) || veh->IsPassenger(target));
-}
+static inline CWanted* WantedForTarget(CPed* ped) { return ped->m_playerData ? ped->m_playerData->m_pWanted : 0; }
+
+static inline CVector2D ConvertTo2D(const CVector& v) { return CVector2D(v.x, v.y); }
+
+// MSVC sees the body here but calls the out-of-line copy at 0x4219e0.
+// This lets it retain the vehicle across the speed check.
+inline float CVector2D::Magnitude() { return sqrtf(x * x + y * y); }
 
 // 0x646b90
-CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
-    p->m_nThirdPedFlags |= 0x400000;
-    int next = 0xc8;
-    if (!m_PedToKill) {
-        next = 0x516;
+CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* pPed) {
+    int newTaskType = 0xc8;
+    CTask* pNewSubTask;
+    pPed->m_nThirdPedFlags |= 0x400000; // bDontAcceptIKLookAts (Android TaskAttack.cpp)
+    if (m_PedToKill == 0)
+        newTaskType = 0x516;
+    else if (m_pSubTask->GetTaskType() == 0xca) {
+        if (m_bWaitForPlayerToBeSafe && m_bWaitingForPlayerToBeSafe && !(FindPlayerWanted(-1)->m_Flags & 4)) {
+            CTaskSimplePause* pTaskPause = (CTaskSimplePause*)m_pSubTask;
+            pTaskPause->MakeAbortable(pPed, 1, 0);
+        }
+        return m_pSubTask;
     } else {
-        if (m_pSubTask->GetTaskType() == 0xca) {
-            if ((field_c & 0x20) && (field_c & 0x40) && !(FindPlayerWanted(-1)->m_Flags & 4))
-                m_pSubTask->MakeAbortable(p, 1, 0);
-            return m_pSubTask;
-        }
-        if (m_Time > 0 && gTimeMs > (unsigned)(m_StartTime + m_Time)) {
-            if (m_pSubTask->MakeAbortable(p, 1, 0))
-                return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
-            goto check;
-        }
-        if (field_c & 2) {
-            if (m_pSubTask->MakeAbortable(p, 1, 0))
-                return CreateFirstSubTask(p);
-            goto check;
-        }
-        if (!(field_c & 8)) {
-            if (!(m_PedToKill->m_fHealth > 0.0f)) {
-                if (m_pSubTask->MakeAbortable(p, 1, 0)) {
-                    field_c |= 8;
-                    if (m_pSubTask->GetTaskType() == 0x4ba)
-                        return m_pSubTask;
-                    if (p->m_pedType == 6 && !m_PedToKill->IsPlayer())
-                        p->Say(0xe, 0, 1.0f, 0, 0, 0);
-                    if (p->m_nFourthPedFlags & 0x1000)
-                        return CreateSubTask(0x4ba, p);
-                    return new CTaskSimpleNone;
-                }
-            } else if (m_PedToKill->IsPlayer()) {
-                CWanted* w = m_PedToKill->m_playerData ? *(CWanted**)m_PedToKill->m_playerData : 0;
-                if (((w->m_Flags & 4) || (p->m_pedType == 6 && ((CCopPed*)p)->m_bDontPursuit && FindPlayerWanted(-1)->m_ChanceOnRoadBlock == 0)) && m_pSubTask->GetTaskType() != 0xca) {
-                    next = 0xca;
-                    if (field_c & 0x20) {
-                        CPed* t2 = m_PedToKill;
-                        CWanted* w2 = t2->m_playerData ? *(CWanted**)t2->m_playerData : 0;
-                        if (w2->m_Flags & 4)
-                            field_c |= 0x40;
+        if (m_Time > 0 && gTimeMs > (unsigned)m_StartTime + m_Time) {
+            if (m_pSubTask->MakeAbortable(pPed, 1, 0))
+                return CreateSubTask(0xcb, pPed);
+        } else if (m_bNewTarget) {
+            if (m_pSubTask->MakeAbortable(pPed, 1, 0))
+                return CreateFirstSubTask(pPed);
+        } else {
+            if (!m_bTargetKilled) {
+                if (m_PedToKill->m_fHealth <= 0.0f) {
+                    if (m_pSubTask->MakeAbortable(pPed, 1, 0)) {
+                        m_bTargetKilled = true;
+                        if (m_pSubTask->GetTaskType() == 0x4ba)
+                            return m_pSubTask;
+                        if (pPed->GetPedType() == 6 && !m_PedToKill->IsPlayer())
+                            pPed->Say(0xe, 0, 1.0f, false, false, false);
+                        if (pPed->m_nFourthPedFlags & 0x1000)
+                            return CreateSubTask(0x4ba, pPed);
+                        return CreateSubTask(0xc8, pPed);
                     }
-                    goto done;
+                } else if (m_PedToKill->IsPlayer() &&
+                           ((WantedForTarget(m_PedToKill)->m_Flags & 4) ||
+                            (pPed->GetPedType() == 6 && ((CCopPed*)pPed)->m_bDontPursuit &&
+                             FindPlayerWanted(-1)->m_ChanceOnRoadBlock == 0)) &&
+                           m_pSubTask->GetTaskType() != 0xca) {
+                    if (m_bWaitForPlayerToBeSafe) {
+                        newTaskType = 0xca;
+                        if (WantedForTarget(m_PedToKill)->m_Flags & 4)
+                            m_bWaitingForPlayerToBeSafe = true;
+                    } else
+                        newTaskType = 0xca;
                 }
             }
-        }
-        switch (m_pSubTask->GetTaskType()) {
-            case 0x3e9: {
-                ((CTaskComplexKillPedOnFootMelee*)m_pSubTask)->field_30 = field_c & 1;
-                if (!p->m_weapons[p->m_currentWeaponSlot].IsTypeMelee()) {
-                    next = 0x3ea;
-                    break;
-                }
-                CPed* t = m_PedToKill;
-                bool inVeh = (t->m_nPedFlags >> 8) & 1;
-                CVehicle* veh = t->m_pVehicle;
-                if (inVeh && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3)) {
-                    next = 0x3eb;
-                    break;
-                }
-                if (inVeh && veh && veh->m_nVehicleType != 5 && !(p->m_nPedFlags & 0x200000) && veh->CanPedOpenLocks(p)) {
-                    bool open = CCarEnterExit::IsRoomForPedToLeaveCar(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
-                    field_c ^= ((open << 2) ^ field_c) & 4;
-                    next = (field_c & 4) ? 0x2bf : 0x3eb;
-                }
-                break;
-            }
-            case 0x2bf: {
-                CPed* t = m_PedToKill;
-                if (!HoldsVehicle(t))
-                    break;
-                CVehicle* veh = t->m_pVehicle;
-                CVector2D v;
-                v.x = veh->m_vecMoveSpeed.x;
-                v.y = veh->m_vecMoveSpeed.y;
-                if (v.Magnitude() > 0.1f) {
-                    next = 0x3eb;
-                    break;
-                }
-                if (((CTaskTimerData*)&timer_start)->IsOutOfTime() && m_PedToKill->m_pVehicle) {
-                    t = m_PedToKill;
-                    veh = t->m_pVehicle;
-                    if (veh->IsPassenger(t) || veh->IsDriver(t)) {
-                        bool open = CCarEnterExit::IsRoomForPedToLeaveCar(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
-                        field_c ^= ((open << 2) ^ field_c) & 4;
-                        if (!(field_c & 4))
-                            next = 0x3eb;
-                        timer_start = gTimeMs;
-                        timer_duration = 2000;
-                        timer_started = 1;
-                    }
-                }
-                break;
-            }
-            case 0x3ea: {
-                ((CTaskComplexKillPedOnFootArmed*)m_pSubTask)->m_bShotFiredByPlayer = field_c & 1;
-                if (p->m_weapons[p->m_currentWeaponSlot].IsTypeMelee() && !p->IsPlayer()) {
-                    next = 0x3e9;
-                } else if (p->m_weapons[p->m_currentWeaponSlot].total == 0 && !p->IsPlayer()) {
-                    int i;
-                    for (i = 0; i < 13; i++) {
-                        if (p->m_weapons[i].total > 0) {
-                            p->SetCurrentWeaponSlot(i);
+            if (newTaskType == 0xc8) {
+                switch (m_pSubTask->GetTaskType()) {
+                    case 0x2bf:
+                        if (m_PedToKill->bInVehicle && m_PedToKill->m_pVehicle &&
+                            (m_PedToKill->m_pVehicle->IsDriver(m_PedToKill) ||
+                             m_PedToKill->m_pVehicle->IsPassenger(m_PedToKill))) {
+                            CVector2D vec2DCarSpeed = ConvertTo2D(m_PedToKill->m_pVehicle->m_vecMoveSpeed);
+                            if (vec2DCarSpeed.Magnitude() > 0.1f)
+                                newTaskType = 0x3eb;
+                            else if (((CTaskTimerData*)&timer_start)->IsOutOfTime() && m_PedToKill->m_pVehicle &&
+                                     (m_PedToKill->m_pVehicle->IsPassenger(m_PedToKill) ||
+                                      m_PedToKill->m_pVehicle->IsDriver(m_PedToKill))) {
+                                m_bRoomToDragPedOutOfCar = CCarEnterExit::IsRoomForPedToLeaveCar(
+                                    m_PedToKill->m_pVehicle,
+                                    ComputeTargetDoorToExit(m_PedToKill->m_pVehicle, m_PedToKill), 0);
+                                if (!m_bRoomToDragPedOutOfCar) {
+                                    newTaskType = 0x3eb;
+                                }
+                                timer_start = gTimeMs;
+                                timer_duration = 2000;
+                                timer_started = 1;
+                            }
+                        }
+                        break;
+                    case 0x3e9:
+                        ((CTaskComplexKillPedOnFootMelee*)m_pSubTask)
+                            ->SetShotFiredByPlayerFlag(m_bShotFiredByPlayerFlag);
+                        if (!pPed->GetActiveWeapon().IsTypeMelee()) {
+                            newTaskType = 0x3ea;
                             break;
                         }
-                    }
-                    if (i == 13) {
-                        p->SetCurrentWeapon(0);
-                        next = 0x3e9;
-                    }
+                        if (m_PedToKill->bInVehicle && (m_PedToKill->m_pVehicle->m_nVehicleSubType == 4 ||
+                                                        m_PedToKill->m_pVehicle->m_nVehicleSubType == 3))
+                            newTaskType = 0x3eb;
+                        else if (m_PedToKill->bInVehicle && m_PedToKill->m_pVehicle &&
+                                 m_PedToKill->m_pVehicle->GetBaseVehicleType() != 5 && !pPed->bStayInSamePlace &&
+                                 m_PedToKill->m_pVehicle->CanPedOpenLocks(pPed)) {
+                            m_bRoomToDragPedOutOfCar = CCarEnterExit::IsRoomForPedToLeaveCar(
+                                m_PedToKill->m_pVehicle, ComputeTargetDoorToExit(m_PedToKill->m_pVehicle, m_PedToKill),
+                                0);
+                            newTaskType = m_bRoomToDragPedOutOfCar ? 0x2bf : 0x3eb;
+                        }
+                        break;
+                    case 0x3ea:
+                        ((CTaskComplexKillPedOnFootArmed*)m_pSubTask)
+                            ->SetShotFiredByPlayerFlag(m_bShotFiredByPlayerFlag);
+                        if (pPed->GetActiveWeapon().IsTypeMelee() && !pPed->IsPlayer())
+                            newTaskType = 0x3e9;
+                        else if (pPed->GetActiveWeapon().total == 0 && !pPed->IsPlayer()) {
+                            int i;
+                            for (i = 0; i < 13; i++) {
+                                if (pPed->m_weapons[i].total > 0) {
+                                    pPed->SetCurrentWeaponSlot(i);
+                                    break;
+                                }
+                            }
+                            if (i == 13) {
+                                pPed->SetCurrentWeapon(0);
+                                newTaskType = 0x3e9;
+                            }
+                        }
+                        if (m_PedToKill->bInVehicle && m_PedToKill->m_pVehicle &&
+                            (m_PedToKill->m_pVehicle->IsDriver(m_PedToKill) ||
+                             m_PedToKill->m_pVehicle->IsPassenger(m_PedToKill))) {
+                            CVector2D vec2DCarSpeed = ConvertTo2D(m_PedToKill->m_pVehicle->m_vecMoveSpeed);
+                            if (m_PedToKill->m_pVehicle->m_nVehicleSubType == 4 ||
+                                m_PedToKill->m_pVehicle->m_nVehicleSubType == 3)
+                                newTaskType = 0x3eb;
+                            else {
+                                if (m_PedToKill->m_pVehicle->GetBaseVehicleType() != 9 &&
+                                    m_PedToKill->m_pVehicle->GetBaseVehicleType() != 5 && !pPed->bStayInSamePlace &&
+                                    vec2DCarSpeed.Magnitude() <= 0.1f &&
+                                    m_PedToKill->m_pVehicle->CanPedOpenLocks(pPed)) {
+                                    m_bRoomToDragPedOutOfCar = CCarEnterExit::IsRoomForPedToLeaveCar(
+                                        m_PedToKill->m_pVehicle,
+                                        ComputeTargetDoorToExit(m_PedToKill->m_pVehicle, m_PedToKill), 0);
+                                    newTaskType = m_bRoomToDragPedOutOfCar ? 0x2bf : 0x3eb;
+                                }
+                            }
+                        }
+                        break;
+                    case 0x3eb:
+                        if (!m_PedToKill->bInVehicle)
+                            newTaskType = pPed->m_weapons[pPed->m_currentWeaponSlot].IsTypeMelee() ? 0x3e9 : 0x3ea;
+                        else if (m_PedToKill->m_pVehicle && !CCarEnterExit::IsVehicleHealthy(m_PedToKill->m_pVehicle))
+                            newTaskType = 0x4ba;
+                        else if (!(m_PedToKill->m_nPedFlags & 0x20000000)) {
+                            CVector2D vec2DCarSpeed = ConvertTo2D(m_PedToKill->m_pVehicle->m_vecMoveSpeed);
+                            if (m_PedToKill->m_pVehicle->m_nVehicleSubType != 4 &&
+                                m_PedToKill->m_pVehicle->m_nVehicleSubType != 3 &&
+                                m_PedToKill->m_pVehicle->GetBaseVehicleType() != 9 &&
+                                m_PedToKill->m_pVehicle->GetBaseVehicleType() != 5) {
+                                if (!pPed->bStayInSamePlace && vec2DCarSpeed.Magnitude() <= 0.1f &&
+                                    m_PedToKill->m_pVehicle->CanPedOpenLocks(pPed)) {
+                                    if (!m_bRoomToDragPedOutOfCar) {
+                                        if (((CTaskTimerData*)&timer_start)->IsOutOfTime()) {
+                                            m_bRoomToDragPedOutOfCar = CCarEnterExit::IsRoomForPedToLeaveCar(
+                                                m_PedToKill->m_pVehicle,
+                                                ComputeTargetDoorToExit(m_PedToKill->m_pVehicle, m_PedToKill), 0);
+                                            if (m_bRoomToDragPedOutOfCar) {
+                                                newTaskType = 0x2bf;
+                                            }
+                                            timer_start = gTimeMs;
+                                            timer_duration = 2000;
+                                            timer_started = 1;
+                                        }
+                                    } else
+                                        newTaskType = 0x2bf;
+                                }
+                            }
+                        }
+                        break;
                 }
-                CPed* t = m_PedToKill;
-                if (!HoldsVehicle(t))
-                    break;
-                CVehicle* veh = m_PedToKill->m_pVehicle;
-                CVector2D v;
-                v.x = veh->m_vecMoveSpeed.x;
-                v.y = veh->m_vecMoveSpeed.y;
-                if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) {
-                    next = 0x3eb;
-                    break;
-                }
-                if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (p->m_nPedFlags & 0x200000))
-                    break;
-                if (!(v.Magnitude() <= 0.1f) || !veh->CanPedOpenLocks(p))
-                    break;
-                t = m_PedToKill;
-                {
-                    bool open = CCarEnterExit::IsRoomForPedToLeaveCar(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
-                    field_c ^= ((open << 2) ^ field_c) & 4;
-                }
-                next = (field_c & 4) ? 0x2bf : 0x3eb;
-                break;
             }
-            case 0x3eb: {
-                CPed* t = m_PedToKill;
-                if (!(t->m_nPedFlags & 0x100)) {
-                    next = p->m_weapons[p->m_currentWeaponSlot].IsTypeMelee() ? 0x3e9 : 0x3ea;
-                    break;
-                }
-                CVehicle* veh = t->m_pVehicle;
-                if (veh && !CCarEnterExit::IsVehicleHealthy(veh)) {
-                    next = 0x4ba;
-                    break;
-                }
-                if (m_PedToKill->m_nPedFlags & 0x20000000)
-                    break;
-                veh = m_PedToKill->m_pVehicle;
-                CVector2D v;
-                v.x = veh->m_vecMoveSpeed.x;
-                v.y = veh->m_vecMoveSpeed.y;
-                if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 || veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5)
-                    break;
-                if (p->m_nPedFlags & 0x200000)
-                    break;
-                if (!(v.Magnitude() <= 0.1f) || !veh->CanPedOpenLocks(p))
-                    break;
-                if (field_c & 4) {
-                    next = 0x2bf;
-                    break;
-                }
-                if (!((CTaskTimerData*)&timer_start)->IsOutOfTime())
-                    break;
-                t = m_PedToKill;
-                {
-                    bool open = CCarEnterExit::IsRoomForPedToLeaveCar(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
-                    field_c ^= ((open << 2) ^ field_c) & 4;
-                }
-                if (field_c & 4)
-                    next = 0x2bf;
-                timer_start = gTimeMs;
-                timer_duration = 2000;
-                timer_started = 1;
-                break;
-            }
+            m_bShotFiredByPlayerFlag = false;
         }
-    done:
-        field_c &= 0xfe;
     }
-check:
-    m_PedToKill = m_PedToKill;
-    if (m_PedToKill && m_PedToKill->m_pContactEntity && p->m_pContactEntity && (char)m_PedToKill->m_pContactEntity->m_areaCode != (char)p->m_pContactEntity->m_areaCode) {
-        CEventAreaCodes ev(m_PedToKill);
-        p->m_intelligence->GetEventGroup()->Add(&ev, 0);
+    if (m_PedToKill && m_PedToKill->m_pContactEntity && pPed->m_pContactEntity &&
+        m_PedToKill->m_pContactEntity->m_areaCode != pPed->m_pContactEntity->m_areaCode) {
+        CEventAreaCodes event(m_PedToKill);
+        pPed->GetIntelligence()->GetEventGroup()->Add(&event, false);
     }
-    if (next != 0xc8 && m_pSubTask->MakeAbortable(p, 1, 0))
-        return CreateSubTask(next, p);
+    if (newTaskType != 0xc8 && m_pSubTask->MakeAbortable(pPed, 1, 0)) {
+        pNewSubTask = CreateSubTask(newTaskType, pPed);
+        return pNewSubTask;
+    }
     if (m_PedToKill)
-        CTaskComplexGangLeader::DoGangAttackSpeech(p, m_PedToKill);
+        CTaskComplexGangLeader::DoGangAttackSpeech(pPed, m_PedToKill);
     return m_pSubTask;
 }
 

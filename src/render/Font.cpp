@@ -155,7 +155,7 @@ extern float g_ccef48;
 
 unsigned short gCharRemap_94cf70[0x80] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 177, 0, 0, 0, 0, 0, 95, 0, 0, 0, 0, 175, 128, 129, 130, 0, 131, 0, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 0, 173, 142, 143, 144, 0, 145, 0, 0, 146, 147, 148, 149, 0, 0, 150, 151, 152, 153, 0, 154, 0, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 0, 174, 165, 166, 167, 0, 168, 0, 0, 169, 170, 171, 172}; // 0x94cf70 for characters 0x80..0xff (low byte used)
 extern bool gFontsLoaded; // 0xcd1c56
-float g_94cf64 = 0.0004f; // 0x94cf64
+float gGameAccelerationConst_PlaneTrail = 0.0004f; // 0x94cf64
 CStaticLifetimeAnchor gStatic_89cae0;
 CStaticLifetimeAnchor gStatic_89caf0;
 CSprite2d gFontSprites[2]; // 0xcd20a8 (CFont::Sprite in gta-reversed)
@@ -1239,7 +1239,7 @@ void FontPrintStringFromBottom(float x, float y, const char* s) {
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 // 0x738340
 CFallingGlassPane::~CFallingGlassPane() {}
 

@@ -2,8 +2,8 @@
 #include "AEWaterCannonAudioEntity.h"
 #include "AEWeatherAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers. Their thunks run in the order 0x89ce20
-// (g_d0bbb4), 0x89ce40 (gStencilShadowObjects), 0x89ce70 (g_d0c494), 0x89ce90 (gWaterCannons),
-// 0x89cec0 (g_d0d094), 0x89cee0 (gWeatherAudio): one translation unit defines all of them, so the
+// (gGameAccelerationConstX10_Weather1), 0x89ce40 (gStencilShadowObjects), 0x89ce70 (gGameAccelerationConstX10_Weather2), 0x89ce90 (gWaterCannons),
+// 0x89cec0 (gGameAccelerationConstX10_Weather3), 0x89cee0 (gWeatherAudio): one translation unit defines all of them, so the
 // file keeps the stencil shadows, water cannon, weather, wind modifiers and cull zones together. Named by its
 // largest part (weather).
 #include "Common.h"
@@ -211,16 +211,16 @@ int gNumMirrorAttributeZones; // 0xd1377c
 char gMilitaryZonesDisabled; // 0xd13785 name: Android CCullZones::bMilitaryZonesDisabled
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d4c0 = 0.0004f; // 0x94d4c0
-// 0x89ce20 target: ??__Eg_d0bbb4@@YAXXZ
-float g_d0bbb4 = g_94d4c0 * 10.0; // 0xd0bbb4
-float g_94d508 = 0.0004f; // 0x94d508
-// 0x89ce70 target: ??__Eg_d0c494@@YAXXZ
-float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
-float g_94d6bc = 0.0004f; // 0x94d6bc
-// 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
-float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Weather1 = 0.0004f; // 0x94d4c0
+// 0x89ce20 target: ??__EgGameAccelerationConstX10_Weather1@@YAXXZ
+float gGameAccelerationConstX10_Weather1 = gGameAccelerationConst_Weather1 * 10.0; // 0xd0bbb4
+float gGameAccelerationConst_Weather2 = 0.0004f; // 0x94d508
+// 0x89ce70 target: ??__EgGameAccelerationConstX10_Weather2@@YAXXZ
+float gGameAccelerationConstX10_Weather2 = gGameAccelerationConst_Weather2 * 10.0; // 0xd0c494
+float gGameAccelerationConst_Weather3 = 0.0004f; // 0x94d6bc
+// 0x89cec0 target: ??__EgGameAccelerationConstX10_Weather3@@YAXXZ
+float gGameAccelerationConstX10_Weather3 = gGameAccelerationConst_Weather3 * 10.0; // 0xd0d094
 // 0x89cee0 target: ??__EgWeatherAudio@@YAXXZ
 // 0x89e0d0 target: ??__FgWeatherAudio@@YAXXZ
 CAEWeatherAudioEntity gWeatherAudio; // 0x94d6c8

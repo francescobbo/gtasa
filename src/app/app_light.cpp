@@ -39,10 +39,10 @@ float gSavedAmbCol_d13bc4[4]; // 0xd13bc4
 extern float g_94d1ec[4];            // 0x94d1ec
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d808 = 0.0004f; // 0x94d808
-// 0x89cef0 target: ??__Eg_d13788@@YAXXZ
-float g_d13788 = g_94d808 * 10.0; // 0xd13788
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_applight = 0.0004f; // 0x94d808
+// 0x89cef0 target: ??__EgGameAccelerationConstX10_applight@@YAXXZ
+float gGameAccelerationConstX10_applight = gGameAccelerationConst_applight * 10.0; // 0xd13788
 
 // 0x7625a0
 RpWorld* RemoveWorldLights_54b(RpWorld* world) {

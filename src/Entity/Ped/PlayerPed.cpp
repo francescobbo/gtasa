@@ -61,10 +61,10 @@ void RequestModel(int id, int flags);   // 0x408b00
 unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_945aec = 0.0004f; // 0x945aec
-// 0x89bcd0 target: ??__Eg_c98f88@@YAXXZ
-float g_c98f88 = g_945aec * 10.0; // 0xc98f88
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_PlayerPed = 0.0004f; // 0x945aec
+// 0x89bcd0 target: ??__EgGameAccelerationConstX10_PlayerPed@@YAXXZ
+float gGameAccelerationConstX10_PlayerPed = gGameAccelerationConst_PlayerPed * 10.0; // 0xc98f88
 float GetStatModifier(int); // 0x570260
 
 // This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.

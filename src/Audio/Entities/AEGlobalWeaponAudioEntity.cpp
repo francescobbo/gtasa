@@ -14,7 +14,7 @@
 #include <math.h>
 #include "Timer.h"
 float gfRocketFrequencyVariations[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
-float g_91e76c = 0.0004f; // 0x91e76c
+float gGameAccelerationConst_AEGlobalWeaponAudioEntity = 0.0004f; // 0x91e76c
 // 0x91e778..0x91e787 are four scalars, not an array: +4 is a float (3.3f) between the times
 // names (this block, gFogHorn*/gWaterfall* below, gAmbience*): Android CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire's
 // statics (GunShots, Weapon, Delay, State, LastTime, vFogHornPosition*, vWaterfallPosition*, AE_FOG_HORN_*, AE_WATERFALL_*)
@@ -35,9 +35,9 @@ int RandomRange(int lo, int hi);                           // 0x407320 (random i
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x899ef0 target: ??__Eg_bf097c@@YAXXZ
-float g_bf097c = g_91e76c * 10.0; // 0xbf097c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+// 0x899ef0 target: ??__EgGameAccelerationConstX10_AEGlobalWeaponAudioEntity@@YAXXZ
+float gGameAccelerationConstX10_AEGlobalWeaponAudioEntity = gGameAccelerationConst_AEGlobalWeaponAudioEntity * 10.0; // 0xbf097c
 // Owned settings / state (original initial image).
 CVector gFogHornPosition = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09c0
 CVector gFogHornPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09b4

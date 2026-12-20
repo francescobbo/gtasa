@@ -117,13 +117,13 @@ void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_93f6ec = 0.0004f; // 0x93f6ec
-// 0x89aa90 target: ??__Eg_bfeb18@@YAXXZ
-float g_bfeb18 = g_93f6ec * 10.0; // 0xbfeb18
-float g_93f7c4 = 0.0004f; // 0x93f7c4
-// 0x89aab0 target: ??__Eg_bfeb24@@YAXXZ
-float g_bfeb24 = g_93f7c4 * 10.0; // 0xbfeb24
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Entity1 = 0.0004f; // 0x93f6ec
+// 0x89aa90 target: ??__EgGameAccelerationConstX10_Entity1@@YAXXZ
+float gGameAccelerationConstX10_Entity1 = gGameAccelerationConst_Entity1 * 10.0; // 0xbfeb18
+float gGameAccelerationConst_Entity2 = 0.0004f; // 0x93f7c4
+// 0x89aab0 target: ??__EgGameAccelerationConstX10_Entity2@@YAXXZ
+float gGameAccelerationConstX10_Entity2 = gGameAccelerationConst_Entity2 * 10.0; // 0xbfeb24
 
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
 // 0x541d60

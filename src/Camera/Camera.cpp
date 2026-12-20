@@ -249,22 +249,22 @@ static float DrunkRotation; // 0xbfc06c shake angle (degrees)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Likely handlingMgr.h copies. Each 0.0004f precedes 0.00555556f in Steam, matching Android
 // GAME_ACCELERATION_CONST and GAME_VELOCITY_CONST. The initializers compute G_fGravity.
-float gAccelConstCamera1 = 0.0004f; // 0x93e9a0
-float gAccelConstCamera2 = 0.0004f; // 0x93f2c4
-float gAccelConstCamera3 = 0.0004f; // 0x93f684
-float gAccelConstCamera4 = 0.0004f; // 0x93f698
-float gAccelConstCamera5 = 0.0004f; // 0x93f6ac
-float gAccelConstCamera6 = 0.0004f; // 0x93f6c0
+float gGameAccelerationConst_Camera1 = 0.0004f; // 0x93e9a0
+float gGameAccelerationConst_Camera2 = 0.0004f; // 0x93f2c4
+float gGameAccelerationConst_Camera3 = 0.0004f; // 0x93f684
+float gGameAccelerationConst_Camera4 = 0.0004f; // 0x93f698
+float gGameAccelerationConst_Camera5 = 0.0004f; // 0x93f6ac
+float gGameAccelerationConst_Camera6 = 0.0004f; // 0x93f6c0
 float gDWCineyCamLastNearClip; // 0xbfc048
 float gDWCineyCamLastFov; // 0xbfc04c
 CVector gCamSourceCopy; // 0xbfd208 (copy of the camera source, 0x51a0c0)
 CVector gCamUpCopy; // 0xbfd214 (copy of the up vector)
 CVector gCamRight; // 0xbfd220 (front x up)
 CVector gCamFrontCopy; // 0xbfd22c (copy of the front vector)
-// 0x89a870 target: ??__EgAccelConstX10Camera1@@YAXXZ
-float gAccelConstX10Camera1 = gAccelConstCamera1 * 10.0; // 0xbfc044
-// 0x89a890 target: ??__EgAccelConstX10Camera2@@YAXXZ
-float gAccelConstX10Camera2 = gAccelConstCamera2 * 10.0; // 0xbfc0bc
+// 0x89a870 target: ??__EgGameAccelerationConstX10_Camera1@@YAXXZ
+float gGameAccelerationConstX10_Camera1 = gGameAccelerationConst_Camera1 * 10.0; // 0xbfc044
+// 0x89a890 target: ??__EgGameAccelerationConstX10_Camera2@@YAXXZ
+float gGameAccelerationConstX10_Camera2 = gGameAccelerationConst_Camera2 * 10.0; // 0xbfc0bc
 // 0x89a8b0 target: ??__EgHandShaker@@YAXXZ
 // 0x89d610 target: ??__FgHandShaker@@YAXXZ
 CHandShaker gHandShaker[6]; // 0xbfc0c0
@@ -277,14 +277,14 @@ SCamColVars* gpCamColVars = &gCamColVars[gCurCamColVars]; // 0xbfc444
 // 0x89a990 target: ??__EgHCM@@YAXXZ
 // 0x89d650 target: ??__FgHCM@@YAXXZ
 CHeliCamSettings gHCM[1]; // 0xbfd238 (0x527df0 indexes downwards from here)
-// 0x89a9c0 target: ??__EgAccelConstX10Camera3@@YAXXZ
-float gAccelConstX10Camera3 = gAccelConstCamera3 * 10.0; // 0xbfd4d4
-// 0x89a9e0 target: ??__EgAccelConstX10Camera4@@YAXXZ
-float gAccelConstX10Camera4 = gAccelConstCamera4 * 10.0; // 0xbfd4dc
-// 0x89aa50 target: ??__EgAccelConstX10Camera5@@YAXXZ
-float gAccelConstX10Camera5 = gAccelConstCamera5 * 10.0; // 0xbfe840
-// 0x89aa70 target: ??__EgAccelConstX10Camera6@@YAXXZ
-float gAccelConstX10Camera6 = gAccelConstCamera6 * 10.0; // 0xbfeb14
+// 0x89a9c0 target: ??__EgGameAccelerationConstX10_Camera3@@YAXXZ
+float gGameAccelerationConstX10_Camera3 = gGameAccelerationConst_Camera3 * 10.0; // 0xbfd4d4
+// 0x89a9e0 target: ??__EgGameAccelerationConstX10_Camera4@@YAXXZ
+float gGameAccelerationConstX10_Camera4 = gGameAccelerationConst_Camera4 * 10.0; // 0xbfd4dc
+// 0x89aa50 target: ??__EgGameAccelerationConstX10_Camera5@@YAXXZ
+float gGameAccelerationConstX10_Camera5 = gGameAccelerationConst_Camera5 * 10.0; // 0xbfe840
+// 0x89aa70 target: ??__EgGameAccelerationConstX10_Camera6@@YAXXZ
+float gGameAccelerationConstX10_Camera6 = gGameAccelerationConst_Camera6 * 10.0; // 0xbfeb14
 float CARCAM_SET[7][15] = { // 0x93ec88: camera tuning rows of 15 by vehicle kind (0..6) for 0x5321c0; 0x93ee2c follows
     {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
     {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},

@@ -265,10 +265,10 @@ extern unsigned short gLightKeys_94cbf4[8];
 extern void* gRoadSignFontPalette;
 extern void* gPlateMaterial_ccef04;
 extern unsigned char gPlateType_ccef08;
-extern float g_94bebc;
-extern float g_cca0b4;
-extern float g_94cbec;
-extern float g_ccdfd4;
+extern float gGameAccelerationConst_ScriptEffects;
+extern float gGameAccelerationConstX10_CoronaB;
+extern float gGameAccelerationConst_Corona;
+extern float gGameAccelerationConstX10_Corona;
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 
@@ -291,8 +291,8 @@ unsigned char g_cc9ed8_72a; // 0xcc9ed8
 float gBirdOffsetX_94bec4[6] = {0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f}; // 0x94bec4
 float gBirdOffsetY_94bedc[6] = {0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f}; // 0x94bedc
 float gBirdOffsetZ_94bef4[6] = {0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f}; // 0x94bef4 (6 floats: X and Y have 6, Z ends where peek's next object starts)
-float g_cc60d4 = g_94bebc * 10.0; // 0xcc60d4
-float g_94c410 = 0.0004f; // 0x94c410
+float gGameAccelerationConstX10_ScriptEffects = gGameAccelerationConst_ScriptEffects * 10.0; // 0xcc60d4
+float gGameAccelerationConst_CoronaB = 0.0004f; // 0x94c410
 tUserList gScriptedUserLists[64]; // 0xcc60d8
 
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
@@ -747,7 +747,7 @@ void Func_72a1c0() {
     g_cc9ed8_72a = 0;
 }
 
-// 0x89c9b0 target: ??__Eg_cc60d4@@YAXXZ
+// 0x89c9b0 target: ??__EgGameAccelerationConstX10_ScriptEffects@@YAXXZ
 // 0x89c9d0 target: ??__EgScriptedUserLists@@YAXXZ
 // 0x89ca00 target: ??__EgScrRecB_cc79d8@@YAXXZ
 // 0x89df40 target: ??__FgScriptedUserLists@@YAXXZ

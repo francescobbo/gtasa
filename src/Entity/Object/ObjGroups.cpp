@@ -150,7 +150,7 @@ extern unsigned char gFontToken;
 extern unsigned char gFontNewLine;
 extern unsigned short gCharRemap_94cf70[0x80];
 extern bool gFontsLoaded;
-extern float g_94cf64;
+extern float gGameAccelerationConst_PlaneTrail;
 extern float g_ccef48;
 extern CStaticLifetimeAnchor gStatic_89cae0;
 extern CStaticLifetimeAnchor gStatic_89caf0;

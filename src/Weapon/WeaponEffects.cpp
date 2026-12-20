@@ -1,5 +1,5 @@
-// Boundary: one original object, proven by the dynamic initialisers: the thunks 0x89d020 (g_d16274), 0x89d040
-// (gCrossHair), 0x89d070 (g_d164e0) and 0x89d090 (gWeaponInfos) run in this order, so one translation unit
+// Boundary: one original object, proven by the dynamic initialisers: the thunks 0x89d020 (gGameAccelerationConstX10_WeaponEffects1), 0x89d040
+// (gCrossHair), 0x89d070 (gGameAccelerationConstX10_WeaponEffects2) and 0x89d090 (gWeaponInfos) run in this order, so one translation unit
 // defines the CWeaponEffects and CWeaponInfo globals. Named by its largest part (the crosshair and weapon effects).
 #include "Ped.h"
 #include "Vehicle.h"
@@ -59,13 +59,13 @@ CWeaponInfo* GetWeaponInfo(int type, char skill);                               
 CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94da18 = 0.0004f; // 0x94da18
-// 0x89d020 target: ??__Eg_d16274@@YAXXZ
-float g_d16274 = g_94da18 * 10.0; // 0xd16274
-float g_94daf0 = 0.0004f; // 0x94daf0
-// 0x89d070 target: ??__Eg_d164e0@@YAXXZ
-float g_d164e0 = g_94daf0 * 10.0; // 0xd164e0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_WeaponEffects1 = 0.0004f; // 0x94da18
+// 0x89d020 target: ??__EgGameAccelerationConstX10_WeaponEffects1@@YAXXZ
+float gGameAccelerationConstX10_WeaponEffects1 = gGameAccelerationConst_WeaponEffects1 * 10.0; // 0xd16274
+float gGameAccelerationConst_WeaponEffects2 = 0.0004f; // 0x94daf0
+// 0x89d070 target: ??__EgGameAccelerationConstX10_WeaponEffects2@@YAXXZ
+float gGameAccelerationConstX10_WeaponEffects2 = gGameAccelerationConst_WeaponEffects2 * 10.0; // 0xd164e0
 // 0x89d040 target: ??__EgCrossHair@@YAXXZ
 // 0x89e120 target: ??__FgCrossHair@@YAXXZ
 CWeaponEffects gCrossHair[2]; // 0xd16278

@@ -16,18 +16,18 @@
 #include "Timer.h"
 #include "Zone.h"
 float g_93c614[2] = {1.08f, 1.0f}; // 0x93c614
-float g_93c628 = 0.0004f; // 0x93c628
-float g_93c6ac = 0.0004f; // 0x93c6ac
-float g_93c98c = 0.0004f; // 0x93c98c
+float gGameAccelerationConst_AEWeaponAudioEntity1 = 0.0004f; // 0x93c628
+float gGameAccelerationConst_AEWeaponAudioEntity2 = 0.0004f; // 0x93c6ac
+float gGameAccelerationConst_AEWeaponAudioEntity3 = 0.0004f; // 0x93c98c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x89a780 target: ??__Eg_bfb078@@YAXXZ
-float g_bfb078 = g_93c628 * 10.0; // 0xbfb078
-// 0x89a7a0 target: ??__Eg_bfb084@@YAXXZ
-float g_bfb084 = g_93c6ac * 10.0; // 0xbfb084
-// 0x89a7e0 target: ??__Eg_bfb0a0@@YAXXZ
-float g_bfb0a0 = g_93c98c * 10.0; // 0xbfb0a0
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+// 0x89a780 target: ??__EgGameAccelerationConstX10_AEWeaponAudioEntity1@@YAXXZ
+float gGameAccelerationConstX10_AEWeaponAudioEntity1 = gGameAccelerationConst_AEWeaponAudioEntity1 * 10.0; // 0xbfb078
+// 0x89a7a0 target: ??__EgGameAccelerationConstX10_AEWeaponAudioEntity2@@YAXXZ
+float gGameAccelerationConstX10_AEWeaponAudioEntity2 = gGameAccelerationConst_AEWeaponAudioEntity2 * 10.0; // 0xbfb084
+// 0x89a7e0 target: ??__EgGameAccelerationConstX10_AEWeaponAudioEntity3@@YAXXZ
+float gGameAccelerationConstX10_AEWeaponAudioEntity3 = gGameAccelerationConst_AEWeaponAudioEntity3 * 10.0; // 0xbfb0a0
 // 0x89a7c0 target: ??__EgRainSoundL@@YAXXZ
 // 0x89d5e0 target: ??__FgRainSoundL@@YAXXZ
 CAETwinLoopSoundEntity gRainSoundL; // 0x93c6b8 name: Android CAEWeatherAudioEntity::m_sRainSoundL

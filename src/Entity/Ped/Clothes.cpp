@@ -79,10 +79,10 @@ void Func_7814a0_5bd(void* geom);                                               
 void Func_5c01c0(char* p, int n); // 0x5c01c0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9435f8 = 0.0004f; // 0x9435f8
-// 0x89b600 target: ??__Eg_c44d18@@YAXXZ
-float g_c44d18 = g_9435f8 * 10.0; // 0xc44d18
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Clothes = 0.0004f; // 0x9435f8
+// 0x89b600 target: ??__EgGameAccelerationConstX10_Clothes@@YAXXZ
+float gGameAccelerationConstX10_Clothes = gGameAccelerationConst_Clothes * 10.0; // 0xc44d18
 // RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
 CDirEntry gPlayerImgEntries_c4a820[550]; // 0xc4a820 550 entries: Init(0x226) at the use, gap to 0xc4ece0 = 550 * 0x20
 char* gDefaultClothes_943634[5] = {"torso", "head", "hands", "legs", "feet"}; // 0x943634 model names for empty slots 0-4

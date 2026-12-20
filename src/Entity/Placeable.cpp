@@ -10,14 +10,14 @@ int g_c015b0_560; // 0xc015b0
 CMatrix g_c015b8_560(1.0f); // 0xc015b8
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_940078 = 0.0004f; // 0x940078
-// 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
-float g_c015ac = g_940078 * 10.0; // 0xc015ac
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Placeable1 = 0.0004f; // 0x940078
+// 0x89ac50 target: ??__EgGameAccelerationConstX10_Placeable1@@YAXXZ
+float gGameAccelerationConstX10_Placeable1 = gGameAccelerationConst_Placeable1 * 10.0; // 0xc015ac
 // static initializers (.text$yc 0x898fa0-) and the globals they set
-float g_9400e8 = 0.0004f; // 0x9400e8
-// 0x89aca0 target: ??__Eg_c01888@@YAXXZ
-float g_c01888 = g_9400e8 * 10.0; // 0xc01888
+float gGameAccelerationConst_Placeable2 = 0.0004f; // 0x9400e8
+// 0x89aca0 target: ??__EgGameAccelerationConstX10_Placeable2@@YAXXZ
+float gGameAccelerationConstX10_Placeable2 = gGameAccelerationConst_Placeable2 * 10.0; // 0xc01888
 // The six head/tail links are built at compile time (their constructor only stores zeros); the initialiser only
 // registers the destructor. ~CMatrixLinkList is implicit: it destroys the six links.
 // 0x89ac90 target: ??__EgMatrixLinks@@YAXXZ

@@ -46,10 +46,10 @@ extern int gAllRandomPedsThisType;                              // 0x945cb4
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9145d8 = 0.0004f; // 0x9145d8
-// 0x8992b0 target: ??__Eg_9e152c@@YAXXZ
-float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Darkel = 0.0004f; // 0x9145d8
+// 0x8992b0 target: ??__EgGameAccelerationConstX10_Darkel@@YAXXZ
+float gGameAccelerationConstX10_Darkel = gGameAccelerationConst_Darkel * 10.0; // 0x9e152c
 extern int gStatsB[32];                                               // 0xc0c0b8
 void DecrementStat(unsigned short stat, float value);                       // 0x570810
 void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370

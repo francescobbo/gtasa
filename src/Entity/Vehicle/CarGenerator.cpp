@@ -95,7 +95,7 @@ extern float gDoorOpenThreshold_6f5;
 extern CBuoyancy gBuoyancy;
 extern CHandlingMgr gHandlingMgr;
 extern float gDamageGroupFactor[7];
-extern float gTractionBase_Door;
+extern float gGameAccelerationConst_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
 extern float g_94a6bc;

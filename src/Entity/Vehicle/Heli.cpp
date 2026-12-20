@@ -63,12 +63,12 @@ bool CHeli::bPoliceHelisAllowed = 1; // 0x94b360 name: Android CHeli::bPoliceHel
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 // 0x89c710 target: ??__EgTractionScale_Door@@YAXXZ
-float gTractionScale_Door = gTractionBase_Door * 10.0; // 0xcaca0c (copy: base * 10)
-float gTractionBase_Heli = 0.0004f; // 0x94b374 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c770 target: ??__EgTractionScale_Heli@@YAXXZ
-float gTractionScale_Heli = gTractionBase_Heli * 10.0; // 0xcb904c (this unit's copy: base * 10)
+float gTractionScale_Door = gGameAccelerationConst_Door * 10.0; // 0xcaca0c (copy: base * 10)
+float gGameAccelerationConst_Heli = 0.0004f; // 0x94b374 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c770 target: ??__EgGameAccelerationConstX10_Heli@@YAXXZ
+float gGameAccelerationConstX10_Heli = gGameAccelerationConst_Heli * 10.0; // 0xcb904c (this unit's copy: base * 10)
 float gHeliRotorSpinRate = 1.66f; // 0x94b39c (name from use: rotor speed to rotor angle step)
 float gHeliFirePauseChance = 0.15f; // 0x94b3a0
 

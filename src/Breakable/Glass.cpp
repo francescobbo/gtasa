@@ -79,10 +79,10 @@ int gNumVerts_cd20b0; // 0xcd20b0
 int gNumIndices_cd20b4; // 0xcd20b4
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d0fc = 0.0004f; // 0x94d0fc
-// 0x89cb60 target: ??__Eg_cd2174@@YAXXZ
-float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Glass = 0.0004f; // 0x94d0fc
+// 0x89cb60 target: ??__EgGameAccelerationConstX10_Glass@@YAXXZ
+float gGameAccelerationConstX10_Glass = gGameAccelerationConst_Glass * 10.0; // 0xcd2174
 // 0x89cb80 target: ??__EgGlassPanes@@YAXXZ
 // 0x89e020 target: ??__FgGlassPanes@@YAXXZ
 CFallingGlassPane gGlassPanes[45]; // 0xcd2178

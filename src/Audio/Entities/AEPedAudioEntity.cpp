@@ -21,7 +21,7 @@
 #include "Timer.h"
 // Only the jetpack callback references this BSS setting in the native executable.
 static float g_bf09d8 = 0; // 0xbf09d8
-float g_91e7b8 = 0.0004f; // 0x91e7b8
+float gGameAccelerationConst_AEPedAudioEntity = 0.0004f; // 0x91e7b8
 float g_91e7c0 = -100.0f; // 0x91e7c0
 float g_91e7c4 = -17.0f; // 0x91e7c4
 float g_91e7d0 = -100.0f; // 0x91e7d0
@@ -50,9 +50,9 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-// 0x899f10 target: ??__Eg_bf09d4@@YAXXZ
-float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+// 0x899f10 target: ??__EgGameAccelerationConstX10_AEPedAudioEntity@@YAXXZ
+float gGameAccelerationConstX10_AEPedAudioEntity = gGameAccelerationConst_AEPedAudioEntity * 10.0; // 0xbf09d4
 
 static CVector* PedPos_4ec(CPed* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static __forceinline float Clamp01_4ed(float x) { // the original has this clamp inline (no call)

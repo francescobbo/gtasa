@@ -23,10 +23,10 @@ CVector vecQuadResistance = CVector(0.995f, 0.995f, 1.0f); // 0x94b4c4 name: And
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_QuadBike = 0.0004f; // 0x94b4bc (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c7d0 target: ??__EgTractionScale_QuadBike@@YAXXZ
-float gTractionScale_QuadBike = gTractionBase_QuadBike * 10.0; // 0xcb9198 (this unit's copy: base * 10)
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_QuadBike = 0.0004f; // 0x94b4bc (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c7d0 target: ??__EgGameAccelerationConstX10_QuadBike@@YAXXZ
+float gGameAccelerationConstX10_QuadBike = gGameAccelerationConst_QuadBike * 10.0; // 0xcb9198 (this unit's copy: base * 10)
 float g_94b4ac = -0.4f; // 0x94b4ac (read from a writable global in the original, never written)
 
 // 0x702b60

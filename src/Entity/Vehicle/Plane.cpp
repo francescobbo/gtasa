@@ -81,10 +81,10 @@ float gPlaneTiltSpeedLimit = 0.3f;  // 0x94b470
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gTractionBase_Plane = 0.0004f; // 0x94b428 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
-// 0x89c7b0 target: ??__EgTractionScale_Plane@@YAXXZ
-float gTractionScale_Plane = gTractionBase_Plane * 10.0; // 0xcb9190 (this unit's copy: base * 10)
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Plane = 0.0004f; // 0x94b428 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+// 0x89c7b0 target: ??__EgGameAccelerationConstX10_Plane@@YAXXZ
+float gGameAccelerationConstX10_Plane = gGameAccelerationConst_Plane * 10.0; // 0xcb9190 (this unit's copy: base * 10)
 unsigned char gPlaneDoorSlideEnabled; // 0xcb9194 (name from use: model 0x201 doors also slide along y when set)
 
 // 0x6fdb00

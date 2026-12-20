@@ -283,16 +283,16 @@ extern unsigned short gLightKeys_94cbf4[8];
 extern void* gRoadSignFontPalette;
 extern void* gPlateMaterial_ccef04;
 extern unsigned char gPlateType_ccef08;
-extern float g_cc60d4;
-extern float g_94c410;
-extern float g_cca0b4;
-extern float g_94cbec;
-extern float g_ccdfd4;
+extern float gGameAccelerationConstX10_ScriptEffects;
+extern float gGameAccelerationConst_CoronaB;
+extern float gGameAccelerationConstX10_CoronaB;
+extern float gGameAccelerationConst_Corona;
+extern float gGameAccelerationConstX10_Corona;
 extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 
-float g_94bebc = 0.0004f; // 0x94bebc
+float gGameAccelerationConst_ScriptEffects = 0.0004f; // 0x94bebc
 
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);                      // 0x732fa0
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);                  // 0x7339c0

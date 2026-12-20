@@ -230,7 +230,7 @@ void CEntryInfoNode::InsertAtHead(CEntryInfoNode** head) {
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 // 0x552e00 target: ?Func_552e00@@YA?AUCVector@@PBU1@0@Z
 // returns the result by value (hidden pointer in eax on return), arguments are pointers
 CVector Func_552e00(const CVector* a, const CVector* b) {

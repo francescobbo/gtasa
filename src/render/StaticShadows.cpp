@@ -99,7 +99,7 @@ unsigned short ShadowsStoredToBeRendered; // 0xcdb2ec
 float gRtShadowRange2; // 0xcdb32c (squared)
 float MAX_DISTANCE_PED_SHADOWS = 15.0f; // 0x94d39c
 CPermanentShadow aPermanentShadows[48]; // 0xce5b30
-float g_94d184 = 0.0004f; // 0x94d184
+float gGameAccelerationConst_RealTimeShadow = 0.0004f; // 0x94d184
 
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
@@ -1435,7 +1435,7 @@ void RenderIndicatorShadow(intptr_t id, int type, int texture, CVector* pos, flo
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 
 // Separate retail leaf entries return incoming ECX without accessing storage.
 // The fastcall adapters preserve observed ABI; original class ownership is unestablished.

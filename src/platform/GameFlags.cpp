@@ -97,7 +97,7 @@
 #include "TextFunctions.h"
 #include "RwHelpers.h"
 #include "GameFlags.h"
-float g_93f80c = 0.0004f; // 0x93f80c
+float gGameAccelerationConst_GameFlags1 = 0.0004f; // 0x93f80c
 class CEntity;
 class CPed;
 void Func_7646e0(int n);                                 // 0x7646e0
@@ -138,23 +138,23 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-// 0x89aaf0 target: ??__Eg_bfed38@@YAXXZ
-float g_bfed38 = g_93f80c * 10.0; // 0xbfed38
-float g_93f824 = 0.0004f; // 0x93f824
-// 0x89ab10 target: ??__Eg_bff248@@YAXXZ
-float g_bff248 = g_93f824 * 10.0; // 0xbff248
-float g_93f8a4 = 0.0004f; // 0x93f8a4
-// 0x89ab60 target: ??__Eg_bffbf8@@YAXXZ
-float g_bffbf8 = g_93f8a4 * 10.0; // 0xbffbf8
-float g_93fccc = 0.0004f; // 0x93fccc
-// 0x89ab80 target: ??__Eg_bffc20@@YAXXZ
-float g_bffc20 = g_93fccc * 10.0; // 0xbffc20
-float g_93fd50 = 0.0004f; // 0x93fd50
-// 0x89abc0 target: ??__Eg_bfff3c@@YAXXZ
-float g_bfff3c = g_93fd50 * 10.0; // 0xbfff3c
-float g_940024 = 0.0004f; // 0x940024
-// 0x89ac00 target: ??__Eg_c007e0@@YAXXZ
-float g_c007e0 = g_940024 * 10.0; // 0xc007e0
+// 0x89aaf0 target: ??__EgGameAccelerationConstX10_GameFlags1@@YAXXZ
+float gGameAccelerationConstX10_GameFlags1 = gGameAccelerationConst_GameFlags1 * 10.0; // 0xbfed38
+float gGameAccelerationConst_GameFlags2 = 0.0004f; // 0x93f824
+// 0x89ab10 target: ??__EgGameAccelerationConstX10_GameFlags2@@YAXXZ
+float gGameAccelerationConstX10_GameFlags2 = gGameAccelerationConst_GameFlags2 * 10.0; // 0xbff248
+float gGameAccelerationConst_GameFlags3 = 0.0004f; // 0x93f8a4
+// 0x89ab60 target: ??__EgGameAccelerationConstX10_GameFlags3@@YAXXZ
+float gGameAccelerationConstX10_GameFlags3 = gGameAccelerationConst_GameFlags3 * 10.0; // 0xbffbf8
+float gGameAccelerationConst_GameFlags4 = 0.0004f; // 0x93fccc
+// 0x89ab80 target: ??__EgGameAccelerationConstX10_GameFlags4@@YAXXZ
+float gGameAccelerationConstX10_GameFlags4 = gGameAccelerationConst_GameFlags4 * 10.0; // 0xbffc20
+float gGameAccelerationConst_GameFlags5 = 0.0004f; // 0x93fd50
+// 0x89abc0 target: ??__EgGameAccelerationConstX10_GameFlags5@@YAXXZ
+float gGameAccelerationConstX10_GameFlags5 = gGameAccelerationConst_GameFlags5 * 10.0; // 0xbfff3c
+float gGameAccelerationConst_GameFlags6 = 0.0004f; // 0x940024
+// 0x89ac00 target: ??__EgGameAccelerationConstX10_GameFlags6@@YAXXZ
+float gGameAccelerationConstX10_GameFlags6 = gGameAccelerationConst_GameFlags6 * 10.0; // 0xc007e0
 
 // 0x54c250
 bool Func_54c250() { return gCurrArea == 0; }

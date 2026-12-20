@@ -132,31 +132,31 @@ unsigned char aTrafficLightColoursB[4]; // 0xb12598
 typedef int (*RwRenderStateGetFn)(int state, void* value);
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9151b0 = 0.0004f; // 0x9151b0
-// 0x899840 target: ??__Eg_b0d054@@YAXXZ
-float g_b0d054 = g_9151b0 * 10.0; // 0xb0d054
-float g_9151e8 = 0.0004f; // 0x9151e8
-// 0x899860 target: ??__Eg_b0d060@@YAXXZ
-float g_b0d060 = g_9151e8 * 10.0; // 0xb0d060
-float g_915238 = 0.0004f; // 0x915238
-// 0x8998a0 target: ??__Eg_b1203c@@YAXXZ
-float g_b1203c = g_915238 * 10.0; // 0xb1203c
-float g_91524c = 0.0004f; // 0x91524c
-// 0x8998d0 target: ??__Eg_b120d4@@YAXXZ
-float g_b120d4 = g_91524c * 10.0; // 0xb120d4
-float g_915264 = 0.0004f; // 0x915264
-// 0x8998f0 target: ??__Eg_b12594@@YAXXZ
-float g_b12594 = g_915264 * 10.0; // 0xb12594
-float g_915280 = 0.0004f; // 0x915280
-// 0x899910 target: ??__Eg_b1259c@@YAXXZ
-float g_b1259c = g_915280 * 10.0; // 0xb1259c
-float g_9152a8 = 0.0004f; // 0x9152a8
-// 0x899930 target: ??__Eg_b125d8@@YAXXZ
-float g_b125d8 = g_9152a8 * 10.0; // 0xb125d8
-float g_915838 = 0.0004f; // 0x915838
-// 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
-float g_b1270c = g_915838 * 10.0; // 0xb1270c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_CFx1 = 0.0004f; // 0x9151b0
+// 0x899840 target: ??__EgGameAccelerationConstX10_CFx1@@YAXXZ
+float gGameAccelerationConstX10_CFx1 = gGameAccelerationConst_CFx1 * 10.0; // 0xb0d054
+float gGameAccelerationConst_CFx2 = 0.0004f; // 0x9151e8
+// 0x899860 target: ??__EgGameAccelerationConstX10_CFx2@@YAXXZ
+float gGameAccelerationConstX10_CFx2 = gGameAccelerationConst_CFx2 * 10.0; // 0xb0d060
+float gGameAccelerationConst_CFx3 = 0.0004f; // 0x915238
+// 0x8998a0 target: ??__EgGameAccelerationConstX10_CFx3@@YAXXZ
+float gGameAccelerationConstX10_CFx3 = gGameAccelerationConst_CFx3 * 10.0; // 0xb1203c
+float gGameAccelerationConst_CFx4 = 0.0004f; // 0x91524c
+// 0x8998d0 target: ??__EgGameAccelerationConstX10_CFx4@@YAXXZ
+float gGameAccelerationConstX10_CFx4 = gGameAccelerationConst_CFx4 * 10.0; // 0xb120d4
+float gGameAccelerationConst_CFx5 = 0.0004f; // 0x915264
+// 0x8998f0 target: ??__EgGameAccelerationConstX10_CFx5@@YAXXZ
+float gGameAccelerationConstX10_CFx5 = gGameAccelerationConst_CFx5 * 10.0; // 0xb12594
+float gGameAccelerationConst_CFx6 = 0.0004f; // 0x915280
+// 0x899910 target: ??__EgGameAccelerationConstX10_CFx6@@YAXXZ
+float gGameAccelerationConstX10_CFx6 = gGameAccelerationConst_CFx6 * 10.0; // 0xb1259c
+float gGameAccelerationConst_CFx7 = 0.0004f; // 0x9152a8
+// 0x899930 target: ??__EgGameAccelerationConstX10_CFx7@@YAXXZ
+float gGameAccelerationConstX10_CFx7 = gGameAccelerationConst_CFx7 * 10.0; // 0xb125d8
+float gGameAccelerationConst_CFx8 = 0.0004f; // 0x915838
+// 0x8999f0 target: ??__EgGameAccelerationConstX10_CFx8@@YAXXZ
+float gGameAccelerationConstX10_CFx8 = gGameAccelerationConst_CFx8 * 10.0; // 0xb1270c
 // the implicit ctor/dtor: only m_entityFx (+0x44, 0xb12624) has them
 // 0x899950 target: ??__EgFx@@YAXXZ
 // 0x89d330 target: ??__FgFx@@YAXXZ

@@ -98,8 +98,8 @@ Data model and format:
 | `0x7254a0` | `WaterLevelInitialise` | clear the tables, parse `water.dat` / `water1.dat`, fill blocks, load the three textures | written |
 | `0x720110` | `ShutdownWaterLevel` | destroy the clear / seabed / wake textures | written |
 | `0x7275c0` | `ChangeWaterConfiguration` | switch `gWaterConfiguration` and reload the water file when it changes | written |
-| `0x89c900` | `??__EgHeaderConstTenfoldA@@YAXXZ` | static init of `gHeaderConstTenfoldA = gHeaderConstSrcA * 10` | dyn-init |
-| `0x89c990` | `??__EgHeaderConstTenfoldB@@YAXXZ` | static init of `gHeaderConstTenfoldB = gHeaderConstSrcB * 10` | dyn-init |
+| `0x89c900` | `??__EgGameAccelerationConstX10_WaterLevel1@@YAXXZ` | static init of `gGameAccelerationConstX10_WaterLevel1 = gGameAccelerationConst_WaterLevel1 * 10` | dyn-init |
+| `0x89c990` | `??__EgGameAccelerationConstX10_WaterLevel2@@YAXXZ` | static init of `gGameAccelerationConstX10_WaterLevel2 = gGameAccelerationConst_WaterLevel2 * 10` | dyn-init |
 | `0x725bc0` | `PreRenderWater` | per-frame water update: visible blocks, nearest wavy water every 32 frames, flow blend, initial player position | written |
 | `0x724300` | `FindNearestWaterAndItsFlow` | nearest wavy quad to the camera: distance, level, flow blend target | written |
 | `0x7241e0` | `SetCameraRange` | even-aligned water bounds around the camera (`gWaterRadius`) | written |

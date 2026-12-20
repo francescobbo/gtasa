@@ -106,16 +106,16 @@ char g_945718 = 1; // 0x945718
 // 0x89dc00 target: ??__FgPedGroups@@YAXXZ
 CPedGroup gPedGroups[8]; // 0xc96780
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_945324 = 0.0004f; // 0x945324
-// 0x89bb10 target: ??__Eg_c96750@@YAXXZ
-float g_c96750 = g_945324 * 10.0; // 0xc96750
-float g_945644 = 0.0004f; // 0x945644
-// 0x89bb30 target: ??__Eg_c96778@@YAXXZ
-float g_c96778 = g_945644 * 10.0; // 0xc96778
-float g_945710 = 0.0004f; // 0x945710
-// 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
-float g_c97e24 = g_945710 * 10.0; // 0xc97e24
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_PedIK1 = 0.0004f; // 0x945324
+// 0x89bb10 target: ??__EgGameAccelerationConstX10_PedIK1@@YAXXZ
+float gGameAccelerationConstX10_PedIK1 = gGameAccelerationConst_PedIK1 * 10.0; // 0xc96750
+float gGameAccelerationConst_PedIK2 = 0.0004f; // 0x945644
+// 0x89bb30 target: ??__EgGameAccelerationConstX10_PedIK2@@YAXXZ
+float gGameAccelerationConstX10_PedIK2 = gGameAccelerationConst_PedIK2 * 10.0; // 0xc96778
+float gGameAccelerationConst_PedIK3 = 0.0004f; // 0x945710
+// 0x89bbe0 target: ??__EgGameAccelerationConstX10_PedIK3@@YAXXZ
+float gGameAccelerationConstX10_PedIK3 = gGameAccelerationConst_PedIK3 * 10.0; // 0xc97e24
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890

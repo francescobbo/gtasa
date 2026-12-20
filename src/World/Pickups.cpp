@@ -131,8 +131,8 @@ void StreamingRemoveModel(int id);   // 0x408cd0
 void RequestModel(int id, int flags); // 0x408b00
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914864 = 0.0004f; // 0x914864
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Pickups1 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
 extern unsigned gPPPPrevTimeInMs;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
 void StopPlaybackRecordedCarInSlot(int slot);                          // 0x45dd00
@@ -140,14 +140,14 @@ void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
 void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
-// 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
-float g_9ef5f8 = g_914864 * 10.0; // 0x9ef5f8
-float g_914a94 = 0.0004f; // 0x914a94
-// 0x899500 target: ??__Eg_9f5060@@YAXXZ
-float g_9f5060 = g_914a94 * 10.0; // 0x9f5060
-float g_914aa8 = 0.0004f; // 0x914aa8
-// 0x899520 target: ??__Eg_9f7034@@YAXXZ
-float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
+// 0x8994b0 target: ??__EgGameAccelerationConstX10_Pickups1@@YAXXZ
+float gGameAccelerationConstX10_Pickups1 = gGameAccelerationConst_Pickups1 * 10.0; // 0x9ef5f8
+float gGameAccelerationConst_Pickups2 = 0.0004f; // 0x914a94
+// 0x899500 target: ??__EgGameAccelerationConstX10_Pickups2@@YAXXZ
+float gGameAccelerationConstX10_Pickups2 = gGameAccelerationConst_Pickups2 * 10.0; // 0x9f5060
+float gGameAccelerationConst_Pickups3 = 0.0004f; // 0x914aa8
+// 0x899520 target: ??__EgGameAccelerationConstX10_Pickups3@@YAXXZ
+float gGameAccelerationConstX10_Pickups3 = gGameAccelerationConst_Pickups3 * 10.0; // 0x9f7034
 // 0x8994d0 target: ??__Eg_9ef608@@YAXXZ
 // 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
 CPhoneBooth g_9ef608[50]; // 0x9ef608

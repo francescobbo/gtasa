@@ -39,7 +39,7 @@ float gPlayerBicyclePreviousCrankAngle; // 0xbfb074
 // Shared v3.0 layouts; original object ownership of inline helpers remains provisional.
 
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 // 0x89a180 target: ??__EgVehicleUnitHeaderScale@@YAXXZ
 float gVehicleUnitHeaderScale = gVehicleUnitHeaderScaleBase * 10.0; // 0xbf2270
 

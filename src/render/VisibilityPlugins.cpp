@@ -79,10 +79,10 @@ CVector gLeftGunAxis_94d8a8 = CVector(1.0f, 0.0f, 0.0f);       // 0x94d8a8
 CVector gLeftGunOffset_94d89c = CVector(0.04f, -0.05f, 0.0f);  // 0x94d89c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d894 = 0.0004f; // 0x94d894
-// 0x89cf30 target: ??__Eg_d14060@@YAXXZ
-float g_d14060 = g_94d894 * 10.0; // 0xd14060
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_VisibilityPlugins = 0.0004f; // 0x94d894
+// 0x89cf30 target: ??__EgGameAccelerationConstX10_VisibilityPlugins@@YAXXZ
+float gGameAccelerationConstX10_VisibilityPlugins = gGameAccelerationConst_VisibilityPlugins * 10.0; // 0xd14060
 // Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
 // matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
 extern RwCamera* gPtr;                                                  // 0xd14054

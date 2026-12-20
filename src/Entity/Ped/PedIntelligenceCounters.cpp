@@ -70,10 +70,10 @@ extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94576c = 0.0004f; // 0x94576c
-// 0x89bc00 target: ??__Eg_c97e84@@YAXXZ
-float g_c97e84 = g_94576c * 10.0; // 0xc97e84
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_PedIntelligenceCounters = 0.0004f; // 0x94576c
+// 0x89bc00 target: ??__EgGameAccelerationConstX10_PedIntelligenceCounters@@YAXXZ
+float gGameAccelerationConstX10_PedIntelligenceCounters = gGameAccelerationConst_PedIntelligenceCounters * 10.0; // 0xc97e84
 // 0x89dc20 target: ??__FgInterestingEvents@@YAXXZ
 CInterestingEvents gInterestingEvents; // 0xc97e88
 int GetPedTypeBit(int);  // 0x6251d0

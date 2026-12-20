@@ -215,25 +215,25 @@ int GetActualScriptThingIndex(int handle, unsigned char type);                  
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94310c = 0.0004f; // 0x94310c
-// 0x89b2b0 target: ??__Eg_c3647c@@YAXXZ
-float g_c3647c = g_94310c * 10.0; // 0xc3647c
-float g_943364 = 0.0004f; // 0x943364
-// 0x89b2d0 target: ??__Eg_c3683c@@YAXXZ
-float g_c3683c = g_943364 * 10.0; // 0xc3683c
-float g_94338c = 0.0004f; // 0x94338c
-// 0x89b430 target: ??__Eg_c3c770@@YAXXZ
-float g_c3c770 = g_94338c * 10.0; // 0xc3c770
-float g_9433a0 = 0.0004f; // 0x9433a0
-// 0x89b450 target: ??__Eg_c3c774@@YAXXZ
-float g_c3c774 = g_9433a0 * 10.0; // 0xc3c774
-float g_9433b4 = 0.0004f; // 0x9433b4
-// 0x89b470 target: ??__Eg_c3c778@@YAXXZ
-float g_c3c778 = g_9433b4 * 10.0; // 0xc3c778
-float g_9433c8 = 0.0004f; // 0x9433c8
-// 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
-float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Radar1 = 0.0004f; // 0x94310c
+// 0x89b2b0 target: ??__EgGameAccelerationConstX10_Radar1@@YAXXZ
+float gGameAccelerationConstX10_Radar1 = gGameAccelerationConst_Radar1 * 10.0; // 0xc3647c
+float gGameAccelerationConst_Radar2 = 0.0004f; // 0x943364
+// 0x89b2d0 target: ??__EgGameAccelerationConstX10_Radar2@@YAXXZ
+float gGameAccelerationConstX10_Radar2 = gGameAccelerationConst_Radar2 * 10.0; // 0xc3683c
+float gGameAccelerationConst_Radar3 = 0.0004f; // 0x94338c
+// 0x89b430 target: ??__EgGameAccelerationConstX10_Radar3@@YAXXZ
+float gGameAccelerationConstX10_Radar3 = gGameAccelerationConst_Radar3 * 10.0; // 0xc3c770
+float gGameAccelerationConst_Radar4 = 0.0004f; // 0x9433a0
+// 0x89b450 target: ??__EgGameAccelerationConstX10_Radar4@@YAXXZ
+float gGameAccelerationConstX10_Radar4 = gGameAccelerationConst_Radar4 * 10.0; // 0xc3c774
+float gGameAccelerationConst_Radar5 = 0.0004f; // 0x9433b4
+// 0x89b470 target: ??__EgGameAccelerationConstX10_Radar5@@YAXXZ
+float gGameAccelerationConstX10_Radar5 = gGameAccelerationConst_Radar5 * 10.0; // 0xc3c778
+float gGameAccelerationConst_Radar6 = 0.0004f; // 0x9433c8
+// 0x89b490 target: ??__EgGameAccelerationConstX10_Radar6@@YAXXZ
+float gGameAccelerationConstX10_Radar6 = gGameAccelerationConst_Radar6 * 10.0; // 0xc3c77c
 // 0x89b2f0 target: ??__EgBlipLegendColours@@YAXXZ
 // 0x89d890 target: ??__FgBlipLegendColours@@YAXXZ
 CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840

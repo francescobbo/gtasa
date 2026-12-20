@@ -123,14 +123,14 @@ float gJetPackNozzleRotatePeriodPerRad = 79.57747f;                        // 0x
 float JETPACK_ANGLE_RATE = 0.9f; // 0x948e3c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004_InAir1 = 0.0004f; // 0x948dd4
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TaskInAirAndJump1 = 0.0004f; // 0x948dd4
 float CTaskSimpleJetPack::JETPACK_TURN_RATE = -0.05f; // 0x948e38 -0.05f
-// 0x89c170 target: ??__EgHdrConst0004x10_InAir1@@YAXXZ
-float gHdrConst0004x10_InAir1 = gHdrConst0004_InAir1 * 10.0; // 0xca66ac
-float gHdrConst0004_InAir2 = 0.0004f;         // 0x948e74
-// 0x89c190 target: ??__EgHdrConst0004x10_InAir2@@YAXXZ
-float gHdrConst0004x10_InAir2 = gHdrConst0004_InAir2 * 10.0; // 0xca66b8
+// 0x89c170 target: ??__EgGameAccelerationConstX10_TaskInAirAndJump1@@YAXXZ
+float gGameAccelerationConstX10_TaskInAirAndJump1 = gGameAccelerationConst_TaskInAirAndJump1 * 10.0; // 0xca66ac
+float gGameAccelerationConst_TaskInAirAndJump2 = 0.0004f;         // 0x948e74
+// 0x89c190 target: ??__EgGameAccelerationConstX10_TaskInAirAndJump2@@YAXXZ
+float gGameAccelerationConstX10_TaskInAirAndJump2 = gGameAccelerationConst_TaskInAirAndJump2 * 10.0; // 0xca66b8
 // global collision models (static initializers)
 
 // 0x89c1b0 target: ??__E?ms_ClimbColModel@CTaskSimpleClimb@@2VCColModel@@A@@YAXXZ

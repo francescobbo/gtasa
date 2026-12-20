@@ -503,10 +503,10 @@ void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, c
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void FillGridWithCarColours(unsigned char menu);     // 0x59f170
 char gActiveScriptMenu; // 0xc3647a
-extern float g_9409b4;
-extern float g_9409e0;
-extern float g_9409fc;
-extern float g_940a1c;
+extern float gGameAccelerationConst_MenuMgr1;
+extern float gGameAccelerationConst_MenuMgr2;
+extern float gGameAccelerationConst_MenuMgr3;
+extern float gGameAccelerationConst_MenuMgr4;
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void ProcessWindowMessages();     // 0x77aa40

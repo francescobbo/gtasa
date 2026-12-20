@@ -76,4 +76,4 @@ public:
 typedef char CTrain_size_check[sizeof(CTrain) == 0x6ac || sizeof(void*) != 4 ? 1 : -1];
 
 // Defined in Train.cpp
-extern float gTractionScale_Trailer; // 0xcb919c
+extern float gGameAccelerationConstX10_Train1; // 0xcb919c

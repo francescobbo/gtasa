@@ -298,10 +298,10 @@ extern unsigned short ShadowsStoredToBeRendered;
 extern float gRtShadowRange2;
 extern float MAX_DISTANCE_PED_SHADOWS;
 extern CPermanentShadow aPermanentShadows[48];
-extern float g_94d184;
-extern float g_cd8bd4;
-extern float g_94d334;
-extern float g_cdb218;
+extern float gGameAccelerationConst_RealTimeShadow;
+extern float gGameAccelerationConstX10_RealTimeShadow;
+extern float gGameAccelerationConst_RealTimeShadow1;
+extern float gGameAccelerationConstX10_RealTimeShadow1;
 extern float gNightVisionSwitchOnFXCount;
 extern int g_cdb220;
 extern int g_cdb224;
@@ -310,12 +310,12 @@ extern int g_cdb22c;
 extern int g_cdb230;
 extern int gRadW;
 extern int gRadH;
-extern float g_94d358;
-extern float g_cdb258;
-extern float g_94d374;
-extern float g_cdb2b4;
-extern float g_94d3ac;
-extern float g_cdb328;
+extern float gGameAccelerationConst_RealTimeShadow2;
+extern float gGameAccelerationConstX10_RealTimeShadow2;
+extern float gGameAccelerationConst_RealTimeShadow3;
+extern float gGameAccelerationConstX10_RealTimeShadow3;
+extern float gGameAccelerationConst_RealTimeShadow4;
+extern float gGameAccelerationConstX10_RealTimeShadow4;
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gCCTV; // 0xcdb1eb name: Android CPostEffects::m_bCCTV

@@ -45,8 +45,8 @@
 #include "DataGlobalsC.h"
 
 void WorldRemove(class CEntity* e); // 0x57c480
-extern float g_9433dc;
-extern float g_9433f0;
+extern float gGameAccelerationConst_InteriorManager1;
+extern float gGameAccelerationConst_InteriorManager2;
 void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 int RandomRange(int lo, int hi);   // 0x407320
 extern unsigned char gFlag_c40ee0;

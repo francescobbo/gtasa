@@ -168,13 +168,13 @@ char gIplLoadingDisabled; // 0x95c796
 char gLoadingScene; // 0x9dd099 name: Android streaming.cpp bLoadingScene
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gAccelConstStreaming = 0.0004f; // 0x91406c
-// 0x898fc0 target: ??__EgAccelConstX10Streaming@@YAXXZ
-float gAccelConstX10Streaming = gAccelConstStreaming * 10.0; // 0x95bbc4
-float gAccelConstStreaming2 = 0.0004f; // 0x91410c
-// 0x898fe0 target: ??__EgAccelConstX10Streaming2@@YAXXZ
-float gAccelConstX10Streaming2 = gAccelConstStreaming2 * 10.0; // 0x9dd0b4
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_Streaming1 = 0.0004f; // 0x91406c
+// 0x898fc0 target: ??__EgGameAccelerationConstX10_Streaming1@@YAXXZ
+float gGameAccelerationConstX10_Streaming1 = gGameAccelerationConst_Streaming1 * 10.0; // 0x95bbc4
+float gGameAccelerationConst_Streaming2 = 0.0004f; // 0x91410c
+// 0x898fe0 target: ??__EgGameAccelerationConstX10_Streaming2@@YAXXZ
+float gGameAccelerationConstX10_Streaming2 = gGameAccelerationConst_Streaming2 * 10.0; // 0x9dd0b4
 CStreamingInfo* gLoadedListTail; // 0x95c844
 int gImgLastPos; // 0x95c84c index of the image last read from
 unsigned gImgSize; // 0x95c850

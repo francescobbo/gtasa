@@ -57,13 +57,13 @@ float gCarImpulseScale = -0.5f; // 0x94530c -0.5: impulse scale (cars)
 float gBikeImpulseScale = -0.75f; // 0x945310 -0.75: impulse scale (vehicle type 9, bikes)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float gHdrConst0004PedObstacle1 = 0.0004f; // 0x945240
-// 0x89bad0 target: ??__EgHdrConst0004x10PedObstacle1@@YAXXZ
-float gHdrConst0004x10PedObstacle1 = gHdrConst0004PedObstacle1 * 10.0; // 0xc9673c
-float gHdrConst0004PedObstacle2 = 0.0004f; // 0x9452fc
-// 0x89baf0 target: ??__EgHdrConst0004x10PedObstacle2@@YAXXZ
-float gHdrConst0004x10PedObstacle2 = gHdrConst0004PedObstacle2 * 10.0; // 0xc96748
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_PedObstacleRouting1 = 0.0004f; // 0x945240
+// 0x89bad0 target: ??__EgGameAccelerationConstX10_PedObstacleRouting1@@YAXXZ
+float gGameAccelerationConstX10_PedObstacleRouting1 = gGameAccelerationConst_PedObstacleRouting1 * 10.0; // 0xc9673c
+float gGameAccelerationConst_PedObstacleRouting2 = 0.0004f; // 0x9452fc
+// 0x89baf0 target: ??__EgGameAccelerationConstX10_PedObstacleRouting2@@YAXXZ
+float gGameAccelerationConstX10_PedObstacleRouting2 = gGameAccelerationConst_PedObstacleRouting2 * 10.0; // 0xc96748
 
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)

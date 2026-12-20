@@ -102,13 +102,13 @@ extern const unsigned char gEulNext_8b1bf8 [4];
 // angles from the rotation part
 RwMatrix* RwMatrixUpdate(RwMatrix* matrix); // 0x8260c0
 void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSin); // 0x4da620
-float g_943408 = 0.0004f; // 0x943408
-float g_9434d0 = 0.0004f; // 0x9434d0
+float gGameAccelerationConst_AnimBlendCallbacks1 = 0.0004f; // 0x943408
+float gGameAccelerationConst_AnimBlendCallbacks2 = 0.0004f; // 0x9434d0
 
-// 0x89b510 target: ??__Eg_c40eec@@YAXXZ
-float g_c40eec = g_943408 * 10.0; // 0xc40eec
-// 0x89b530 target: ??__Eg_c412f0@@YAXXZ
-float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
+// 0x89b510 target: ??__EgGameAccelerationConstX10_AnimBlendCallbacks1@@YAXXZ
+float gGameAccelerationConstX10_AnimBlendCallbacks1 = gGameAccelerationConst_AnimBlendCallbacks1 * 10.0; // 0xc40eec
+// 0x89b530 target: ??__EgGameAccelerationConstX10_AnimBlendCallbacks2@@YAXXZ
+float gGameAccelerationConstX10_AnimBlendCallbacks2 = gGameAccelerationConst_AnimBlendCallbacks2 * 10.0; // 0xc412f0
 
 // 0x5b3470
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data) {} // an empty animation callback (entry 3 of 0x943410)
@@ -127,7 +127,7 @@ AnimBlendCallback Func_5b34b0(unsigned char a0) { return gAnimBlendCallbacks[a0]
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
 
 // 0x5b34c0
 void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_3) {

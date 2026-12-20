@@ -609,46 +609,46 @@ void ToggleCheat(int index);   // 0x43a770
 CVector gVec_94b37c = CVector(0.0f, 4.8f, -1.3f); // 0x94b37c
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914b48 = 0.0004f; // 0x914b48
-// 0x8995e0 target: ??__Eg_abb608@@YAXXZ
-float g_abb608 = g_914b48 * 10.0; // 0xabb608
-float g_914b60 = 0.0004f; // 0x914b60
-// 0x899600 target: ??__Eg_b081a0@@YAXXZ
-float g_b081a0 = g_914b60 * 10.0; // 0xb081a0
-float g_914d8c = 0.0004f; // 0x914d8c
-// 0x8996e0 target: ??__Eg_b0caa0@@YAXXZ
-float g_b0caa0 = g_914d8c * 10.0; // 0xb0caa0
-float g_914da0 = 0.0004f; // 0x914da0
-// 0x899700 target: ??__Eg_b0caa4@@YAXXZ
-float g_b0caa4 = g_914da0 * 10.0; // 0xb0caa4
-float g_914dec = 0.0004f; // 0x914dec
-// 0x899720 target: ??__Eg_b0caa8@@YAXXZ
-float g_b0caa8 = g_914dec * 10.0; // 0xb0caa8
-float g_914e00 = 0.0004f; // 0x914e00
-// 0x899740 target: ??__Eg_b0cab0@@YAXXZ
-float g_b0cab0 = g_914e00 * 10.0; // 0xb0cab0
-float g_914e14 = 0.0004f; // 0x914e14
-// 0x899760 target: ??__Eg_b0cab4@@YAXXZ
-float g_b0cab4 = g_914e14 * 10.0; // 0xb0cab4
-float g_914e28 = 0.0004f; // 0x914e28
-// 0x899780 target: ??__Eg_b0cab8@@YAXXZ
-float g_b0cab8 = g_914e28 * 10.0; // 0xb0cab8
-float g_914e3c = 0.0004f; // 0x914e3c
-// 0x8997a0 target: ??__Eg_b0cabc@@YAXXZ
-float g_b0cabc = g_914e3c * 10.0; // 0xb0cabc
-float g_914e54 = 0.0004f; // 0x914e54
-// 0x8997c0 target: ??__Eg_b0d044@@YAXXZ
-float g_b0d044 = g_914e54 * 10.0; // 0xb0d044
-float g_914e68 = 0.0004f; // 0x914e68
-// 0x8997e0 target: ??__Eg_b0d048@@YAXXZ
-float g_b0d048 = g_914e68 * 10.0; // 0xb0d048
-float g_914e7c = 0.0004f; // 0x914e7c
-// 0x899800 target: ??__Eg_b0d04c@@YAXXZ
-float g_b0d04c = g_914e7c * 10.0; // 0xb0d04c
-float g_915074 = 0.0004f; // 0x915074
-// 0x899820 target: ??__Eg_b0d050@@YAXXZ
-float g_b0d050 = g_915074 * 10.0; // 0xb0d050
+// as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).
+float gGameAccelerationConst_TheScripts1 = 0.0004f; // 0x914b48
+// 0x8995e0 target: ??__EgGameAccelerationConstX10_TheScripts1@@YAXXZ
+float gGameAccelerationConstX10_TheScripts1 = gGameAccelerationConst_TheScripts1 * 10.0; // 0xabb608
+float gGameAccelerationConst_TheScripts2 = 0.0004f; // 0x914b60
+// 0x899600 target: ??__EgGameAccelerationConstX10_TheScripts2@@YAXXZ
+float gGameAccelerationConstX10_TheScripts2 = gGameAccelerationConst_TheScripts2 * 10.0; // 0xb081a0
+float gGameAccelerationConst_TheScripts3 = 0.0004f; // 0x914d8c
+// 0x8996e0 target: ??__EgGameAccelerationConstX10_TheScripts3@@YAXXZ
+float gGameAccelerationConstX10_TheScripts3 = gGameAccelerationConst_TheScripts3 * 10.0; // 0xb0caa0
+float gGameAccelerationConst_TheScripts4 = 0.0004f; // 0x914da0
+// 0x899700 target: ??__EgGameAccelerationConstX10_TheScripts4@@YAXXZ
+float gGameAccelerationConstX10_TheScripts4 = gGameAccelerationConst_TheScripts4 * 10.0; // 0xb0caa4
+float gGameAccelerationConst_TheScripts5 = 0.0004f; // 0x914dec
+// 0x899720 target: ??__EgGameAccelerationConstX10_TheScripts5@@YAXXZ
+float gGameAccelerationConstX10_TheScripts5 = gGameAccelerationConst_TheScripts5 * 10.0; // 0xb0caa8
+float gGameAccelerationConst_TheScripts6 = 0.0004f; // 0x914e00
+// 0x899740 target: ??__EgGameAccelerationConstX10_TheScripts6@@YAXXZ
+float gGameAccelerationConstX10_TheScripts6 = gGameAccelerationConst_TheScripts6 * 10.0; // 0xb0cab0
+float gGameAccelerationConst_TheScripts7 = 0.0004f; // 0x914e14
+// 0x899760 target: ??__EgGameAccelerationConstX10_TheScripts7@@YAXXZ
+float gGameAccelerationConstX10_TheScripts7 = gGameAccelerationConst_TheScripts7 * 10.0; // 0xb0cab4
+float gGameAccelerationConst_TheScripts8 = 0.0004f; // 0x914e28
+// 0x899780 target: ??__EgGameAccelerationConstX10_TheScripts8@@YAXXZ
+float gGameAccelerationConstX10_TheScripts8 = gGameAccelerationConst_TheScripts8 * 10.0; // 0xb0cab8
+float gGameAccelerationConst_TheScripts9 = 0.0004f; // 0x914e3c
+// 0x8997a0 target: ??__EgGameAccelerationConstX10_TheScripts9@@YAXXZ
+float gGameAccelerationConstX10_TheScripts9 = gGameAccelerationConst_TheScripts9 * 10.0; // 0xb0cabc
+float gGameAccelerationConst_TheScripts10 = 0.0004f; // 0x914e54
+// 0x8997c0 target: ??__EgGameAccelerationConstX10_TheScripts10@@YAXXZ
+float gGameAccelerationConstX10_TheScripts10 = gGameAccelerationConst_TheScripts10 * 10.0; // 0xb0d044
+float gGameAccelerationConst_TheScripts11 = 0.0004f; // 0x914e68
+// 0x8997e0 target: ??__EgGameAccelerationConstX10_TheScripts11@@YAXXZ
+float gGameAccelerationConstX10_TheScripts11 = gGameAccelerationConst_TheScripts11 * 10.0; // 0xb0d048
+float gGameAccelerationConst_TheScripts12 = 0.0004f; // 0x914e7c
+// 0x899800 target: ??__EgGameAccelerationConstX10_TheScripts12@@YAXXZ
+float gGameAccelerationConstX10_TheScripts12 = gGameAccelerationConst_TheScripts12 * 10.0; // 0xb0d04c
+float gGameAccelerationConst_TheScripts13 = 0.0004f; // 0x915074
+// 0x899820 target: ??__EgGameAccelerationConstX10_TheScripts13@@YAXXZ
+float gGameAccelerationConstX10_TheScripts13 = gGameAccelerationConst_TheScripts13 * 10.0; // 0xb0d050
 // 0x899650 target: ??__EIntroTextLines@@YAXXZ
 // 0x89d2f0 target: ??__FIntroTextLines@@YAXXZ
 tScriptText IntroTextLines[96]; // 0xb08d40

@@ -103,7 +103,7 @@ extern float g_94a6bc;
 extern float g_94a6c8;
 extern float gPanelDampingMode2;
 extern float gPanelDamping;
-float gTractionBase_Door = 0.0004f; // 0x94b354 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
+float gGameAccelerationConst_Door = 0.0004f; // 0x94b354 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
 float g_94b358_6f3 = 0.00555556f; // 0x94b358
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
