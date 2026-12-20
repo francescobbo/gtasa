@@ -85,8 +85,6 @@ void AddToSuppressedCarModelArray(int value); // 0x4705e0
 void RemoveFromSuppressedCarModelArray(int a0);          // 0x46f800
 int ClearAllSuppressedCarModels();                 // 0x46f730
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
-extern const int gSmartFleeEntityPosCheckPeriod;             // 0x8ba7a8
-extern float gSmartFleeEntityPosChangeThreshold;           // 0x9484d4
 bool Func_4e0670(RwObject* clump);                                                // 0x4e0670
 void InitClumpAnimData(RwObject* clump);                                          // 0x4e0da0
 extern unsigned short gScriptRectIndex;                                     // 0xabc4cc
@@ -676,7 +674,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int p4 = gScriptParams[4].iParam;
             int p5 = gScriptParams[5].iParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            CTaskComplexFleeAnyMeans* t = new CTaskComplexFleeAnyMeans((CEntity*)target, p4 != 0, f2, p3, p5, p6, f7, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            CTaskComplexFleeAnyMeans* t = new CTaskComplexFleeAnyMeans((CEntity*)target, p4 != 0, f2, p3, p5, p6, f7, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             GivePedScriptedTask(h, ((void*)t), command);
             return 0;
         }

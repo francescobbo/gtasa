@@ -9,7 +9,6 @@
 #include "Timer.h"
 
 // the go-to-point subtask (type 900)
-extern const int gStaticCounterStuckCount; // 0x8b764c
 
 // 0x69feb0
 CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
@@ -38,7 +37,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
         if (self->m_nMoveState <= 4)
             ped->Say(45, 0, 0.1f, 0, 0, 0);
     }
-    if (ped->m_intelligence->m_AnotherStaticCounter > gStaticCounterStuckCount) {
+    if (ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0))
             return new CTaskSimpleScratchHead();
     }

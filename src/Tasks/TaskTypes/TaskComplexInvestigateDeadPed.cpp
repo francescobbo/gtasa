@@ -12,10 +12,6 @@
 #include "Timer.h"
 
 // ---- bulk: the remaining functions of the row ----
-extern float gSmartFleeEntitySafeDistance;                                                            // 0x9484d0 60.0
-extern float gSmartFleeEntityPosChangeThreshold;                                                            // 0x9484d4 1.0
-extern const int gSmartFleeEntityFleeTime;                                                              // 0x8ba7a4 1000000
-extern const int gSmartFleeEntityPosCheckPeriod;                                                              // 0x8ba7a8 1000
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
@@ -300,7 +296,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         }
     } else if (type == 911) {
-        return new CTaskComplexSmartFleeEntity(m_aimedBy, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+        return new CTaskComplexSmartFleeEntity(m_aimedBy, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
     } else if (type == 912) {
         CVector* p = Pos_6c5ce0(ped);
         CVector* a = Pos_6c5ce0((CEntity*)m_aimedBy);
@@ -427,7 +423,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed* p) {
             return CreateSubTask(912, ped);
         }
         ped->Say(0x73, 0, 1.0f, 0, 0, 0);
-        return new CTaskComplexSmartFleeEntity(m_aimedBy, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+        return new CTaskComplexSmartFleeEntity(m_aimedBy, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
     }
     if (type != 902) {
         if (type != 911 && type != 912)

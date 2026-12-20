@@ -57,7 +57,7 @@ void Func_4f1eb0() {
     gScannerSlotStateWords.state[4] = one;
     gScannerPSControlling = 0;
     gScannerCurrentReport = 0;
-    gScannerStopping = 0;
+    CAEPoliceScannerAudioEntity::s_bStoppingScanner = 0;
     int i = 0;
     int n = 5;
     do {
@@ -110,10 +110,10 @@ void Func_4f1f50() {
 // 0x4f2120
 void CAEPoliceScannerAudioEntity::Reset() {
     if (gScannerPlaybackState) {
-        gScannerStopping = 1;
-        if (gScannerSound) {
-            gScannerSound->StopSoundAndForget();
-            gScannerSound = 0;
+        CAEPoliceScannerAudioEntity::s_bStoppingScanner = 1;
+        if (CAEPoliceScannerAudioEntity::s_pSound) {
+            CAEPoliceScannerAudioEntity::s_pSound->StopSoundAndForget();
+            CAEPoliceScannerAudioEntity::s_pSound = 0;
         }
         Func_4f1eb0();
     }
@@ -142,8 +142,8 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
         s.m_Event = 0xa4;
         (&s)->m_ClientVariable = (float)i;
         s.m_Flags = 0x107;
-        gScannerSound = AESoundManager.RequestNewSound(&s);
-        if (gScannerSound) {
+        CAEPoliceScannerAudioEntity::s_pSound = AESoundManager.RequestNewSound(&s);
+        if (CAEPoliceScannerAudioEntity::s_pSound) {
             state[i] = 5;
             gScannerPlaybackState = 7;
         }
@@ -151,8 +151,8 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
     }
     AudioEngine.ReportFrontendAudioEvent(0x31, gScannerClickVolumeOffset + gScannerVolumeOffset, 1.0f);
     AudioEngine.ReportFrontendAudioEvent(0x30, 0.0f, 1.0f);
-    if (gScannerSectionPlaying == 0) {
-        gScannerSectionPlaying = 1;
+    if (CAEPoliceScannerAudioEntity::s_nSectionPlaying == 0) {
+        CAEPoliceScannerAudioEntity::s_nSectionPlaying = 1;
         gScannerCurrentReport = gScannerReportTail.IDs;
         short* ids = gScannerReportTail.IDs;
         unsigned n = 5;
@@ -160,8 +160,8 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
             *state++ = ids[0] < 0 || ids[1] < 0 ? 1 : 0;
             ids += 2;
         } while (--n);
-        gScannerAbortPlaybackTime = gTimeMs + gScannerLoadTimeoutMs;
-        gScannerPlaybackStartTime = 0;
+        CAEPoliceScannerAudioEntity::s_nAbortPlaybackTime = gTimeMs + gScannerLoadTimeoutMs;
+        CAEPoliceScannerAudioEntity::s_nPlaybackStartTime = 0;
         gScannerPlaybackState = 2;
     } else
         Func_4f1eb0();
@@ -218,12 +218,12 @@ void CAEPoliceScannerAudioEntity::EnableScanner() { gScannerDisabled = 0; }
 void CAEPoliceScannerAudioEntity::StopScanner(int stopNow) {
     if (!gScannerPlaybackState)
         return;
-    gScannerStopping = 1;
+    CAEPoliceScannerAudioEntity::s_bStoppingScanner = 1;
     if (!(char)stopNow)
         return;
-    if (gScannerSound) {
-        gScannerSound->StopSoundAndForget();
-        gScannerSound = 0;
+    if (CAEPoliceScannerAudioEntity::s_pSound) {
+        CAEPoliceScannerAudioEntity::s_pSound->StopSoundAndForget();
+        CAEPoliceScannerAudioEntity::s_pSound = 0;
     }
     Func_4f1eb0();
 }
@@ -231,10 +231,10 @@ void CAEPoliceScannerAudioEntity::StopScanner(int stopNow) {
 // 0x4f2090
 CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
     if (gScannerPSControlling == this && gScannerPlaybackState) {
-        gScannerStopping = 1;
-        if (gScannerSound) {
-            gScannerSound->StopSoundAndForget();
-            gScannerSound = 0;
+        CAEPoliceScannerAudioEntity::s_bStoppingScanner = 1;
+        if (CAEPoliceScannerAudioEntity::s_pSound) {
+            CAEPoliceScannerAudioEntity::s_pSound->StopSoundAndForget();
+            CAEPoliceScannerAudioEntity::s_pSound = 0;
         }
         Func_4f1eb0();
     }
@@ -249,12 +249,12 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
     gScannerPSControlling = this;
-    gScannerSectionPlaying = 0;
+    CAEPoliceScannerAudioEntity::s_nSectionPlaying = 0;
     gScannerCurrentReport = gScannerReportIntro.IDs;
     PrepSlots(); // the original's call: this in ecx
     gScannerPlaybackState = 2;
-    gScannerPlaybackStartTime = now + gScannerLoadDelayMs;
-    gScannerAbortPlaybackTime = now + gScannerLoadTimeoutMs;
+    CAEPoliceScannerAudioEntity::s_nPlaybackStartTime = now + gScannerLoadDelayMs;
+    CAEPoliceScannerAudioEntity::s_nAbortPlaybackTime = now + gScannerLoadTimeoutMs;
 }
 
 // a crime report (event 0xa4, crimes 2..0x16): "a crime" + the crime, the zone (with a direction for
@@ -362,10 +362,10 @@ if (ped->m_intelligence->GetTaskSwim()) {
 // 0x4f28c0
 void CAEPoliceScannerAudioEntity::Service() {
     if (gCamera.m_WideScreenOn && gScannerPlaybackState)
-        gScannerStopping = 1;
+        CAEPoliceScannerAudioEntity::s_bStoppingScanner = 1;
     // Matching: bind the delay early, but retain its native load after the frontend callbacks.
     const unsigned& startDelay = gScannerSpeechDelayMs;
-    char abortRequested = gScannerStopping;
+    char abortRequested = CAEPoliceScannerAudioEntity::s_bStoppingScanner;
     switch (gScannerPlaybackState) {
         case 0:
             return;
@@ -378,7 +378,7 @@ void CAEPoliceScannerAudioEntity::Service() {
         case 7:
             return;
         case 2:
-            if (gTimeMs > gScannerAbortPlaybackTime) {
+            if (gTimeMs > CAEPoliceScannerAudioEntity::s_nAbortPlaybackTime) {
                 Func_4f1eb0();
                 return;
             }
@@ -393,12 +393,12 @@ void CAEPoliceScannerAudioEntity::Service() {
                 Func_4f1eb0();
                 return;
             }
-            if (gTimeMs < gScannerPlaybackStartTime)
+            if (gTimeMs < CAEPoliceScannerAudioEntity::s_nPlaybackStartTime)
                 return;
             gScannerVolumeOffset = gVehicleAudioRadioDriver ? 0.0f : gScannerOutsideVehicleVolumeOffset;
             AudioEngine.ReportFrontendAudioEvent(0x31, gScannerClickVolumeOffset + gScannerVolumeOffset, 1.0f);
             AudioEngine.ReportFrontendAudioEvent(0x2f, gScannerNoiseVolumeOffset + gScannerVolumeOffset, 1.0f);
-            gScannerPlaybackStartTime = gTimeMs + startDelay;
+            CAEPoliceScannerAudioEntity::s_nPlaybackStartTime = gTimeMs + startDelay;
             gScannerPlaybackState = 5;
             return;
         }
@@ -407,7 +407,7 @@ void CAEPoliceScannerAudioEntity::Service() {
                 Func_4f1eb0();
                 return;
             }
-            if (gTimeMs < gScannerPlaybackStartTime)
+            if (gTimeMs < CAEPoliceScannerAudioEntity::s_nPlaybackStartTime)
                 return;
             if (!gScannerPSControlling)
                 return;
@@ -424,24 +424,24 @@ void CAEPoliceScannerAudioEntity::Service() {
 void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     short pos = playPos;
     if (pos == -1) {
-        gScannerSound = 0;
-        if (gScannerStopping) {
+        CAEPoliceScannerAudioEntity::s_pSound = 0;
+        if (CAEPoliceScannerAudioEntity::s_bStoppingScanner) {
             if (!gScannerPlaybackState)
                 return;
-            gScannerStopping = 1;
+            CAEPoliceScannerAudioEntity::s_bStoppingScanner = 1;
             Func_4f1eb0();
             return;
         }
         PlayNextDialogueSound(); // the call written in each branch (the original has it twice; the merged one reloads ecx)
     } else {
-        if (gScannerStopping) {
+        if (CAEPoliceScannerAudioEntity::s_bStoppingScanner) {
             sound->m_Volume -= gScannerStopFadeStepDb;
             return;
         }
         if (sound->m_Length <= 0 || pos <= sound->m_Length - gScannerNextSoundOverlapMs || sound->m_BankSlotId == 0x25)
             return;
         sound->SetFlags(4, 0);
-        gScannerSound = 0;
+        CAEPoliceScannerAudioEntity::s_pSound = 0;
         PlayNextDialogueSound();
     }
 }

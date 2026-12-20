@@ -30,6 +30,7 @@ struct CPedPotentialCollisionScanner {
 
 // +0xac of the event scanner (CPedIntelligence +0x238): a timer, then three flags that tell which peds may react.
 struct CPedAcquaintanceScanner {
+    static float ms_fThresholdDotProduct; // 0xc97e7c (name: Android CPedAcquaintanceScanner::ms_fThresholdDotProduct)
     bool Func_61ff50(CPed* ped);                 // 0x61ff50 whether the ped may scan now
     void Func_651370(char a0, char a1, char a2); // 0x651370 sets the three flags
     void Func_624470(CPed* ped, void* list, int n); // 0x624470 every interval (0x94571c): scans the list when 0x61ff50 allows it

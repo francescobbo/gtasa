@@ -72,7 +72,6 @@ bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 extern float gTimeStep;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-extern const int gFleeEntityPosCheckPeriod;                   // 0x8ba794
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 
@@ -100,7 +99,6 @@ int FindFreeSequence(char missionCleanup);                        // 0x655200
 extern int gOpenSequence;                                         // 0x946bb8
 int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
 int RandomRange(int lo, int hi);                                  // 0x407320
-extern float gSmartFleeEntityPosChangeThreshold;               // 0x9484d4
 extern const int g_8bae24 = 50000; // 0x8bae24
 float g_94882c_15 = 0.5f; // 0x94882c
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
@@ -114,7 +112,6 @@ extern int gScrIds[0x40];                      // 0xcc5f10
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void DecrementStat(unsigned short stat, float v);                            // 0x570810
-extern const int gSmartFleeEntityPosCheckPeriod;                 // 0x8ba7a8
 
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {
@@ -821,7 +818,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0].iParam, c = gScriptParams[3].iParam;
             float b = (float)gScriptParams[2].iParam;
             CPed* e = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            CTaskComplexFleeEntity* t = new CTaskComplexFleeEntity((CEntity*)e, true, b, c, gFleeEntityPosCheckPeriod, 1.0f);
+            CTaskComplexFleeEntity* t = new CTaskComplexFleeEntity((CEntity*)e, true, b, c, CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod, 1.0f);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }

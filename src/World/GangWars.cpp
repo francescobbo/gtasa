@@ -52,6 +52,7 @@
 #include "Pickups.h"
 #include "GameLogic.h"
 #include "TheScripts.h"
+#include "GangWars.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
@@ -236,7 +237,7 @@ int g_9147a8 = -1; // 0x9147a8
 int gGangZoneIndices[6]; // 0x9e2608 zone indices
 int gTerritoryCounts_446[3]; // 0x9e25cc
 int gTerritoryFactions_446[3]; // 0x9e25d8
-float gTerritoryUnderControlPercentage; // 0x9e263c name: Android CGangWars::TerritoryUnderControlPercentage
+float CGangWars::TerritoryUnderControlPercentage; // 0x9e263c
 float gGangWarsTimeTillNextAttack; // 0x9e25e8 name: Android CGangWars::TimeTillNextAttack
 unsigned g_9e2600; // 0x9e2600
 unsigned gGangZoneLastSeen; // 0x9e25f4 last time the player was in the zone
@@ -487,7 +488,7 @@ void UpdateTerritoryUnderControlPercentage() {
     SetStatValue(0xed, GetStatValue(0xed) < held ? held : GetStatValue(0xed));
 
     int total = counts[0] + counts[1] + counts[2];
-    gTerritoryUnderControlPercentage = total ? held / total : 0.0f;
+    CGangWars::TerritoryUnderControlPercentage = total ? held / total : 0.0f;
     if (!total)
         return;
     for (int pass = 0; pass < 2; ++pass) {
@@ -582,7 +583,7 @@ template int ObjectPool<CPed>::GetRef(CPed* p);
 // 0x447220
 void StartDefensiveGangWar() {
     if (PickZoneToAttack()) {
-        g_9e2620 = gTerritoryUnderControlPercentage;
+        g_9e2620 = CGangWars::TerritoryUnderControlPercentage;
         SetHelpMessage(gText.Get("GW_ATK"), 1, 0, 1);
         gGangWarsState2 = 1;
         CVector tmp;
@@ -1195,7 +1196,7 @@ void StartOffensiveGangWar() {
     CVector* p = FindPlayerCoors(&tmp, -1);
     gOffensiveStartPos = *p;
     CZoneInfo* info = GetZoneInfo(&gOffensiveStartPos.x, &gGangZone);
-    g_9e2620 = gTerritoryUnderControlPercentage;
+    g_9e2620 = CGangWars::TerritoryUnderControlPercentage;
     g_9e262c = info->GangStrength; // the record's bytes (the g_9e262c users index them up to 0xf)
     if (!IsZoneInfoListed(info)) {
         gGangWarsProvocation = 0.0f;
@@ -1227,9 +1228,9 @@ void StartOffensiveGangWar() {
         Func_4473c0();
         gGangWaveBase = (totalRival / 15 < 3) ? (totalRival / 15) : 2;
         if (GetStatValue(0xb5) < 0.0f) {
-            if (gTerritoryUnderControlPercentage < (float)0.4000000059604645) {
+            if (CGangWars::TerritoryUnderControlPercentage < (float)0.4000000059604645) {
                 gGangWaveBase = 0;
-            } else if (gTerritoryUnderControlPercentage >= 0.5f) {
+            } else if (CGangWars::TerritoryUnderControlPercentage >= 0.5f) {
                 gGangWaveBase = 5;
             }
         }

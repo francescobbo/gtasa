@@ -21,9 +21,6 @@
 #include "World.h"
 #include <math.h>
 
-extern float gSmartFleeEntityPosChangeThreshold; // 0x9484d4 1.0
-extern const int gSmartFleeEntityFleeTime;   // 0x8ba7a4 (1000000)
-extern const int gSmartFleeEntityPosCheckPeriod;   // 0x8ba7a8 (1000)
 int RandomRange(int lo, int hi);      // 0x407320
 // callees of ControlSubTask (0x68c370)
 bool IsGangAnimBlockWanted();                                  // 0x686ed0 the gangs anim block is wanted
@@ -76,7 +73,7 @@ CTask* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
         return 0;
     if (m_Vehicle->m_fHealth < 250.0)
-        return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+        return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
     return new CTaskComplexTrackEntity(m_Vehicle, tracked_offset, 1, -1, 10.0f, 40.0f, 1);

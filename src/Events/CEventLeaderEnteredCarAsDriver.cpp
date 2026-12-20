@@ -46,12 +46,9 @@
 #include "Weather.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
-extern float gAcquaintanceScannerThresholdDotProduct; // 0xc97e7c (a facing threshold)
-extern double gGunShotWhizzedByThresholdDist; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
-extern const int gStaticCounterStuckCount;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())

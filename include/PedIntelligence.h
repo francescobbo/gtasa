@@ -20,6 +20,7 @@ class CVehicle;
 // same task / event type constants). FindTaskByType (0x61d280) is FindTaskInAnySlot here: the plain name is taken by other classes.
 class CPedIntelligence {
 public:
+    static const int ms_iStaticCounterStuckCount; // 0x8b764c (name: Android CPedIntelligence::ms_iStaticCounterStuckCount)
     CEvent* GetEventOfType(int type);              // 0x43cc60 the event group's (+0x68) GetEventOfType
     void SetFollowNodeThresholdDistance(float d);  // 0x498680 m_FollowNodeThresholdDistance = d (name from the Android source: PedIntelligence.h)
     void ProcessFirst();                      // 0x623990 stuck counter, stuck check and collision events (name from gta-reversed, same behaviour)

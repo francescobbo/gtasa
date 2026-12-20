@@ -48,12 +48,11 @@
 #include "Weather.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
-float gAcquaintanceScannerThresholdDotProduct; // 0xc97e7c (a facing threshold) name: Android CPedAcquaintanceScanner::ms_fThresholdDotProduct
-float gGunShotWhizzedByThresholdDist = 2.0f; // 0x9158ac the original reads it as a float (fld dword at 0x4bcef4); it was a double made of these 4 bytes and the next 4 name: Android CEventGunShotWhizzedBy::ms_fThresholdDist
+float CPedAcquaintanceScanner::ms_fThresholdDotProduct; // 0xc97e7c (a facing threshold)
+float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f; // 0x9158ac the original reads it as a float (fld dword at 0x4bcef4); it was a double made of these 4 bytes and the next 4
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
-extern const int gStaticCounterStuckCount;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
@@ -563,7 +562,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         return false;
     if ((((CPed*)ped)->m_nPedFlags & 0x100) || (m_victim->m_nPedFlags & 0x100))
         return false;
-    if (m_victim->GetIntelligence()->m_AnotherStaticCounter > gStaticCounterStuckCount)
+    if (m_victim->GetIntelligence()->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount)
         return false;
     if ((char)INTEL(ped)->IsThreatenedBy(m_victim))
         return false;
@@ -2961,7 +2960,7 @@ bool CEventDamage::AffectsPed(void* p) {
                 float f = ((CPed*)ped)->m_intelligence->CanSeeEntityWithLights(by, 0);
                 if (f <= 0.0f)
                     return false;
-                if (DotProduct(ped->m_matrix->up, *(CVector*)d) < gAcquaintanceScannerThresholdDotProduct)
+                if (DotProduct(ped->m_matrix->up, *(CVector*)d) < CPedAcquaintanceScanner::ms_fThresholdDotProduct)
                     return false;
             }
         }
@@ -3009,7 +3008,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup* g) {
         if (p->GetIntelligence()->CanSeeEntityWithLights(m_pSourceEntity, false) > 0.0f) {
             CVector& up = p->m_matrix->up;
             float dot = up.y * dir.y + up.x * dir.x + up.z * dir.z;
-            if (dot > gAcquaintanceScannerThresholdDotProduct)
+            if (dot > CPedAcquaintanceScanner::ms_fThresholdDotProduct)
                 return true;
         }
     }
@@ -3686,7 +3685,7 @@ bool CEventGunShotWhizzedBy::AffectsPed(void* ped) {
         return false;
     float sx = pp[0] - (self->m_startPoint.x + dir.x * dot);
     float sy = pp[1] - (self->m_startPoint.y + dir.y * dot);
-    double r = gGunShotWhizzedByThresholdDist;
+    double r = CEventGunShotWhizzedBy::ms_fThresholdDist;
     return !(r * r <= (double)(sx * sx + sy * sy + 0.0f));
 }
 

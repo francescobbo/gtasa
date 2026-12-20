@@ -10,8 +10,6 @@
 
 extern float gTimeStep; // 0xc0fd50
 
-extern float gSmartFleeEntityPosChangeThreshold;                                                                                     // 0x9484d4
-extern const int gSmartFleeEntityPosCheckPeriod;                                                                                       // 0x8ba7a8
 
 // 0x6557c0
 CTaskComplexOnFire::CTaskComplexOnFire() {}
@@ -47,7 +45,7 @@ void* CTaskComplexOnFire::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 0x38f:
-            result = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, 1000.0f, 100000, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            result = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, 1000.0f, 100000, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         case 0xd9:
             result = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);

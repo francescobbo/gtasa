@@ -48,7 +48,6 @@ unsigned short gModelId = 65535; // 0x93ffb4
 float RandomFloat(float lo, float hi);                                                     // 0x41cc40
 float LimitAngle(float a);                                                              // 0x54ca40
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);       // 0x54cae0
-extern const int gStaticCounterStuckCount; // 0x8b764c defined in Entity/Ped/PedIntelligenceCore.cpp
 bool IsEntityPointerValid(CEntity* entity); // 0x542c00
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 bool IsGangAnimBlockWanted();                               // 0x686ed0 the gangs anim block is wanted
@@ -1219,7 +1218,7 @@ CTask* CTaskGoToVehicleAndLean::ControlSubTask(CPed* p) {
             m_pSubTask->MakeAbortable(ped, 2, 0);
         return 0;
     }
-    if (ped->m_intelligence->m_AnotherStaticCounter > gStaticCounterStuckCount) {
+    if (ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount) {
         ((CVehicle*)veh)->m_vehicleLowerFlagBytes[2] &= ~1;
         if (m_pSubTask)
             m_pSubTask->MakeAbortable(ped, 2, 0);
@@ -1520,7 +1519,7 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
         ped->m_nFourthPedFlags &= ~0x10000u;
         return 0;
     }
-    bool far = ped->m_intelligence->m_AnotherStaticCounter > gStaticCounterStuckCount;
+    bool far = ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount;
     if (bit1 && m_pSubTask->GetTaskType() == 0x4ba) {
         field_c->membership.RemoveMemberPed(ped);
         CTask* t = new CTaskComplexWanderGang(4, (unsigned char)RandomRange(0, 8), 30000, true, 0.5f);
@@ -1574,7 +1573,7 @@ CTask* CTaskComplexGangFollower::CreateFirstSubTask(CPed* p) {
     if (inCar && ped->m_pVehicle) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
-    if (bit2 && ped->m_intelligence->m_AnotherStaticCounter <= gStaticCounterStuckCount) {
+    if (bit2 && ped->m_intelligence->m_AnotherStaticCounter <= CPedIntelligence::ms_iStaticCounterStuckCount) {
         CTaskComplexSeekEntityXYOffset* t = new CTaskComplexSeekEntityXYOffset((CEntity*)field_10, 50000, 1000, 0.5f, 5.0f, 2.0f, 0, 1);
         CEntitySeekPosCalculatorXYOffset calculator(field_20);
         t->calc = calculator;

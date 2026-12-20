@@ -1227,6 +1227,9 @@ public:
 
 class CTaskSimpleGangDriveBy : public CTaskSimple { // vtable 0x8b8790
 public:
+    static float ANIM_LOOP_FIRE; // 0x946758 (name: Android CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE)
+    static float ANIM_LOOP_END; // 0x946754 (name: Android CTaskSimpleGangDriveBy::ANIM_LOOP_END)
+    static float ANIM_LOOP_START; // 0x946750 (name: Android CTaskSimpleGangDriveBy::ANIM_LOOP_START)
     CTaskSimpleGangDriveBy(CEntity* target, CVector* pos, float f, char a, char b, char c); // 0x641740
     ~CTaskSimpleGangDriveBy();                                                                  // 0x641820
     CTask* Clone();                                                                             // 0x643800
@@ -1645,6 +1648,8 @@ typedef char CTaskSimpleIKPointArm_size_check[sizeof(CTaskSimpleIKPointArm) == 0
 
 class CTaskSimpleInAir : public CTaskSimple { // vtable 0x8bb704
 public:
+    static int ms_iNumStuckFallingFramesBeforeQuitting; // 0x948de0 (name: Android CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting)
+    static float ms_fMaxStuckVelocity; // 0x948de4 (name: Android CTaskSimpleInAir::ms_fMaxStuckVelocity)
     ~CTaskSimpleInAir();
     CTaskSimpleInAir(unsigned char, unsigned char, unsigned char); // 0x6a4440
     int GetTaskType();
@@ -2315,6 +2320,7 @@ public:
 struct CWeaponInfo;
 class CTaskSimpleUseGun : public CTaskSimple { // vtable 0x8b853c
 public:
+    static float WEAPON_RE_AIM_RATE; // 0x946738 (name: Android CTaskSimpleUseGun::WEAPON_RE_AIM_RATE)
     CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c);           // 0x63d9a0
     bool ControlGun(CPed* ped, CEntity* target, char mode);                          // 0x63db60
     void ClearAnim(CPed* ped);                                                      // 0x63dcc0 (gta-reversed, by behaviour)

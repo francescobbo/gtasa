@@ -43,15 +43,12 @@
 
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
-extern const int gSmartFleeEntityPosCheckPeriod; // 0x8ba7a8 (.rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
 
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
-extern float gSmartFleeEntityPosChangeThreshold;           // 0x9484d4
-extern const int gSmartFleeEntityFleeTime; // 0x8ba7a4 (1000000, .rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
@@ -59,22 +56,18 @@ CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
 extern float gTimeStep;                      // 0xc0fd50
 
-extern const int gFleeEntityFleeTime;   // 0x8ba790
-extern const int gFleeEntityPosCheckPeriod;   // 0x8ba794
 
 int RandomRange(int low, int high); // 0x407320
 
-extern const int gFleePointFleeTime = 1000000; // 0x8ba77c (.rdata int)
-extern float gSmartFleePointSafeDistance; // 0x9484cc
-extern const int gSmartFleePointFleeTime;   // 0x8ba79c
+const int CTaskComplexFleePoint::ms_iFleeTime = 1000000; // 0x8ba77c (.rdata int)
 
 float LimitAngle(float a);                                                        // 0x54ca40
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
 bool Func_4c5680(CPed* p, CEntity* other, CEvent* e);
-float gSmartFleeEntityPosChangeThreshold = 1.0f; // 0x9484d4 name: Android CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold
-float gSmartFleeEntitySafeDistance = 60.0f; // 0x9484d0 name: Android CTaskComplexSmartFleeEntity::ms_fSafeDistance
+float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold = 1.0f; // 0x9484d4
+float CTaskComplexSmartFleeEntity::ms_fSafeDistance = 60.0f; // 0x9484d0
 
 static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -270,7 +263,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
             t = new CTaskComplexInvestigateDeadPed(dead);
             break;
         case 0x38f:
-            t = new CTaskComplexSmartFleeEntity((CEntity*)dead, true, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)dead, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         default:
             return;
@@ -369,7 +362,7 @@ void CEventHandler::ComputePedToFleeResponse(CEvent* ev, CTask* active, CTask* s
     if (!target)
         return;
     ped->Say(0x45, 0, 1.0f, 0, 0, 0);
-    CTask* t = new CTaskComplexSmartFleeEntity(target, true, 100.0f, -1, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+    CTask* t = new CTaskComplexSmartFleeEntity(target, true, 100.0f, -1, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
     m_EventResponseTask = t;
 }
 
@@ -703,7 +696,7 @@ void CEventHandler::ComputeLowAngerAtPlayerResponse(CEvent* ev, CTask* active, C
     CTask* t;
     switch (((CEventLowAngerAtPlayer*)ev)->field_e) {
         case 0x38f:
-            t = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         case 200:
             m_EventResponseTask = 0;
@@ -727,7 +720,7 @@ void CEventHandler::ComputeHighAngerAtPlayerResponse(CEvent* ev, CTask* active, 
     CTask* t;
     switch (((CEventHighAngerAtPlayer*)ev)->field_e) {
         case 0x38f:
-            t = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         case 200:
             m_EventResponseTask = 0;
@@ -872,7 +865,7 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
         case 0x2c2: {
             CTaskComplexSequence* seq = new CTaskComplexSequence;
             seq->AddTask(new CTaskComplexLeaveAnyCar(0, false, true));
-            CTask* f = new CTaskComplexSmartFleeEntity((CEntity*)veh, false, 15.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            CTask* f = new CTaskComplexSmartFleeEntity((CEntity*)veh, false, 15.0f, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             seq->AddTask(f);
             m_EventResponseTask = seq;
             return;
@@ -889,14 +882,14 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(me->m_pVehicle);
                 return;
             }
-            t = new CTaskComplexSmartFleeEntity((CEntity*)me->m_pVehicle, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)me->m_pVehicle, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         }
         case 0x38d:
-            t = new CTaskComplexFleeEntity((CEntity*)veh, false, 15.0f, gFleeEntityFleeTime, gFleeEntityPosCheckPeriod, 1.0f);
+            t = new CTaskComplexFleeEntity((CEntity*)veh, false, 15.0f, CTaskComplexFleeEntity::ms_iFleeTime, CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod, 1.0f);
             break;
         case 0x38f:
-            t = new CTaskComplexSmartFleeEntity((CEntity*)veh, false, 15.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)veh, false, 15.0f, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         default:
             return;
@@ -966,7 +959,7 @@ void CEventHandler::ComputeSpecialResponse(CEvent* ev, CTask* active, CTask* sim
             m_EventResponseTask = new CTaskComplexSmartFleePoint(Pos_4c1((CPlaceable*)FindPlayerPed(-1)), false, 1000.0f, 100000);
             return;
         case 0x38f:
-            t = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         case 0x44d:
             t = new CTaskComplexArrestPed((CPed*)FindPlayerPed(-1));
@@ -1022,10 +1015,10 @@ void CEventHandler::ComputePotentialWalkIntoFireResponse(CEvent* ev, CTask* acti
             m_EventResponseTask = 0;
             return;
         case 0x38c:
-            t = new CTaskComplexFleePoint(pos, false, 60.0f, gFleePointFleeTime);
+            t = new CTaskComplexFleePoint(pos, false, 60.0f, CTaskComplexFleePoint::ms_iFleeTime);
             break;
         case 0x38e:
-            m_EventResponseTask = new CTaskComplexSmartFleePoint(pos, false, gSmartFleePointSafeDistance, gSmartFleePointFleeTime);
+            m_EventResponseTask = new CTaskComplexSmartFleePoint(pos, false, CTaskComplexSmartFleePoint::ms_fSafeDistance, CTaskComplexSmartFleePoint::ms_iFleeTime);
             return;
         default:
             return;
@@ -1099,7 +1092,7 @@ void CEventHandler::ComputeSeenCopResponse(CEvent* ev, CTask* active, CTask* sim
     }
     CTask* t;
     if (r == 0x38f) {
-        t = new CTaskComplexSmartFleeEntity((CEntity*)other, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+        t = new CTaskComplexSmartFleeEntity((CEntity*)other, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
         if (t) {
             m_EventResponseTask = t;
             return;
@@ -1152,9 +1145,9 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
             m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(ped->m_pVehicle);
             return;
         }
-        t = new CTaskComplexSmartFleeEntity(other, true, 100000.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+        t = new CTaskComplexSmartFleeEntity(other, true, 100000.0f, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
     } else if (r == 0x38f) {
-        t = new CTaskComplexSmartFleeEntity(other, true, 100000.0f, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+        t = new CTaskComplexSmartFleeEntity(other, true, 100000.0f, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
     } else
         return;
     m_EventResponseTask = t;
@@ -1303,7 +1296,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
     CTask* t;
     switch (((CEventGunShot*)ev)->field_e) {
         case 0x38f:
-            t = new CTaskComplexSmartFleeEntity((CEntity*)other, true, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)other, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         case 0x1ab:
             t = new CTaskSimpleDuck(0, 0x967f, -1);
@@ -1322,7 +1315,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(ped->m_pVehicle);
                 return;
             }
-            t = new CTaskComplexSmartFleeEntity((CEntity*)ped->m_pVehicle, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)ped->m_pVehicle, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         }
         case 0x398:
@@ -1345,7 +1338,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 m_EventResponseTask = 0;
                 return;
             }
-            t = new CTaskComplexSmartFleeEntity((CEntity*)other, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            t = new CTaskComplexSmartFleeEntity((CEntity*)other, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             break;
         }
         case 0x404:
@@ -1362,7 +1355,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 t = new CTaskComplexKillCriminal(other, 0);
                 break;
             }
-            CTaskComplexSmartFleeEntity* f = new CTaskComplexSmartFleeEntity((CEntity*)other, false, gSmartFleeEntitySafeDistance, gSmartFleeEntityFleeTime, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+            CTaskComplexSmartFleeEntity* f = new CTaskComplexSmartFleeEntity((CEntity*)other, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             m_EventResponseTask = f;
             f->m_moveState = 4; // also when the allocation failed (sic)
             return;

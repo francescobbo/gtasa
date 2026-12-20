@@ -32,8 +32,8 @@ int RandomRange(int lo, int hi);                                                
 extern float gRain;                                                                  // 0xd0d074
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
-float gSmartFleePointSafeDistance = 60.0f; // 0x9484cc name: Android CTaskComplexSmartFleePoint::ms_fSafeDistance
-extern const int gSmartFleePointFleeTime = 1000000;   // 0x8ba79c
+float CTaskComplexSmartFleePoint::ms_fSafeDistance = 60.0f; // 0x9484cc
+const int CTaskComplexSmartFleePoint::ms_iFleeTime = 1000000;   // 0x8ba79c
 
 // This unit inlines the dtor (0x65f3f0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): the deleting dtor 0x666690 inlines it.
 inline CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
@@ -464,9 +464,9 @@ static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
             if (t->m_waitForCarToSlowDown) {
                 CEntity* veh = (CEntity*)t->field_c;
                 CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-                return new CTaskComplexSmartFleePoint(pos, false, gSmartFleePointSafeDistance, gSmartFleePointFleeTime);
+                return new CTaskComplexSmartFleePoint(pos, false, CTaskComplexSmartFleePoint::ms_fSafeDistance, CTaskComplexSmartFleePoint::ms_iFleeTime);
             }
-            return new CTaskComplexSmartFleePoint(&t->m_fleePoint, false, gSmartFleePointSafeDistance, gSmartFleePointFleeTime);
+            return new CTaskComplexSmartFleePoint(&t->m_fleePoint, false, CTaskComplexSmartFleePoint::ms_fSafeDistance, CTaskComplexSmartFleePoint::ms_iFleeTime);
     }
     return 0;
 }

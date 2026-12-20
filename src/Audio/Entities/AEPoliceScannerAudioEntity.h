@@ -6,6 +6,11 @@
 // src/AEPoliceScannerAudioEntity.cpp)
 class CAEPoliceScannerAudioEntity : public CAEAudioEntity { // vtable 0x8a9000
 public:
+    static unsigned s_nPlaybackStartTime; // 0xbf1318 (name: Android CAEPoliceScannerAudioEntity::s_nPlaybackStartTime)
+    static unsigned s_nAbortPlaybackTime; // 0xbf1314 (name: Android CAEPoliceScannerAudioEntity::s_nAbortPlaybackTime)
+    static short s_nSectionPlaying; // 0xbf1310 (name: Android CAEPoliceScannerAudioEntity::s_nSectionPlaying)
+    static CAESound* s_pSound; // 0xbf130c (name: Android CAEPoliceScannerAudioEntity::s_pSound)
+    static char s_bStoppingScanner; // 0xbf1308 (name: Android CAEPoliceScannerAudioEntity::s_bStoppingScanner)
     ~CAEPoliceScannerAudioEntity();                                // 0x4f2090 stops a report it started
     virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4f2820 the report's sounds, one after the other
     void PrepSlots();                                              // 0x4f1e40 name: gta-reversed CAEPoliceScannerAudioEntity::PrepSlots (this unused)

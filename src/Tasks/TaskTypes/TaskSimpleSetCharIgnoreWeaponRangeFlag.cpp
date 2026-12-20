@@ -12,7 +12,6 @@
 #include "TheScripts.h"
 CModelAnimEntry gScriptAttachedAnimGroups[8]; // 0xabc1c0 name: Android CTheScripts::ScriptAttachedAnimGroups
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gTerritoryUnderControlPercentage; // 0x9e263c
 
 // 0x479eb0
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
@@ -99,4 +98,4 @@ int CCamera::VectorMoveRunning() {
 // 0x47a190 target: ??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z
 
 // 0x479f80
-float CGangWars::GetTerritoryUnderControlPercentage() { return gTerritoryUnderControlPercentage; }
+float CGangWars::GetTerritoryUnderControlPercentage() { return CGangWars::TerritoryUnderControlPercentage; }

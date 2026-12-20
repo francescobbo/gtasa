@@ -51,7 +51,6 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
 int gScanIntervalMs = 500; // 0x94571c scan interval (ms)
 int g_945720_623 = 3000; // 0x945720
 int g_945724_623 = 200; // 0x945724
-extern float gAcquaintanceScannerThresholdDotProduct;                                              // 0xc97e7c
 bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
 bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60
@@ -249,7 +248,7 @@ void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed* ped, int type, void*
         d.Normalise();
         CMatrix* m = ped->m_matrix;
         float dot = m->up.y * d.y + m->up.x * d.x + m->up.z * d.z;
-        if (!(dot > gAcquaintanceScannerThresholdDotProduct) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
+        if (!(dot > CPedAcquaintanceScanner::ms_fThresholdDotProduct) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
             continue;
         bool ok = false;
         if (type == -1 && other->m_pedType == 6)

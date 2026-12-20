@@ -16,12 +16,7 @@ extern short gScannerVehSfx_938c40[46];       // 0x938c40
 extern char gScannerVehColoured_938c9c[46];   // 0x938c9c
 extern short gScannerColourSfx_938cd0[127];   // 0x938cd0
 extern float gScannerVolumeOffset;                        // 0xbf1304
-extern char gScannerStopping;                         // 0xbf1308
 extern char gScannerDisabled;                         // 0xbf1309
-extern CAESound* gScannerSound;                    // 0xbf130c
-extern short gScannerSectionPlaying;                        // 0xbf1310
-extern unsigned gScannerAbortPlaybackTime;                     // 0xbf1314
-extern unsigned gScannerPlaybackStartTime;                     // 0xbf1318
 extern short* gScannerCurrentReport;          // 0xbf131c
 // the 12 bytes at 0xbf1320: state[0..4] per sound slot (shorts); words[] is the same memory as two ints
 union tScannerSlotStates {

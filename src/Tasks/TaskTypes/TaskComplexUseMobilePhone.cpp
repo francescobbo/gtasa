@@ -38,7 +38,6 @@
 #include "GameFlags.h"
 
 // Declarations of functions and globals defined in other units
-extern float gClimbMinForStretchGrab; // 0x948e1c name: Android CTaskSimpleClimb::ms_fMinForStretchGrab
 void ClearScriptedBrainByTask(CTask*); // 0x657d30
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
@@ -54,8 +53,6 @@ CScriptedEffectPairs* GetScriptedEffectPairs(C2dEffectAttractor* fx); // 0x72a03
 int GetEffectIndex(C2dEffectAttractor* fx); // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds[0x40]; // 0xcc5f10
-extern float gSmartFleeEntityPosChangeThreshold; // 0x9484d4
-extern int gSmartFleeEntityPosCheckPeriod; // 0x8ba7a8
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -848,7 +845,7 @@ CTask* CTaskComplexInWater::CreateNextSubTask(CPed* p) {
         if (swim->m_pEntity) {
             p->m_nPedFlags |= 0x200;
             unsigned char how = 1;
-            if (swim->climb_point.z - PLACEABLE_POS(p)->z < gClimbMinForStretchGrab)
+            if (swim->climb_point.z - PLACEABLE_POS(p)->z < CTaskSimpleClimb::ms_fMinForStretchGrab)
                 how = 2;
             next = new CTaskSimpleClimb(swim->m_pEntity, &swim->climb_point.x, swim->climb_heading, swim->field_4c, how, 0);
         }
@@ -1846,7 +1843,7 @@ CTask* CTaskComplexOnFire::CreateNextSubTask(CPed* p) {
 
 // 0x65c340
 CTask* CTaskComplexOnFire::CreateFirstSubTask(CPed* p) {
-    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, gSmartFleeEntityPosCheckPeriod, gSmartFleeEntityPosChangeThreshold);
+    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
 }
 
 // a fireproof ped puts its fire out; burning: screams, and the fire's creator gets the damage event

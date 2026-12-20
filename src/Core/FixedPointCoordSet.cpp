@@ -51,7 +51,6 @@ void SetTrainCruiseSpeed(CVehicle* train, float v);                             
 void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** last, int node, int track, bool b); // 0x7078c0
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
 extern int g_945740;         // 0x945740
-extern const int gSitDownThenIdleDuration;         // 0x8b89c8
 extern int gOpenSequence;                                                                       // 0x946bb8
 extern CFireMgr gFireManager;                                                                       // 0xbff250
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                         // 0x488ad0
@@ -215,7 +214,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             int time = gScriptParams[1].iParam;
-            void* t = new CTaskComplexSitDownThenIdleThenStandUp(time == -1 ? gSitDownThenIdleDuration : time, false, false);
+            void* t = new CTaskComplexSitDownThenIdleThenStandUp(time == -1 ? CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration : time, false, false);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

@@ -31,8 +31,6 @@ extern char gCarIsBeingCreated;                  // 0x9e0c02
 void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // ---- the slots and ctors written in the bulk pass (address order)
 class CEvent;
-extern float gSmartFleePointSafeDistance;                        // 0x9484cc
-extern const int gSmartFleePointFleeTime;                          // 0x8ba79c
 
 static inline CTaskTimerData& InitTimerData(CTaskTimerData& t) {
     t.start = 0;
@@ -888,10 +886,10 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateSubTask(int type) {
         case 0x38e:
             if (m_waitForCarToSlowDown) {
                 result = new CTaskComplexSmartFleePoint(
-                    field_c->m_matrix ? &field_c->m_matrix->pos : (CVector*)&field_c->m_placement, false, gSmartFleePointSafeDistance,
-                    gSmartFleePointFleeTime);
+                    field_c->m_matrix ? &field_c->m_matrix->pos : (CVector*)&field_c->m_placement, false, CTaskComplexSmartFleePoint::ms_fSafeDistance,
+                    CTaskComplexSmartFleePoint::ms_iFleeTime);
             } else {
-                result = new CTaskComplexSmartFleePoint(&m_fleePoint, false, gSmartFleePointSafeDistance, gSmartFleePointFleeTime);
+                result = new CTaskComplexSmartFleePoint(&m_fleePoint, false, CTaskComplexSmartFleePoint::ms_fSafeDistance, CTaskComplexSmartFleePoint::ms_iFleeTime);
             }
             break;
         case 0x384:

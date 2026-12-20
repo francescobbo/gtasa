@@ -413,6 +413,7 @@ public:
 
 class CEventGunShotWhizzedBy : public CEventGunShot { // vtable 0x8a5254
 public:
+    static float ms_fThresholdDist; // 0x9158ac (name: Android CEventGunShotWhizzedBy::ms_fThresholdDist)
     CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c); // 0x4b9910
     // declared before the dtor: the Itanium key function (Events/CEvent.cpp redefines the dtor inline)
     CEvent* CloneEditable();                                                            // 0x4c0920

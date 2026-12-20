@@ -944,6 +944,10 @@ public:
 
 class CTaskComplexSmartFleeEntity : public CTaskComplex { // vtable 0x8ba8c8
 public:
+    static float ms_fSafeDistance; // 0x9484d0 (name: Android CTaskComplexSmartFleeEntity::ms_fSafeDistance)
+    static const int ms_iFleeTime; // 0x8ba7a4 (name: Android CTaskComplexSmartFleeEntity::ms_iFleeTime)
+    static float ms_fEntityPosChangeThreshold; // 0x9484d4 (name: Android CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold)
+    static const int ms_iEntityPosCheckPeriod; // 0x8ba7a8 (name: Android CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod)
     CTaskComplexSmartFleeEntity(CEntity* e, bool a1, float a2, int a3, int a4, float a5); // 0x6842c0
     ~CTaskComplexSmartFleeEntity();
     CTask* Clone(); // 0x684ec0
@@ -969,6 +973,8 @@ public:
 
 class CTaskComplexFleeAnyMeans : public CTaskComplexSmartFleeEntity { // vtable 0x8ba93c
 public:
+    static const int ms_iShootRecoverTime; // 0x8ba7b8 (name: Android CTaskComplexFleeAnyMeans::ms_iShootRecoverTime)
+    static const int ms_iShootTime; // 0x8ba7b4 (name: Android CTaskComplexFleeAnyMeans::ms_iShootTime)
     ~CTaskComplexFleeAnyMeans(); // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
     CTask* Clone();              // 0x685020
     int GetTaskType();
@@ -989,6 +995,8 @@ typedef char CTaskComplexFleeAnyMeans_size_check[sizeof(CTaskComplexFleeAnyMeans
 
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
 public:
+    static const int ms_iEntityPosCheckPeriod; // 0x8ba794 (name: Android CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod)
+    static const int ms_iFleeTime; // 0x8ba790 (name: Android CTaskComplexFleeEntity::ms_iFleeTime)
     static float ms_fSafeDistance; // 0x9484c8 (android CTaskComplexFleeEntity::ms_fSafeDistance; defined in Events/EventHandler.cpp)
     CTask* ControlSubTask(CPed* p);     // 0x6837b0
     CTask* CreateFirstSubTask(CPed* p); // 0x6836a0
@@ -1014,6 +1022,7 @@ public:
 
 class CTaskComplexFleePoint : public CTaskComplex { // vtable 0x8ba804
 public:
+    static const int ms_iFleeTime; // 0x8ba77c (name: Android CTaskComplexFleePoint::ms_iFleeTime)
     ~CTaskComplexFleePoint();
     CTask* Clone(); // 0x684d00
     int GetTaskType();
@@ -2402,6 +2411,7 @@ public:
     CTaskComplexSmartFleePoint(CVector* pos, bool a1, float a2, int a3); // 0x683930
     ~CTaskComplexSmartFleePoint() {}                                     // ??_G 0x685450 stores the vtable
     CTask* Clone();                                                      // 0x684e50
+    static const int ms_iDuration; // 0x8b89c8 (name: Android CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration)
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);       // 0x6839c0
     CTask* CreateNextSubTask(CPed* p);                  // 0x683cc0
@@ -2419,6 +2429,8 @@ public:
     float m_safeDist; // +0x2c (gta-reversed, by use)
     int m_moveState;   // +0x30 7 in the ctor (gta-reversed, by use)
     int timer_start;   // +0x34 timer start
+    static const int ms_iFleeTime; // 0x8ba79c (name: Android CTaskComplexSmartFleePoint::ms_iFleeTime)
+    static float ms_fSafeDistance; // 0x9484cc (name: Android CTaskComplexSmartFleePoint::ms_fSafeDistance)
     int timer_interval;   // +0x38 timer interval
     char timer_started;  // +0x3c timer started
     char timer_restart;  // +0x3d timer to restart

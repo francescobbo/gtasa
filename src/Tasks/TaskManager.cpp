@@ -26,8 +26,8 @@
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 extern float gTimeStep;                                    // 0xc0fd50
-float gInAirMaxStuckVelocity = -0.05f; // 0x948de4 (-0.05) name: Android CTaskSimpleInAir::ms_fMaxStuckVelocity
-int gInAirNumStuckFallingFramesBeforeQuitting = 10; // 0x948de0 (10) name: Android CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting
+float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f; // 0x948de4 (-0.05)
+int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10; // 0x948de0 (10)
 CEntity* CTaskSimpleClimb_ScanToGrab(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
@@ -171,8 +171,8 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
         if (!hit)
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
         if (m_bUsingFallGlide) {
-            if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > gInAirMaxStuckVelocity) {
-                if (++m_nProcessCounter > gInAirNumStuckFallingFramesBeforeQuitting) {
+            if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > CTaskSimpleInAir::ms_fMaxStuckVelocity) {
+                if (++m_nProcessCounter > CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting) {
                     ped->m_nPedFlags |= 1;
                     hit = true;
                 }

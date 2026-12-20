@@ -44,7 +44,6 @@ int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                    
 void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
 unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
 float gArse1 = 0.35f; // 0x945314
-extern const int gStaticCounterStuckCount; // 0x8b764c
 bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* out); // 0x60f5b0
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0
 float LimitAngle(float heading);                                           // 0x54ca40
@@ -1601,7 +1600,7 @@ CTask* CTaskComplexWalkRoundObject::ControlSubTask(CPed* p) {
 
     if (m_pSubTask->GetTaskType() == 0x389 && ((CTaskTimer*)&timerStart)->IsOutOfTime())
         goto abort;
-    if (ped->m_intelligence->m_AnotherStaticCounter > gStaticCounterStuckCount)
+    if (ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount)
         goto abort;
     if (m_pSubTask->GetTaskType() == 0xcb)
         return m_pSubTask;
@@ -1819,7 +1818,7 @@ CTask* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed* p) {
         return CreateSubTask(0x19b, 0);
     }
     CTask* t = m_pSubTask;
-    if (t->GetTaskType() == 0x389 && ped->m_intelligence->m_AnotherStaticCounter > gStaticCounterStuckCount && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+    if (t->GetTaskType() == 0x389 && ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         field_49_4 = 1;
         t = CreateSubTask(0x19b, ped);
     }

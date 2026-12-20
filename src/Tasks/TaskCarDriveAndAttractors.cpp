@@ -45,15 +45,12 @@
 
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
-extern const int gSmartFleeEntityPosCheckPeriod; // 0x8ba7a8 (.rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10) name: Android CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod
 
 
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
-extern float gSmartFleeEntityPosChangeThreshold;           // 0x9484d4
-extern const int gSmartFleeEntityFleeTime; // 0x8ba7a4 (1000000, .rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10) name: Android CTaskComplexSmartFleeEntity::ms_iFleeTime
 
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
@@ -61,14 +58,9 @@ CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
 extern float gTimeStep;                      // 0xc0fd50
 
-extern const int gFleeEntityFleeTime;   // 0x8ba790 name: Android CTaskComplexFleeEntity::ms_iFleeTime
-extern const int gFleeEntityPosCheckPeriod;   // 0x8ba794 name: Android CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod
 
 int RandomRange(int low, int high); // 0x407320
 
-extern const int gFleePointFleeTime; // 0x8ba77c (.rdata int) name: Android CTaskComplexFleePoint::ms_iFleeTime
-extern float gSmartFleePointSafeDistance; // 0x9484cc
-extern const int gSmartFleePointFleeTime;   // 0x8ba79c name: Android CTaskComplexSmartFleePoint::ms_iFleeTime
 
 float LimitAngle(float a);                                                        // 0x54ca40
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points

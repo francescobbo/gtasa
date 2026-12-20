@@ -127,6 +127,7 @@
 #include "RoadBlocks.h"
 #include "TheScripts.h"
 #include "Credits.h"
+#include "GangWars.h"
 char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align); // 0x59f3d0 (menu/MenuMgr.cpp: a menu)
 void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
@@ -168,7 +169,6 @@ bool SetModelAnimFile(int model, const char* name);                             
 void AddModelAnim(int model, const char* name);                                                    // 0x47a000
 void SwitchOffMenu(unsigned char i);                                                                 // 0x59d750
 char CheckForSelected(int a);                                                                       // 0x59d7f0
-extern float gTerritoryUnderControlPercentage;                                                                             // 0x9e263c
 int FindNearestEntryExit(const float* pos, float r, int area);                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                          // 0x4419a0
 void SetBlipEntryExit(int blip, CEntryExit* ee);                                                           // 0x5a10f0
@@ -1100,7 +1100,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             StoreParameters(1);
             return 0;
         case 0x8e2: // -> (int)(0x9e263c * 100)
-            gScriptParams[0].iParam = (int)(gTerritoryUnderControlPercentage * 100.0);
+            gScriptParams[0].iParam = (int)(CGangWars::TerritoryUnderControlPercentage * 100.0);
             StoreParameters(1);
             return 0;
         case 0x8e3: // 0x48db10 (command)

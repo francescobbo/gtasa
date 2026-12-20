@@ -16,6 +16,7 @@ typedef char CDamageResponse_size_check[sizeof(CDamageResponse) == 0xc || sizeof
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CDamageCalc {
 public:
+    static float ms_fStealthKillDamage; // 0x9158a8 (name: Android CPedDamageResponseCalculator::ms_fStealthKillDamage)
     CDamageCalc(CEntity* by, float dmg, int weapon, int piece, bool b); // 0x4b4bf0 (0x14 bytes on the stack in 0x4c3110)
     ~CDamageCalc();                                                     // 0x4b4c20
     void ComputeDamageResponse(CEntity* target, CDamageResponse* resp, bool b);   // 0x4bdb30 fills a CEventDamage's response

@@ -7,7 +7,6 @@
 #include "Ped.h"
 #include "Timer.h"
 
-extern float gAcquaintanceScannerThresholdDotProduct;                                                                         // 0xc97e7c (threshold)
 bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
 
 // The TASK_FINISHED case of CreateSubTask, inlined on both paths in the original
@@ -62,7 +61,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
         v.Normalise();
         CMatrix* m = p->m_matrix;
         float dot = m->up.y * v.y + m->up.x * v.x + m->up.z * v.z;
-        if (p->m_intelligence->CanSeeEntityWithLights(m_PedToKill, 1) > 0.0f && dot > gAcquaintanceScannerThresholdDotProduct)
+        if (p->m_intelligence->CanSeeEntityWithLights(m_PedToKill, 1) > 0.0f && dot > CPedAcquaintanceScanner::ms_fThresholdDotProduct)
             reset = true;
     }
     if (reset) {

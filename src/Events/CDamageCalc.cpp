@@ -47,20 +47,16 @@
 
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
-extern float gAcquaintanceScannerThresholdDotProduct; // 0xc97e7c (a facing threshold)
-extern double gGunShotWhizzedByThresholdDist; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 void FlushInformFriendsEvents();        // 0x4b3a70
 void FlushInformGroupEvents();        // 0x4b3c00
-extern float gStealthKillDamage;             // 0x9158a8
 void FlushInformFriendsEvents();
 void FlushInformGroupEvents();
 int AreFriends(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
 
-extern const int gStaticCounterStuckCount;                                      // 0x8b764c
 extern float gRain;     // 0xd0d074
 
 // This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.
@@ -87,7 +83,7 @@ CDamageCalc::~CDamageCalc() {}
 // name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::AccountForPedDamageStats
 // 0x4b4c30
 void CDamageCalc::AccountForPedDamageStats(CPed* ped, CDamageResponse* resp) {
-    bool unchanged = field_4 == gStealthKillDamage;
+    bool unchanged = field_4 == CDamageCalc::ms_fStealthKillDamage;
     if (ped->IsPlayer())
         field_4 = field_4 * 0.33000001311302185; // the original's double constant holds 0.33f's bits
     else

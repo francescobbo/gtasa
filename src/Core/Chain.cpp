@@ -259,7 +259,6 @@ void CheckStatMessages_56fed0(); // 0x56fed0
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void SetHelpMessageStatUpdate(char plus, short a, float b, float time);           // 0x594e20
 extern int gStatTypesInt [0xdf];
-extern float gTerritoryUnderControlPercentage;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
 int GetPercentageTagged();                            // 0x4a3220
 unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
@@ -369,7 +368,6 @@ extern CStatLineEntry gStatCat6_940558[87]; // 0x940558 87 entries: first 0xff9d
 extern CStatLineEntry gStatCat7_940768[13]; // 0x940768 13 entries: first 0xff9d end entry at index 12
 extern int gTerritoryCounts_446[3];    // 0x9e25cc the top 3 gangs' territory counts (stats 0x14b-0x14d)
 extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
-extern float gTerritoryUnderControlPercentage;                  // 0x9e263c
 
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }

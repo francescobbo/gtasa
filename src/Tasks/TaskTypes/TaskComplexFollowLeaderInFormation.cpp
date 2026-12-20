@@ -35,7 +35,6 @@ int RandomRange(int lo, int hi);                                                
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 // ---- bulk: the remaining functions of the row ----
-extern const int gStaticCounterStuckCount;                                                                               // 0x8b764c
 typedef CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset> CSeekAnyMeansXY;
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard;
 
@@ -524,7 +523,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
         CPed* target = m_TargetPed;
         if (target->m_nPedFlags & 0x100) {
             next = 907;
-        } else if (ped->m_intelligence->m_AnotherStaticCounter > gStaticCounterStuckCount) { // intelligence +0x274
+        } else if (ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount) { // intelligence +0x274
             next = 500;
         } else {
             if ((gTimeMs - m_LineOfSightCheckTimer) > 500) {
