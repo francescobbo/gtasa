@@ -6,7 +6,7 @@ no-ctor-names 0
 no-address-class-names 18
 class-in-header 2
 decls-top 4
-no-decl-in-source 15309
+no-decl-in-source 11955
 no-global-view 1
 no-pad-access 0
 no-raw-new 14
@@ -27,4 +27,4 @@ no-address-function-names 3680
 no-address-file-names 0
 global-defined 0
 global-overlap 0
-no-address-global-names 2016
+no-address-global-names 550
