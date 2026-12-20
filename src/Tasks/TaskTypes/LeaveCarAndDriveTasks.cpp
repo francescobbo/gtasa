@@ -27,7 +27,6 @@
 #include "TheScripts.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float gRain;                                                                  // 0xd0d074
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0

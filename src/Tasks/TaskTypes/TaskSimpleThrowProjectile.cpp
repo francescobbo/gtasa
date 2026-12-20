@@ -9,7 +9,6 @@
 #include "Weapon.h"
 #include "Fx.h"
 #include "Timer.h"
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, the default anim association callback: does nothing
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0

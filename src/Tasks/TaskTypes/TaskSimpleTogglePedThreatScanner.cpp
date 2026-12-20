@@ -42,14 +42,7 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
-extern tScriptCheckpoint gScrN[0x14]; // 0xabba00 (defined in ScriptSearchLights.cpp)
-extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0 (defined in ScriptSearchLights.cpp)
-extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
-extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
-
-// Draft: local decls for the callees and the per-script-thing table.
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 
 // 0x4986a0
 CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, char a1, char a2) {

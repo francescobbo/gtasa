@@ -9,8 +9,6 @@
 #include "Vehicle.h"
 #include <stdlib.h>
 #include "tasks/TaskComplexClasses.h"
-extern unsigned char gPlayerIndex; // 0xc100bc
-extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0 player infos (the ped at +0)
 int IsVeryBusy();                  // 0x4078a0
 
 int RandomRange(int lo, int hi);       // 0x407320

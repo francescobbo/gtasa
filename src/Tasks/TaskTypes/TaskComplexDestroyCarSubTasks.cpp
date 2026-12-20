@@ -29,9 +29,7 @@
 
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 class CPedGroup;
-CPedGroup* FindPedGroupOf(CPed* p); // 0x6139f0
 int RandomRange(int lo, int hi);                 // 0x407320
-extern unsigned gTimeMs;                         // 0xc0fd74
 // Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
 int RandomRange(int lo, int hi); // 0x407320
 

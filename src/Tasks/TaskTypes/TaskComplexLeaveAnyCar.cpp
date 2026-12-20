@@ -21,7 +21,6 @@
 #include "Timer.h"
 #include "CarEnterExit.h"
 int RandomRange(int lo, int hi); // 0x407320
-int ComputeTargetDoorToExit(CVehicle*, CPed*); // 0x675820
 class CPed;
 
 

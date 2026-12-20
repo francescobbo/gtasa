@@ -31,9 +31,7 @@
 
 extern const float gEnterCarMaxDragSpeed;        // 0x8ba1cc 0.1f
 extern const float gEnterCarPlayerMaxDragSpeed;  // 0x8ba1d0 0.2f
-extern unsigned char gPlayerIndex;                                              // 0xc100bc
 extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
-extern CText gText;                                                                 // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 
 extern const float gEnterCarTargetRadius;       // 0x8b9c7c 0.5f
@@ -43,15 +41,8 @@ extern const int gEnterCarMaxSeekTime;          // 0x8b9c88 30000
 // ---- 0x662780 CTaskComplexEnterCar::CreateNextSubTask (CreateNextSubTask), for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp ----
 // (needs "Task.h", "tasks/TaskComplexClasses.h", "Placeable.h", "PedIntelligence.h", "PedGroup.h",
 // "events/EventClasses.h")
-extern unsigned char gPlayerIndex;                // 0xc100bc
-bool CarHasDoorToClose(CVehicle* veh, int door);            // 0x675530 the door is usable
-int ComputeTargetDoorToExit(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
-int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);         // 0x675900 seat index for the door
 extern int gGameLogicState; // 0x9e2358
 // for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp (headers as Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp; also <stdlib.h>)
-bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
-int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);    // 0x675900 seat index or -1
-bool CarHasDoorToClose(CVehicle* veh, int door);       // 0x675530 the door is usable
 extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
 
 // 0x661d10

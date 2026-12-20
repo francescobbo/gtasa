@@ -9,12 +9,10 @@
 #include "PedIntelligence.h"
 #include <new>
 
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // Draft bodies (haiku drafting pass). Raw offsets; callee signatures are placeholders.
 float gFallScale_948e00 = 6.0f; // 0x948e00
 float gFallZPos_948dfc = 9.0f; // 0x948dfc
 float gFallZNeg_948df8 = 4.5f; // 0x948df8
-extern unsigned gTimeMs; // 0xc0fd74
 
 // 0x6a4840
 int CTaskComplexFallToDeath::GetTaskType() { return 277; }

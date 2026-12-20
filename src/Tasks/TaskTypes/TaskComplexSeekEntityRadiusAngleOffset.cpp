@@ -42,10 +42,6 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
-extern tScriptCheckpoint gScrN[0x14]; // 0xabba00 (defined in ScriptSearchLights.cpp)
-extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0 (defined in ScriptSearchLights.cpp)
-extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
-extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 // The Android source's calculator default constructor zeroes radius and angle. Our shared header's
@@ -58,7 +54,6 @@ struct ZeroSeekCalc_4986 : CEntitySeekPosCalculatorRadiusAngleOffset {
     }
 };
 float GetStatValue(unsigned short a0);                 // 0x56f540
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070

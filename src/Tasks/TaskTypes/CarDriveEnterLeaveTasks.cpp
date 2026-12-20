@@ -20,13 +20,10 @@
 #include "CarEnterExit.h"
 #include "EventHandler.h"
 int RandomRange(int lo, int hi); // 0x407320
-int ComputeTargetDoorToExit(CVehicle*, CPed*); // 0x675820
 class CPed;
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
 int gCarDriveAnims_947560[12] = {359, 360, 361, 362, 363, 367, 368, 369, 370, 371, 372, 386}; // 0x947560 ..0x947590 anim ids looked for on the driver
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's association with the id
 extern char gCarIsBeingCreated;                  // 0x9e0c02
 void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // ---- the slots and ctors written in the bulk pass (address order)

@@ -21,9 +21,6 @@
 #include "CarEnterExit.h"
 bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
-                       float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
-                       float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 
 // 0x6528a0
 CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {

@@ -14,9 +14,6 @@
 #include "Camera.h"
 #include "IkMgr.h"
 #include <math.h>
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-extern float gTimeStep;            // 0xc0fd50
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
 // Callee conventions are guessed from the call sites; the names are placeholders.
 float gUseGunReqPistolWhipRange = 1.0f; // 0x94673c name: Android USE_GUN_REQ_PISTOL_WHIP_RANGE

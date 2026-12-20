@@ -25,11 +25,8 @@
 #include "events/EventGlobalGroup.h"
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
-extern float gTimeStep;                                    // 0xc0fd50
 float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f; // 0x948de4 (-0.05)
 int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10; // 0x948de0 (10)
-CEntity* CTaskSimpleClimb_ScanToGrab(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
-                         CVector* a8); // 0x6abe20
 float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
 float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
 float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04

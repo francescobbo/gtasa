@@ -44,11 +44,8 @@
 #include "Door.h"
 #include "UpsideDownCarCheck.h"
 #include "Camera.h"
-extern unsigned char gPlayerIndex;                                                  // 0xc100bc
 extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
-extern CText gText;                                                                 // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
-extern char gCheatActive[0x5c];                                                     // 0x9e0c58
 
 extern const float gEnterCarCamStep_8b9644[3] = {0.1f, 0.2f, 0.2f}; // 0x8b9644 per +0x29 mode
 extern const float gEnterCarCamMax_8b9650[3] = {0.1f, 0.2f, 0.2f};  // 0x8b9650 per +0x29 mode

@@ -45,7 +45,6 @@ int PickRiotRoadBlockCar();                                                     
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
 void JoinCarWithRoadSystem(CVehicle* v);                                                    // 0x4314d0
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (World.cpp)
 
 
 // 0x8a3648: script-area debug flag (always 0 in the shipped exe); one .rdata byte just before the CTaskSimpleNone vtable, loaded by TheScripts.cpp / Radar.cpp

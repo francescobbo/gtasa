@@ -24,7 +24,6 @@
 
 
 int RandomRange(int lo, int hi);      // 0x407320
-extern float gTimeStep;                // 0xc0fd50
 
 // 0x6becd0
 void CTaskDataSetters::DeadCode_6becd0(int a0, int a1, int a2) {

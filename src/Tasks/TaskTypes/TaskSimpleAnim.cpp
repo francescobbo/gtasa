@@ -4,7 +4,6 @@
 #include "AnimManager.h"
 #include "tasks/TaskSimpleClasses.h"
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {

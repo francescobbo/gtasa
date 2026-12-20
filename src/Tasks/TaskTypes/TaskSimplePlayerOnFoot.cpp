@@ -34,11 +34,8 @@
 #include "GameFlags.h"
 #include "WeaponEffects.h"
 
-extern CSurfaceInfos gSurfaceInfos;                                               // 0xc0c750
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
-bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);                                // 0x444bb0
-extern float gTimeStep;                                                           // 0xc0fd50 time step
 float gDuckExitMoveBlendDelta = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta name from use: the blend delta of the move anims started when leaving duck
 int gLastIdleAnim = -1; // 0x949288 the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
@@ -48,14 +45,9 @@ void RequestModel(int id, int flags);                         // 0x408b00
 int RandomRange(int lo, int hi);                              // 0x407320 random int in [lo, hi)
 float GetStatValue(unsigned short a0);                      // 0x56f540
 // ---- for 0x6b2610 (the player's weapon handling on foot)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
 bool PedCanBeTargettedVehicleWise(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
 float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
-// draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
-char IsOtherPlayerPed(const CPed* ped); // 0x444dd0 (GangWars.cpp)
-unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 
 // 0x6b23a0
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {

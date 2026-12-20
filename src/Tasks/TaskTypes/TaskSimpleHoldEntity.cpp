@@ -36,13 +36,8 @@
 unsigned MAX_GOTO_TIME = 5000; // 0x949384
 unsigned MAX_PICKUP_TIME = 8000; // 0x949388
 void RequestModel(int id, int flags);  // 0x408b00
-extern float gTimeStep; // 0xc0fd50 frame time step (declared again below)
 typedef char CTaskSimplePickUpEntity_clone_size_check[sizeof(CTaskSimplePickUpEntity) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CTaskSimplePutDownEntity_clone_size_check[sizeof(CTaskSimplePutDownEntity) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
-// ---- 0x6c2290 CTaskSimpleHoldEntity::ProcessPed (process)
-extern float gTimeStep;                                    // 0xc0fd50 the time step
-// ---- 0x6c2720 CTaskSimpleHoldEntity::SetPedPosition (set the entity's position)
-void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; the header is Android's handlingMgr.h: static const GAME_ACCELERATION_CONST).

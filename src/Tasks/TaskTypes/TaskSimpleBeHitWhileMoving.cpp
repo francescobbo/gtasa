@@ -7,7 +7,6 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Timer.h"
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }

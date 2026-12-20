@@ -43,24 +43,19 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
-int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
-int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
-CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 // the ped set out of the car: off the vehicle's seat (driver: +0x10 says whether to keep the engine,
 // the car becomes a plain physical, a model-5 state 1; a cop leaves the siren off), the door / seat
 // counts undone, its speed cleared unless warping, a stationary bike flagged; then its default task
 // (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 float LimitAngle(float a);  // 0x54ca40
-extern float gTimeStep;     // 0xc0fd50 time step
 // ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
 float gBmxPushoffForceMult = 0.01f; // 0x9479ac (0.01) name: Android BMX_PUSHOFF_FORCE_MULT
 float gBmxPushoffStartFrame = 10.0f; // 0x9479b0 (10.0) name: Android BMX_PUSHOFF_START_FRAME
-extern float gTimeStep;                                                          // 0xc0fd50
 // ---- bulk pass (helper A): the rest of the row ----
 float gSeatOffset_ca6418[3]; // 0xca6418
 void JoinCarWithRoadSystem(CVehicle* v);                                                                      // 0x4314d0

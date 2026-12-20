@@ -8,7 +8,6 @@
 #include "Fire.h"
 #include "Common.h"
 
-extern float gTimeStep; // 0xc0fd50
 
 
 // 0x6557c0

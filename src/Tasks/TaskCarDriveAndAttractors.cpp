@@ -49,14 +49,12 @@ CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
-extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
 int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
-extern float gTimeStep;                      // 0xc0fd50
 
 
 int RandomRange(int low, int high); // 0x407320

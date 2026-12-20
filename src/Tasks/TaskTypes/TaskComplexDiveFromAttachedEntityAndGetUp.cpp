@@ -60,16 +60,9 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 #include "Checkpoints.h"
-extern tScriptCheckpoint gScrN[0x14];                                                            // 0xabba00 (defined in ScriptSearchLights.cpp)
-extern tScriptEffectSystem gScriptFx[0x20];                                                      // 0xabbaa0 (defined in ScriptSearchLights.cpp)
-extern tScriptSearchlight ScriptSearchLightArray[8];                                             // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
-extern short gNumberOfScriptCheckpoints;                                                      // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                                // 0x488ad0
 
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the

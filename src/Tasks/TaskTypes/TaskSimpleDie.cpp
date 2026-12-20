@@ -12,9 +12,7 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Timer.h"
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*);            // 0x4db9e0
 
 // 0x651410
 CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)m_pTargetVehicle, m_nTargetDoor, m_nDelayTime); }

@@ -15,7 +15,6 @@ float gGameAccelerationConstX10_TaskComplexTrackEntityOffset1 = gGameAcceleratio
 float gGameAccelerationConst_TaskComplexTrackEntityOffset2 = 0.0004f; // 0x9484e8
 // 0x89c0e0 target: ??__EgGameAccelerationConstX10_TaskComplexTrackEntityOffset2@@YAXXZ
 float gGameAccelerationConstX10_TaskComplexTrackEntityOffset2 = gGameAccelerationConst_TaskComplexTrackEntityOffset2 * 10.0; // 0xca6488
-extern float gTimeStep; // 0xc0fd50
 
 // 0x687f30
 void CTaskComplexTrackEntity::SetOffsetPos(int a0, int a1, int a2) {

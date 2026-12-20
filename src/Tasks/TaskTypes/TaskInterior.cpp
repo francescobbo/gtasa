@@ -23,7 +23,6 @@
 // call through a member-pointer cast so the arguments copy like the original.
 typedef bool (InteriorGroup_c::*FindClosestInteriorInfoFn)(int, CVector, float, InteriorInfo_t**, Interior_c**, float*);
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi); // 0x407320
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40

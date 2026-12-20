@@ -38,9 +38,6 @@
 #include "PathFind.h"
 #include "RoadBlocks.h"
 
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int FileClose(FILE* f);                             // 0x548970
 extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
 extern char gRoadBlockDone[0x145];                  // 0xabadd8
 extern int gNumRoadBlocks;               // 0xabaf20

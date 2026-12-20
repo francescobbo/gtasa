@@ -8,7 +8,6 @@
 #include "rw_api.h"
 #include "GameFlags.h"
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags);                       // 0x4e09a0
 void* GetAnimHierarchyFromSkinClump(void* clump);                                        // 0x761890
 

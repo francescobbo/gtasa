@@ -7,8 +7,6 @@
 #include <math.h>
 #include "Timer.h"
 
-extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
 

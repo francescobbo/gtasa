@@ -9,7 +9,6 @@
 #include "Clothes.h"
 
 
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 // 0x652fe0
 int CTaskSimpleTired::GetTaskType() { return 219; }

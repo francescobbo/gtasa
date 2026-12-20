@@ -12,7 +12,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Vehicle.h"
 // the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
-float DotProduct(const CVector& a, const CVector& b); // 0x410150
 extern float g_PedIkDiffDot;                                // 0xca649c
 
 float GetCarToGoToCoors(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)

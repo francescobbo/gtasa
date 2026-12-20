@@ -7,7 +7,6 @@
 #include "tasks/TaskPlaceholders.h"
 #include <new>                                     // placement new for the sub task ctors
 #include "AnimManager.h"
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)

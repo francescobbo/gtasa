@@ -26,7 +26,6 @@ int RandomRange(int lo, int hi);      // 0x407320
 bool IsGangAnimBlockWanted();                                  // 0x686ed0 the gangs anim block is wanted
 void RequestModel(int id, int flags);         // 0x408b00
 int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 
 // 0x6882d0

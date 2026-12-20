@@ -11,7 +11,6 @@
 #include "Object.h"
 #include "DataGlobalsC.h"
 
-extern unsigned char gClockHours;  // 0xbfd4c7
 int IsExtraSunny(short w);          // 0x651510
 
 static inline void InitSunbatheTimer(CTaskTimerData& t) {

@@ -30,7 +30,6 @@
 void RequestModel(int id, int flags);    // 0x408b00
 float GetStatModifier(int);         // 0x570260
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 int gAeDoubleHitDelaysMs[3] = {300, 400, 500}; // 0x946710 name: Android file static AE_DOUBLE_HIT_DELAYS_MS (TaskAttack.cpp)
 int ComputePedShotSide(CPed* ped, CVector* target);                                  // 0x60d170
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0

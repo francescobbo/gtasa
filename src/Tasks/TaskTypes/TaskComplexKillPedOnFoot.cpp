@@ -45,18 +45,13 @@
 
 CColPoint gSharedTempColPoints[32]; // 0xc2e008 (name from use: 32 temporary collision points)
 CMeleeCombo gMeleeCombos[13]; // 0xca4908
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (GameStartup.cpp)
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
-extern CAudioEngine AudioEngine;                                                                                                                         // 0x93c998
 float GetStatModifier(int stat);                                                                                                                        // 0x570260
 void RequestModel(int id, int flags);                                                                                                        // 0x408b00
-void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 extern CColModel gStrikeColModel;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
 extern int gAeDoubleHitDelaysMs[3];                                                                                                                             // 0x946710 (300, 400, 500)
 float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f; // 0x946738 (0.96)
-unsigned GetTimeElapsedInMilliseconds();                                                                                  // 0x41cbe0 the time step in ms
 int gChainCountLimit = 2; // 0x94671c (2) combo retries name: Android CHAIN_COUNT_LIMIT (TaskAttack.cpp)
 float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
 float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control

@@ -7,7 +7,6 @@
 #include "IKChain.h"
 #include "Timer.h"
 
-extern float gTimeStep; // 0xc0fd50 time step
 
 // the first argument is unused
 // 0x655e00 target: ??0CTaskSimpleIKChain@@QAE@PBDHUCVector@@HPAVCEntity@@H1MHH@Z

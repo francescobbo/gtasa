@@ -20,9 +20,7 @@
 #include "InterestingEvents.h"
 #include "PedPlacement.h"
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 // ---- the rest of the row (bulk pass) ----
-extern float gTimeStep;                                                           // 0xc0fd50
 extern const float ms_fSlowDownDistance;                                          // 0x8ba554
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
