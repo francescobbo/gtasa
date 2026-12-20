@@ -51,9 +51,6 @@ typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekR
 // declared before its first use below
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr);
-CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float x);                            // 0x54ca40
 
 // 0x49b9b0
 CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOffset::CopyRadiusAngle(CEntitySeekPosCalculatorRadiusAngleOffset* p0) {

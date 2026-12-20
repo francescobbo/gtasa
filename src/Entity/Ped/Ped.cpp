@@ -123,261 +123,263 @@ float gGameAccelerationConst_Ped2 = 0.0004f; // 0x9450a0 (second copy in this fi
 float gGameAccelerationConstX10_Ped2 = gGameAccelerationConst_Ped2 * 10.0; // 0xc96710 (second copy in this file)
 CColPoint gColPoints_c96190_605[32]; // 0xc96190 32 points: gap 0x580 = 32 * 0x2c (CColPoint), next referenced = next global 0xc96710
 
+// Keep the float arguments and return values of the inlined accessors for the original x87 rounding.
+static inline void SetPedBoundRadius(CColModel* col, float r) { col->m_boundSphere.m_radius = r; }
+static inline void SetPedBoundMaxZ(CColModel* col, float z) { col->m_vecMax.z = z; }
+static inline void SetPedBoundMinZ(CColModel* col, float z) { col->m_vecMin.z = z; }
+static inline float PedMax(float a, float b) { return a > b ? a : b; }
+static inline float PedMin(float a, float b) { return a < b ? a : b; }
+static inline bool PedIsPlayer(CPed* p) { return p->m_pedType == 0 || p->m_pedType == 1; }
+static inline CVector& PedPosition(CPed* p) { return *PLACEABLE_POS(p); }
+static inline float PedAtan2(float x, float y) { return atan2f(x, y); }
+static inline CColData* PedColData(CColModel* col) { return col->m_pColData; }
+static inline CBaseModelInfo* PedModelInfo(int model) { return gModelInfos[model]; }
+static inline CWeaponInfo* PedWeaponInfo(CTask* task) { return ((CTaskSimpleUseGun*)task)->weapon_info; }
+
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
 // 0x5fe210
-int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
-    CPhysical* e = (CPhysical*)a0;
-    CColPoint* cps = a1;
+int CPed::ProcessEntityCollision(CEntity* e, CColPoint* cps) {
     float dist[2] = {1.0f, 1.0f};
-    CVector slide = CVector(0.0f, 0.0f, 1.0f);
-    char boat = 0, ground = 0;
-    CColModel* colModel = gModelInfos[m_modelIndex]->m_pColModel;
-    CColData* colData = colModel->m_pColData;
-    float drop = gTimeStep * -0.15f;
-    float top = 0.94f;
-    float aimHeading = -1001.0f;
     CColPoint lineCp[2];
-    if (m_nThirdPedFlags & 0x8000) {
-        if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)m_intelligence->GetTaskUseGun())->weapon_info && ((((CTaskSimpleUseGun*)m_intelligence->GetTaskUseGun())->weapon_info->flags >> 1) & 1)) {
-                aimHeading = this->GetHeading();
-                float fx = -gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x;
-                float fy = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y;
-                SetHeading(atan2f(fx, fy));
-            }
-            colModel = &gColModelPed2; // a col model used while aiming
-            colData = gColModelPed2.m_pColData;
-        } else if (!(m_physicalFlags & 0x10000))
-            return 0;
-    } else if (!(m_flags & 1) && !(m_physicalFlags & 0x10000))
+    CVector slide = CVector(0.0f, 0.0f, 1.0f);
+    bool boat = false, testGround = false;
+    float groundOffset = CTimer::GetTimeStep() * -0.15f;
+    float top = 0.94f;
+    CColModel* colModel = PedModelInfo(m_modelIndex)->m_pColModel;
+    CColData* colData = PedColData(colModel);
+    float aimHeading = -1001.0f;
+    if ((m_nThirdPedFlags & 0x8000) && (bool)m_flagBits.bit0) {
+        if (PedIsPlayer(this) && gCamera.m_cams[gCamera.m_nActiveCam].m_nMode == 0x35 &&
+            GetIntelligence()->GetTaskUseGun() && PedWeaponInfo(GetIntelligence()->GetTaskUseGun()) &&
+            (bool)((PedWeaponInfo(GetIntelligence()->GetTaskUseGun())->flags >> 1) & 1)) {
+            aimHeading = this->GetHeading();
+            SetHeading(PedAtan2(-gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x,
+                                gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y));
+        }
+        colModel = &gColModelPed2; // a col model used while aiming
+        colData = PedColData(colModel);
+    }
+    if (!(bool)m_flagBits.bit0 && !(bool)((m_physicalFlags >> 16) & 1))
         return 0;
     unsigned char et = e->m_typeStatus & 7;
     if (et == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
-        boat = 1;
-    float minZ;
+        boat = true;
     if (!(m_physicalFlags & 0x19000) && !m_attachedTo && et != 3) {
-        if (!((m_flags >> 1) & 1))
+        if (!(bool)m_flagBits.bit1)
             m_flags |= 2;
-        CColLine* lines = colData->m_pLines;
-        lines[0].start.z = 0.0f;
-        ground = 1;
-        lines[0].end.z = -1.0f;
-        if ((m_nPedFlags >> 1) & 1)
-            lines[0].end.z = lines[0].end.z + drop;
+        colData->m_pLines[0].start.z = 0.0f;
+        testGround = true;
+        colData->m_pLines[0].end.z = -1.0f;
+        if ((bool)bWasStanding)
+            colData->m_pLines[0].end.z = colData->m_pLines[0].end.z + groundOffset;
         CColSphere* sph = colData->m_pSpheres;
         top = sph[2].m_radius + sph[2].m_center.z;
         if (m_nFourthPedFlags & 0x100) {
             float f = (float)((sph[0].m_center.z - sph[0].m_radius) + 1.0);
-            lines[1].start.z = top;
-            lines[1].start.z = lines[1].start.z - f;
-            lines[1].end.z = top;
-            lines[1].end.z = f + lines[1].end.z;
+            colData->m_pLines[1].start.z = top;
+            colData->m_pLines[1].start.z = colData->m_pLines[1].start.z - f;
+            colData->m_pLines[1].end.z = top;
+            colData->m_pLines[1].end.z = f + colData->m_pLines[1].end.z;
+        }
+        if (m_nFourthPedFlags & 0x100) {
             colData->m_nNoOfLines = 2;
-            colModel->m_boundSphere.m_radius = lines[1].end.z;
-            colModel->m_vecMax.z = lines[1].end.z;
+            SetPedBoundRadius(colModel, colData->m_pLines[1].end.z);
+            SetPedBoundMaxZ(colModel, colData->m_pLines[1].end.z);
+            SetPedBoundMinZ(colModel, colData->m_pLines[0].end.z);
         } else {
             colData->m_nNoOfLines = 1;
-            colModel->m_boundSphere.m_radius = fabsf(lines[0].end.z);
-            colModel->m_vecMax.z = 0.95f;
+            SetPedBoundRadius(colModel, fabsf(colData->m_pLines[0].end.z));
+            SetPedBoundMaxZ(colModel, 0.95f);
+            SetPedBoundMinZ(colModel, colData->m_pLines[0].end.z);
         }
-        minZ = lines[0].end.z;
     } else {
         colData->m_nNoOfLines = 0;
-        colModel->m_boundSphere.m_radius = 1.0f;
-        colModel->m_vecMax.z = 0.95f;
-        minZ = -1.0f;
+        SetPedBoundRadius(colModel, 1.0f);
+        SetPedBoundMaxZ(colModel, 0.95f);
+        SetPedBoundMinZ(colModel, -1.0f);
     }
-    colModel->m_vecMin.z = minZ;
-    bool seaBed = ((m_flags >> 4) & 1) && (et == 1 || (e->m_physicalFlags & 4));
+    bool seaBed = false;
+    if (GetIsStuck() && (e->m_type == 1 || (((CPhysical*)e)->m_physicalFlags & 4)))
+        seaBed = true;
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
     CMatrix* em = e->m_matrix;
-    CMatrix* mm = m_matrix;
-    int n = ProcessColModels(mm, colModel, em, ((CEntity*)e)->GetColModel(), cps, lineCp, dist, seaBed);
-    float oldZ = m_matrix->pos.z;
-    float* lp = &lineCp[0].point.x;
-    if (!ground)
-        goto points;
-    colData->m_nNoOfLines = 0;
-    colModel->m_boundSphere.m_radius = 1.0f;
-    colModel->m_vecMin.z = -1.0f;
-    colModel->m_vecMax.z = 0.95f;
-    if (!(1.0f > dist[0])) {
-        if ((m_nFourthPedFlags & 0x100) && 1.0f > dist[1] && lineCp[1].point.z < m_fCeilingCollisionZ && (!e->IsPhysical() || (e->m_physicalFlags & 8))) {
-            m_fCeilingCollisionZ = lineCp[1].point.z;
-            if (m_nPedFlags & 1) {
-                CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                if (m_fCeilingCollisionZ < top + p->z)
-                    m_matrix->pos.z = m_fCeilingCollisionZ - top;
+    CMatrix* mm = &GetMatrixRef();
+    int n = ProcessColModels(mm, colModel, em, e->GetColModel(), cps, lineCp, dist, seaBed);
+    float oldZ = GetMatrixRef().pos.z;
+
+    if (testGround) {
+        colData->m_nNoOfLines = 0;
+        SetPedBoundRadius(colModel, 1.0f);
+        SetPedBoundMinZ(colModel, -1.0f);
+        SetPedBoundMaxZ(colModel, 0.95f);
+        if (dist[0] < 1.0f) {
+            bool standing = (bool)bIsStanding;
+            if (!standing || GetMatrixRef().pos.z < lineCp[0].point.z + 1.0 ||
+                (boat && GetMatrixRef().pos.z < lineCp[0].point.z + 3.0)) {
+                bool downwardContact = false;
+                for (int i = 0; i < n; i++)
+                    if (cps[i].normal.z < -0.867f)
+                        downwardContact = true;
+                if (PedIsPlayer(this)) {
+                    float k = gF_945084_5fe * CTimer::GetTimeStep();
+                    m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness +
+                                                  k * BlendLightingNibbles(lineCp[0].field_24[1], 0.5f);
+                } else
+                    m_fContactSurfaceBrightness = BlendLightingNibbles(lineCp[0].field_24[1], 0.5f);
+
+                if (!standing && (e->m_type == 2 || e->m_type == 4)) {
+                    m_standingOnEntity = e;
+                    e->RegisterReference(&m_standingOnEntity);
+                    m_contactOffset = lineCp[0].point - *PLACEABLE_POS(e);
+                    m_pContactEntity = e;
+                    e->RegisterReference(&m_pContactEntity);
+                    if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
+                        m_nSecondPedFlags |= 2;
+                    else
+                        m_nSecondPedFlags &= ~2u;
+                    if ((e->m_typeStatus & 7) == 2)
+                        m_fContactSurfaceBrightness = ((CPhysical*)m_standingOnEntity)->m_fContactSurfaceBrightness;
+                } else {
+                    m_pContactEntity = e;
+                    e->RegisterReference(&m_pContactEntity);
+                    m_nSecondPedFlags &= 0xffffff7d;
+                }
+
+                if ((m_nFourthPedFlags & 0x100) && dist[1] < 1.0f && lineCp[1].point.z < m_fCeilingCollisionZ &&
+                    (!(e->m_type > 1 && e->m_type < 5) || (((CPhysical*)e)->m_physicalFlags & 8)))
+                    m_fCeilingCollisionZ = lineCp[1].point.z;
+                unsigned headStuck = (m_nSecondPedFlags >> 21) & 1;
+                if ((!headStuck || lineCp[0].point.z + 1.0f < GetMatrixRef().pos.z ||
+                     (e->m_type == 1 && DotProduct(lineCp[0].normal, m_vecMoveSpeed) > 0.0f)) &&
+                    !downwardContact) {
+                    if (m_fCeilingCollisionZ < 99999.992f) {
+                        if (top + (lineCp[0].point.z + 1.0f) > m_fCeilingCollisionZ) {
+                            slide = lineCp[0].normal;
+                            GetMatrixRef().pos.z = PedMin(m_fCeilingCollisionZ - top, lineCp[0].point.z + 1.0f);
+                        } else
+                            GetMatrixRef().pos.z = lineCp[0].point.z + 1.0f;
+                    } else {
+                        GetMatrixRef().pos.z = lineCp[0].point.z + 1.0f;
+                        if (m_nSecondPedFlags & 0x200000)
+                            m_nSecondPedFlags &= ~0x200000u;
+                    }
+                } else if (headStuck && e->m_type != 2)
+                    slide = lineCp[0].normal;
+                m_nContactSurface = lineCp[0].surfaceB;
+                m_surfaceNormal = lineCp[0].normal;
+                if (gSurfaceInfos.IsSteepSlope(m_nContactSurface))
+                    m_nSecondPedFlags |= 0x20;
             }
-        }
-        m_nSecondPedFlags &= ~2u;
-        goto points;
-    }
-    {
-        char standing = m_nPedFlags & 1;
-        if (!standing || m_matrix->pos.z < lp[2] + 1.0 || (boat && m_matrix->pos.z < lp[2] + 3.0)) {
-            char steep = 0;
-            for (int i = 0; i < n; i++)
-                if (cps[i].normal.z < -0.867f)
-                    steep = 1;
-            if (m_pedType == 0 || m_pedType == 1) {
-                float k = gTimeStep * gF_945084_5fe;
-                m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * BlendLightingNibbles(lineCp[0].field_24[1], 0.5f);
-            } else
-                m_fContactSurfaceBrightness = BlendLightingNibbles(lineCp[0].field_24[1], 0.5f);
-            unsigned char t2 = e->m_typeStatus & 7;
-            if (!standing && (t2 == 2 || t2 == 4)) {
-                m_standingOnEntity = e;
-                e->RegisterReference((&m_standingOnEntity));
-                CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-                CVector off = CVector(lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z);
-                m_pContactEntity = (CEntity*)e;
-                this->m_contactOffset = off;
-                e->RegisterReference((&m_pContactEntity));
-                if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
-                    m_nSecondPedFlags |= 2;
-                else
-                    m_nSecondPedFlags &= ~2u;
-                if ((e->m_typeStatus & 7) == 2)
-                    m_fContactSurfaceBrightness = ((CPhysical*)m_standingOnEntity)->m_fContactSurfaceBrightness;
-            } else {
-                m_pContactEntity = (CEntity*)e;
-                e->RegisterReference((&m_pContactEntity));
-                m_nSecondPedFlags &= 0xffffff7d;
+            // Measure landing speed relative to the surface.
+            float horizontalLimit = 0.33f, verticalLimit = -0.25f;
+            if (m_pedState == 1) {
+                horizontalLimit = 0.66f;
+                verticalLimit = -0.375f;
             }
-            unsigned char t3 = e->m_typeStatus & 7;
-            if ((m_nFourthPedFlags & 0x100) && 1.0f > dist[1] && lineCp[1].point.z < m_fCeilingCollisionZ && (t3 < 2 || t3 > 4 || (e->m_physicalFlags & 8)))
+            CAnimBlendAssociation* fall = GetAssociation(m_rwObject, 0x78);
+            CVector landingSpeed(m_vecMoveSpeed);
+
+            if (e->m_type > 1 && e->m_type < 5) {
+                landingSpeed.x -= ((CPhysical*)e)->m_vecMoveSpeed.x;
+                landingSpeed.y -= ((CPhysical*)e)->m_vecMoveSpeed.y;
+                landingSpeed.z -= ((CPhysical*)e)->m_vecMoveSpeed.z;
+            }
+            // Steam reuses the horizontal speed slot for the final damage.
+            float impact = 0.0f;
+            if (!(bool)bWasStanding &&
+                (((impact = landingSpeed.Magnitude2D()) > horizontalLimit && !(m_nSecondPedFlags & 0x8000000)) ||
+                 landingSpeed.z < verticalLimit) &&
+                m_ignoredCollisionEntity != e && (CEntity*)m_pVehicle != e) {
+                // Soft surfaces raise the speed thresholds for fall damage.
+                float horizontalThreshold = 0.25f, verticalThreshold = -0.25f;
+                if (gSurfaceInfos.IsSoftLanding(lineCp[0].surfaceB)) {
+                    horizontalThreshold = 0.375f;
+                    verticalThreshold = -0.375f;
+                }
+                float horizontalDamage = 100.0f * PedMax(0.0f, impact - horizontalThreshold);
+                impact = horizontalDamage + 400.0f * PedMax(0.0f, verticalThreshold - landingSpeed.z);
+                if (landingSpeed.z < -0.6f)
+                    impact = 500.0f;
+                char dir = 2;
+                if (landingSpeed.x > 0.01f || landingSpeed.x < -0.01f || landingSpeed.y > 0.01f ||
+                    landingSpeed.y < -0.01f) {
+                    CVector dirVec = -1.0f * landingSpeed;
+                    float xy[2] = {dirVec.x, dirVec.y};
+                    dir = GetDirectionQuadrant(xy);
+                }
+                CEventDamage ev(e, gTimeMs, 0x36, 3, dir, false, false);
+                if (ev.AffectsPed(this)) {
+                    CDamageCalc calc(e, impact, 0x36, 3, false);
+                    calc.ComputeDamageResponse(this, &ev.response, true);
+                    GetIntelligence()->GetEventGroup()->Add((CEvent*)&ev, false);
+                }
+            } else if (!(bool)bWasStanding && fall && landingSpeed.z < CTimer::GetTimeStep() * -0.016f &&
+                       ((CPhysical*)m_pVehicle) != e) {
+                // A slower landing during the fall animation still deals fixed damage.
+                CEventDamage ev(e, gTimeMs, 0x36, 3, 2, false, false);
+                if (ev.AffectsPed(this)) {
+                    CDamageCalc calc(e, 15.0f, 0x36, 3, false);
+                    calc.ComputeDamageResponse(this, &ev.response, true);
+                    GetIntelligence()->GetEventGroup()->Add((CEvent*)&ev, false);
+                }
+            }
+            m_vecMoveSpeed.z = 0.0f;
+            bIsStanding = true;
+            if (GetMatrixRef().pos.z > oldZ + 0.1f && colData->m_nNoOfLines == 0 && PedIsPlayer(this)) {
+                if (!e->m_matrix) {
+                    e->AllocateMatrix();
+                    e->m_placement.UpdateMatrix(e->m_matrix);
+                }
+                CMatrix* m2 = e->m_matrix;
+                n = ProcessColModels(&GetMatrixRef(), colModel, m2, e->GetColModel(), cps, 0, 0, false);
+            }
+        } else {
+            if ((m_nFourthPedFlags & 0x100) && dist[1] < 1.0f && lineCp[1].point.z < m_fCeilingCollisionZ &&
+                (!(unsigned char)e->IsPhysical() || (((CPhysical*)e)->m_physicalFlags & 8))) {
                 m_fCeilingCollisionZ = lineCp[1].point.z;
-            unsigned bit21 = (m_nSecondPedFlags >> 21) & 1;
-            float* nrm = &lineCp[0].normal.x;
-            if ((bit21 && m_matrix->pos.z <= lp[2] + 1.0f && ((e->m_typeStatus & 7) != 1 || m_vecMoveSpeed.z * nrm[2] + m_vecMoveSpeed.x * nrm[0] + m_vecMoveSpeed.y * nrm[1] <= 0.0f)) || steep) {
-                if (bit21 && (e->m_typeStatus & 7) != 2) {
-                    slide.x = nrm[0];
-                    slide.y = nrm[1];
-                    slide.z = nrm[2];
-                }
-            } else {
-                float z = lp[2] + 1.0f;
-                if (99999.992f <= m_fCeilingCollisionZ) {
-                    m_matrix->pos.z = z;
-                    if (m_nSecondPedFlags & 0x200000)
-                        m_nSecondPedFlags &= ~0x200000u;
-                } else if (top + z <= m_fCeilingCollisionZ)
-                    m_matrix->pos.z = z;
-                else {
-                    float lim = m_fCeilingCollisionZ - top;
-                    slide.x = nrm[0];
-                    slide.y = nrm[1];
-                    slide.z = nrm[2];
-                    m_matrix->pos.z = z <= lim ? z : lim;
+                if (m_nPedFlags & 1) {
+                    CVector* p = PLACEABLE_POS(this);
+                    if (m_fCeilingCollisionZ < top + p->z)
+                        GetMatrixRef().pos.z = m_fCeilingCollisionZ - top;
                 }
             }
-            this->m_surfaceNormal = *(CVector*)nrm;
-            m_nContactSurface = lineCp[0].surfaceB;
-            if (gSurfaceInfos.IsSteepSlope(lineCp[0].surfaceB))
-                m_nSecondPedFlags |= 0x20;
-        }
-        // falling onto / being run into by a moving entity: the original makes collision events here
-        float thrV = 0.33f, thrZ = -0.25f;
-        if (m_pedState == 1) {
-            thrV = 0.66f;
-            thrZ = -0.375f;
-        }
-        CAnimBlendAssociation* fall = GetAssociation(m_rwObject, 0x78);
-        CVector rel = *(CVector*)(&m_vecMoveSpeed.x);
-        unsigned char t4 = e->m_typeStatus & 7;
-        if (t4 > 1 && t4 < 5) {
-            rel.x -= e->m_vecMoveSpeed.x;
-            rel.y -= e->m_vecMoveSpeed.y;
-            rel.z -= e->m_vecMoveSpeed.z;
-        }
-        bool ducking = (m_nPedFlags >> 1) & 1;
-        bool hitHard = false;
-        float v = 0.0f;
-        if (!ducking) {
-            v = sqrtf(rel.x * rel.x + rel.y * rel.y);
-            hitHard = !(((v <= thrV || (m_nSecondPedFlags & 0x8000000)) && thrZ <= rel.z) || ((CPhysical*)m_ignoredCollisionEntity) == e || ((CPhysical*)m_pVehicle) == e);
-        }
-        if (hitHard) {
-            // run into by a moving entity: a damage event (weapon 0x36, piece 3) scaled by the speeds
-            float sA = 0.25f, sB = -0.25f;
-            if (gSurfaceInfos.IsSoftLanding(lineCp[0].surfaceB)) {
-                sA = 0.375f;
-                sB = -0.375f;
-            }
-            float a = v - sA;
-            if (!(0.0f <= a))
-                a = 0.0f;
-            float dmg = (float)(a * 100.0);
-            float b = sB - rel.z;
-            if (b < 0.0f)
-                b = 0.0f;
-            dmg = (float)(b * 400.0 + dmg);
-            if (rel.z < -0.6f)
-                dmg = 500.0f;
-            char dir = 2;
-            if (0.01f < rel.x || rel.x < -0.01f || 0.01f < rel.y || rel.y < -0.01f) {
-                float d2[2] = {(float)(rel.x * -1.0), (float)(rel.y * -1.0)};
-                dir = GetDirectionQuadrant(d2);
-            }
-            CEventDamage ev(e, gTimeMs, 0x36, 3, dir, false, false);
-            if (ev.AffectsPed(this)) {
-                CDamageCalc calc(e, dmg, 0x36, 3, false);
-                calc.ComputeDamageResponse(this, &ev.response, true);
-                m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
-            }
-        } else if (!ducking && fall && rel.z < gTimeStep * -0.016f && ((CPhysical*)m_pVehicle) != e) {
-            // falling onto an entity (fall anim 0x78 playing): a damage event of 15
-            CEventDamage ev(e, gTimeMs, 0x36, 3, 2, false, false);
-            if (ev.AffectsPed(this)) {
-                CDamageCalc calc(e, 15.0f, 0x36, 3, false);
-                calc.ComputeDamageResponse(this, &ev.response, true);
-                m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
-            }
-        }
-        m_nPedFlags |= 1;
-        m_vecMoveSpeed.z = 0.0f;
-        if (oldZ + 0.1f < m_matrix->pos.z && colData->m_nNoOfLines == 0 && (m_pedType == 0 || m_pedType == 1)) {
-            if (!e->m_matrix) {
-                e->AllocateMatrix();
-                e->m_placement.UpdateMatrix(e->m_matrix);
-            }
-            CMatrix* m2 = e->m_matrix;
-            n = ProcessColModels(m_matrix, colModel, m2, ((CEntity*)e)->GetColModel(), cps, 0, 0, false);
+            m_nSecondPedFlags &= ~2u;
         }
     }
-points:
     for (int i = 0; i < n; i++) {
         CColPoint* cp = &cps[i];
-        unsigned f474 = m_nThirdPedFlags;
-        if ((f474 & 0x8000) && (m_flags & 1) && cp->field_21 > 2) {
-            bool okA = true, okB = true;
-            char legs = 1;
-            if ((e->m_typeStatus & 7) == 3) {
-                legs = 0;
+
+        if ((m_nThirdPedFlags & 0x8000) && (m_flags & 1) && cp->field_21 > 2) {
+            bool useBlockedPoints = true, useUpperPoints = true;
+            bool useLowerPoints = true;
+            if (e->m_type == 3) {
+                useLowerPoints = false;
                 if (((CPed*)e)->m_nThirdPedFlags & 0x100000)
-                    okA = false;
+                    useBlockedPoints = false;
                 else if (((CPed*)e)->m_nPedFlags & 0x4000000)
-                    okB = false;
+                    useUpperPoints = false;
             }
-            unsigned char piece = cp->field_21;
-            if (piece == 6 && okA && okB)
-                m_nThirdPedFlags = f474 | 0x10000;
-            else if (piece == 5 && okA && okB)
-                m_nThirdPedFlags = f474 | 0x20000;
-            else if (piece == 8 && okA)
-                m_nThirdPedFlags = f474 | 0x40000;
-            else if (piece == 4 && legs)
-                m_nThirdPedFlags = f474 | 0x80000;
-            for (int j = i; j < n - 1; j++)
-                cps[j].Assign(&cps[j + 1]);
-            i--;
+
+            if (cp->field_21 == 6 && useBlockedPoints && useUpperPoints)
+                m_nThirdPedFlags |= 0x10000;
+            else if (cp->field_21 == 5 && useBlockedPoints && useUpperPoints)
+                m_nThirdPedFlags |= 0x20000;
+            else if (cp->field_21 == 8 && useBlockedPoints)
+                m_nThirdPedFlags |= 0x40000;
+            else if (cp->field_21 == 4 && useLowerPoints)
+                m_nThirdPedFlags |= 0x80000;
+            if (i < n - 1) {
+                for (int j = i; j < n - 1; j++)
+                    cps[j].Assign(&cps[j + 1]);
+                i--;
+            }
             n--;
-        } else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 6 && (e->m_physicalFlags & 4) && cp->normal.z < 0.0f) {
+        } else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 6 &&
+                   (((CPhysical*)e)->m_physicalFlags & 4) && cp->normal.z < 0.0f) {
             cp->normal.z = 0.0f;
             cp->normal.Normalise();
         }
@@ -388,50 +390,46 @@ points:
         else
             m_placement.heading = aimHeading;
     }
-    if (((e->m_typeStatus & 7) == 1 || (e->m_flags & 4) || (e->m_flags & 0x40000)) && ((m_nPedFlags >> 1) & 1) && n > 0) {
+    if ((e->m_type == 1 || (e->m_flags & 4) || (e->m_flags & 0x40000)) && (bool)bWasStanding) {
         for (int i = 0; i < n; i++) {
             CColPoint* cp = &cps[i];
-            CVector v = cp->normal;
-            if (v.z < -0.99f && cp->field_21 == 2 && IsPlayer()) {
-                float sp = sqrtf(m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y);
-                float d = sp < 0.001f ? 0.001f : sp;
-                v.x = -m_vecMoveSpeed.x / d;
-                v.y = -m_vecMoveSpeed.y / d;
-                m_matrix->pos.z = (float)(m_matrix->pos.z - 0.05f);
+            CVector normal = cp->normal;
+            float magnitude2D = 0.0f;
+            if (normal.z < -0.99f && cp->field_21 == 2 && IsPlayer()) {
+                magnitude2D = sqrtf(m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y);
+                if (magnitude2D < 0.001f)
+                    magnitude2D = 0.001f;
+                normal.x = -m_vecMoveSpeed.x / magnitude2D;
+                normal.y = -m_vecMoveSpeed.y / magnitude2D;
+                GetMatrixRef().pos.z = (float)(GetMatrixRef().pos.z - 0.05f);
                 m_nSecondPedFlags |= 0x200020;
             } else {
-                float l = sqrtf(v.x * v.x + v.y * v.y);
-                if (l != 0.0f) {
-                    v.x = v.x / l;
-                    v.y = v.y / l;
+                magnitude2D = sqrtf(normal.x * normal.x + normal.y * normal.y);
+                if (magnitude2D != 0.0f) {
+                    normal.x = normal.x / magnitude2D;
+                    normal.y = normal.y / magnitude2D;
                 }
             }
-            v.Normalise();
-            cp->normal = v;
+            normal.Normalise();
+            cp->normal = normal;
             if (gSurfaceInfos.IsSteepSlope(cp->surfaceB))
                 m_nSecondPedFlags |= 0x20;
         }
     }
     if (slide.z < 1.0f) {
-        CColPoint* cp = &cps[n];
-        CVector* nv = &cp->normal;
-        nv->x = slide.x;
-        nv->y = slide.y;
-        nv->z = 0.0f;
-        nv->Normalise();
-        CVector o = CVector((float)(nv->x * 0.35f), (float)(nv->y * 0.35f), (float)(0.35f * nv->z));
-        CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-        cp->point.x = p->x - o.x;
-        cp->point.y = p->y - o.y;
-        cp->point.z = p->z - o.z;
-        m_nSecondPedFlags |= 0x20;
+        cps[n].normal.x = slide.x;
+        cps[n].normal.y = slide.y;
+        cps[n].normal.z = 0.0f;
+        cps[n].normal.Normalise();
+        cps[n].point = PedPosition(this) - 0.35f * cps[n].normal;
         n++;
+        m_nSecondPedFlags |= 0x20;
     }
-    if (n > 0 || 1.0f > dist[0]) {
+    if (n > 0 || dist[0] < 1.0f) {
         AddCollidedEntity(e);
-        if ((e->m_typeStatus & 7) != 1)
-            e->AddCollidedEntity(this);
-        if (n > 0 && ((e->m_typeStatus & 7) == 1 || (e->m_flags & 4) || (e->m_flags & 0x40000)))
+        if (e->m_type != 1)
+            ((CPhysical*)e)->AddCollidedEntity(this);
+        if (n > 0 && (e->m_type == 1 || (e->m_flags & 4) || (e->m_flags & 0x40000)))
             m_flags |= 0x1000;
     }
     return n;

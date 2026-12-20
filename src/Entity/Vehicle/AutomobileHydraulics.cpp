@@ -477,7 +477,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
 #define MC_VERT(K) \
             { \
                 CVector cur, diff, out; \
-                UncompressVector_4101a0(&cur, (const short*)cd->m_pVertices + cd->m_pTriangles[i].m_vertices[K] * 3); \
+                UncompressVector(&cur, (const short*)cd->m_pVertices + cd->m_pTriangles[i].m_vertices[K] * 3); \
                 diff.x = cur.x - base[0]; \
                 diff.y = cur.y - base[1]; \
                 diff.z = cur.z - base[2]; \

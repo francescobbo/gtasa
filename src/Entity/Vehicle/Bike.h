@@ -38,7 +38,7 @@ public:
     virtual bool SetUpWheelColModel(CColModel* colModel);                                                                   // 0x6e4f10
     virtual bool BurstTyre(int a0, int a1);                                                                    // 0x6ed710
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                                                       // 0x6e5aa0
-    virtual void ProcessDrivingAnims(CPed* a0, int a1);                                                          // 0x6ee060
+    virtual void ProcessDrivingAnims(CPed* a0, unsigned char a1);                                                          // 0x6ee060
     virtual void* GetRideAnimData();                                                                           // 0x6e4000
     virtual void SetupSuspensionLines();                                                                       // 0x6e7210
     virtual void Fix();                                                                                        // 0x6e5810

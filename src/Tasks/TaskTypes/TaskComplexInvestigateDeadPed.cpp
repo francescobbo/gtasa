@@ -16,7 +16,6 @@ int RandomRange(int lo, int hi);                                                
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 unsigned char GetNodeHeadingFromVector(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
-CFire* __stdcall GetNearestFire(CPed* ped);                                          // 0x6c6530
 
 // 0x6c5d60
 int CTaskComplexInvestigateDeadPed::GetTaskType() { return 600; }
@@ -179,7 +178,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x6c6530
-CFire* __stdcall GetNearestFire(CPed* ped) {
+CFire* CTaskComplexExtinguishFires::GetNearestFire(CPed* ped) {
     CFire* fire = gFireManager.FindNearestFire(Pos_6c5ce0(ped), false, false);
     if (fire) {
         CVector* p = Pos_6c5ce0(ped);
@@ -387,21 +386,24 @@ CTask* CTaskComplexExtinguishFires::CreateFirstSubTask(CPed* p) {
 
 // 0x6c77b0
 CTask* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    if (m_pSubTask->GetTaskType() != 1020) {
-        if (m_pSubTask->GetTaskType() == 903) {
-            CFire* fire = GetNearestFire(ped);
-            if (!fire)
-                return 0;
-            if (m_fireToExt != fire) {
-                m_fireToExt = fire;
-                ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, 1.5f, 2.0f, 0);
-            }
-        }
+    if (m_pSubTask->GetTaskType() == 1020) {
+        CFire* fire = GetNearestFire(p);
+        if (fire == m_fireToExt)
+            return m_pSubTask;
+        if (m_pSubTask->MakeAbortable(p, 1, 0))
+            return CreateFirstSubTask(p);
         return m_pSubTask;
     }
-    if (GetNearestFire(ped) != m_fireToExt && m_pSubTask->MakeAbortable(ped, 1, 0))
-        return CreateFirstSubTask(ped);
+    if (m_pSubTask->GetTaskType() == 903) {
+        CFire* fire = GetNearestFire(p);
+        if (!fire)
+            return 0;
+        if (m_fireToExt != fire) {
+            m_fireToExt = fire;
+            CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
+            go->SetTarget(&fire->pos, 1.5f, 2.0f, 0);
+        }
+    }
     return m_pSubTask;
 }
 

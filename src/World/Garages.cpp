@@ -889,30 +889,51 @@ void GiveDetonator_44b530() {
 
 // p inside the garage box: base +0..+8, z up to +0x1c, edge directions +0xc / +0x14 with lengths +0x20 / +0x24
 // 0x44b600
-bool CGarage::IsPointInside(CVector p) {
-    if (p.z < m_vPosn.z || m_fTopZ < p.z)
+bool CGarage::IsPointInside(CVector pos) {
+    float dot;
+
+    if (pos.z < m_vPosn.z)
         return false;
-    float a = m_vDirectionA.x * (p.x - m_vPosn.x) + m_vDirectionA.y * (p.y - m_vPosn.y);
-    if (a < 0.0f || m_fWidth < a)
+    if (pos.z > m_fTopZ)
         return false;
-    float b = m_vDirectionB.x * (p.x - m_vPosn.x) + m_vDirectionB.y * (p.y - m_vPosn.y);
-    if (b < 0.0f || m_fHeight < b)
+
+    dot = (pos.x - m_vPosn.x) * m_vDirectionA.x + (pos.y - m_vPosn.y) * m_vDirectionA.y;
+    if (dot < 0.0f)
         return false;
+    if (dot > m_fWidth)
+        return false;
+
+    dot = (pos.x - m_vPosn.x) * m_vDirectionB.x + (pos.y - m_vPosn.y) * m_vDirectionB.y;
+    if (dot < 0.0f)
+        return false;
+    if (dot > m_fHeight)
+        return false;
+
     return true;
 }
 
 // the point is inside the garage box, grown by margin
 // 0x44b6a0
 bool CGarage::IsPointInsideGarage(CVector pos, float margin) {
-    if (!(pos.z >= m_vPosn.z - margin) || !(m_fTopZ + margin >= pos.z))
+    float dot;
+
+    if (pos.z < m_vPosn.z - margin)
         return false;
-    float a = m_vDirectionA.y * (pos.y - m_vPosn.y) + m_vDirectionA.x * (pos.x - m_vPosn.x);
-    float m = -margin;
-    if (!(a >= m) || m_fWidth + margin < a)
+    if (pos.z > m_fTopZ + margin)
         return false;
-    a = m_vDirectionB.x * (pos.x - m_vPosn.x) + m_vDirectionB.y * (pos.y - m_vPosn.y);
-    if (!(a >= m) || !(a <= m_fHeight + margin))
+
+    dot = (pos.x - m_vPosn.x) * m_vDirectionA.x + (pos.y - m_vPosn.y) * m_vDirectionA.y;
+    if (dot < -margin)
         return false;
+    if (dot > m_fWidth + margin)
+        return false;
+
+    dot = (pos.x - m_vPosn.x) * m_vDirectionB.x + (pos.y - m_vPosn.y) * m_vDirectionB.y;
+    if (dot < -margin)
+        return false;
+    if (dot > m_fHeight + margin)
+        return false;
+
     return true;
 }
 

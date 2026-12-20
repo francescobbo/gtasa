@@ -2860,7 +2860,7 @@ int CVehicle::AddSingleWheelParticles(int surface, int damage, float contact, fl
 }
 
 // 0x719710
-void CVehicle::ProcessDrivingAnims(CPed* ped, int playRadioAnim) {
+void CVehicle::ProcessDrivingAnims(CPed* ped, unsigned char playRadioAnim) {
     CVehicle* v = this;
     if (v->m_flags & 0x20000)
         return;

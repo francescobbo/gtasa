@@ -392,25 +392,11 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
 // (turn + turn push) x (p - centre of mass; the origin with flag 0x40)
 // 0x553ca0 target: ?GetSpeedAtPoint@CPhysical@@QAEPAUCVector@@PAU2@U2@@Z
 CVector* CPhysical::GetSpeedAtPoint(CVector* out, CVector p) {
-    CVector w;
-    CVector r;
     CVector com = CVector(0.0f, 0.0f, 0.0f);
     if (!(m_physicalFlags & 0x40))
-        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
-    r.x = p.x - com.x;
-    r.y = p.y - com.y;
-    r.z = p.z - com.z;
-    w.x = m_vecFrictionTurnSpeed.x + m_vecTurnSpeed.x;
-    w.y = m_vecFrictionTurnSpeed.y + m_vecTurnSpeed.y;
-    w.z = m_vecFrictionTurnSpeed.z + m_vecTurnSpeed.z;
-    CVector t;
-    CVector* c = (&(t = CrossProduct(w, r)));
-    com.x = m_vecMoveSpeed.x + c->x;
-    com.y = c->y + m_vecMoveSpeed.y;
-    com.z = c->z + m_vecMoveSpeed.z;
-    out->x = m_vecFrictionMoveSpeed.x + com.x;
-    out->y = m_vecFrictionMoveSpeed.y + com.y;
-    out->z = m_vecFrictionMoveSpeed.z + com.z;
+        com = Multiply3x3(GetMatrixRef(), m_vecCentreOfMass);
+    const CVector& speed = CrossProduct(m_vecTurnSpeed + m_vecFrictionTurnSpeed, p - com) + m_vecMoveSpeed;
+    out->Sum(speed, m_vecFrictionMoveSpeed);
     return out;
 }
 
@@ -3692,8 +3678,9 @@ bool CPhysical::TestCollision(int moveFirst) {
 void CPhysical::ProcessCollision() {
     m_physicalFlags &= ~0x9000u;
     m_movedDistance = 0.0f;
-    if (!m_flagBits.bit0 || (m_physicalFlags & 0x20000)) {
-        m_flags = m_flags & ~0x10u | 0x20;
+    if (!(bool)m_flagBits.bit0 || (m_physicalFlags & 0x20000)) {
+        m_flagBits.bit4 = 0;
+        m_flagBits.bit5 = 1;
         UpdateSectorEntries();
         return;
     }
@@ -3703,11 +3690,12 @@ void CPhysical::ProcessCollision() {
             if (m_type == 2)
                 SlowVehicleAtPathNode((CVehicle*)this);
         }
-        m_flags = m_flags & ~0x10u | 0x20;
+        m_flagBits.bit4 = 0;
+        m_flagBits.bit5 = 1;
         UpdateSectorEntries();
         return;
     }
-    if (m_status == 12) {
+    if (m_status == 12) { // Ghost vehicles use the road height for each suspension line.
         CColPoint* cps;
         float* ratios;
         CVector* offsets;
@@ -3731,28 +3719,26 @@ void CPhysical::ProcessCollision() {
         CColData* col = GetColModel()->m_pColData;
         for (int i = 0; i < col->GetLineCount(); i++) {
             CColLine* line = &col->m_pLines[i];
-            CVector p0 = *m_matrix * line->start;
-            CVector p1 = *m_matrix * line->end;
-            cps[i].field_28 = 0.0f;
-            CVector up = CVector(0.0f, 0.0f, 1.0f);
-            cps[i].normal = up;
+            // Keep the two transform buffers distinct from the endpoint copies, as in Steam.
+            CVector start, end;
+            CVector p0 = *MultiplyMatrixWithVector(&start, &GetMatrixRef(), &line->start);
+            CVector p1 = *MultiplyMatrixWithVector(&end, &GetMatrixRef(), &line->end);
+            cps[i].normal = CVector(0.0f, 0.0f, 1.0f);
             cps[i].surfaceA = 60;
             cps[i].surfaceB = 1;
+            cps[i].field_28 = 0.0f;
             float h = FindGhostRoadHeight(this);
             if (h > p0.z) {
                 ratios[i] = 0.0f;
                 cps[i].point = p0;
             } else if (h > p1.z) {
-                float t = (p0.z - h) / (p0.z - p1.z);
-                ratios[i] = t;
-                cps[i].point = AddVectorsLocal(p0, ScaleVectorByLocal(t, SubVectorsLocal(p1, p0)));
+                ratios[i] = (p0.z - h) / (p0.z - p1.z);
+                cps[i].point = p0 + ratios[i] * (p1 - p0);
             } else {
                 ratios[i] = 1.0f;
                 cps[i].point = p1;
             }
-            CVector* pos = GetPosition();
-            CVector o = CVector(cps[i].point.x - pos->x, cps[i].point.y - pos->y, cps[i].point.z - pos->z);
-            offsets[i] = o;
+            offsets[i] = cps[i].point - *GetPosition();
         }
         m_vecMoveSpeed.z = 0.0f;
         m_vecTurnSpeed.y = 0.0f;
@@ -3760,44 +3746,46 @@ void CPhysical::ProcessCollision() {
         m_flagBits.bit4 = 0;
         m_flagBits.bit5 = 1;
         CVector up = CVector(0.0f, 0.0f, 1.0f);
-        m_matrix->ForceUpVector(up);
+        GetMatrixRef().ForceUpVector(up);
         CMatrix* m = m_matrix;
         m->pos.z = ((CVehicle*)this)->GetHeightAboveRoad() + FindGhostRoadHeight(this);
         ApplySpeed();
-        m_matrix->Reorthogonalise();
+        GetMatrixRef().Reorthogonalise();
         UpdateSectorEntries();
         ((CVehicle*)this)->m_vehicleFlagBytes[3] |= 1;
         return;
     }
     CVehicle* self = (CVehicle*)this; // only dereferenced when m_type == 2 (a vehicle)
-    float saved9c = m_elasticity;
+    float savedElasticity = m_elasticity;
+    char preCheckFullSpeed = 0, preCheckHalfSpeed = 0;
+    CVector savedSpeed = m_vecMoveSpeed;
     float step = gTimeStep;
-    CVector savedSpeed = *(CVector*)(&m_vecMoveSpeed.x);
-    char flagA = 0, flagB = 0;
-    CMatrix saved(*m_matrix);
-    unsigned char steps = GetCollisionSubSteps(&flagA, &flagB);
+    CMatrix saved(GetMatrixRef());
+    unsigned char steps = GetCollisionSubSteps(&preCheckFullSpeed, &preCheckHalfSpeed);
     float subStep = step / steps;
-    if (flagA) {
+    if (preCheckFullSpeed) {
         ApplySpeed();
-        m_matrix->Reorthogonalise();
-        unsigned char usesCol = m_flagBits.bit0;
+        GetMatrixRef().Reorthogonalise();
+        m_physicalFlags &= ~0x9000u;
+        bool usesCol = m_flagBits.bit0;
         m_flagBits.bit0 = 0;
-        m_physicalFlags = m_physicalFlags & ~0x9000u | 0x10000;
-        bool hit = ProcessCollisionSectors();
-        m_physicalFlags &= ~0x10000u;
-        if (hit) {
+        m_physicalFlags |= 0x10000;
+        if (ProcessCollisionSectors()) {
             m_flagBits.bit0 = usesCol;
-            AssignMatrix(m_matrix, saved);
-            *(CVector*)(&m_vecMoveSpeed.x) = savedSpeed;
+            m_physicalFlags &= ~0x10000u;
+            GetMatrixRef() = saved;
+            m_vecMoveSpeed = savedSpeed;
             if (m_type == 2 && (self->m_vehicleFlagBytes[0] & 1))
                 m_elasticity *= gElasticityScale;
         } else {
             m_flagBits.bit0 = usesCol;
+            m_physicalFlags &= ~0x10000u;
             if (m_type == 2)
                 self->m_vehicleFlagBytes[3] |= 1;
             goto done;
         }
     }
+    // Test intermediate positions, restoring the transform after each step.
     for (unsigned short i = 1; i < steps; i++) {
         float t = i * subStep;
         if (t <= 0.00001f)
@@ -3805,49 +3793,50 @@ void CPhysical::ProcessCollision() {
         gTimeStep = t;
         ApplySpeed();
         if (!ProcessCollisionSectors()) {
-            if (m_type == 3 && m_vecMoveSpeed.z == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
-                saved.pos.z = m_matrix->pos.z;
-            AssignMatrix(m_matrix, saved);
+            if (m_type == 3 && m_vecMoveSpeed.z == 0.0f && !(bool)((CPed*)this)->bWasStanding &&
+                (((CPed*)this)->m_pedFlagBytes[0] & 1))
+                saved.pos.z = GetMatrixRef().pos.z;
+            GetMatrixRef() = saved;
             SetTimeStep(step);
         } else {
-            if (m_type == 3 && m_vecMoveSpeed.z == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
-                saved.pos.z = m_matrix->pos.z;
-            AssignMatrix(m_matrix, saved);
+            if (m_type == 3 && m_vecMoveSpeed.z == 0.0f && !(bool)((CPed*)this)->bWasStanding &&
+                (((CPed*)this)->m_pedFlagBytes[0] & 1))
+                saved.pos.z = GetMatrixRef().pos.z;
+            GetMatrixRef() = saved;
             SetTimeStep(step);
-            m_elasticity = saved9c;
+            m_elasticity = savedElasticity;
             return;
         }
         if (m_type == 2) {
             int vt = ((CVehicle*)this)->m_nVehicleType;
             if (vt == 0) {
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[0] = 1.0f;
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[1] = 1.0f;
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[2] = 1.0f;
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[3] = 1.0f;
+                for (unsigned short j = 0; j < 4; j++)
+                    ((CAutomobile*)this)->m_fWheelsSuspensionCompression[j] = 1.0f;
             } else if (vt == 9) {
-                ((CBike*)this)->m_suspensionCompression[0] = 1.0f;
-                ((CBike*)this)->m_suspensionCompression[1] = 1.0f;
-                ((CBike*)this)->m_suspensionCompression[2] = 1.0f;
-                ((CBike*)this)->m_suspensionCompression[3] = 1.0f;
+                for (unsigned short j = 0; j < 4; j++)
+                    ((CBike*)this)->m_suspensionCompression[j] = 1.0f;
             } else if (vt == 11) {
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[0] = 1.0f;
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[1] = 1.0f;
-                ((CAutomobile*)this)->m_fWheelsSuspensionCompression[2] = 1.0f;
+                for (unsigned short j = 0; j < 3; j++)
+                    ((CAutomobile*)this)->m_fWheelsSuspensionCompression[j] = 1.0f;
             }
         }
     }
     ApplySpeed();
-    m_matrix->Reorthogonalise();
+    GetMatrixRef().Reorthogonalise();
     m_physicalFlags &= ~0x9000u;
-    if (m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f && m_vecTurnSpeed.x == 0.0f && m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self->m_vehicleLowerFlagBytes[0] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->m_nThirdPedFlags & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
+    if (m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f && m_vecTurnSpeed.x == 0.0f &&
+        m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 &&
+        !(m_type == 2 && (self->m_vehicleLowerFlagBytes[0] & 2)) &&
+        !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->m_nThirdPedFlags & 0x8000) ||
+                          !(((CPed*)this)->m_pedFlagBytes[0] & 1)))) {
         if (m_type == 3)
-            ((CPed*)this)->m_nPedFlags |= 1;
+            ((CPed*)this)->bIsStanding = 1;
     } else {
         if (m_type == 2)
             self->m_vehicleFlagBytes[3] |= 1;
         if (ProcessCollisionSectors()) {
-            AssignMatrix(m_matrix, saved);
-            m_elasticity = saved9c;
+            GetMatrixRef() = saved;
+            m_elasticity = savedElasticity;
             return;
         }
     }
@@ -3855,12 +3844,9 @@ done:
     m_flagBits.bit4 = 0;
     m_flagBits.bit5 = 1;
     m_physicalFlags &= ~0x800u;
-    {
-        float dx = m_matrix->pos.x - saved.pos.x, dy = m_matrix->pos.y - saved.pos.y, dz = m_matrix->pos.z - saved.pos.z;
-        m_movedDistance = sqrtf(dx * dx + dy * dy + dz * dz);
-    }
+    m_movedDistance = (GetMatrixRef().pos - saved.pos).Magnitude();
     m_physicalFlags &= ~0x1000u;
-    m_elasticity = saved9c;
+    m_elasticity = savedElasticity;
     UpdateSectorEntries();
 }
 

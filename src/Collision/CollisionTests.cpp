@@ -8,7 +8,6 @@
 #include "ColVariant.h"
 #include "ColPackedData.h"
 #include "ColShortTag.h"
-#include "SphereTriFrame.h"
 #include "SphereSweepCandidate.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
@@ -80,7 +79,7 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
 float gGameAccelerationConst_CollisionTests = 0.0004f; // 0x914130
 unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
 bool ProcessLineBox(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
-bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
+bool ProcessLineTriangle(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 struct CColTriangle;
@@ -279,7 +278,7 @@ CVector operator/(const CVector& v, float f) {
 
 // compressed vector (shorts, 1/128 units) to floats
 // 0x4101a0
-void UncompressVector_4101a0(CVector* out, const short* in) {
+void UncompressVector(CVector* out, const short* in) {
     out->x = in[0] * 0.0078125;
     out->y = in[1] * 0.0078125;
     out->z = in[2] * 0.0078125;
@@ -322,9 +321,16 @@ int TestSphereSphere_4107d0(const float* a, const float* b) {
 // sphere (centre, radius) overlaps the box (min, max)
 // 0x4109f0
 bool TestSphereBox(const float* s, const float* b) {
-    if (b[0] <= s[0] + s[3] && b[3] >= s[0] - s[3] && b[1] <= s[3] + s[1] && b[4] >= s[1] - s[3] && b[2] <= s[2] + s[3] && b[5] >= s[2] - s[3])
-        return true;
-    return false;
+    if (s[0] + s[3] < b[0] || s[0] - s[3] > b[3])
+        return false;
+    // Keep these locals at their first use to match the x87 load order for Y and Z.
+    const float radius = s[3];
+    if (radius + s[1] < b[1] || s[1] - s[3] > b[4])
+        return false;
+    const float& z = s[2];
+    if (z + s[3] < b[2] || z - s[3] > b[5])
+        return false;
+    return true;
 }
 
 // 0x410a70
@@ -474,70 +480,78 @@ bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, fl
     return true;
 }
 
-static inline unsigned SignBit_4117(float f) { return *(unsigned*)&f >> 31; }
-// outside code of a point: bit 0/1 below min.x / above max.x, 2/3 for y, 4/5 for z (sign bits of the
-// differences, as the original computes them)
-static __forceinline unsigned OutCode_4117(const float* p, const float* b) {
-    return SignBit_4117(p[0] - b[0]) | SignBit_4117(b[3] - p[0]) << 1 | SignBit_4117(p[1] - b[1]) << 2 | SignBit_4117(b[4] - p[1]) << 3 | SignBit_4117(p[2] - b[2]) << 4 | SignBit_4117(b[5] - p[2]) << 5;
-}
 // the line (start +0, end +0x10) touches the box (min, max): an end inside, or a crossing of a face it
 // passes through
 // 0x411720
 bool TestLineBox(const float* l, const float* b) {
-    unsigned c1 = OutCode_4117(l, b);
-    unsigned c2 = OutCode_4117(l + 4, b);
-    if (c1 & c2)
+    const CVector& lo = *(const CVector*)b;
+    const CVector& hi = *(const CVector*)(b + 3);
+    const CVector& start = ((const CColLine*)l)->start;
+    const CVector& end = ((const CColLine*)l)->end;
+    CVector d[4] = {hi - start, start - lo, hi - end, end - lo};
+
+    // Two sign bits per axis identify the faces beyond each endpoint.
+    unsigned* p = (unsigned*)d;
+    int s = ((p[0] >> 31) << 1) | ((p[1] >> 31) << 3) | ((p[2] >> 31) << 5) | (p[3] >> 31) | ((p[4] >> 31) << 2) |
+            ((p[5] >> 31) << 4);
+    int e = ((p[6] >> 31) << 1) | ((p[7] >> 31) << 3) | ((p[8] >> 31) << 5) | (p[9] >> 31) | ((p[10] >> 31) << 2) |
+            ((p[11] >> 31) << 4);
+    if (e & s) // Both endpoints lie outside the same face.
         return false;
-    if (c2 * c1 == 0)
+    if (e * s == 0) // At least one endpoint is inside.
         return true;
-    unsigned c = c1 | c2;
-    float dx = l[4] - l[0], dy = l[5] - l[1], dz = l[6] - l[2];
-    float t, u, v;
-    if (c & 3) {
-        if (c & 1) {
-            t = -(1.0f / dx) * (l[0] - b[0]);
-            u = l[1] + t * dy;
-            v = t * dz + l[2];
-            if (b[1] < u && b[4] > u && b[2] < v && b[5] > v)
+    int bits = s | e;
+    CVector rd = end - start;
+    float recip, x, y, z, r;
+
+    if (bits & 3) {
+        recip = 1.0f / rd.x;
+        if (bits & 1) {
+            r = d[1].x * -recip;
+            y = rd.y * r + start.y;
+            z = rd.z * r + start.z;
+            if (y > lo.y && y < hi.y && z > lo.z && z < hi.z)
                 return true;
         }
-        if (c & 2) {
-            t = (1.0f / dx) * (b[3] - l[0]);
-            u = l[1] + t * dy;
-            v = t * dz + l[2];
-            if (b[1] < u && b[4] > u && b[2] < v && b[5] > v)
-                return true;
-        }
-    }
-    if (c & 0xc) {
-        if (c & 4) {
-            t = -(1.0f / dy) * (l[1] - b[1]);
-            u = t * dx + l[0];
-            v = t * dz + l[2];
-            if (b[0] < u && b[3] > u && b[2] < v && b[5] > v)
-                return true;
-        }
-        if (c & 8) {
-            t = (1.0f / dy) * (b[4] - l[1]);
-            u = t * dx + l[0];
-            v = t * dz + l[2];
-            if (b[0] < u && b[3] > u && b[2] < v && b[5] > v)
+        if (bits & 2) {
+            r = d[0].x * recip;
+            y = rd.y * r + start.y;
+            z = rd.z * r + start.z;
+            if (y > lo.y && y < hi.y && z > lo.z && z < hi.z)
                 return true;
         }
     }
-    if (c & 0x30) {
-        if (c & 0x10) {
-            t = -(1.0f / dz) * (l[2] - b[2]);
-            u = t * dx + l[0];
-            v = t * dy + l[1];
-            if (b[0] < u && b[3] > u && b[1] < v && b[4] > v)
+    if (bits & 12) {
+        recip = 1.0f / rd.y;
+        if (bits & 4) {
+            r = d[1].y * -recip;
+            x = rd.x * r + start.x;
+            z = rd.z * r + start.z;
+            if (x > lo.x && x < hi.x && z > lo.z && z < hi.z)
                 return true;
         }
-        if (c & 0x20) {
-            t = (1.0f / dz) * (b[5] - l[2]);
-            u = l[0] + t * dx;
-            v = dy * t + l[1];
-            if (b[0] < u && b[3] > u && b[1] < v && b[4] > v)
+        if (bits & 8) {
+            r = d[0].y * recip;
+            x = rd.x * r + start.x;
+            z = rd.z * r + start.z;
+            if (x > lo.x && x < hi.x && z > lo.z && z < hi.z)
+                return true;
+        }
+    }
+    if (bits & 48) {
+        recip = 1.0f / rd.z;
+        if (bits & 16) {
+            r = d[1].z * -recip;
+            x = rd.x * r + start.x;
+            y = rd.y * r + start.y;
+            if (x > lo.x && x < hi.x && y > lo.y && y < hi.y)
+                return true;
+        }
+        if (bits & 32) {
+            r = d[0].z * recip;
+            x = rd.x * r + start.x;
+            y = rd.y * r + start.y;
+            if (x > lo.x && x < hi.x && y > lo.y && y < hi.y)
                 return true;
         }
     }
@@ -687,188 +701,230 @@ bool DiskTriangleHit_4123f0(CColPoint* tmp, CMatrix* m, const CColDisk* disk, CC
 
 // the line crosses the triangle (0x412b10 without the col point)
 // 0x412580
-bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_) {
-    const short* pl = (const short*)plane_;
-    float nx = pl[0] * 0.000244140625, ny = pl[1] * 0.000244140625, nz = pl[2] * 0.000244140625;
-    float d = pl[3] * 0.0078125;
-    float s = nz * l[2] + ny * l[1] + nx * l[0];
-    if (!((s - d) * ((nz * l[6] + ny * l[5] + l[4] * nx) - d) <= 0.0))
-        return false;
-    float dx = l[4] - l[0];
-    float t = (((d - nx * l[0]) - ny * l[1]) - nz * l[2]) / ((l[5] - l[1]) * ny + dx * nx + (l[6] - l[2]) * nz);
-    float px = l[0] + t * dx;
-    float py = (l[5] - l[1]) * t + l[1];
-    float pz = t * (l[6] - l[2]) + l[2];
-    const short* va = &verts[tri->m_vertices[0]].x;
-    const short* vb = &verts[tri->m_vertices[1]].x;
-    const short* vc = &verts[tri->m_vertices[2]].x;
-    int u, v; // projection: the two axes kept
-    float p0, p1;
-    bool swap;
-    switch (((const unsigned char*)pl)[8]) { // unsigned: the original loads the plane's axis byte with movzx
-        case 0:
-            u = 1;
-            v = 2;
-            p0 = py;
-            p1 = pz;
-            swap = false;
-            break;
-        case 1:
-            u = 1;
-            v = 2;
-            p0 = py;
-            p1 = pz;
-            swap = true;
-            break;
-        case 2:
-            u = 2;
-            v = 0;
-            p0 = pz;
-            p1 = px;
-            swap = false;
-            break;
-        case 3:
-            u = 2;
-            v = 0;
-            p0 = pz;
-            p1 = px;
-            swap = true;
-            break;
-        case 4:
-            u = 0;
-            v = 1;
-            p0 = px;
-            p1 = py;
-            swap = false;
-            break;
-        case 5:
-            u = 0;
-            v = 1;
-            p0 = px;
-            p1 = py;
-            swap = true;
-            break;
-        default: return false; // shortcut: the original reads uninitialised values here; axes are always 0..5
+bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, const CColTriangle* tri,
+                             const char* plane_) {
+    const CColTrianglePlane& plane = *(const CColTrianglePlane*)plane_;
+    CVector normal;
+    normal.x = Func_4101e0(plane.normalX);
+    normal.y = Func_4101e0(plane.normalY);
+    normal.z = Func_4101e0(plane.normalZ);
+    float fNormalOffset = Func_410180(plane.dist);
+
+    // Keep the Z product at x87 precision until the dot product is rounded.
+    double startZ = normal.z * l[2];
+    float fDistanceToPlane1 = (float)(normal.x * l[0] + normal.y * l[1] + startZ) - fNormalOffset;
+    float fDistanceToPlane2 = DotProduct(normal, ((const CColLine*)l)->end) - fNormalOffset;
+    if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0) {
+        CVector vecDelta = ((const CColLine*)l)->end - ((const CColLine*)l)->start;
+
+        float a = normal.x;
+        float b = normal.y;
+        float c = normal.z;
+        float d = fNormalOffset;
+
+        float t = (d - a * l[0] - b * l[1] - c * l[2]) / (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+        CVector vecInter = ((const CColLine*)l)->start + vecDelta * t;
+
+        float fInterA, fInterB;
+        float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
+        // Project onto the other two axes. Reverse the winding for a negative normal.
+        // The plane builder only emits axes 0 through 5.
+        switch (plane.axis) {
+            case 0: // +X
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex2A = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex2B = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex3A = Func_410180(verts[tri->m_vertices[2]].y);
+                fVertex3B = Func_410180(verts[tri->m_vertices[2]].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case 1: // -X
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex3A = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex3B = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex2A = Func_410180(verts[tri->m_vertices[2]].y);
+                fVertex2B = Func_410180(verts[tri->m_vertices[2]].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case 2: // +Y
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex2A = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex2B = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex3A = Func_410180(verts[tri->m_vertices[2]].z);
+                fVertex3B = Func_410180(verts[tri->m_vertices[2]].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case 3: // -Y
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex3A = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex3B = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex2A = Func_410180(verts[tri->m_vertices[2]].z);
+                fVertex2B = Func_410180(verts[tri->m_vertices[2]].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case 4: // +Z
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex2A = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex2B = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex3A = Func_410180(verts[tri->m_vertices[2]].x);
+                fVertex3B = Func_410180(verts[tri->m_vertices[2]].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+            case 5: // -Z
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex3A = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex3B = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex2A = Func_410180(verts[tri->m_vertices[2]].x);
+                fVertex2B = Func_410180(verts[tri->m_vertices[2]].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+        }
+
+        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0)
+            return false;
+        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) > 0.0)
+            return false;
+        if (((fVertex2A - fVertex3A) * (fInterB - fVertex3B) - (fVertex2B - fVertex3B) * (fInterA - fVertex3A)) < 0.0)
+            return false;
+        return true;
     }
-    if (swap) {
-        const short* t2 = vb;
-        vb = vc;
-        vc = t2;
-    }
-    float a0 = va[u] * 0.0078125, a1 = va[v] * 0.0078125;
-    float b0 = vb[u] * 0.0078125, b1 = vb[v] * 0.0078125;
-    float c0 = vc[u] * 0.0078125, c1 = vc[v] * 0.0078125;
-    if ((c0 - a0) * (p1 - a1) - (c1 - a1) * (p0 - a0) < 0.0)
-        return false;
-    if ((b0 - a0) * (p1 - a1) - (b1 - a1) * (p0 - a0) > 0.0)
-        return false;
-    if (!((p1 - c1) * (b0 - c0) - (p0 - c0) * (b1 - c1) >= 0.0))
-        return false;
-    return true;
+    return false;
 }
 
 // the line against one triangle (vertices: 3 shorts of 1/128; triangle: 3 vertex indices, surface +6,
 // light +7; plane: normal 3 shorts of 1/4096, distance short of 1/128, projection axis byte +8): a hit nearer
 // than *minT fills the col point and, when given, the stored triangle (vertices, +0x24 set, light +0x28)
 // 0x412b10
-bool ProcessLineTriangle_412b10(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_, CColPoint* cp, float* minT, CStoredCollPoly* stored) {
-    const short* pl = (const short*)plane_;
-    float nx = pl[0] * 0.000244140625, ny = pl[1] * 0.000244140625, nz = pl[2] * 0.000244140625;
-    float d = pl[3] * 0.0078125;
-    float s = nz * l[2] + ny * l[1] + nx * l[0];
-    if (!((s - d) * ((nz * l[6] + ny * l[5] + l[4] * nx) - d) <= 0.0))
-        return false;
-    float dx = l[4] - l[0];
-    float t = (((d - nx * l[0]) - ny * l[1]) - nz * l[2]) / ((l[5] - l[1]) * ny + dx * nx + (l[6] - l[2]) * nz);
-    float px = l[0] + t * dx;
-    float py = (l[5] - l[1]) * t + l[1];
-    float pz = t * (l[6] - l[2]) + l[2];
-    const short* va = &verts[tri->m_vertices[0]].x;
-    const short* vb = &verts[tri->m_vertices[1]].x;
-    const short* vc = &verts[tri->m_vertices[2]].x;
-    int u, v; // projection: the two axes kept
-    float p0, p1;
-    bool swap;
-    switch (((const unsigned char*)pl)[8]) { // unsigned: the original loads the plane's axis byte with movzx
-        case 0:
-            u = 1;
-            v = 2;
-            p0 = py;
-            p1 = pz;
-            swap = false;
-            break;
-        case 1:
-            u = 1;
-            v = 2;
-            p0 = py;
-            p1 = pz;
-            swap = true;
-            break;
-        case 2:
-            u = 2;
-            v = 0;
-            p0 = pz;
-            p1 = px;
-            swap = false;
-            break;
-        case 3:
-            u = 2;
-            v = 0;
-            p0 = pz;
-            p1 = px;
-            swap = true;
-            break;
-        case 4:
-            u = 0;
-            v = 1;
-            p0 = px;
-            p1 = py;
-            swap = false;
-            break;
-        case 5:
-            u = 0;
-            v = 1;
-            p0 = px;
-            p1 = py;
-            swap = true;
-            break;
-        default: return false; // shortcut: the original reads uninitialised values here; axes are always 0..5
+bool ProcessLineTriangle(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_,
+                         CColPoint* cp, float* minT, CStoredCollPoly* stored) {
+    const CColTrianglePlane& plane = *(const CColTrianglePlane*)plane_;
+    CVector normal;
+    normal.x = Func_4101e0(plane.normalX);
+    normal.y = Func_4101e0(plane.normalY);
+    normal.z = Func_4101e0(plane.normalZ);
+    float fNormalOffset = Func_410180(plane.dist);
+
+    const CVector& start = ((const CColLine*)l)->start;
+    const CVector& end = ((const CColLine*)l)->end;
+    float fDistanceToPlane1 = DotProduct(normal, start) - fNormalOffset;
+    float fDistanceToPlane2 = DotProduct(normal, end) - fNormalOffset;
+    if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0) {
+        CVector vecDelta = end - start;
+
+        float a = normal.x;
+        float b = normal.y;
+        float c = normal.z;
+        float d = fNormalOffset;
+
+        float t = (d - a * start.x - b * start.y - c * start.z) / (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+        CVector vecInter = start + vecDelta * t;
+
+        float fInterA, fInterB;
+        float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
+        // Project onto the other two axes. Reverse the winding for a negative normal.
+        // The plane builder only emits axes 0 through 5.
+        switch (plane.axis) {
+            case 0: // +X
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex2A = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex2B = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex3A = Func_410180(verts[tri->m_vertices[2]].y);
+                fVertex3B = Func_410180(verts[tri->m_vertices[2]].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case 1: // -X
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex3A = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex3B = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex2A = Func_410180(verts[tri->m_vertices[2]].y);
+                fVertex2B = Func_410180(verts[tri->m_vertices[2]].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case 2: // +Y
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex2A = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex2B = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex3A = Func_410180(verts[tri->m_vertices[2]].z);
+                fVertex3B = Func_410180(verts[tri->m_vertices[2]].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case 3: // -Y
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].z);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex3A = Func_410180(verts[tri->m_vertices[1]].z);
+                fVertex3B = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex2A = Func_410180(verts[tri->m_vertices[2]].z);
+                fVertex2B = Func_410180(verts[tri->m_vertices[2]].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case 4: // +Z
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex2A = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex2B = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex3A = Func_410180(verts[tri->m_vertices[2]].x);
+                fVertex3B = Func_410180(verts[tri->m_vertices[2]].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+            case 5: // -Z
+                fVertex1A = Func_410180(verts[tri->m_vertices[0]].x);
+                fVertex1B = Func_410180(verts[tri->m_vertices[0]].y);
+                fVertex3A = Func_410180(verts[tri->m_vertices[1]].x);
+                fVertex3B = Func_410180(verts[tri->m_vertices[1]].y);
+                fVertex2A = Func_410180(verts[tri->m_vertices[2]].x);
+                fVertex2B = Func_410180(verts[tri->m_vertices[2]].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+        }
+
+        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0)
+            return false;
+        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) > 0.0)
+            return false;
+        if (!(((fVertex2A - fVertex3A) * (fInterB - fVertex3B) - (fVertex2B - fVertex3B) * (fInterA - fVertex3A)) <
+              0.0) &&
+            t < *minT) {
+            // Steam recomputes the hit point here.
+            cp->point = start + (end - start) * t;
+            cp->normal = normal;
+            cp->surfaceB = tri->m_nMaterial;
+            cp->field_24[0] = 0;
+            cp->field_24[1] = tri->m_nLighting;
+            cp->surfaceA = 0;
+            cp->field_21 = 0;
+            if (stored) {
+                UncompressVector(&stored->verts[0], &verts[tri->m_vertices[0]].x);
+                UncompressVector(&stored->verts[1], &verts[tri->m_vertices[1]].x);
+                UncompressVector(&stored->verts[2], &verts[tri->m_vertices[2]].x);
+                stored->valid = 1;
+                stored->lighting = tri->m_nLighting;
+            }
+            *minT = t;
+            return true;
+        }
     }
-    if (swap) {
-        const short* t2 = vb;
-        vb = vc;
-        vc = t2;
-    }
-    float a0 = va[u] * 0.0078125, a1 = va[v] * 0.0078125;
-    float b0 = vb[u] * 0.0078125, b1 = vb[v] * 0.0078125;
-    float c0 = vc[u] * 0.0078125, c1 = vc[v] * 0.0078125;
-    if ((c0 - a0) * (p1 - a1) - (c1 - a1) * (p0 - a0) < 0.0)
-        return false;
-    if ((b0 - a0) * (p1 - a1) - (b1 - a1) * (p0 - a0) > 0.0)
-        return false;
-    if (!((p1 - c1) * (b0 - c0) - (p0 - c0) * (b1 - c1) >= 0.0) || !(t < *minT))
-        return false;
-    float* f = &cp->point.x;
-    f[0] = l[0] + dx * t;
-    f[1] = (l[5] - l[1]) * t + l[1];
-    f[2] = (l[6] - l[2]) * t + l[2];
-    f[4] = nx;
-    f[5] = ny;
-    f[6] = nz;
-    cp->surfaceB = tri->m_nMaterial;
-    cp->field_24[0] = 0;
-    cp->field_24[1] = tri->m_nLighting;
-    cp->surfaceA = 0;
-    cp->field_21 = 0;
-    if (stored) {
-        UncompressVector_4101a0(&stored->verts[0], &verts[tri->m_vertices[0]].x);
-        UncompressVector_4101a0(&stored->verts[1], &verts[tri->m_vertices[1]].x);
-        UncompressVector_4101a0(&stored->verts[2], &verts[tri->m_vertices[2]].x);
-        stored->valid = 1;
-        stored->lighting = tri->m_nLighting;
-    }
-    *minT = t;
-    return true;
+    return false;
 }
 
 // box around a sphere (centre, radius) and a point, grown by the radius
@@ -1091,38 +1147,43 @@ void SelectClosestOfThree(const CVector* candidates, CVector* point) {
 // 0x4143c0
 bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const CColTriangle* tri,
                                     const CColTrianglePlane* plane, const CCompressedVector* verts) {
-    const CVector& start = *(const CVector*)a;
-    CVector move = *(const CVector*)b - start;
+    CVector move = *(const CVector*)b - *(const CVector*)a;
+    // Keep the X and Z field references on either side of ratio for MSVC's x87 stack order.
+    (void)move.x;
+    float lengthSq = move.MagnitudeSqr();
+    CVector vertices[3], normal, point, start = *(const CVector*)a;
+    float ratio = 0.0f;
     float radius = a[3];
-    CVector normal = CVector(plane->normalX * 0.000244140625f, plane->normalY * 0.000244140625f,
-                      plane->normalZ * 0.000244140625f);
-    float distance = DotProduct(normal, start) - plane->dist * 0.0078125f;
-    CVector vertices[3];
-    for (int i = 0; i < 3; ++i) {
-        const CCompressedVector& packed = verts[tri->m_vertices[i]];
-        vertices[i].x = packed.x * 0.0078125f;
-        vertices[i].y = packed.y * 0.0078125f;
-        vertices[i].z = packed.z * 0.0078125f;
-    }
-
-    CVector point;
-    if (fabsf(distance) <= radius) {
-        point = start - distance * normal;
-    } else {
-        CVector closest = start - radius * normal;
-        float toPlane = DotProduct(vertices[0] - closest, normal);
+    (void)move.z;
+    normal.x = Func_4101e0(plane->normalX);
+    normal.y = Func_4101e0(plane->normalY);
+    normal.z = Func_4101e0(plane->normalZ);
+    float distance = DotProduct(start, normal) - Func_410180(plane->dist);
+    UncompressVector(&vertices[0], &verts[tri->m_vertices[0]].x);
+    if (fabsf(distance) > radius) {
+        point = start - radius * normal;
+        CVector d = vertices[0] - point;
+        float toPlane = DotProduct(d, normal);
         if (toPlane > 0.0f)
             return false;
-        float approach = DotProduct(move, normal);
+        float approach = DotProduct(normal, move);
         if (toPlane <= approach)
             return false;
-        point = (toPlane / approach) * move + closest;
+        ratio = toPlane / approach;
+        point += move * ratio;
+    } else {
+        point = start - distance * normal;
     }
+    UncompressVector(&vertices[1], &verts[tri->m_vertices[1]].x);
+    UncompressVector(&vertices[2], &verts[tri->m_vertices[2]].x);
     if (PointInProjectedTriangle_413dc0(point, tri, normal, vertices))
         return true;
-    const float lengthSq = move.MagnitudeSqr();
     radius *= radius;
-    return SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[1], move, lengthSq) < radius || SweepEdgeDistanceSq_4140e0(start, vertices[2], vertices[1], move, lengthSq) < radius || SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[2], move, lengthSq) < radius;
+    if (SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[1], move, lengthSq) < radius)
+        return true;
+    if (SweepEdgeDistanceSq_4140e0(start, vertices[2], vertices[1], move, lengthSq) < radius)
+        return true;
+    return SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[2], move, lengthSq) < radius;
 }
 
 // 0x414800 target: ?Init@?$CLinkList@PAVCColData@@@@QAEXH@Z
@@ -1208,208 +1269,287 @@ bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, f
     return true;
 }
 
-static void PlaneDist_414c(SphereTriFrame& f, const float* s, const CColTrianglePlane* pl) {
-    f.n.x = pl->normalX * 0.000244140625;
-    f.n.y = pl->normalY * 0.000244140625;
-    f.n.z = pl->normalZ * 0.000244140625;
-    f.pd = s[0] * f.n.x + s[1] * f.n.y + s[2] * f.n.z - pl->dist * 0.0078125;
-}
-static __forceinline void TriFrame_414c(SphereTriFrame& f, const float* s, const CCompressedVector* verts, const CColTriangle* tri) {
-    const CCompressedVector& sa = verts[tri->m_vertices[0]];
-    const CCompressedVector& sb = verts[tri->m_vertices[1]];
-    const CCompressedVector& sc = verts[tri->m_vertices[2]];
-    f.va.x = sa.x * 0.0078125;
-    f.va.y = sa.y * 0.0078125;
-    f.va.z = sa.z * 0.0078125;
-    f.vb.x = sb.x * 0.0078125;
-    f.vb.y = sb.y * 0.0078125;
-    f.vb.z = sb.z * 0.0078125;
-    f.vc.x = sc.x * 0.0078125;
-    f.vc.y = sc.y * 0.0078125;
-    f.vc.z = sc.z * 0.0078125;
-    f.ab.x = f.vb.x - f.va.x;
-    f.ab.y = f.vb.y - f.va.y;
-    f.ab.z = f.vb.z - f.va.z;
-    f.len = sqrt(f.ab.y * f.ab.y + f.ab.x * f.ab.x + f.ab.z * f.ab.z);
-    float inv = 1.0f / f.len;
-    CVector e2;
-    e2.x = inv * f.ab.x;
-    e2.y = inv * f.ab.y;
-    e2.z = inv * f.ab.z;
-    CVector e1;
-    e1 = CrossProduct(e2, f.n);
-    f.ac.x = f.vc.x - f.va.x;
-    f.ac.y = f.vc.y - f.va.y;
-    f.ac.z = f.vc.z - f.va.z;
-    f.cy = f.ac.y * e2.y + f.ac.x * e2.x + f.ac.z * e2.z;
-    f.cx = f.ac.y * e1.y + f.ac.x * e1.x + f.ac.z * e1.z;
-    f.as.x = s[0] - f.va.x;
-    f.as.y = s[1] - f.va.y;
-    f.as.z = s[2] - f.va.z;
-    f.sy = f.as.y * e2.y + f.as.x * e2.x + f.as.z * e2.z;
-    f.sx = f.as.y * e1.y + f.as.x * e1.x + f.as.z * e1.z;
-    f.crossAB = f.sx * f.len - f.sy * 0.0f;
-    f.crossAC = (double)(f.cx * f.sy) - (double)(f.cy * f.sx);
-    f.bsx = f.sx - 0.0f;
-    f.bsy = f.sy - f.len;
-    f.bcx = f.cx - 0.0f;
-    f.bcy = f.cy - f.len;
-    f.crossBC = f.bsx * f.bcy - f.bsy * f.bcx;
-    f.inAB = f.crossAB >= 0.0f;
-    f.inAC = f.crossAC >= 0.0f;
-    f.inBC = f.crossBC >= 0.0f;
-}
-// the centre q against the 2D edge from its start along d (cross: q x d's area): -1 before the start,
-// 1 past the end, else 0 with t and the distance (in-plane edge distance combined with the plane distance)
-static __forceinline int EdgeDist_414c(double qx, double qy, double dx, double dy, double cross, float pd, float* t, float* dist) {
-    float lsq = (float)(dx * dx + dy * dy);
-    *t = (float)((qx * dx + qy * dy) / lsq);
-    if (*t <= 0.0f)
-        return -1;
-    if (*t >= 1.0f)
-        return 1;
-    float h = (float)(cross / sqrt(lsq));
-    *dist = sqrt(h * h + pd * pd);
-    return 0;
-}
-
 // the sphere (centre, radius) touches one triangle: distance to the plane (centre over the triangle), to
 // the nearest edge or the nearest vertex, below the radius
 // 0x414c50
-bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane) {
-    SphereTriFrame f;
-    PlaneDist_414c(f, s, plane);
-    float apd = fabs(f.pd);
-    if (s[3] < apd)
+bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri,
+                        const CColTrianglePlane* plane) {
+    const CVector& center = *(const CVector*)s;
+    CVector normal(Func_4101e0(plane->normalX), Func_4101e0(plane->normalY), Func_4101e0(plane->normalZ));
+    float fDistanceToPlane = DotProduct(center, normal) - Func_410180(plane->dist);
+    if (fabsf(fDistanceToPlane) > s[3])
         return false;
-    TriFrame_414c(f, s, verts, tri);
-    const CVector& c = *(const CVector*)s;
-    float dist, t;
-    switch (f.inAB + f.inAC + f.inBC) {
-        case 0:
-            return false;
-        case 1: // nearest a vertex
-            if (f.inAB)
-                dist = (c - f.vc).Magnitude();
-            else if (f.inAC)
-                dist = (c - f.vb).Magnitude();
-            else
-                dist = f.as.Magnitude();
+
+    CVector vec1, vec2, vec3;
+    UncompressVector(&vec1, &verts[tri->m_vertices[0]].x);
+    UncompressVector(&vec2, &verts[tri->m_vertices[1]].x);
+    UncompressVector(&vec3, &verts[tri->m_vertices[2]].x);
+
+    // Use the first edge as the A axis in the triangle plane.
+    CVector vecAxisA = vec2 - vec1;
+    float fMagnitude = sqrtf(vecAxisA.MagnitudeSqr());
+    vecAxisA /= fMagnitude;
+
+    CVector vecAxisB = CrossProduct(vecAxisA, normal);
+
+    float fCoorVec1A = fMagnitude;
+    float fCoorVec1B = 0.0f;
+
+    CVector vec = vec3 - vec1;
+    float fCoorVec2A = DotProduct(vec, vecAxisA);
+    float fCoorVec2B = DotProduct(vec, vecAxisB);
+
+    vec = center - vec1;
+    float fCoorPointA = DotProduct(vec, vecAxisA);
+    float fCoorPointB = DotProduct(vec, vecAxisB);
+
+    // Count the edges for which the projected centre is on the inside.
+    int nNoOfEdgesWithin = 0;
+    bool bWithin1 = false;
+    bool bWithin2 = false;
+
+    if ((fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) >= 0.0f) {
+        nNoOfEdgesWithin++;
+        bWithin1 = true;
+    }
+    if ((fCoorPointA * fCoorVec2B - fCoorVec2A * fCoorPointB) >= 0.0f) {
+        nNoOfEdgesWithin++;
+        bWithin2 = true;
+    }
+    if (((fCoorVec2A - fCoorVec1A) * (fCoorPointB - fCoorVec1B) -
+         (fCoorVec2B - fCoorVec1B) * (fCoorPointA - fCoorVec1A)) >= 0.0f)
+        nNoOfEdgesWithin++;
+
+    // Mention Y here so MSVC orders the x87 loads for both the length and the division above.
+    (void)vecAxisA.y;
+
+    float fFinalDistance;
+
+    switch (nNoOfEdgesWithin) {
+        case 3: // Inside the face
+            fFinalDistance = fabsf(fDistanceToPlane);
             break;
-        case 2: // nearest an edge
-            if (!f.inAB) {
-                int e = EdgeDist_414c(f.sx, f.sy, 0.0f, f.len, f.crossAB, f.pd, &t, &dist);
-                if (e < 0)
-                    dist = f.as.Magnitude();
-                else if (e > 0)
-                    dist = (c - f.vb).Magnitude();
-            } else if (!f.inAC) {
-                int e = EdgeDist_414c(f.sx, f.sy, f.cx, f.cy, -f.crossAC, f.pd, &t, &dist);
-                if (e < 0)
-                    dist = f.as.Magnitude();
-                else if (e > 0)
-                    dist = (c - f.vc).Magnitude();
+        case 2: // Project onto the outside edge and clamp to its endpoints.
+            if (!bWithin1) {
+                float fLengthSqr = fCoorVec1A * fCoorVec1A + fCoorVec1B * fCoorVec1B;
+                float fOnAxis = (fCoorVec1A * fCoorPointA + fCoorVec1B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                    fFinalDistance = (center - vec1).Magnitude();
+                else if (fOnAxis >= 1.0f)
+                    fFinalDistance = (center - vec2).Magnitude();
+                else {
+                    float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / sqrtf(fLengthSqr);
+                    fFinalDistance = sqrtf(fToLineDist * fToLineDist + fDistanceToPlane * fDistanceToPlane);
+                }
+            } else if (!bWithin2) {
+                float fLengthSqr = fCoorVec2A * fCoorVec2A + fCoorVec2B * fCoorVec2B;
+                float fOnAxis = (fCoorVec2A * fCoorPointA + fCoorVec2B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                    fFinalDistance = (center - vec1).Magnitude();
+                else if (fOnAxis >= 1.0f)
+                    fFinalDistance = (center - vec3).Magnitude();
+                else {
+                    float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / sqrtf(fLengthSqr);
+                    fFinalDistance = sqrtf(fToLineDist * fToLineDist + fDistanceToPlane * fDistanceToPlane);
+                }
             } else {
-                int e = EdgeDist_414c(f.bsx, f.bsy, f.bcx, f.bcy, f.crossBC, f.pd, &t, &dist);
-                if (e < 0)
-                    dist = (c - f.vb).Magnitude();
-                else if (e > 0)
-                    dist = (c - f.vc).Magnitude();
+                float fDeltaA = fCoorVec2A - fCoorVec1A;
+                float fDeltaB = fCoorVec2B - fCoorVec1B;
+                float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
+                float fOnAxis =
+                    (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                    fFinalDistance = (center - vec2).Magnitude();
+                else if (fOnAxis >= 1.0f)
+                    fFinalDistance = (center - vec3).Magnitude();
+                else {
+                    float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) /
+                                        sqrtf(fLengthSqr);
+                    fFinalDistance = sqrtf(fToLineDist * fToLineDist + fDistanceToPlane * fDistanceToPlane);
+                }
             }
             break;
-        default: // 3: over the triangle
-            dist = apd;
+        case 1: // The nearest point is the vertex opposite the inside edge.
+            if (bWithin1)
+                fFinalDistance = (center - vec3).Magnitude();
+            else if (bWithin2)
+                fFinalDistance = (center - vec2).Magnitude();
+            else
+                fFinalDistance = (center - vec1).Magnitude();
             break;
+        case 0:
+            return false;
     }
-    return s[3] > dist;
+
+    if (fFinalDistance < s[3])
+        return true;
+    return false;
 }
+
+static inline float CollisionSquare(float x) { return x * x; }
 
 // the same as 0x414c50 with a col point: when the nearest triangle point is within the radius and its
 // squared distance below *minDistSq, the col point gets it, the normal towards the centre, the sphere's
 // surface/piece/light and the triangle's surface (+0x23; +0x24 = 0, +0x25 untouched) and the depth
 // name: Android CCollision::ProcessSphereTriangle
 // 0x415290
-bool ProcessSphereTriangle(const float* s, const char* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minDistSq) {
-    SphereTriFrame f;
-    PlaneDist_414c(f, s, (const CColTrianglePlane*)plane);
-    float apd = fabs(f.pd);
-    if (s[3] < apd)
+bool ProcessSphereTriangle(const float* s, const char* packed, const CColTriangle* tri, const char* pl, CColPoint* cp,
+                           float* minDistSq) {
+    const CColTrianglePlane* plane = (const CColTrianglePlane*)pl;
+
+    CVector normal(Func_4101e0(plane->normalX), Func_4101e0(plane->normalY), Func_4101e0(plane->normalZ));
+    // As in TestLineTriangle, round only after summing all three products.
+    double centerZ = s[2] * normal.z;
+    float fDistanceToPlane = (float)(s[0] * normal.x + s[1] * normal.y + centerZ) - Func_410180(plane->dist);
+    if (fabsf(fDistanceToPlane) > s[3] || CollisionSquare(fDistanceToPlane) > *minDistSq)
         return false;
-    if (*minDistSq < f.pd * f.pd)
-        return false;
-    TriFrame_414c(f, s, (const CCompressedVector*)verts, tri);
-    const CVector& c = *(const CVector*)s;
-    float dist, t;
-    CVector p; // the nearest triangle point
-    switch (f.inAB + f.inAC + f.inBC) {
-        case 0:
-            return false; // shortcut: the original goes on with stale values here; unreachable for a triangle
+
+    CVector vec1, vec2, vec3;
+    const CCompressedVector* verts = (const CCompressedVector*)packed;
+    const CCompressedVector& first = verts[tri->m_vertices[0]];
+    vec1.x = Func_410180(first.x);
+    vec1.y = Func_410180(first.y);
+    vec1.z = Func_410180(first.z);
+    UncompressVector(&vec2, &verts[tri->m_vertices[1]].x);
+    UncompressVector(&vec3, &verts[tri->m_vertices[2]].x);
+
+    // Use the first edge as the A axis in the triangle plane.
+    CVector vecAxisA = vec2 - vec1;
+    float fMagnitude = sqrtf(vecAxisA.MagnitudeSqr());
+    vecAxisA /= fMagnitude;
+
+    CVector vecAxisB = CrossProduct(vecAxisA, normal);
+
+    float fCoorVec1A = fMagnitude;
+    float fCoorVec1B = 0.0f;
+
+    CVector vec = vec3 - vec1;
+    float fCoorVec2A = DotProduct(vec, vecAxisA);
+    float fCoorVec2B = DotProduct(vec, vecAxisB);
+
+    vec = ((const CColSphere*)s)->m_center - vec1;
+    float fCoorPointA = DotProduct(vec, vecAxisA);
+    float fCoorPointB = DotProduct(vec, vecAxisB);
+
+    // Count the edges for which the projected centre is on the inside.
+    int nNoOfEdgesWithin = 0;
+    bool bWithin1 = false;
+    bool bWithin2 = false;
+
+    if ((fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) >= 0.0f) {
+        nNoOfEdgesWithin++;
+        bWithin1 = true;
+    }
+    if ((fCoorPointA * fCoorVec2B - fCoorVec2A * fCoorPointB) >= 0.0f) {
+        nNoOfEdgesWithin++;
+        bWithin2 = true;
+    }
+    if (((fCoorVec2A - fCoorVec1A) * (fCoorPointB - fCoorVec1B) -
+         (fCoorVec2B - fCoorVec1B) * (fCoorPointA - fCoorVec1A)) >= 0.0f)
+        nNoOfEdgesWithin++;
+
+    // First explicit field uses here keep MSVC's x87 load order in the projections.
+    (void)vecAxisB.y;
+    (void)vecAxisA.z;
+    float fFinalDistance;
+    CVector vecFinalPoint;
+
+    // No default in the original, even for a degenerate triangle with no inside edges. // sic
+    switch (nNoOfEdgesWithin) {
+        case 3:
+            fFinalDistance = fabsf(fDistanceToPlane);
+            vecFinalPoint = ((const CColSphere*)s)->m_center - normal * fDistanceToPlane;
+            break;
+        case 2:
+            if (!bWithin1) {
+                float fLengthSqr = fCoorVec1A * fCoorVec1A + fCoorVec1B * fCoorVec1B;
+                float fOnAxis = (fCoorVec1A * fCoorPointA + fCoorVec1B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f) {
+                    fFinalDistance = (((const CColSphere*)s)->m_center - vec1).Magnitude();
+                    vecFinalPoint = vec1;
+                } else if (fOnAxis >= 1.0f) {
+                    fFinalDistance = (((const CColSphere*)s)->m_center - vec2).Magnitude();
+                    vecFinalPoint = vec2;
+                } else {
+                    float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / sqrtf(fLengthSqr);
+                    fFinalDistance = sqrtf(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
+                    CVector delta = vec2 - vec1;
+                    CVector offset(delta.x * fOnAxis, delta.y * fOnAxis, delta.z * fOnAxis);
+                    vecFinalPoint = vec1 + offset;
+                }
+            } else if (!bWithin2) {
+                float fLengthSqr = fCoorVec2A * fCoorVec2A + fCoorVec2B * fCoorVec2B;
+                float fOnAxis = (fCoorVec2A * fCoorPointA + fCoorVec2B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f) {
+                    fFinalDistance = (((const CColSphere*)s)->m_center - vec1).Magnitude();
+                    vecFinalPoint = vec1;
+                } else if (fOnAxis >= 1.0f) {
+                    fFinalDistance = (((const CColSphere*)s)->m_center - vec3).Magnitude();
+                    vecFinalPoint = vec3;
+                } else {
+                    float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / sqrtf(fLengthSqr);
+                    fFinalDistance = sqrtf(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
+                    CVector delta = vec3 - vec1;
+                    CVector offset(delta.x * fOnAxis, delta.y * fOnAxis, delta.z * fOnAxis);
+                    vecFinalPoint = vec1 + offset;
+                }
+            } else {
+                float fDeltaA = fCoorVec2A - fCoorVec1A;
+                float fDeltaB = fCoorVec2B - fCoorVec1B;
+                float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
+                float fOnAxis =
+                    (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f) {
+                    fFinalDistance = (((const CColSphere*)s)->m_center - vec2).Magnitude();
+                    vecFinalPoint = vec2;
+                } else if (fOnAxis >= 1.0f) {
+                    fFinalDistance = (((const CColSphere*)s)->m_center - vec3).Magnitude();
+                    vecFinalPoint = vec3;
+                } else {
+                    float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) /
+                                        sqrtf(fLengthSqr);
+                    fFinalDistance = sqrtf(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
+                    CVector delta = vec3 - vec2;
+                    CVector offset(delta.x * fOnAxis, delta.y * fOnAxis, delta.z * fOnAxis);
+                    vecFinalPoint = vec2 + offset;
+                }
+            }
+            break;
         case 1:
-            if (f.inAB) {
-                p = f.vc;
-                dist = (c - f.vc).Magnitude();
-            } else if (f.inAC) {
-                p = f.vb;
-                dist = (c - f.vb).Magnitude();
+            if (bWithin1) {
+                fFinalDistance = (((const CColSphere*)s)->m_center - vec3).Magnitude();
+                vecFinalPoint = vec3;
+            } else if (bWithin2) {
+                fFinalDistance = (((const CColSphere*)s)->m_center - vec2).Magnitude();
+                vecFinalPoint = vec2;
             } else {
-                p = f.va;
-                dist = f.as.Magnitude();
+                fFinalDistance = (((const CColSphere*)s)->m_center - vec1).Magnitude();
+                vecFinalPoint = vec1;
             }
-            break;
-        case 2: {
-            const CVector* p0; // edge start, end, unnormalised direction
-            const CVector* p1;
-            CVector d;
-            int e;
-            if (!f.inAB) {
-                p0 = &f.va;
-                p1 = &f.vb;
-                d = f.ab;
-                e = EdgeDist_414c(f.sx, f.sy, 0.0f, f.len, f.crossAB, f.pd, &t, &dist);
-            } else if (!f.inAC) {
-                p0 = &f.va;
-                p1 = &f.vc;
-                d = f.ac;
-                e = EdgeDist_414c(f.sx, f.sy, f.cx, f.cy, -f.crossAC, f.pd, &t, &dist);
-            } else {
-                p0 = &f.vb;
-                p1 = &f.vc;
-                d = f.vc - f.vb;
-                e = EdgeDist_414c(f.bsx, f.bsy, f.bcx, f.bcy, f.crossBC, f.pd, &t, &dist);
-            }
-            if (e < 0) {
-                p = *p0;
-                dist = (c - *p0).Magnitude();
-            } else if (e > 0) {
-                p = *p1;
-                dist = (c - *p1).Magnitude();
-            } else
-                p = *p0 + t * d;
-            break;
-        }
-        default: // 3: over the triangle, the centre projected onto the plane
-            dist = apd;
-            p.x = s[0] - f.n.x * f.pd;
-            p.y = s[1] - f.n.y * f.pd;
-            p.z = s[2] - f.n.z * f.pd;
             break;
     }
-    float dsq = dist * dist;
-    if (!(s[3] > dist) || !(*minDistSq > dsq))
-        return false;
-    CVector nrm = c - p;
-    nrm.Normalise();
-    cp->point = p;
-    cp->normal = nrm;
-    const CColSphere* sp = (const CColSphere*)s;
-    cp->surfaceA = sp->m_Surface.m_nMaterial;
-    cp->field_21 = sp->m_Surface.m_nPiece;
-    cp->field_22 = sp->m_Surface.m_nLighting;
-    cp->surfaceB = tri->m_nMaterial;
-    cp->field_24[0] = 0;
-    cp->field_28 = s[3] - dist;
-    *minDistSq = dsq;
-    return true;
+
+    float dsq = fFinalDistance * fFinalDistance;
+    if (fFinalDistance < s[3] && dsq < *minDistSq) {
+        CVector nrm = ((const CColSphere*)s)->m_center - vecFinalPoint;
+        nrm.Normalise();
+        cp->point = vecFinalPoint;
+        cp->normal = nrm;
+        const CColSphere* sp = (const CColSphere*)s;
+        memcpy(&cp->surfaceA, &sp->m_Surface, 3);
+        cp->surfaceB = tri->m_nMaterial;
+        cp->field_24[0] = 0;
+        cp->field_28 = s[3] - fFinalDistance;
+        *minDistSq = dsq;
+        return true;
+    }
+    return false;
 }
 
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
@@ -1520,7 +1660,7 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
     ColDataGetTrianglePlanes(data);
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         CColTriangle* tri = data->m_pTriangles + i;
-        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && ProcessLineTriangle_412b10(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane), cp, &t, 0))
+        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && ProcessLineTriangle(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane), cp, &t, 0))
             gNumLineSphereTests++;
     }
     if (!(t < *minT))
@@ -1571,7 +1711,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         CColTriangle* tri = data->m_pTriangles + i;
         if (!seeThrough || !gSurfaceInfos.IsSeeThrough(tri->m_nMaterial))
-            ProcessLineTriangle_412b10(l, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane), cp, &t, &gStoredTri_9dd564);
+            ProcessLineTriangle(l, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane), cp, &t, &gStoredTri_9dd564);
     }
     if (!(t < *minT))
         return false;
@@ -2075,7 +2215,7 @@ int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, C
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
-                if (ProcessLineTriangle_412b10(l, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * sizeof(CColTrianglePlane), lp, &lineDists[li], 0))
+                if (ProcessLineTriangle(l, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * sizeof(CColTrianglePlane), lp, &lineDists[li], 0))
                     gColLineHit_9de238[k] = 1;
             }
             if (gColLineHit_9de238[k])

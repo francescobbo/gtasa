@@ -49,8 +49,6 @@ CColModel gStrikeColModel; // 0xca505c name: Android CTaskSimpleFight::m_sStrike
 // the collision data the model above points to (+0x2c, set by the fight code at 0x63cf50)
 // 0x89bf60 target: ??__EgStrikeColData@@YAXXZ
 CColData gStrikeColData; // 0xca508c name: Android CTaskSimpleFight::m_sStrikeColData
-extern float gTimeStep;                            // 0xc0fd50 frame time step (50 = 1 s)
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (GameStartup.cpp)
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* task);                                // 0x63efa0
@@ -66,8 +64,6 @@ float CTaskSimpleGangDriveBy::ANIM_LOOP_END = 0.4333f; // 0x946754 drive-by anim
 float CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE = 0.3f; // 0x946758 drive-by animation fire point
 void RequestModel(int id, int flags); // 0x408b00
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
-float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 unsigned short gGunFlashDurationMs = 250; // 0x946bb0 the word passed to 0x5fb420 name from use: the duration argument of CPed::DoGunFlash
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)

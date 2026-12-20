@@ -51,12 +51,6 @@ CVector* ComputeEvasiveStepMoveDir(CVector* out, CPed* ped, CEntity* vehicle); /
 
 int CTaskComplexGangFollower::ms_nUseClimbing = 1; // 0x9484d8
 float CTaskComplexFleeEntity::ms_fSafeDistance = 60.0f; // 0x9484c8
-// a second thiscall name for CEventHandler::HandleEvent (0x4cd450): the original keeps all three
-// calls, MSVC merges the two identical ones into a shared tail (matching-patterns.md, 0x7771e0)
-class CEventHandlerAlias {
-public:
-    void HandleEvent(CEvent* e, CTask* task); // 0x4cd450
-};
 
 static CVector* EntityPos(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -1017,6 +1011,22 @@ CEventHandler::~CEventHandler() {
     }
 }
 
+// Inline form of CEventHistory::GetCurrentEvent (0x4c1cf0).
+static inline CEvent* CurrentEvent(CEventHistory& h) {
+    if (h.temp)
+        return h.temp;
+    if (h.current)
+        return h.current;
+    return 0;
+}
+
+static inline void ClearEvents(CEventHistory& h) {
+    delete h.temp;
+    h.temp = 0;
+    delete h.current;
+    h.current = 0;
+}
+
 // takes the ped's highest-priority event and, when it beats the recorded ones and the active task
 // can be aborted, responds to it (0x4cd450); histories of finished responses are cleared
 // 0x4cdf00
@@ -1031,20 +1041,26 @@ void CEventHandler::HandleEvents() {
     CTaskManager* tm = &intel->m_TaskMgr;
     CTask* active = tm->primary[0];
     if (!active) {
-        active = tm->primary[1];
+        active = intel->m_TaskMgr.primary[1];
         if (!active)
-            active = tm->primary[2];
+            active = intel->m_TaskMgr.primary[2];
     }
-    CTask* tempTask = tm->primary[1];
-    CTask* nonTemp = tm->primary[0] ? tm->primary[0] : tm->primary[2];
+    CTask* tempTask = intel->m_TaskMgr.primary[1];
+    CTask* nonTemp = tm->primary[0];
+    if (!nonTemp)
+        nonTemp = intel->m_TaskMgr.primary[2];
     CEventGroup* group = intel->GetEventGroup();
     CEvent* ev = group->GetHighestPriorityEvent();
     group->TickEvents();
-    if (oldTask)
-        h.task = (active && oldTask == active) ? active : 0;
+    if (oldTask) {
+        if (!active)
+            history.task = 0;
+        else
+            h.task = oldTask == active ? active : 0;
+    }
     if (!tempTask) {
         if (!nonTemp)
-            h.task = 0;
+            history.task = 0;
         delete h.temp;
         h.temp = 0;
     }
@@ -1052,28 +1068,25 @@ void CEventHandler::HandleEvents() {
         delete h.current;
         h.current = 0;
     }
+    if (ev && ev->GetEventType() == 9)
+        ped->SetIsStatic(0); // virtual slot 4 (0x403e20)
     if (!ev) {
         if (!active) {
-            h.task = 0;
-            delete h.temp;
-            h.temp = 0;
-            delete h.current;
-            h.current = 0;
+            history.task = 0;
+            ClearEvents(h);
         }
         return;
     }
-    if (ev->GetEventType() == 9)
-        ped->SetIsStatic(0); // virtual slot 4 (0x403e20)
-    CEvent* cur = h.temp ? h.temp : h.current;
-    if (cur && !cur->CanBeInterruptedBySameEvent()) {
-        CEvent* c = h.temp ? h.temp : h.current;
-        if (ev->GetEventType() == c->GetEventType()) {
+    CEvent* cur = CurrentEvent(h);
+    if (cur && !(h.temp ? h.temp : h.current)->CanBeInterruptedBySameEvent()) {
+        CEvent* c = CurrentEvent(h);
+        if (c->GetEventType() == ev->GetEventType()) {
             group->Remove(ev);
             group->RemoveInvalidEvents(false);
             group->Compact();
             if (active)
                 return;
-            h.task = 0;
+            history.task = 0;
             h.Flush();
             return;
         }
@@ -1085,7 +1098,7 @@ void CEventHandler::HandleEvents() {
             ok = false;
         else
             tm->StopTimers(ev);
-        bool responded = false;
+
         if (!active) {
             if (!oldTask) {
                 if (!ok) {
@@ -1095,27 +1108,27 @@ void CEventHandler::HandleEvents() {
                 HandleEvent(ev, 0);
                 if (m_EventResponseTask)
                     h.RecordResponse(ped, ev);
+                StartResponse(ev);
+                group->Remove(ev);
             } else {
                 HandleEvent(ev, oldTask);
-                h.task = 0;
+                history.task = 0;
                 if (m_EventResponseTask)
                     h.RecordResponse(ped, ev);
+                StartResponse(ev);
+                group->Remove(ev);
             }
-            responded = true;
         } else if (ok) {
-            ((CEventHandlerAlias*)this)->HandleEvent(ev, oldTask);
-            h.task = 0;
+            HandleEvent(ev, oldTask);
+            history.task = 0;
             if (m_EventResponseTask)
                 h.RecordResponse(ped, ev);
-            responded = true;
+            StartResponse(ev);
+            group->Remove(ev);
         } else {
             ev->field_4--;
             t->MakeAbortable(ped, 0, ev);
             h.task = active;
-        }
-        if (responded) {
-            StartResponse(ev);
-            group->Remove(ev);
         }
     }
 done:

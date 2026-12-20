@@ -127,7 +127,7 @@ void CQuadBike::ProcessControlInputs(int control) {
 void CQuadBike::ProcessSuspension() { CAutomobile::ProcessSuspension(); }
 
 // 0x7031d0
-void CQuadBike::ProcessDrivingAnims(CPed* a0, int a1) {
+void CQuadBike::ProcessDrivingAnims(CPed* a0, unsigned char a1) {
     if (!(m_flags & 0x20000)) {
         ProcessRiderAnims(a0, this, &m_RideAnimData, m_BikeHandling, 0);
         return;

@@ -775,11 +775,12 @@ found:
     if (i > -1) {
         CTask* s = Simplest_6ad(primary[i]);
         if (!s->IsSimple()) {
-            if (primary[i])
-                delete primary[i];
+            delete primary[i];
             primary[i] = 0;
             return;
         }
+        // Keep both deletion paths in the loop. Sharing a label changes the
+        // register used for the argument to ManageTask.
         int n = 0;
         bool stop = false;
         while (!stop) {
@@ -789,21 +790,22 @@ found:
             s = Simplest_6ad(primary[i]);
             if (!s->IsSimple()) {
                 Advance_6ad(this, s);
-                if (!Simplest_6ad(primary[i])->IsSimple())
-                    goto drop;
+                if (!Simplest_6ad(primary[i])->IsSimple()) {
+                    delete primary[i];
+                    primary[i] = 0;
+                    break;
+                }
             }
             s = Simplest_6ad(primary[i]);
             if (!((CTaskSimple*)s)->ProcessPed(ped))
                 goto secondaries;
             Advance_6ad(this, s);
-            if (!primary[i]->GetSubTask())
-                goto drop;
+            if (!primary[i]->GetSubTask()) {
+                delete primary[i];
+                primary[i] = 0;
+                break;
+            }
         }
-        goto secondaries;
-    drop:
-        if (primary[i])
-            delete primary[i];
-        primary[i] = 0;
     }
 secondaries:
     for (int j = 0; j < 6; j++) {
@@ -818,8 +820,9 @@ secondaries:
             if (!((CTaskSimple*)s)->ProcessPed(ped))
                 goto next;
             Advance_6ad(this, s);
-            if (!t->GetSubTask())
-                break;
+            if (t->GetSubTask())
+                continue;
+            break;
         }
         delete t;
         secondary[j] = 0;

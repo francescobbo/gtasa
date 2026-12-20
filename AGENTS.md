@@ -55,6 +55,10 @@ Finishing a task, reporting progress, reaching MATCH or committing does not trig
   risks, see `vtcheck.py`, `abicheck.py`, `sizecheck.py --cached` and `aliascheck.py` in
   `docs/runtime-bugs.md`. The same scope rule applies to these tools.
 
+When adding a c2scope diagnostic or source search, update the
+[diagnostic table](docs/c2.md#choosing-a-diagnostic) with the symptom, command
+and expected evidence. `c2.py find` reads this table directly.
+
 ## Working on a unit
 
 1. Pick a unit from `units.txt` (a `class` or `wip` row). Read its whole range with
@@ -70,48 +74,17 @@ Finishing a task, reporting progress, reaching MATCH or committing does not trig
    overloads, operators, header-defined inlines – those take no body below).
 4. `./match <addr>` until MATCH. Change source shape first; flags are fixed
    (`/O2 /Oy- /Gy /EHsc /GS-`). Stuck → `docs/matching-patterns.md`.
-   **Before searching variants**, classify the remaining differences with
-   `python3 -I tools/score.py <addr> --classify --nonexact` and use the
-   [c2scope diagnostic table](docs/c2.md#choosing-a-diagnostic).
-   For an integer constant taking a register across calls, run
-   `python3 -I tools/c2.py <addr> imm-why --value INT`. For unexplained stack
-   offsets or unpaired x87 rounding points, try [`slots --explain-target`
-   or `x87round --why-unpaired`](docs/c2.md#explaining-immediates-stack-slots-and-rounding).
-   For an unexpected exception state or a possibly inlined task factory, run
-   `python3 -I tools/c2.py <addr> ehmap`. For an address-taken output that
-   conflicts with earlier locals, try `realize try-scopes --top 2 --out DIR`.
-   For a direct field read that changes register allocation, try
-   `realize try-accessors --getters HEADER --out DIR`.
-   See the [task and vehicle replays](docs/c2.md#task-factories-scopes-and-accessors).
-   For consecutive x87 pops with wrong stack indices, [replay the edge](docs/c2.md#replaying-x87-edge-pops)
-   from its first pop. For reversed loads in a binary expression with a shared base, [compare the
-   operand-order passes](docs/c2.md#comparing-operand-order-across-passes) before trying wider reads.
-   For a swap of callee-saved registers across calls, start with
-   `python3 -I tools/c2.py <addr> realize try-regs --top 1 --out build/candidates/<addr>`.
-   For a repeated x87 constant load on both arms of a branch, try
-   `python3 -I tools/c2.py <addr> realize try-constants --top 1 --out build/candidates/<addr>`.
-   If fixing one x87 swap breaks others, try
-   `python3 -I tools/c2.py <addr> realize try-x87 --protect --top 1 --out build/candidates/<addr>`.
-   For optimizer temporaries (`$o`), use [`try-x87 --walk --top 1`](docs/c2.md#replaying-optimizer-temporaries)
-   to balance edits in compiler visit order and compare aligned losses.
-   If a scalar must sort between two fields allocated in different compiler phases, try
-   [`try-x87 --pools --top 1`](docs/c2.md#replaying-x87-symbol-pools) before searching constant combinations.
-   Save the expensive full trace with `--bundle` and check the candidate with `score.py --relocs`.
-   For an extra 12-byte vector slot or a saved pointer swapping slots with a reused output, try
-   `python3 -I tools/c2.py <addr> realize try-lifetimes --top 1 --out build/candidates/<addr>`.
-   Check for escaped references and verify the full overwrite before accepting reuse.
-   For a proposed split, verify that the calls write independent outputs without retaining their addresses.
-   See the [FollowPed replays](docs/c2.md#recovering-registers-and-constant-loads).
-   For reversed x87 loads, adds or multiplies, run `python3 -I tools/c2.py <addr> fields`.
-   Try `python3 -I tools/c2.py <addr> realize try-x87 --at VA --out build/candidates/<addr>`
-   for one site. For multiple swaps, **start with** `python3 -I tools/c2.py <addr> realize try-x87 --combine --top 1 --out build/candidates/<addr>`.
-   Shared operands make isolated edits interfere. See the [six-swap replay](docs/c2.md#solving-the-six-swaps-together).
-   For inlined vector arguments or dot products, try [`realize try-x87 --inline`](docs/c2.md#recovering-inline-vector-arguments).
-   Supply the accessor header with `--getters` and check the whole-function gain even on a site hit.
-   If only EAX/ECX/EDX differ when passing local addresses, run
-   `python3 -I tools/c2.py <addr> realize why-scratch` to locate the first wrong pick.
-   For a guarded member call taking addresses of same-typed pointer locals, try
-   `python3 -I tools/c2.py <addr> realize try-scratch --out build/candidates`.
+   **On the first unexplained mismatch, before searching variants**, run
+   `python3 -I tools/c2.py <addr>` (bounded classification and suggested commands).
+   Reuse `python3 -I tools/score.py <addr> --classify --nonexact` if already run.
+   Choose by the first unexplained operation. Run the relevant diagnostic and check
+   its output against the [symptom → command → expected evidence table](docs/c2.md#choosing-a-diagnostic).
+   Search it with `python3 -I tools/c2.py find WORD...` (e.g. `find scratch` or `find x87`).
+   When a targeted `realize try-*` fits, try it before manual permutations. For multiple
+   x87 reversals start with `fields`, then `realize try-x87 --combine --top 1 --out DIR`.
+   Use `build/candidates/<addr>` for copies. Reuse an expensive `--bundle` only with
+   unchanged inputs. Check `score.py --relocs`, escaped references, full overwrites
+   for reused storage and independent outputs for splits.
    Review semantics and whole-function gains and losses before applying a candidate. Verify with `./match <addr>` and
    `python3 -I tools/relocs.py <addr>`. See the [CamControl example](docs/c2.md#trying-source-changes-for-scratch-registers).
    If the targeted rules miss, inspect the trace and test a small set of changes tied to the

@@ -850,6 +850,7 @@ public:
     CTask* CreateNextSubTask(CPed*);
     CTask* CreateFirstSubTask(CPed*);
     CTask* ControlSubTask(CPed*);
+    class CFire* GetNearestFire(CPed* ped); // 0x6c6530
     class CFire* m_fireToExt; // +0xc the fire being put out (m_fireToExt in gta-reversed)
 public:
 };
@@ -2443,6 +2444,8 @@ public:
 
 class CTaskComplexSmartFleePoint : public CTaskComplex { // vtable 0x8ba884
 public:
+    static const int ms_iFleeTime; // 0x8ba79c (name: Android CTaskComplexSmartFleePoint::ms_iFleeTime)
+    static float ms_fSafeDistance; // 0x9484cc (name: Android CTaskComplexSmartFleePoint::ms_fSafeDistance)
     CTaskComplexSmartFleePoint(CVector* pos, bool a1, float a2, int a3); // 0x683930
     ~CTaskComplexSmartFleePoint() {}                                     // ??_G 0x685450 stores the vtable
     CTask* Clone();                                                      // 0x684e50
@@ -2463,8 +2466,6 @@ public:
     float m_safeDist; // +0x2c (gta-reversed, by use)
     int m_moveState;   // +0x30 7 in the ctor (gta-reversed, by use)
     int timer_start;   // +0x34 timer start
-    static const int ms_iFleeTime; // 0x8ba79c (name: Android CTaskComplexSmartFleePoint::ms_iFleeTime)
-    static float ms_fSafeDistance; // 0x9484cc (name: Android CTaskComplexSmartFleePoint::ms_fSafeDistance)
     int timer_interval;   // +0x38 timer interval
     char timer_started;  // +0x3c timer started
     char timer_restart;  // +0x3d timer to restart

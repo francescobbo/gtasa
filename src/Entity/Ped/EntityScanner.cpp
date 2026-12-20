@@ -9,6 +9,7 @@
 #include "DamageCalc.h"
 #include "AttractorScanner.h"
 #include "EntityScanner.h"
+#include "PtrNodeDouble.h"
 #include "Vehicle.h"
 #include "IkMgr.h"
 #include "Fx.h"
@@ -70,35 +71,39 @@ void CEntityScanner::Clear() {
 // 0x61bc40
 void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
     CEntityScanner* sc = this;
-    bool due = sc->m_counter == 0;
+    bool due = false;
+    if (!sc->m_counter)
+        due = true;
     sc->m_counter++;
     if (sc->m_counter > sc->m_period)
         sc->m_counter = 0;
     if (!due)
         return;
     this->Clear();
-    bool isPlayer = ped == (CPed*)FindPlayerPed(-1);
+    bool isPlayer = (CPed*)FindPlayerPed(-1) == ped;
     CPedIntelligence* in = ped->m_intelligence;
-    float range = in->m_fSeeingRange < in->m_fHearingRange ? in->m_fHearingRange : in->m_fSeeingRange;
-    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float range = in->m_fHearingRange > in->m_fSeeingRange ? in->m_fHearingRange : in->m_fSeeingRange;
+    CVector* pos = PLACEABLE_POS(ped);
     int count = 0;
     float dists[16];
     for (int i = 0; i < 16; i++)
         dists[i] = 3.402823466e+38F;
+    // Bind Y separately for the x87 operand order at the top sector boundary.
+    const float& centerY = pos->y;
     float f;
     f = (float)((pos->x - range) / 50.0 + 60.0);
     f = floor(f);
     int x0 = (int)f;
-    if (x0 <= 0) x0 = 0;
-    f = (float)((pos->y - range) / 50.0 + 60.0);
+    x0 = x0 > 0 ? x0 : 0;
+    f = (float)((centerY - range) / 50.0 + 60.0);
     f = floor(f);
     int y0 = (int)f;
-    if (y0 <= 0) y0 = 0;
+    y0 = y0 > 0 ? y0 : 0;
     f = (float)((pos->x + range) / 50.0 + 60.0);
     f = floor(f);
     int x1 = (int)f;
     if (x1 >= 0x77) x1 = 0x77;
-    f = (float)((pos->y + range) / 50.0 + 60.0);
+    f = (float)((centerY + range) / 50.0 + 60.0);
     f = floor(f);
     int y1 = (int)f;
     if (y1 >= 0x77) y1 = 0x77;
@@ -112,25 +117,26 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             CPtrListDouble* lists = gRepeatSectors[(x & 0xf) + (y & 0xf) * 16].lists;
-            void* head = list == 0 ? lists[0].first : list == 1 ? lists[1].first
-                                            : list == 2   ? lists[2].first
-                                                          : *(void**)0;
-            for (void** node = (void**)head; node; node = (void**)node[1]) {
-                CEntity* e = (CEntity*)node[0];
+            CPtrListDouble* sector = 0;
+            switch (list) {
+                case 0: sector = &lists[0]; break;
+                case 1: sector = &lists[1]; break;
+                case 2: sector = &lists[2]; break;
+            }
+            CPtrNodeDouble* node = sector->first;
+            while (node) {
+                CEntity* e = (CEntity*)node->item;
+                node = node->next;
                 unsigned short* code = &e->m_ScanCode;
                 if (*code == gScanCode)
                     continue;
                 *code = gScanCode;
                 if (list == 1 && !isPlayer && ((CPed*)e)->m_pedState == 0x37)
                     continue;
-                CVector* q = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-                CVector d;
-                d.x = q->x - pos->x;
-                d.y = q->y - pos->y;
-                d.z = q->z - pos->z;
-                float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+                CVector* q = PLACEABLE_POS(e);
+                float d2 = (*q - *pos).MagnitudeSqr();
                 float r2 = range * range;
-                if (!(r2 > d2))
+                if (!(d2 < r2))
                     continue;
                 for (int i = 0; i < 16; i++) {
                     if (!sc->m_apEntities[i]) {
@@ -141,12 +147,12 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
                     }
                     if (dists[i] > d2) {
                         float c = (float)count;
-                        if (!(c < 15.0f))
-                            c = 15.0f;
-                        int n = (int)c;
+                        const float maxIndex = 15.0f;
+                        float limit = c < maxIndex ? c : maxIndex;
+                        int n = (int)limit;
                         for (int j = n; j > i; j--) {
-                            dists[j] = dists[j - 1];
                             sc->m_apEntities[j] = sc->m_apEntities[j - 1];
+                            dists[j] = dists[j - 1];
                         }
                         dists[i] = d2;
                         sc->m_apEntities[i] = e;

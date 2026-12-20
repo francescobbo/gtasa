@@ -1463,6 +1463,7 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
     if (!IsSunbathingWeather()) {
         if (sunbathe_time.set) {
             sunbathe_time.reset = 1;
+            // matching-only: volatile load keeps the reset store before the time read
             int elapsed = *(volatile unsigned*)&gTimeMs - sunbathe_time.start;
             sunbathe_time.length -= elapsed;
         }

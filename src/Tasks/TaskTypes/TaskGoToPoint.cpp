@@ -213,10 +213,11 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
+        CTaskSimpleGoToPoint* p = (CTaskSimpleGoToPoint*)m_pSubTask;
         if (m_moveState == 6)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, 100000000.0f);
+            SelectMoveState(p, ped, m_fMoveStateRadius, 100000000.0f);
         else if (m_moveState == 7)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, 10.0f);
+            SelectMoveState(p, ped, m_fMoveStateRadius, 10.0f);
     }
     return m_pSubTask;
 }

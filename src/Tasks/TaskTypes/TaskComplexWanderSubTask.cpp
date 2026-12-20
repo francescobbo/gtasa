@@ -1,48 +1,9 @@
-// Boundary: unproven: the two ControlSubTask methods (CTaskComplexWander and CTaskComplexWanderCop) at the end of the wander run; named by content.
-// units.txt row 0x69fea9-0x6a01d0: CTaskComplexWander slot 10.
+// 0x6a0090-0x6a01d0: CTaskComplexWanderCop slot 10.
 #include "Task.h"
-#include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Timer.h"
-
-// the go-to-point subtask (type 900)
-
-// 0x69feb0
-CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
-    CTaskComplexWander* self = this;
-    if (m_pSubTask->GetTaskType() == 704 || m_pSubTask->GetTaskType() == 719)
-        return m_pSubTask;
-    CTask* sub = m_pSubTask;
-    if ((self->flags & 2) && sub->GetTaskType() == 900) {
-        self->flags &= ~2;
-        self->field_1c = 0xffff;
-        self->field_18 = 0xffff;
-        return CreateFirstSubTask(ped);
-    }
-    if ((self->flags & 4) && m_pSubTask->GetTaskType() == 900) {
-        self->flags &= ~4;
-        CVector target;
-        self->ComputeTargetPos(ped, &target, &self->node);
-        ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&target, 0.5f, 0);
-        sub = m_pSubTask;
-    } else {
-        self->ScanForBlockedNodes(ped);
-        self->ScanForStuff(ped);
-    }
-    if (m_pSubTask->GetTaskType() == 900) {
-        ((CTaskSimpleGoTo*)m_pSubTask)->move_state = self->m_nMoveState;
-        if (self->m_nMoveState <= 4)
-            ped->Say(45, 0, 0.1f, 0, 0, 0);
-    }
-    if (ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount) {
-        if (m_pSubTask->MakeAbortable(ped, 1, 0))
-            return new CTaskSimpleScratchHead();
-    }
-    return sub;
-}
 
 // a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);
 // keeps a 0x44f subtask; without a +0x28 task the wander's control

@@ -392,6 +392,8 @@ def main():
         if not hit:
             sys.exit(f"no `// {addr:#x}` annotation in src/")
         ok, line = compare(*hit[0], flags, exe, verbose=True)
+        if not ok and "%" in line and flags == DEFAULT_FLAGS and hit[0][1].endswith(".cpp"):
+            print(f"Classify this diff and suggest c2scope commands: python3 -I tools/c2.py {addr:x}")
         print(line)
         sys.exit(0 if ok else 1)
     # Compile every unit first, in parallel (a compile is mostly Wine process start; MATCH_JOBS=1 = serial).

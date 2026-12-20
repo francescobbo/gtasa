@@ -137,7 +137,7 @@ public:
 class CEventCarUpsideDown : public CEvent { // vtable 0x8a517c
 public:
     CEventCarUpsideDown(CVehicle* veh); // 0x4b9600
-    ~CEventCarUpsideDown();
+    ~CEventCarUpsideDown(); // 0x4b9690
     // the original builds it in a stack buffer and calls ctor and dtor out of line (Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp)
     void Func_4b9600(CVehicle* veh);
     void Func_4b9690();
@@ -166,7 +166,7 @@ public:
 class CEventCopCarBeingStolen : public CEvent { // vtable 0x8a505c
 public:
     CEventCopCarBeingStolen(CPed* ped, CVehicle* vehicle); // 0x4b9060
-    ~CEventCopCarBeingStolen();
+    ~CEventCopCarBeingStolen(); // 0x4b9110
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();

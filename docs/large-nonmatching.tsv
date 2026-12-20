@@ -277,7 +277,7 @@ addr	size	score	function	source	android
 0x461ff0	1654	41.6%	Func_461ff0	src/World/Replay.cpp	
 0x68add0	1649	27.1%	CTaskComplexGangLeader::ControlSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:137
 0x56c2a0	1645	6.5%	CChain::Func_56c2a0	src/Core/Chain.cpp	
-0x412b10	1644	12.5%	ProcessLineTriangle_412b10	src/Collision/CollisionTests.cpp	
+0x412b10	1644	12.5%	ProcessLineTriangle	src/Collision/CollisionTests.cpp	
 0x6442c0	1640	21.7%	CTaskSimpleFight::Func_6442c0	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
 0x5b41e0	1637	15.4%	CBreakObject::Func_5b41e0_t	src/Breakable/BreakManager.cpp	
 0x750700	1635	28.7%	RenderQueuedMarkers	src/render/MarkerQueue.cpp	

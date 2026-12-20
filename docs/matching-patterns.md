@@ -4,6 +4,21 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Byte arguments and register lifetimes in tasks
+
+- At `0x669290`, Steam stores AL in a local and later pushes the whole
+  DWORD from that slot for a virtual call. An `int` formal made MSVC
+  zero-extend the byte. Check what the callee actually reads before
+  changing the caller. `CVehicle::ProcessDrivingAnims` tests the low byte,
+  and Android declares the flag as `bool8`. Using `unsigned char` throughout
+  the virtual family reproduces the call.
+- At `0x6972c0`, the position reference spans the player animation code.
+  Steam saves it on the stack and reuses EBX for the animation group.
+  Naming both associations and reading the first hierarchy before the
+  second lookup changes the register allocation costs enough to produce
+  that split. Keeping the weapon and its type in separate locals also
+  restores the scratch register order from the heavy weapon test onward.
+
 ## Paired flags and drawing temporaries
 
 - At `0x77bf30`, two consecutive ternary masks make MSVC combine the masks
@@ -696,6 +711,10 @@ shows the volatile vehicle-type read makes both live together. See also
   `int` one gives `cmp DWORD PTR` (`0x403f80`). Same for word args (`short`).
 - **1-bit bitfield reads** `mov al,[..]; shr al,0x7` (or `shr eax,9; and al,1`) only come from bitfields;
   `(unsigned char)x >> 7` gives `movzx eax; shr eax,7` (pool flags `0x403f40`, `0x5b6200`).
+- **Mask before shift for a flag argument** (`0x63af90`, `0x696e50`). For `and cl,4; shr cl,2`,
+  compare a one-bit `signed char` field with zero. A set bit reads as -1, so the comparison
+  matters. An unsigned bitfield gives `shr cl,2; and cl,1`. Even `((unsigned char)x & 4) >> 2`
+  becomes shift first by `dop2_PreLowerGlobalOpts` in the c2scope IL trace. See `AnimCloneFlags.h`.
 - **`||` chains:** several `jcc` to one target, then `xor al,al; ret` / target `mov al,1; ret` is
   `if (a != x && a != y ...) return false; return true;` (`0x5b5f10`); `return a == x || ...` style also
   works when the layout matches. A shared epilogue with different `al` per path = one `return` per path.
@@ -2273,7 +2292,50 @@ Writing the first scale component by component and using `Scale` for
 the second recovered both instruction sequences. Check Y as well.
 Copying all three components before the scalar reversed the Y loads.
 
+### Endpoint references around a projection switch
+
+In `ProcessLineTriangle` (0x412b10), using `line.start` and `line.end`
+through one local line reference left a 0x44 frame. Binding separate
+`const CVector&` references to the endpoints restored the 0x48 frame
+and reuse of the X difference when recomputing the contact point.
+Binding them before unpacking the plane swapped the argument slots
+used for spills throughout the six cases. Binding them immediately
+after unpacking the plane matched.
+
+### A separate Z product in a plane distance
+
+In `TestLineTriangle` (0x412580), the start point's Y load came before
+the normal's Y load in two multiplies and one add. Naming the Z product
+as a `double` before summing X, Y and Z fixed all three pairs. Keep the
+`float` cast on the sum before subtracting the plane offset, as in the
+inlined `DotProduct`. A separate Z product also works for the centre in
+`ProcessSphereTriangle` (0x415290).
+
+### x87 cleanup on an early return
+
+In `TestSphereSweepTriangle` (0x4143c0), only the register in the
+`fstp st(1)` at 0x4145c5 differed. The order of the dying movement
+components affected the pop sequence. Mentioning X before the ratio
+and Z after it matched both the cleanup and the scaling on the other
+branch. Mentioning both before the ratio added an `fxch` at 0x4145e7.
+
+### Equal x87 weights in short-circuit tests
+
+In `TestSphereBox` (0x4109f0), `fields` reported equal second-pass weights
+for the Z addition. A volatile read to put the radius first for Y also
+reversed the Z loads. Splitting the rejection tests by axis, naming the
+radius by value for the Y addition and binding Z by reference just before
+its two tests matched all three axes without volatile reads.
+
 ### Opposite x87 operand orders in one vector scale
+
+In `TestSphereTriangle` (0x414c50), `fields --all` showed that MSVC created
+the X field during inlining and Y after inlining. The reciprocal needed to
+sort between them. A direct `(void)vecAxisA.y;` makes MSVC create Y while
+reading the function. Placing it next to the division fixed the multiply
+at 0x414e04 but reversed the loads at 0x414db2 in the preceding length
+calculation. Moving it past the edge tests matched both. Check earlier
+uses of the same field when moving its first explicit mention.
 
 In `CCam::Process_AimWeapon` (0x52ed00) the final blend loads the scalar first for X
 (0x5304ca) and the component first for Y (0x5304d9). Check both with
@@ -2589,3 +2651,11 @@ All seven were ported from `../gtasa-android-matching` first, then tuned. What t
   0x68c305 the caller passes a CVector by value and writes the move ratio
   through ECX after the call. Giving MSVC the body of SetTargetPos in the
   same unit preserves ECX even though the call stays out of line.
+- **Look for a separate output buffer when a matrix transform leaves two vector copies.**
+  In CPhysical::ProcessCollision (0x55ee80), copying each suspension endpoint
+  from the vector returned by MultiplyMatrixWithVector with its own output
+  buffer recovers 24 bytes of stack space missing with the matrix operator.
+- **A cached field in a late loop can change earlier stack slots.** In
+  CPed::ProcessEntityCollision (0x5fe210), testing the contact piece directly
+  in each arm instead of saving it in a byte local fixes both the loop's
+  register choices and the frame offsets of the ground offset and camera Y.

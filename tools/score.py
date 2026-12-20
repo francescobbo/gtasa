@@ -116,9 +116,12 @@ def nonexact(r, wins):
                     yield None, j, "extra"
 
 
-def show_nonexact(r, wins):
+def show_nonexact(r, wins, limit=None):
     sym = SM.our_syms(r)
-    for i, j, c in nonexact(r, wins):
+    for n, (i, j, c) in enumerate(nonexact(r, wins)):
+        if n == limit:
+            print(f"... full diff: python3 -I tools/score.py {SM.ADDR:x} --nonexact")
+            break
         o = f"{SM.ADDR + r['orig'][i][0]:#x}  {r['orig'][i][1]:44s}" if i is not None else f"{'':8s}  {'':44s}"
         m = f"{r['ours'][j][1]:44s} L{sym.get(j, (0, 0, '?'))[2]}" if j is not None else ""
         print(f"{o} | {m}  [{c}]")
@@ -127,7 +130,7 @@ def show_nonexact(r, wins):
 PHASE = {"unaligned": "phase 0/1 (shape/alignment)", "slot": "phase 2 (stack slots)", "gp-callee": "phase 3 (callee-saved registers)"}
 
 
-def classify(r, wins, lst):
+def classify(r, wins, lst, guide=False):
     cnt = collections.defaultdict(list)
     for i, j, c in nonexact(r, wins):
         cnt[c].append(r["orig"][i][0] if i is not None else None)
@@ -139,12 +142,41 @@ def classify(r, wins, lst):
             if cnt[c]:
                 print(f"  {c}: " + " ".join(f"{SM.ADDR + o:#x}" for o in cnt[c]))
     top = max(order, key=lambda c: len(cnt[c]) + (len(cnt["extra"]) if c == "unaligned" else 0))
-    tot = sum(len(cnt[c]) for c in order)
+    tot = sum(len(cnt[c]) for c in order) + len(cnt["extra"])
     # a swapped operand pair also breaks the mnemonic run, so near the end "unaligned" is not shape
-    late = tot * 50 <= len(r["orig"]) and top == "unaligned"
+    late = 0 < tot * 50 <= len(r["orig"]) and top == "unaligned"
     print("suggests: " + ("phase 3/4 (under 2% left: shape.py says whether the unaligned ones are shape)" if late else
                           PHASE.get(top, "phase 4 (final operand orders)") if tot else "nothing left (exact)")
           + (f"  [{top} dominant of {tot}]" if tot else ""))
+
+    if guide and tot:
+        import c2guide
+        diffs = [(c, r["rawo"][i] if i is not None else "", r["rawm"][j] if j is not None else "")
+                 for i, j, c in nonexact(r, wins)]
+        seen = set()
+        first_va = min((SM.ADDR + o for c in order for o in cnt[c]), default=None)
+        for why, command in c2guide.suggest(SM.ADDR, diffs, first_va):
+            if command not in seen:
+                print(f"{why}\n  {command}")
+                seen.add(command)
+                if len(seen) == 3:
+                    break
+        print("More symptoms: python3 -I tools/c2.py find")
+
+
+def diagnose(addr):
+    """Bounded first look for c2.py ADDR. Keep concurrent agents' listings separate."""
+    SM.ADDR = addr
+    src, target, prefix = SM.find(addr)
+    SM.ORIG = SM.orig_bytes(addr)
+    r, err = run(src, target, prefix, f"diagnose-{addr:x}")
+    if err:
+        sys.exit(err)
+    print(f"{addr:#x}  {r['name']}  {os.path.relpath(src, M.ROOT)}  {r['bytes']:.2f}% bytes")
+    show_nonexact(r, [], limit=6)
+    classify(r, [], False, guide=True)
+    if not any(nonexact(r, [])):
+        print(f"Check byte identity with ./match {addr:x} and targets with python3 -I tools/relocs.py {addr:x}")
 
 
 def sync(r):
@@ -352,7 +384,7 @@ def main():
         if r and ("--classify" in a or "--nonexact" in a):
             print(f"\n{os.path.relpath(f, M.ROOT)}:")
             if "--classify" in a:
-                classify(r, wins, "--list" in a)
+                classify(r, wins, "--list" in a, guide=tryi is None and not wins and "--end" not in a)
             if "--nonexact" in a:
                 show_nonexact(r, wins)
     if "--pairs" in a:

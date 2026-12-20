@@ -511,7 +511,7 @@ CTask* CTaskComplexPassObject::ControlSubTask(CPed* p) {
     if (field_c) {
         if (m_timer.set && m_timer.IsOutOfTime()) {
             if (!m_isPasser && m_entityToPass) {
-                CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)field_c->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x133);
+                CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)field_c->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x133);
                 if (h) {
                     CEntity* e = h->m_pEntityToHold;
                     h->DropEntity(field_c, false);

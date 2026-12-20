@@ -4,6 +4,7 @@
 
 // the curve values at time t (key times x 1/256; looped curves wrap t into the last key time),
 // one value per curve into out; CONV turns one stored value into a float
+// Repeat the previous key in the expression to avoid rounding it through a float temporary on x87.
 #define FX_INTERP_GET(T, CONV)                                            \
     if (m_numKeys == 1) {                                                 \
         for (int c = 0; c < m_numCurves; c++)                             \
@@ -20,10 +21,10 @@
         if (tk > t) {                                                     \
             float t0 = (unsigned short)m_times[k - 1] * (1.0 / 256);      \
             float r = (t - t0) / (tk - t0);                               \
-            for (int c = 0; c < m_numCurves; c++) {                       \
-                float v0 = CONV(((T*)m_values[c])[k - 1]);                \
-                out[c] = (CONV(((T*)m_values[c])[k]) - v0) * r + v0;      \
-            }                                                             \
+            for (int c = 0; c < m_numCurves; c++)                         \
+                out[c] = CONV(((T*)m_values[c])[k - 1]) +                 \
+                         r * (CONV(((T*)m_values[c])[k]) -                \
+                              CONV(((T*)m_values[c])[k - 1]));            \
             return;                                                       \
         }                                                                 \
     }                                                                     \
@@ -47,47 +48,56 @@ void FxInterpInfoFloat_c::GetVal(float* out, float t) { FX_INTERP_GET(float, FX_
 // the integral of curve c over [t - dt, t], linear between keys (emission counts per frame)
 // 0x4afa80
 float FxInterpInfoFloat_c::GetValWindow(int c, float t, float dt) {
-    float* v = (float*)m_values[c];
+    float val1;
+    int i;
     float sum = 0.0f;
+
     if (m_numKeys == 1)
-        return v[0] * dt;
-    float from = t - dt;
-    float prev = 0.0f;
-    int k = 0;
-    for (; k < m_numKeys; k++) {
-        float tk = (unsigned short)m_times[k] * (1.0 / 256);
-        if (from < tk) {
-            if (k < 1)
-                prev = v[k];
-            else {
-                float t0 = (unsigned short)m_times[k - 1] * (1.0 / 256);
-                prev = (v[k] - v[k - 1]) * ((from - t0) / (tk - t0)) + v[k - 1];
+        return ((float*)m_values[c])[0] * dt;
+
+    float time1 = t - dt;
+
+    for (i = 0; i < m_numKeys; i++) {
+        float timeThis = (unsigned short)m_times[i] * (1.0 / 256);
+        if (time1 < timeThis) {
+            if (i > 0) {
+                float timeLast = (unsigned short)m_times[i - 1] * (1.0 / 256);
+                float d = (time1 - timeLast) / (timeThis - timeLast);
+                val1 = ((float*)m_values[c])[i - 1] + d * (((float*)m_values[c])[i] - ((float*)m_values[c])[i - 1]);
+            } else {
+                val1 = ((float*)m_values[c])[i];
             }
             break;
         }
     }
-    if (k == m_numKeys)
-        return dt * v[k - 1];
-    for (; k < m_numKeys; k++) {
-        float tk = (unsigned short)m_times[k] * (1.0 / 256);
-        if (t == tk) {
-            sum += ((v[k] - prev) * 0.5f + prev) * (tk - from);
+
+    if (i == m_numKeys)
+        return ((float*)m_values[c])[i - 1] * dt;
+
+    for (; i < m_numKeys; i++) {
+        float timeThis = (unsigned short)m_times[i] * (1.0 / 256);
+        float timeLast = (unsigned short)m_times[i - 1] * (1.0 / 256); // sic: read even when i == 0
+
+        if (timeThis == t) {
+            sum += (val1 + (((float*)m_values[c])[i] - val1) * 0.5f) * (timeThis - time1);
             break;
-        }
-        if (t > tk) {
-            sum += ((v[k] - prev) * 0.5f + prev) * (tk - from);
-            prev = v[k];
-            from = tk;
-        } else {
-            float t0 = (unsigned short)m_times[k - 1] * (1.0 / 256);
-            float vt = (v[k] - v[k - 1]) * ((t - t0) / (tk - t0)) + v[k - 1];
-            sum += ((vt - prev) * 0.5f + prev) * (t - from);
+        } else if (timeThis < t) {
+            sum += (val1 + (((float*)m_values[c])[i] - val1) * 0.5f) * (timeThis - time1);
+            time1 = timeThis;
+            val1 = ((float*)m_values[c])[i];
+        } else if (timeThis > t) {
+            float d = (t - timeLast) / (timeThis - timeLast);
+            float val2 = ((float*)m_values[c])[i - 1] + d * (((float*)m_values[c])[i] - ((float*)m_values[c])[i - 1]);
+            sum += (val1 + (val2 - val1) * 0.5f) * (t - time1);
             break;
         }
     }
-    if (k != m_numKeys)
-        return sum;
-    return (prev + (v[k - 1] - prev) * 0.5f) * ((unsigned short)m_times[k - 1] * (1.0 / 256) - from) + sum;
+
+    if (i == m_numKeys)
+        sum += (val1 + (((float*)m_values[c])[i - 1] - val1) * 0.5f) *
+                 ((unsigned short)m_times[i - 1] * (1.0 / 256) - time1);
+
+    return sum;
 }
 
 // 0x4afcd0

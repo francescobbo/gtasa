@@ -465,10 +465,10 @@ void WindowRespondsToCollision(CObject* o, float force, CVector speed, CVector c
         v[0].x = cv[0] * 0.0078125;
         v[0].y = cv[1] * 0.0078125;
         v[0].z = cv[2] * 0.0078125;
-        UncompressVector_4101a0(&v[1], cv + 3);
+        UncompressVector(&v[1], cv + 3);
         cv = (short*)colData->m_pVertices;
-        UncompressVector_4101a0(&v[2], cv + 6);
-        UncompressVector_4101a0(&v[3], cv + 9);
+        UncompressVector(&v[2], cv + 6);
+        UncompressVector(&v[3], cv + 9);
         float a = v[2].z <= v[3].z ? v[2].z : v[3].z;
         float b = v[1].z <= v[0].z ? v[1].z : v[0].z;
         float minZ = a;

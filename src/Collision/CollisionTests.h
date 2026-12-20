@@ -65,4 +65,4 @@ bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
 bool TestLineBox(const float*, const float*); // 0x411720
 bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
-void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
+void UncompressVector(CVector* out, const short* in); // 0x4101a0

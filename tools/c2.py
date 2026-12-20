@@ -71,6 +71,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match as M  # noqa: E402
+import c2guide  # noqa: E402
 
 C2 = os.path.abspath(os.path.expanduser(os.environ.get("C2SCOPE", "~/Projects/c2scope")))
 EXE = os.path.abspath(M.EXE)
@@ -882,8 +883,13 @@ def scratch(addr, variant, d, rest, *, quiet=False):
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ("-h", "--help"):
+        print(c2guide.HELP)
+        return 0
+    if a[0] == "--help-all":
         print(__doc__)
         return 0
+    if a[0] == "find":
+        return c2guide.find(a[1:])
     if a[0] == "list":
         print(f"Native tools in {C2} (c2.py raw TOOL ...)")
         for name, cmd in sorted(native_tools().items()):
@@ -895,12 +901,13 @@ def main():
         return native(a[1], a[2:])
     if a[0] == "scan":
         return scan(a[1:])
-    if len(a) < 2:
-        sys.exit(__doc__)
     try:
         addr = int(a[0], 16)
     except ValueError:
         sys.exit(f"Expected a hexadecimal address, got {a[0]!r}. Run c2.py --help.")
+    if len(a) == 1:
+        import score
+        return score.diagnose(addr)
     return one(addr, a[1], a[2:])
 
 

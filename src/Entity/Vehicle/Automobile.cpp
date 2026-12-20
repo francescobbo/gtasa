@@ -2845,48 +2845,48 @@ void CAutomobile::PreRender() {
 // 0x6db560
 int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
     if ((m_typeStatus & 0xf8) != 0x10)
-        this->m_vehicleFlagBytes[3] |= 1;
+        m_vehicleFlagBytes[3] |= 1;
     CColModel* col = GetColModel();
     CColData* data = col->m_pColData;
-    signed char numLines = data->m_nNoOfLines;
-    int wheelHits = 0;
+    int numLines = data->m_nNoOfLines;
+    int n = 0, wheelHits = 0;
     // one ratio per suspension line: 4 wheels, plus 8 more for the Rhino (0x1b0), whose col model has 12 lines
-    // (the original's frame: ratios at ebp-0x48 runs on into the 8 at ebp-0x38, oldRatios at ebp-0x88 likewise)
+    // The Rhino stores the extra suspension ratios in the unused rear doors.
     float ratios[12], oldRatios[12];
     for (int i = 0; i < 4; i++) {
-        ratios[i] = this->m_fWheelsSuspensionCompression[i];
-        oldRatios[i] = this->m_fWheelsSuspensionCompression[i];
+        ratios[i] = m_fWheelsSuspensionCompression[i];
+        oldRatios[i] = m_fWheelsSuspensionCompression[i];
     }
-    // the float fields the original reads by offset (0x618, 0x61c, 0x624, 0x628, 0x630, 0x634, 0x63c, 0x640)
-    float* doorF[8] = {&m_doors[4].m_openAngle, &m_doors[4].m_closedAngle, &m_doors[4].m_angle, &m_doors[4].m_prevAngle,
-                       &m_doors[5].m_openAngle, &m_doors[5].m_closedAngle, &m_doors[5].m_angle, &m_doors[5].m_prevAngle};
-    float* doors = &ratios[4];
-    float* oldDoors = &oldRatios[4];
-    short m = m_modelIndex;
-    if (m == 0x1b0) {
-        for (int k = 0; k < 8; k++)
-            doors[k] = *doorF[k];
-        for (int k = 0; k < 8; k++)
-            oldDoors[k] = doors[k];
+    if (m_modelIndex == 0x1b0) {
+        ratios[4] = m_doors[4].m_openAngle;
+        ratios[5] = m_doors[4].m_closedAngle;
+        ratios[6] = m_doors[4].m_angle;
+        ratios[7] = m_doors[4].m_prevAngle;
+        ratios[8] = m_doors[5].m_openAngle;
+        ratios[9] = m_doors[5].m_closedAngle;
+        ratios[10] = m_doors[5].m_angle;
+        ratios[11] = m_doors[5].m_prevAngle;
+        for (int i = 4; i < 12; ++i)
+            oldRatios[i] = ratios[i];
     }
-    if ((m_physicalFlags & 0x9000) || (other->m_typeStatus & 7) == 3 ||
-        ((unsigned short)m == 0xfffe && (other->m_typeStatus & 7) == 2))
+    if (((m_physicalFlags & 0x8000) || (m_physicalFlags & 0x1000)) || (other->m_typeStatus & 7) == 3 ||
+        (m_modelIndex == -2 && (other->m_typeStatus & 7) == 2))
         data->m_nNoOfLines = 0; // no suspension lines against this one
     int savedThis = -1, savedOther = -1;
-    if (this->m_pTowingVehicle == other || this->m_pVehicleBeingTowed == other) {
-        // towing: no spheres between the two
+    if (m_pTowingVehicle == other || m_pVehicleBeingTowed == other) {
+        // Skip triangle contacts between the two vehicles while towing.
         savedThis = (short)data->m_nNumTriangles;
         data->m_nNumTriangles = 0;
         savedOther = (short)other->GetColModel()->m_pColData->m_nNumTriangles;
         other->GetColModel()->m_pColData->m_nNumTriangles = 0;
     }
-    int n;
     if ((m_typeStatus & 0xf8) != 0x60) {
         if (!other->m_matrix) {
             other->AllocateMatrix();
             other->m_placement.UpdateMatrix(other->m_matrix);
         }
-        n = ProcessColModels(m_matrix, col, other->m_matrix, other->GetColModel(), cps, aAutomobileColPoints, ratios, 0);
+        n = ProcessColModels(&GetMatrixRef(), col, &other->GetMatrixRef(), other->GetColModel(), cps,
+                             aAutomobileColPoints, ratios, 0);
     } else {
         n = 0;
     }
@@ -2898,40 +2898,48 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
         data->m_nNoOfLines = numLines;
     } else {
         for (int i = 0; i < 4; i++) {
-            if (ratios[i] < 1.0f && ratios[i] < this->m_fWheelsSuspensionCompression[i]) {
-                this->m_fWheelsSuspensionCompression[i] = ratios[i];
-                CColPoint* cp = &this->m_wheelColPoint[i];
-                cp->Assign(&aAutomobileColPoints[i]);
-                this->m_anCollisionLighting[i] = cp->field_24[1];
+            if (ratios[i] < 1.0f && ratios[i] < m_fWheelsSuspensionCompression[i]) {
+                m_fWheelsSuspensionCompression[i] = ratios[i];
+
+                m_wheelColPoint[i].Assign(&aAutomobileColPoints[i]);
                 wheelHits++;
+                m_anCollisionLighting[i] = m_wheelColPoint[i].field_24[1];
+
                 unsigned char t = other->m_typeStatus & 7;
                 if (t == 2 || t == 4) {
-                    this->m_apWheelCollisionEntity[i] = other;
-                    other->RegisterReference((&m_apWheelCollisionEntity[i]));
-                    CVector* op = other->GetPosition();
-                    CVector* p = &cp->point;
-                    CVector* d = &this->m_vWheelCollisionPos[i];
-                    d->x = p->x - op->x;
-                    d->y = p->y - op->y;
-                    d->z = p->z - op->z;
+                    m_apWheelCollisionEntity[i] = other;
+                    other->RegisterReference(&m_apWheelCollisionEntity[i]);
+                    m_vWheelCollisionPos[i] = m_wheelColPoint[i].point - *other->GetPosition();
                     if ((other->m_typeStatus & 7) == 2)
-                        this->m_anCollisionLighting[i] = ((CVehicle*)other)->m_anCollisionLighting[i];
+                        m_anCollisionLighting[i] = ((CVehicle*)other)->m_anCollisionLighting[i];
                 }
-                this->m_nContactSurface = cp->surfaceB;
+                m_nContactSurface = m_wheelColPoint[i].surfaceB;
                 if ((other->m_typeStatus & 7) == 1) {
-                    this->m_pEntityWeAreOn = other;
+                    m_pEntityWeAreOn = other;
                     m_flags = (m_flags & ~0x40000000) | (other->m_flags & 0x40000000);
                     m_flags = (m_flags & 0x7fffffff) | (other->m_flags & 0x80000000);
                 }
             }
         }
         if (m_modelIndex == 0x1b0) {
-            for (int k = 0; k < 8; k++)
-                *doorF[k] = oldDoors[k] <= doors[k] ? oldDoors[k] : doors[k];
+            // Split off the last ratio so MSVC keeps it on the x87 stack across the door stores.
+            for (int i = 4; i < 11; ++i)
+                ratios[i] = MinCar(ratios[i], oldRatios[i]);
+            float last = MinCar(ratios[11], oldRatios[11]);
+            ratios[11] = last;
+            m_doors[4].m_openAngle = ratios[4];
+            m_doors[4].m_closedAngle = ratios[5];
+            m_doors[4].m_angle = ratios[6];
+            m_doors[4].m_prevAngle = ratios[7];
+            m_doors[5].m_openAngle = ratios[8];
+            m_doors[5].m_closedAngle = ratios[9];
+            m_doors[5].m_angle = ratios[10];
+            m_doors[5].m_prevAngle = last;
         }
     }
-    // the combine harvester (0x212) drops col points of surface 0x41 against objects while it does not move
-    if (m_modelIndex == 0x212 && n > 0 && (other->m_typeStatus & 7) == 4 && !this->m_wMiscComponentAngle && !this->m_wMiscComponentAnglePrev) {
+    // the forklift (0x212) drops col points of surface 0x41 against objects while it does not move
+    if (m_modelIndex == 0x212 && n > 0 && (other->m_typeStatus & 7) == 4 && !m_wMiscComponentAngle &&
+        !m_wMiscComponentAnglePrev) {
         for (int i = 0; i < n; i++) {
             if (cps[i].surfaceA == 0x41) {
                 if (i < n - 1) {
@@ -2943,52 +2951,57 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
             }
         }
     }
-    if (n <= 0 && wheelHits <= 0)
-        return n;
-    AddCollidedEntity(other);
-    if ((other->m_typeStatus & 7) != 1)
-        ((CPhysical*)other)->AddCollidedEntity(this);
-    if (n > 0) {
-        unsigned char t = other->m_typeStatus & 7;
-        if (t == 1 || (t == 4 && (*(unsigned char*)&((CPhysical*)other)->m_physicalFlags & 4)))
-            m_flags |= 0x1000;
+    if (n > 0 || wheelHits > 0) {
+        AddCollidedEntity(other);
+        if ((other->m_typeStatus & 7) != 1)
+            ((CPhysical*)other)->AddCollidedEntity(this);
+        if (n > 0) {
+            unsigned char t = other->m_typeStatus & 7;
+            if (t == 1 || (t == 4 && (((CPhysical*)other)->m_physicalFlags & 4)))
+                m_flags |= 0x1000;
+        }
     }
-    if (wheelHits > 0 && (other->m_typeStatus & 7) == 1 && this->m_pHandling->m_fSuspensionHighSpdComDamp > 0.0f) {
+    if (wheelHits > 0 && (other->m_typeStatus & 7) == 1 && m_pHandling->m_fSuspensionHighSpdComDamp > 0.0f) {
         // wheels pushed in hard against a building: extra col points (suspension damage)
-        CColPoint* out = &cps[n];
         for (int i = 0; i < 4; i++) {
-            float k = 1.0f - this->m_aSuspensionSpringLength[i] / this->m_aSuspensionLineLength[i];
-            float adj = (1.0f - k) * this->m_fWheelsSuspensionCompressionPrev[i] + k;
-            if (!(adj <= oldRatios[i]))
-                adj = oldRatios[i];
-            if (!(g_94a52c < (adj - this->m_fWheelsSuspensionCompression[i]) * this->m_aSuspensionLineLength[i]))
+            float oldRatio = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
+            oldRatio = oldRatio + (1.0f - oldRatio) * m_fWheelsSuspensionCompressionPrev[i];
+            if (oldRatios[i] < oldRatio)
+                oldRatio = oldRatios[i];
+            if (!((oldRatio - m_fWheelsSuspensionCompression[i]) * m_aSuspensionLineLength[i] > g_94a52c))
                 continue;
             if (m_damageManager.GetWheelStatus(i))
                 continue;
-            if (gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[i].surfaceB) == CSurfaceEntry::ADHESION_SAND)
+            if (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoint[i].surfaceB) == CSurfaceEntry::ADHESION_SAND)
                 continue;
-            if (this->m_wheelColPoint[i].surfaceB == 0xb2)
+            if (m_wheelColPoint[i].surfaceB == 0xb2)
                 continue;
-            out->Assign(&this->m_wheelColPoint[i]);
-            float d = (adj - this->m_fWheelsSuspensionCompression[i]) * this->m_aSuspensionLineLength[i] - gWheelSinkOffset;
-            if (g_94a528 < d)
-                d = g_94a528;
-            CMatrix* mt = m_matrix;
-            float fs = fabsf(mt->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * mt->up.x + mt->up.z * m_vecMoveSpeed.z);
-            if (0.3f < fs)
-                fs = 0.3f;
-            CVector* nrm = &out->normal;
-            float nd = fabsf(mt->at.y * nrm->y + nrm->x * mt->at.x + mt->at.z * nrm->z);
-            float depth = nd * fs / 0.3f * d;
-            out->field_28 = depth * this->m_pHandling->m_fSuspensionHighSpdComDamp;
-            out->field_21 = i == 0 ? 0xd : i == 1 ? 0xf
-                                       : i == 2   ? 0xe
-                                                  : 0x10;
+            CColPoint* out = &cps[n];
+            out->Assign(&m_wheelColPoint[i]);
+            // Keep the repeated expressions to match the original clamping and rounding.
+            float depth =
+                g_94a528 <
+                        ((oldRatio - m_fWheelsSuspensionCompression[i]) * m_aSuspensionLineLength[i] - gWheelSinkOffset)
+                    ? g_94a528
+                    : ((oldRatio - m_fWheelsSuspensionCompression[i]) * m_aSuspensionLineLength[i] - gWheelSinkOffset);
+            float forwardSpeed = 0.3f < fabsf(DotProduct(m_vecMoveSpeed, GetMatrixRef().up))
+                                     ? 0.3f
+                                     : fabsf(DotProduct(m_vecMoveSpeed, GetMatrixRef().up));
+            float normalAlignment = fabsf(DotProduct(out->normal, GetMatrixRef().at));
+            depth *= normalAlignment * forwardSpeed / 0.3f;
+            out->field_28 = depth * m_pHandling->m_fSuspensionHighSpdComDamp;
+            if (i == 0)
+                out->field_21 = 0xd;
+            else if (i == 1)
+                out->field_21 = 0xf;
+            else if (i == 2)
+                out->field_21 = 0xe;
+            else
+                out->field_21 = 0x10;
             out->surfaceA = 0x3c;
             out->surfaceB = 0x3c;
             if (n < 0x1f) {
                 n++;
-                out++;
             }
         }
     }

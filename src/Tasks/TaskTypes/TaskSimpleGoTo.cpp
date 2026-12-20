@@ -23,22 +23,19 @@ CTaskSimpleGoTo::~CTaskSimpleGoTo() {}
 
 // 0x6910b0
 bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
-    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector p = *q;
-    if (!(ped->m_nFourthPedFlags & 0x40)) {
-        if (!(fabsf(p.z - m_vecTargetPoint.z) < 2.0f))
-            return false;
+    CVector p = *PLACEABLE_POS(ped);
+    if ((ped->m_nFourthPedFlags & 0x40) || fabsf(p.z - m_vecTargetPoint.z) < 2.0f) {
+        if (p.x < m_vecTargetPoint.x)
+            m_GoToFlags |= 1;
+        else if (p.x > m_vecTargetPoint.x)
+            m_GoToFlags |= 2;
+        if (p.y < m_vecTargetPoint.y)
+            m_GoToFlags |= 4;
+        else if (p.y > m_vecTargetPoint.y)
+            m_GoToFlags |= 8;
+        if ((m_GoToFlags & 0xf) == 0xf)
+            return true;
     }
-    if (m_vecTargetPoint.x > p.x)
-        m_GoToFlags |= 1;
-    else if (m_vecTargetPoint.x < p.x)
-        m_GoToFlags |= 2;
-    if (m_vecTargetPoint.y > p.y)
-        m_GoToFlags |= 4;
-    else if (m_vecTargetPoint.y < p.y)
-        m_GoToFlags |= 8;
-    if ((m_GoToFlags & 0xf) == 0xf)
-        return true;
     return false;
 }
 
@@ -47,33 +44,26 @@ void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
     if (!((CEntity*)ped)->IsOnScreen() || (m_GoToFlags & 0x10) || gIkMgr.GetLookAtEntity(ped))
         return;
-    if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(5))
+    if (ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5))
         return;
     if (ped == (CPed*)FindPlayerPed(-1) && !pad->DisablePlayerControls)
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;
-    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector d;
-    float dy = m_vecTargetPoint.y - q->y;
-    float dz = m_vecTargetPoint.z - q->z;
-    d.x = m_vecTargetPoint.x - q->x;
-    d.y = dy;
-    d.z = dz;
-    if (!(d.MagnitudeSqr() > 9.0f))
-        return;
-    d.Normalise();
-    CMatrixLink* m = ped->m_matrix;
-    if (!(g_PedIkDiffDot > DotProduct(d, m->up)))
-        return;
-    q = m ? &m->pos : (CVector*)&ped->m_placement;
-    CVector at;
-    at.x = d.x * 2.0 + m_vecTargetPoint.x;
-    at.y = m_vecTargetPoint.y + d.y * 2.0;
-    float z = (float)(2.0 * d.z + q->z);
-    at.z = (float)(z + 0.6100000143051147);
-    gIkMgr.LookAt("TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
-    m_GoToFlags |= 0x10;
+    CVector d = m_vecTargetPoint - *PLACEABLE_POS(ped);
+    if (d.MagnitudeSqr() > 9.0f) {
+        d.Normalise();
+        float dot = DotProduct(d, ped->GetMatrixRef().up);
+        if (dot < g_PedIkDiffDot) {
+            CVector at = m_vecTargetPoint;
+            at.z = PLACEABLE_POS(ped)->z;
+            at += d * 2.0f;
+            at.z += 0.61f;
+            CVector offset = at;
+            gIkMgr.LookAt("TaskGoTo", ped, 0, 5000, -1, &offset, 0, 0.25f, 500, 3, 0);
+            m_GoToFlags |= 0x10;
+        }
+    }
 }
 
 // 0x691350

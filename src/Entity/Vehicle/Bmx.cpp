@@ -166,7 +166,7 @@ static float BmxAnimPhase_6ee(CAnimBlendAssociation* anim) {
 // the rider's pedalling (0xcf), sprint (0xd0), lean / jump (0xc4 / 0xc5 / 0xc7) and get-off
 // (0xca..0xcc) anims drive the pedal crank angle (+0x820, the pedals +0x824 / +0x828)
 // 0x6ee880
-void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
+void CBmx::ProcessDrivingAnims(CPed* a0, unsigned char a1) {
     CPed* ped = a0;
     if ((m_flags & 0x20000) && (!ped || !ped->IsPlayer()))
         return;

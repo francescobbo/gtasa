@@ -296,7 +296,7 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 293	P2	0x5547c0	?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@PAVCColPoint@@PAM@Z	1000	50.7	game	Collision/World		game	src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
 294	P2	0x40dd60	?RequestModelStream_40dd60@@YAXH@Z	1000	35.7	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
 295	P2	0x624510	?ScanForEvents@CEventScanner@@QAEXPAVCPed@@@Z	994	38.3	load	Ped/Tasks			src/Entity/Ped/PedIntelligenceProcess.cpp	no call difference; Ped/Tasks gameplay candidate
-296	P2	0x412b10	?ProcessLineTriangle_412b10@@YA_NPBMPBUCCompressedVector@@PBUCColTriangle@@PBDPAVCColPoint@@PAMPAUCStoredCollPoly@@@Z	992	12.5	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+296	P2	0x412b10	?ProcessLineTriangle@@YA_NPBMPBUCCompressedVector@@PBUCColTriangle@@PBDPAVCColPoint@@PAMPAUCStoredCollPoly@@@Z	992	12.5	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
 297	P2	0x5ae9d0	?PruneVisibleEffects@InteriorManager_c@@QAEXPAUInteriorEffectInfo_t@@HHM@Z	991	10.0	load	Other			src/Interior/InteriorManager.cpp	no call difference; Other gameplay candidate
 298	P2	0x40c670	?StreamWantedAndZoneModels_40c670@@YAXXZ	979	74.3	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
 299	P2	0x68db20	?CreateSubTask@CTaskComplexSeekEntityXYOffset@@QAEPAVCTask@@HPAVCPed@@@Z	972	18.9	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate

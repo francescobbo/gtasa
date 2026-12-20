@@ -139,7 +139,7 @@ public:
     virtual bool SetUpWheelColModel(CColModel* colModel);                                                    // 0x6f1100
     virtual bool BurstTyre(int a0, int a1);                                                     // 0x6f1110
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                                        // 0x6f1120
-    virtual void ProcessDrivingAnims(CPed* ped, int playRadioAnim);                                           // 0x719710
+    virtual void ProcessDrivingAnims(CPed* ped, unsigned char playRadioAnim);                                           // 0x719710
     virtual void* GetRideAnimData();                                                            // 0x6d4180
     virtual void SetupSuspensionLines();                                                        // 0x6f1130
     virtual CVector* AddMovingCollisionSpeed(CVector* out, CVector* point);                                   // 0x6e3fa0

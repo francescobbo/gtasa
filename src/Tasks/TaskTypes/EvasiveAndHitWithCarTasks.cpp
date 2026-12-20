@@ -1615,7 +1615,7 @@ CTask* CTaskComplexWalkRoundObject::ControlSubTask(CPed* p) {
         const CVector* current = obstacle->m_matrix ? &obstacle->m_matrix->pos : (CVector*)&obstacle->m_placement;
         CVector delta = CVector(obstaclePosition.x - current->x, obstaclePosition.y - current->y,
                          obstaclePosition.z - current->z);
-        float lengthSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+        float lengthSquared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
         if (!(lengthSquared > 0.0625f)) {
             float alignment = DotProduct(obstacleForward, matrix->up);
             if (!(alignment < 0.8999999761581421) && !(DotProduct(obstacleRight, matrix->right) < 0.8999999761581421))
