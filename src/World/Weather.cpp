@@ -1598,10 +1598,18 @@ void AddRain() {
         }
     }
     float target = (float)(rain * 0.2f);
+#ifdef GTA_PORT
+    // Port: the rain haze alpha stepped 0.0025 per frame, 5.5x faster at 165 fps (docs/fps W8). Scaled by K.
+    if (target > gRainAlpha)
+        gRainAlpha = (float)(gRainAlpha + 0.0024999999441206455 * PortK());
+    if (target < gRainAlpha)
+        gRainAlpha = (float)(gRainAlpha - 0.0024999999441206455 * PortK());
+#else
     if (target > gRainAlpha)
         gRainAlpha = (float)(gRainAlpha + 0.0024999999441206455);
     if (target < gRainAlpha)
         gRainAlpha = (float)(gRainAlpha - 0.0024999999441206455);
+#endif
     if (gRainAlpha < 0.0)
         gRainAlpha = 0.0f;
     float m = gRainAlpha * gRainAlphaScale;

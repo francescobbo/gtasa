@@ -611,7 +611,13 @@ void UpdatePedToPlayerConversations() {
                     gIkMgr.LookAt("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                     return;
                 }
+#ifdef GTA_PORT
+                // Port: a 1/4096 chance per frame, 5.5x more often at 165 fps (docs/fps P15). Above 30 fps the chance is
+                // scaled by K (rand() still drawn once).
+                if (PortK() == 1.0f ? (rand() & 0xfff) == 3 : (rand(), PortChance(PortK() * (1.0f / 4096.0f)))) {
+#else
                 if ((rand() & 0xfff) == 3) {
+#endif
                     ped->Say(0x58, 0, 1.0f, 0, 0, 0);
                     return;
                 }

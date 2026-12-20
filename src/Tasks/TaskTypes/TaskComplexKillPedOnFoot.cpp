@@ -1018,7 +1018,13 @@ bool CTaskSimpleFight::ProcessPed(CPed* ped) {
     if (m_nComboSet && field_9)
         field_12 = 0;
     else
+#ifdef GTA_PORT
+        // Port: the frame's ms truncated from gTimeStep (docs/fps T20): above 30 fps the gTimeMs delta.
+        field_12 += PortK() == 1.0f ? (unsigned short)(gTimeStep / 50.0 * 1000.0)
+                                    : (unsigned short)(gTimeMs - gPrevTimeInMs);
+#else
         field_12 += (unsigned short)(gTimeStep / 50.0 * 1000.0);
+#endif
     if (!field_9) {
         if (field_26 < 1)
             return false;
@@ -1189,6 +1195,12 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
             m_HasFiredGun = 0;
             field_14 = 0.0f;
             field_18 = 0.0f;
+#ifdef GTA_PORT
+            // Port: a frame countdown (255 frames, 1.5 s at 165 fps) before the task ends without a controller
+            // (docs/fps T18). It counts 30 fps ticks (every frame at 30 fps); the frames between ticks keep waiting.
+            if (!Port30Tick())
+                return false;
+#endif
             char c = field_38;
             field_38 = c - 1;
             if (c)
@@ -2334,7 +2346,12 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
         fAngleDiff += TWO_PI;
     float fHeadingDiff = fabsf(fAngleDiff);
     if (fHeadingDiff > gFightFacingTolerance) {
+#ifdef GTA_PORT
+        // Port: the frame's ms truncated from gTimeStep (docs/fps T20): above 30 fps the gTimeMs delta.
+        field_1c += PortK() == 1.0f ? (unsigned int)(gTimeStep / 50.0 * 1000.0) : gTimeMs - gPrevTimeInMs;
+#else
         field_1c += (unsigned int)(gTimeStep / 50.0 * 1000.0);
+#endif
         return 0;
     } else if ((m_target->m_type & 7) == 3) {
 #ifdef GTA_PORT

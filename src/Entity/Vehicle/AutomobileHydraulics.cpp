@@ -20,6 +20,9 @@
 #include "Plane.h"
 #include "CollisionTests.h"
 #include "ModelInfoClasses.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 #include "EntryInfoNode.h"
 // 0x6ce0a7-0x6cfae0: trivial functions.
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -164,8 +167,16 @@ void CAutomobile::HydraulicControl() {
             GetVehicleAudio().AddAudioEvent(0x6e, 0.0f);
             bResetHistory = true;
         } else
+#ifdef GTA_PORT
+        // Port: the ride-height counter (20 frames, 60 after a horn press) counted frames (docs/fps V24): 30 fps ticks.
+        if (Port30Tick())
+#endif
             m_wMiscComponentAngle++;
+#ifdef GTA_PORT
+    } else if (m_wMiscComponentAngle > 0 && m_wMiscComponentAngle < 61 && m_PrevSpeed < 0.01f && Port30Tick()) {
+#else
     } else if (m_wMiscComponentAngle > 0 && m_wMiscComponentAngle < 61 && m_PrevSpeed < 0.01f) {
+#endif
         m_wMiscComponentAngle--;
         if (m_wMiscComponentAngle == 0)
             GetVehicleAudio().AddAudioEvent(0x6f, 0.0f);

@@ -335,6 +335,23 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle* vehicle, int type) {
     } else {
         p = &((CAutomobile*)vehicle)->m_GasPedalAudioRevs;
     }
+#ifdef GTA_PORT
+    // Port: the smoothed gas pedal rose 0.09 / fell 0.07 per frame, 5.5x faster at 165 fps (docs/fps S15). Steps
+    // scaled to a 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+    float rise = gGasPedalAudioRiseStep * PortK();
+    float fall = gGasPedalAudioFallStep * PortK();
+    if (v > *p) {
+        if (*p + rise < v) {
+            *p = *p + rise;
+            return;
+        }
+    } else {
+        if (v < *p - fall) {
+            *p = *p - fall;
+            return;
+        }
+    }
+#else
     if (v > *p) {
         if (*p + gGasPedalAudioRiseStep < v) {
             *p = *p + gGasPedalAudioRiseStep;
@@ -346,6 +363,7 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle* vehicle, int type) {
             return;
         }
     }
+#endif
     *p = v;
 }
 
@@ -1245,6 +1263,18 @@ void CAEVehicleAudioEntity::ProcessNitro(tVehicleAudioParams* params) {
     if (m_CurrentNitroRatio < 0.0f)
         m_CurrentNitroRatio = t;
     double n;
+#ifdef GTA_PORT
+    // Port: the nitro ratio stepped 0.075 / 0.085 per frame, 5.5x faster at 165 fps (docs/fps S17). Steps scaled to a
+    // 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+    if (m_CurrentNitroRatio <= t) {
+        n = m_CurrentNitroRatio + gNitroRatioRiseStep * PortK();
+        if (n > t)
+            n = t;
+    } else {
+        n = m_CurrentNitroRatio - gNitroRatioFallStep * PortK();
+        if (n < t)
+            n = t;
+#else
     if (m_CurrentNitroRatio <= t) {
         n = m_CurrentNitroRatio + gNitroRatioRiseStep;
         if (n > t)
@@ -1253,6 +1283,7 @@ void CAEVehicleAudioEntity::ProcessNitro(tVehicleAudioParams* params) {
         n = m_CurrentNitroRatio - gNitroRatioFallStep;
         if (n < t)
             n = t;
+#endif
     }
     float ratio = (float)n;
     m_CurrentNitroRatio = ratio;
@@ -1283,6 +1314,12 @@ void CAEVehicleAudioEntity::ProcessMovingParts(tVehicleAudioParams* params) {
     if (m != 0x1bb && m != 0x1e6 && m != 0x196 && m != 0x20c && m != 0x250 && m != 0x212)
         return;
     float d = (float)((int)((CAutomobile*)v)->m_wMiscComponentAngle - (int)((CAutomobile*)v)->m_wMiscComponentAnglePrev) / gMovingPartAngleDivisor;
+#ifdef GTA_PORT
+    // Port: d is the arm movement of one frame used as a speed, 5.5x smaller at 165 fps (docs/fps S16). Scaled to a
+    // 30 fps frame (PortK() is exactly 1 at 30 fps or slower, then d is unchanged).
+    if (PortK() != 1.0f)
+        d /= PortK();
+#endif
     float a = fabsf(d);
     // Keep the first min separate and mutate its input to preserve native float staging.
     float minimum = 1.0f < a ? 1.0f : a;
@@ -1290,10 +1327,22 @@ void CAEVehicleAudioEntity::ProcessMovingParts(tVehicleAudioParams* params) {
         a = 0.0f;
     else
         a = 1.0f < a ? 1.0f : a;
+#ifdef GTA_PORT
+    {
+        // Port: the smoothed speed stepped 0.2 per frame (docs/fps S16). Steps scaled to a 30 fps frame.
+        float rise = gMovingPartSpeedRiseStep * PortK();
+        float fall = gMovingPartSpeedFallStep * PortK();
+        if (a > m_MovingPartSmoothedSpeed)
+            m_MovingPartSmoothedSpeed = m_MovingPartSmoothedSpeed + rise > a ? a : m_MovingPartSmoothedSpeed + rise;
+        else
+            m_MovingPartSmoothedSpeed = m_MovingPartSmoothedSpeed - fall < a ? a : m_MovingPartSmoothedSpeed - fall;
+    }
+#else
     if (a > m_MovingPartSmoothedSpeed)
         m_MovingPartSmoothedSpeed = m_MovingPartSmoothedSpeed + gMovingPartSpeedRiseStep > a ? a : m_MovingPartSmoothedSpeed + gMovingPartSpeedRiseStep;
     else
         m_MovingPartSmoothedSpeed = m_MovingPartSmoothedSpeed - gMovingPartSpeedFallStep < a ? a : m_MovingPartSmoothedSpeed - gMovingPartSpeedFallStep;
+#endif
     short slot, bank, sfx;
     float vol, speed;
     switch (params->Vehicle->m_modelIndex) {
@@ -3366,6 +3415,14 @@ static __forceinline float IncreaseFadeRatio(float v, float d) {
 // the engine state machine (+0xa9: 0 off, 1 gas off, 2 gas on, 10): cross-fades engine slots 1 / 2
 // 0x508400
 void CAEVehicleAudioEntity::ProcessDummyStateTransition(short state, float a, tVehicleAudioParams* params) {
+#ifdef GTA_PORT
+    // Port: the idle / rev cross-fades stepped 0.05 / 0.1 per frame, 5.5x faster at 165 fps (docs/fps S17). These
+    // locals shadow the global steps below, scaled to a 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+    const float gDummyIdleFadeInStep = ::gDummyIdleFadeInStep * PortK();
+    const float gDummyRevFadeOutStep = ::gDummyRevFadeOutStep * PortK();
+    const float gDummyRevFadeInStep = ::gDummyRevFadeInStep * PortK();
+    const float gDummyIdleFadeOutStep = ::gDummyIdleFadeOutStep * PortK();
+#endif
     (unsigned&)m_TimeLastServiced = gTimeMs;
     float v, sp;
     char cur = m_State;

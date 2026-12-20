@@ -27,6 +27,9 @@
 #include "Sector.h"
 #include "Stats.h"
 #include "Streaming.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 #include "StreamingInfo_407.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskComplexSeekEntityXYOffset.h"
@@ -1472,7 +1475,14 @@ void CTrain::ProcessControl() {
                 m_vecTorque.MagnitudeSqr() <= TrainSquare(turnLimit * gTimeStep) &&
                 m_movedDistance < distanceLimit &&
                 !(m_collisionImpulse > 0.0f && m_collisionEntity && (m_collisionEntity->m_typeStatus & 7) == 3)) {
+#ifdef GTA_PORT
+                // Port: the 10-frame wait before a train is put to rest counted frames (docs/fps V18): 30 fps ticks
+                // until it is reached; at rest (10, clamped back each frame) it still counts every frame.
+                if ((Port30Tick() || m_restFrames >= 10 ? ++m_restFrames : m_restFrames) > 10 &&
+                    !MapCouldMoveInThisArea(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y)) {
+#else
                 if (++m_restFrames > 10 && !MapCouldMoveInThisArea(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y)) {
+#endif
                     if (m_restFrames > 10)
                         m_restFrames = 10;
                     m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);

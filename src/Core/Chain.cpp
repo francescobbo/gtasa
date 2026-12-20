@@ -559,6 +559,22 @@ void CChain::Update() {
                     e->m_matrix->ForceUpVector(back);
                     CMatrix after(*e->m_matrix);
                     CMatrix* m = e->m_matrix;
+#ifdef GTA_PORT
+                    // Port: the held object turned 1/10 of the way to the rope per frame, 5.5x faster at 165 fps
+                    // (docs/fps W11). Above 30 fps the "before" weight is 0.9^K.
+                    if (PortK() != 1.0f) {
+                        float wb = powf(0.9f, PortK()), wa = 1.0f - wb;
+                        m->right.x = before.right.x * wb + after.right.x * wa;
+                        m->right.y = before.right.y * wb + after.right.y * wa;
+                        m->right.z = before.right.z * wb + after.right.z * wa;
+                        m->up.x = before.up.x * wb + after.up.x * wa;
+                        m->up.y = before.up.y * wb + after.up.y * wa;
+                        m->up.z = before.up.z * wb + after.up.z * wa;
+                        m->at.x = before.at.x * wb + after.at.x * wa;
+                        m->at.y = before.at.y * wb + after.at.y * wa;
+                        m->at.z = before.at.z * wb + after.at.z * wa;
+                    } else {
+#endif
                     m->right.x = before.right.x * 0.9f + after.right.x * 0.1f;
                     m->right.y = before.right.y * 0.9f + after.right.y * 0.1f;
                     m->right.z = before.right.z * 0.9f + after.right.z * 0.1f;
@@ -568,6 +584,9 @@ void CChain::Update() {
                     m->at.x = before.at.x * 0.9f + after.at.x * 0.1f;
                     m->at.y = before.at.y * 0.9f + after.at.y * 0.1f;
                     m->at.z = before.at.z * 0.9f + after.at.z * 0.1f;
+#ifdef GTA_PORT
+                    }
+#endif
                 } else {
                     e->m_matrix->ForceUpVector(back);
                 }

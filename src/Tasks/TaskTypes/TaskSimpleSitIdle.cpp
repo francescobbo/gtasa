@@ -62,7 +62,13 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (!this->m_anim)
         this->StartIdleAnim(ped);
+#ifdef GTA_PORT
+    // Port: the look-at chance was rolled every frame (docs/fps T10). It rolls on 30 fps ticks only (every frame at
+    // 30 fps); no rand() call on the other frames.
+    if (!gIkMgr.IsLooking(ped) && Port30Tick()) {
+#else
     if (!gIkMgr.IsLooking(ped)) {
+#endif
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
             CEntity* other = ped->m_intelligence->m_pedScanner.GetClosestPedInRange();

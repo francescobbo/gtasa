@@ -103,6 +103,15 @@ void CFallingGlassPane::Update() {
         speed[2] = speed[2] - gTimeStep * 0.02f;
     }
     CVector* s = (CVector*)spin;
+#ifdef GTA_PORT
+    // Port: the shard turned by a fixed spin per frame, 5.5x faster at 165 fps (docs/fps W9). Above 30 fps the spin
+    // (and so each cross product) is scaled by K.
+    CVector portSpin;
+    if (PortK() != 1.0f) {
+        portSpin = *s * PortK();
+        s = &portSpin;
+    }
+#endif
     CVector t;
     CVector d = (t = CrossProduct(*s, m.right));
     m.right.x = m.right.x + d.x;
@@ -220,6 +229,15 @@ void UpdatePieces() {
             pane.speed[2] = pane.speed[2] - ts * 0.02f;
         }
         CVector* spin = (CVector*)pane.spin;
+#ifdef GTA_PORT
+        // Port: the shards turned by a fixed spin per frame, 5.5x faster at 165 fps (docs/fps W9). Above 30 fps the
+        // spin (and so each cross product) is scaled by K.
+        CVector portSpin;
+        if (PortK() != 1.0f) {
+            portSpin = *spin * PortK();
+            spin = &portSpin;
+        }
+#endif
         CVector* rows[3] = {&pane.m_Matrix.right, &pane.m_Matrix.up, &pane.m_Matrix.at};
         // the original unrolls the 3-row loop (one CrossProduct call site per row)
 #define GLASS_ROW(r)                                      \

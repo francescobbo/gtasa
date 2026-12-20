@@ -740,7 +740,12 @@ void CPlayerInfo::Process(int player) {
     }
 
     WorkOutEnergyFromHunger();
+#ifdef GTA_PORT
+    // Port: the HUD money rolled one step per frame, 5.5x faster at 165 fps (docs/fps P17). It steps on 30 fps ticks.
+    if (Port30Tick() && m_nDisplayMoney != m_nMoney) {
+#else
     if (m_nDisplayMoney != m_nMoney) {
+#endif
         int diff = m_nMoney - m_nDisplayMoney;
         int a = diff < 0 ? -diff : diff;
         int step;

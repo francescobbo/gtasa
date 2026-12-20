@@ -108,7 +108,13 @@ void CDarkel::DrawMessages() {
                 unsigned left = CDarkel::TimeLimit - gTimeMs + CDarkel::TimeOfFrenzyStart;
                 sprintf(gStatNameBuf, "%d:%02d", left / 60000, left % 60000 / 1000);
                 GxtStrcpy(gStatNameBuf, gGxtBuf);
+#ifdef GTA_PORT
+                // Port: the last 4 s blinked every other frame, ~82 Hz at 165 fps (docs/fps W10). Above 30 fps it
+                // blinks on 30 fps frames of game time (gFlashFrame).
+                if (left > 4000 || ((PortK() == 1.0f ? CTimer::m_FrameCounter : gFlashFrame) & 1))
+#else
                 if (left > 4000 || (CTimer::m_FrameCounter & 1))
+#endif
                     PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y1, gGxtBuf);
             }
             sprintf(gStatNameBuf, "%d", CDarkel::KillsNeeded < 0 ? 0 : CDarkel::KillsNeeded);

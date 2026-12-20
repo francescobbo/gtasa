@@ -35,7 +35,7 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: MED
 - Confidence: high
 - Fix: gate the call on time (every ~133 ms: accumulator of gTimeStep >= 4*50/30), not on the frame counter.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Weather.cpp:1368/1411, PushPeds on every 4th 30 fps tick above 30 fps
 - Evidence: 0x75c9f1 mov ecx,[ebp-4]; add ecx,[0xc0fd40]; test cl,3; jne; call 0x75ba00 (frame-counter gate, in the live WaterCannonsUpdate); 0x75bd00 fld qword [0x8a1d10]=0.1; (speed.x*0.1 - [esi+0x44])*0.1 added to move speed, same for y (0x75bd34..0x75bd5f), no gTimeStep; event add 0x75bca6/0x75bcc4 per call; ApplyMoveForce(0,0,[0xc0fd50]) at 0x75bcdb..0x75bcf9; <caller: WaterCannonsUpdate 0x75c8c0, every frame from the game step 0x54bdf9. Effect numbers checked: lift per second unchanged (7.5x1.667 = 41x0.303 = 12.5); velocity pull, hit events and the two prt_smokeII_3_expand particles per call are 5.5x per second.
 
@@ -48,7 +48,7 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Confidence: high (motion is scaled by t=gTimeStep, life is not)
 - Fix: keep a float accumulator per group: `lifeAcc += gTimeStep/(50/30.f)`, decrement life by whole steps
   (or store life as float and subtract gTimeStep*0.6). Same for `frames`.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: BreakManager.cpp:317/330, piece life and spin phase step by PortTicks30()
 - Evidence: 0x5b5341 dec dword [edi+edx+0x70] (piece life, no gTimeStep); 0x5b5388 inc dword [esi+4] (grp->frames); 0x5b51b6 cmp dword [esi+4],5 (spin phase); motion scaled by the float argument; <caller: CGame::Process 0x54bf71 fld [0xc0fd50]; push; call 0x5b5130 every frame (t = gTimeStep). 0x5b4cc0 has no caller: dead. Effect numbers checked: life 256..287 frames = 8.5..9.6 s at 30 fps, 1.55..1.74 s at 165 fps; stopped pieces 32..63 frames = 1.07..2.1 s vs 0.19..0.38 s; the spin phase (5 frames) lasts 0.03 s instead of 0.17 s, so the initial tumble angle is 5.5x smaller.
 
@@ -63,7 +63,7 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Confidence: high
 - Fix: scale the chances: `p = 1 - pow(1 - 200/65536.f, gTimeStep/(50/30.f))`, same for 24/256; count the
   burst length in 30-fps frames: `n = (gTimeMs - startMs) * 30 / 1000` (store start in ms).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Weather.cpp:1850-1880, burst start/end chances PortChance(PortK()*p) above 30 fps; burst length in 30 fps frames
 - Evidence: 0x75e0ab call rand; and eax,0xff; cmp eax,0x18 (end burst, per call); 0x75e159 call rand; and eax,0xffff; cmp eax,0xc8 (start burst) then 0x75e17c mov ecx,[0xc0fd40]; mov [0xd0d01c],ecx; 0x75e0ba mov eax,[0xc0fd40]; sub eax,[0xd0d01c]; clamp 0x14; imul (20-len),0x96 + [0xc0fd74]; no gTimeStep; <caller: CGame::Process 0x54bd35 call 0x75df20 every frame. Effect corrected: start chance 200/65536 per frame = mean 10.9 s between strikes at 30 fps, 2.0 s at 165 fps; burst end 24/256 per frame = mean ~10.7 frames = 0.36 s at 30 fps, 0.065 s at 165 fps (under one 50 ms flash toggle). The burst length in FRAMES has the same distribution at any fps, so the thunder delay and pad shake are NOT changed now; they change only if the end chance is scaled without counting n in 30-fps frames (the Fix does both).
 
@@ -77,7 +77,7 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Fix: (validation: gStreakZ is an int; a scaled float step still truncates to -1 per frame, so scaling does
   not work) run the per-streak state update (respawn test, z -= step, alpha -= RandomRange(2,5)) and the n ramp
   only on 30-fps ticks (accumulator of gTimeStep, carry the remainder); draw the lines every frame.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Weather.cpp:1639/1716, streak count ramp and z/alpha steps on Port30Tick() only; drawing every frame
 - Evidence: 0x75db60 call rand; fdiv [0x8a1f20]=32767; fmul 0.09; fadd [0x8a1ef0]; 0x75db93 call ftol (streak Z is an int); 0x75db9e call 0x407320 (RandomRange 2..5) for the alpha step; 0x75d65d inc ecx / 0x75d662 dec ecx (streak count ramp); no read of [0xc0fd50] in 0x75d610..0x75dc80; <caller: render pass 0x54e4c0 call 0x75d610 every frame. Note: gStreakZ is int, so `z -= 0.01..0.1` truncates to z-1 every frame (1 m per frame, 30 m/s at 30 fps, 165 m/s at 165 fps).
 
@@ -91,7 +91,7 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Fix: during playback, call PlayBackThisFrame only when a real-time accumulator (not gTimeMs, which playback
   rewrites) passes 33 ms (one 30-fps frame, carry the remainder); otherwise just re-render. At 30 fps every frame
   passes, so the behaviour is unchanged.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: WinMain.cpp:607, replay mode limits the frame rate to 30 (the original forces the limiter at gMaxFPS, which the port sets to the display rate)
 - Evidence: 0x464e0b mov eax,[0xc0fd74]; sub ecx,[0x9f7504]; cmp ecx,0x1a; jbe (record only after >26 ms); 0x464e04 call 0x464d40 when mode==1, and 0x464d4d call 0x463c50 (PlayBackThisFrame) once per call; <caller: UpdateReplay 0x464da0 from CGame::Process 0x54be03 every frame. Reachable: the F1 key (0x3e9 = rsF1) starts playback while gDebugReplayKeys (0x914ac4, initial 1) is set; CPlayerInfo::MakePlayerSafe clears it only while the player is made safe (0x561755/0x5617c3). Effect corrected: at 165 fps gTimeMs grows ~6 ms per frame, so a record is taken every 5th frame (~30 ms); playback consumes one per 6 ms frame: replays run ~5x fast.
 
@@ -103,7 +103,8 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: LOW
 - Confidence: high
 - Fix: float accumulator: step by `gTimeStep/(50/30.f)`, keep the int view for the readers.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TimeCycle.cpp:459, gFogReduction step on Port30Tick() only
 - Evidence: 0x579ff5 mov eax,[0xc0d060]; dec eax; clamp to 0; mov [0xc0d060],ecx / 0x57a00d inc eax; cmp eax,0x40; clamp; no gTimeStep; reader 0x579537 fild [0xc0d060]; fmul [0x8afa68]=10.15625 (far clip) and 0x75d623 (rain streak count); <caller: CalcColoursForPoint 0x578e80 from 0x57a55d in 0x57a530 (time-cycle update), called by CGame::Process 0x54be4d every frame. Effect checked: 64 frames = 2.13 s at 30 fps, 0.39 s at 165 fps.
 
 ### W8. src/World/Weather.cpp:1580 AddRain gRainAlpha (0x75d000)
@@ -112,7 +113,8 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: LOW
 - Confidence: high
 - Fix: `0.0025f * gTimeStep/(50/30.f)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Weather.cpp:1605, gRainAlpha step *PortK()
 - Evidence: 0x75d427 fld qword [0x8b6f90]=0.0025; 0x75d432 fadd / 0x75d44f fsubp; fstp [0xd0d0c8] (gRainAlpha), target = rain*[0x8a1fc0]=0.2 (0x75d41c); no gTimeStep; <caller: UpdateWeather 0x75df20 at 0x75ee1a call 0x75d000, every frame from CGame::Process 0x54bd35. Effect checked: 0 -> 0.2 takes 80 frames = 2.7 s at 30 fps, 0.48 s at 165 fps.
 
 ### W9. src/Breakable/Glass.cpp:107 CFallingGlassPane::Update (0x738470) and UpdatePieces (0x738ba0, line 220)
@@ -123,7 +125,8 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: LOW
 - Confidence: high
 - Fix: scale the cross product by `gTimeStep/(50/30.f)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Glass.cpp:108/234, shard spin scaled by PortK()
 - Evidence: 0x738c50/0x738c77/0x738caf call 0x5b3220 (CrossProduct(spin,row)) then fadd into right/up/at (0x738c55..0x738cd2), no [0xc0fd50] factor (gTimeStep is read only at 0x738bd2/0x738c10 for position/gravity); <caller: UpdatePieces 0x738ba0 from CGame::Process 0x54bd64 every frame. 0x738470 (per-pane Update) has no direct caller.
 
 ### W10. src/World/Darkel.cpp:113 CDarkel::DrawMessages (rampage timer)
@@ -132,7 +135,8 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: LOW
 - Confidence: high
 - Fix: use `gFlashFrame & 1`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Darkel.cpp:113, blink on gFlashFrame above 30 fps
 - Evidence: 0x43f94d cmp esi,0xfa0; ja print; 0x43f956 test byte [0xc0fd40],1; je skip; <caller: CDarkel::DrawMessages 0x43f700 from the 2D render pass 0x54e8b0 every frame. Fix note: gFlashFrame (src/platform/Timer.h, GTA_PORT) is gTimeMs*30/1000, so at 30 fps the blink is still 15 Hz (phase may differ by one frame).
 
 ### W11. src/Core/Chain.cpp:552 CChain::Update (rope/magnet crane, 0x56da80) and line 684
@@ -143,7 +147,8 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: LOW
 - Confidence: med (only in crane/magnet/heli-winch missions)
 - Fix: blend only: after-weight `a = 1 - powf(0.9f, gTimeStep/(50/30.f))`, before-weight `1 - a`. Leave the jitter.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Chain.cpp:684, held-object blend 0.9^PortK()
 - Evidence: only the held-object blend: 0x56e575 fld qword [0x8a1e08]=0.9; fmul (before) and 0x56e586 fld qword [0x8a1d10]=0.1; fmul (after), no gTimeStep; <caller: CChain::Update 0x56da80 from 0x56f4ab (all chains) <- CGame::Process 0x54be43 every frame, branch taken every frame while c->held. The jitter part is not a bug that shows: 0x56dc8b..0x56dcc2 adds ((rand()&0xf)-8)*0.001 to speed[i] (esi-8/esi-4), but pos is never advanced by speed[i] (only pos.z -= gTimeStep*0.15 at 0x56dd36), and after esi+=0xc (0x56dea4) speed[i] is overwritten by (pos-old)/gTimeStep (0x56dea8..0x56deef): the jitter and the damp blend are dead stores. Effect corrected: rope jitter none; held object aligns with time constant ~10 frames = 0.33 s at 30 fps, 0.06 s at 165 fps. Fix corrected: blend only, after-weight `1 - powf(0.9f, gTimeStep/(50/30.f))`; drop the jitter change.
 
 ### W12. src/World/Garages.cpp:2346, 2637 CGarage::Update (close checks)
@@ -153,7 +158,7 @@ fall, water flow, tunnel/extra-colour fades are already scaled by gTimeStep / gT
 - Impact: LOW
 - Confidence: high
 - Fix: none needed; or test on a gTimeMs interval (~1 s).
-- Status: VALID
+- Status: VALID (not patched: the Fix says none needed (only when the door decides to close))
 - Evidence: 0x44ef7b and 0x44fd68 test byte [0xc0fd40],0x1f; jne skip (both close checks, no gTimeMs test); <caller: CGarage::Update 0x44dfa0 from 0x45005f (UpdateGarages 0x450010, called every frame from the game step). Effect checked: decision every 32 frames = 1.07 s at 30 fps, 0.19 s at 165 fps.
 
 Not reported (checked, OK or not per frame): Clock (gTimeMs), OnscreenTimer (ms from gTimeStep), Stats timers

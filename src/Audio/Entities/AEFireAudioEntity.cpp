@@ -8,6 +8,9 @@
 #include "AEFireAudioEntity.h"
 #include "AESound.h"
 #include "Fx.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 #include <math.h>
 float gFireSpeeds_91e740[5] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f}; // 0x91e740
 char gFireSpeedIndex_bf0968; // 0xbf0968
@@ -37,6 +40,35 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosi
             sound->SetPosition(m.pos);
         }
         int ev = sound->m_Event;
+#ifdef GTA_PORT
+        // Port: the fire sounds faded +2 / -0.75 / -1 dB per frame, 5.5x faster at 165 fps (docs/fps S19). Steps
+        // scaled to a 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+        double k = PortK();
+        if (ev == 1) {
+            float v = sound->m_Volume;
+            if (v < sound->m_ClientVariable) {
+                double nv = v + 2.0 * k;
+                if (!(nv < sound->m_ClientVariable))
+                    nv = sound->m_ClientVariable;
+                sound->m_Volume = (float)nv;
+                return;
+            }
+            sound->m_Event = 2;
+        } else if (ev == 2) {
+            float v = sound->m_Volume;
+            if (v > -30.0)
+                sound->m_Volume = (float)(v - 0.75 * k);
+            else
+                sound->StopSoundAndForget();
+        } else if (ev == 4) {
+            if (m_FxSystem && m_FxSystem->GetPlayStatus() == 1)
+                sound->m_Volume = -100.0f;
+        } else if (ev == 3 && m_FxSystem && m_FxSystem->GetPlayStatus() == 1) {
+            float v = sound->m_Volume;
+            if (v > -100.0)
+                sound->m_Volume = (float)(v - 1.0 * k);
+        }
+#else
         if (ev == 1) {
             float v = sound->m_Volume;
             if (v < sound->m_ClientVariable) {
@@ -61,6 +93,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosi
             if (v > -100.0)
                 sound->m_Volume = (float)(v - 1.0);
         }
+#endif
     } else if (playPosition == -1) {
         if (sound == m_SoundLeft)
             m_SoundLeft = 0;

@@ -110,7 +110,13 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
     float target = 0.0f;
     if (a) {
         if (!(field_5c & 1)) {
+#ifdef GTA_PORT
+            // Port: the head-turn start and stop chances were rolled every frame (docs/fps T11). They roll on 30 fps
+            // ticks only (every frame at 30 fps); a frame without a roll counts as a failed roll.
+            if (m_fHeadBoppingFactor == 0.0f && Port30Tick()) {
+#else
             if (m_fHeadBoppingFactor == 0.0f) {
+#endif
                 float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
                 if ((int)(r * 1000.0) > 995) {
                     if (m_nBoppingStartTime == -1) {
@@ -129,7 +135,12 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
                 a = false;
         } else {
             target = (float)sin(m_fBoppingProgress * (double)PI);
+#ifdef GTA_PORT
+            // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T11).
+            if (gTimeMs - field_34 > 5000 && Port30Tick()) {
+#else
             if (gTimeMs - field_34 > 5000) {
+#endif
                 float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
                 if ((int)(r * 1000.0) > 995)
                     a = false;
@@ -138,6 +149,30 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
     }
     field_5c = (field_5c & ~1) | (a & 1);
     float x;
+#ifdef GTA_PORT
+    // Port: the ease step (0.05 a frame) and the orientation lerp (a fixed fraction a frame) ran 5.5x faster at
+    // 165 fps (docs/fps T11). Both are scaled to the 30 fps step; k == 1 (30 fps or slower) keeps the original values.
+    float k = PortK();
+    if (field_5c & 1) {
+        if (1.0f > m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = (float)(m_fHeadBoppingFactor + (double)0.05f * k);
+        if (1.0f < m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = 1.0f;
+        float f = m_fHeadBoppingFactor;
+        if (k != 1.0f)
+            f = 1.0f - powf(1.0f - f, k);
+        x = (target - m_fHeadBoppingOrientation) * f;
+    } else {
+        if (0.0f < m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = (float)(m_fHeadBoppingFactor - (double)0.05f * k);
+        if (0.0f > m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = 0.0f;
+        float f = 1.0f - m_fHeadBoppingFactor;
+        if (k != 1.0f)
+            f = 1.0f - powf(1.0f - f, k);
+        x = (target - m_fHeadBoppingOrientation) * f;
+    }
+#else
     if (field_5c & 1) {
         if (1.0f > m_fHeadBoppingFactor)
             m_fHeadBoppingFactor = (float)(m_fHeadBoppingFactor + (double)0.05f);
@@ -151,6 +186,7 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
             m_fHeadBoppingFactor = 0.0f;
         x = (target - m_fHeadBoppingOrientation) * (1.0f - m_fHeadBoppingFactor);
     }
+#endif
     m_fHeadBoppingOrientation += x;
     if (64.0f > distSq && 0.0f < m_fHeadBoppingOrientation) {
         float ang = m_fRandomHeadBoppingMultiplier * m_fHeadBoppingOrientation;
@@ -199,6 +235,12 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         return;
     }
     if (!(field_5c & 2)) {
+#ifdef GTA_PORT
+        // Port: the idle-anim start and stop chances were rolled every frame (docs/fps T11). They roll on 30 fps
+        // ticks only (every frame at 30 fps); no rand() call on the other frames.
+        if (!Port30Tick())
+            return;
+#endif
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 1000.0) <= 995)
             return;
@@ -252,7 +294,12 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         RtQuatRotate(bone->hanimFrame, &zAxis, -ang, rwCOMBINEPRECONCAT);
         ped->m_nSecondPedFlags |= 0x4000;
     }
+#ifdef GTA_PORT
+    // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T11).
+    if (gTimeMs - field_48 > 5000 && Port30Tick() && RandomRange(0, 1000) > 995) {
+#else
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {
+#endif
         assoc->blendDelta = -4.0f;
         field_5c &= ~2;
     }

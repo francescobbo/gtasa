@@ -913,6 +913,11 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         unsigned& start = this->m_LastMiniGameLoopTriggerTimeMs;
         int ev = s->m_Event;
         float volume;
+#ifdef GTA_PORT
+        // Port: the volume and speed ramps below stepped per frame, 5.5x faster at 165 fps (docs/fps S19). Each step
+        // is scaled to a 30 fps frame (k is exactly 1 at 30 fps or slower).
+        const double k = PortK();
+#endif
         switch (ev) {
             case 0x68:
                 if (now > start + 300) {
@@ -929,14 +934,22 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 if (now > start + 4500) {
                     volume = s->m_Volume;
                     if (volume > -40.0f)
+#ifdef GTA_PORT
+                        s->m_Volume = (float)(volume - (double)0.1f * k);
+#else
                         s->m_Volume = (float)(volume - (double)0.1f);
+#endif
                     else {
                         s->StopSoundAndForget();
                         start = 0;
                     }
                     float speed = s->m_Speed;
                     if (speed > 0.0f) {
+#ifdef GTA_PORT
+                        double n = speed - (double)0.001f * k;
+#else
                         double n = speed - (double)0.001f;
+#endif
                         s->m_Speed = 0.0f > n ? 0.0f : n;
                     }
                 }
@@ -950,14 +963,22 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 if (this->m_fMissionSoundEnvelopePhase == 1.0f) {
                     volume = s->m_Volume;
                     if (volume < target) {
+#ifdef GTA_PORT
+                        double n = volume + (double)0.1f * k;
+#else
                         double n = volume + (double)0.1f;
+#endif
                         s->m_Volume = target > n ? n : target;
                     }
                 } else if (this->m_fMissionSoundEnvelopePhase == 2.0f) {
                     target = (float)(target - 18.0);
                     volume = s->m_Volume;
                     if (volume > target) {
+#ifdef GTA_PORT
+                        double n = volume - (double)0.1f * k;
+#else
                         double n = volume - (double)0.1f;
+#endif
                         s->m_Volume = target < n ? n : target;
                     } else
                         s->StopSoundAndForget();
@@ -969,14 +990,22 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 if (this->m_fMissionSoundEnvelopePhase == 1.0f) {
                     volume = s->m_Volume;
                     if (volume < target) {
+#ifdef GTA_PORT
+                        double n = volume + (double)0.1f * k;
+#else
                         double n = volume + (double)0.1f;
+#endif
                         s->m_Volume = target > n ? n : target;
                     }
                 } else if (this->m_fMissionSoundEnvelopePhase == 2.0f) {
                     target = (float)(target - 18.0);
                     volume = s->m_Volume;
                     if (volume > target) {
+#ifdef GTA_PORT
+                        double n = volume - (double)0.1f * k;
+#else
                         double n = volume - (double)0.1f;
+#endif
                         s->m_Volume = target < n ? n : target;
                     } else
                         s->StopSoundAndForget();

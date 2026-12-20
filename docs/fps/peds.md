@@ -64,7 +64,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED (physics feel)
 - Confidence: med-high
 - Fix: in the second branch use `maxImpulse * gTimeStep/(50/30)` (port-only; k=1 at 30 fps; keeps the 30 fps limit per second).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Physical.cpp:1398, rigid-body impulse limit *PortK()
 - Evidence: only gTimeStep read is 0x556482 fld [0xc0fd50]; fdiv m_mass; fmul maxImpulse (flag-0x10 branch, ret 0x5564eb); rigid branch 0x556676 fld maxImpulse; fchs; fcom (clamp of -speed*eff) 0x556684, then ApplyFrictionForce 0x5566dd: limit unscaled; caller: CPhysical::ProcessCollisionSector (Physical.cpp:3038, :3298) with GetAdhesiveLimit(cp)/n, per frame per contact from ProcessCollision
 
@@ -74,7 +74,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED
 - Confidence: high
 - Fix: `(rand() & 0xffff) * 3.0517578125e-05 * 100.0 < 10 * k` with k = gTimeStep/(50/30) (k=1: same set as `(int)(..) < 10`).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: WeaponProjectiles.cpp:1307, tear gas chance PortChance(PortK()*3277/32768) above 30 fps
 - Evidence: 0x76bd7f cmp type,0x11; 0x76bd88 endTime-0x445c (17500) < [0xc0fd74]; 0x76bd99 call rand; and 0xffff; fmul 1/32768; fmul [0x8a2228]=100; _ftol; cmp 0xa; jge skip; 0x76be0a call 0x57eaf0 (radius [0x8a2460]); no gTimeStep; caller: Func_76d670 calls 0x76bc90 at 0x76d67a, per frame from CGame::Process
 
@@ -84,7 +84,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED (mission feel)
 - Confidence: high
 - Fix: port-only float shadow of m_nDrunkenness, decremented by k = gTimeStep/(50/30) per frame; write back its integer part (k=1: one per frame).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: PlayerPedControl.cpp:1082, drunk fade on Port30Tick() only
 - Evidence: 0x62c1d1 cmp byte [eax+0x41],0 (fade flag); 0x62c1d7 movzx [eax+0x40]; dec; jg -> 0x62c1f5 dec byte [eax+0x40] (one per frame), else 0 + call 0x73b830; caller: CPlayerPed::ProcessControl (vtable), per frame from CWorld::Process
 
@@ -94,7 +94,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: MED (visual)
 - Confidence: high
 - Fix: port-only float shadow of m_nBleedingFrames decremented by k = gTimeStep/(50/30); pools on a frame-equivalent counter (`fc += k`, add a pool when `(int)fc / 4` changes) instead of `FrameCounter & 3`.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Ped.cpp:2584, bleeding countdown and blood-pool gate on 30 fps ticks
 - Evidence: 0x605829 dec al; mov [esi+0x72f],al (m_nBleedingFrames, one per frame); 0x605831 test byte [0xc0fd40],3; jne skip -> AddPermanentShadow; caller: CPed::ProcessControl 0x605200, per frame from CWorld::Process
 
@@ -104,7 +104,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW-MED (visual)
 - Confidence: med (pose persists between frames; blend is time-based elsewhere)
 - Fix: fraction `f = m_Speed*w; f' = 1 - pow(1 - f, gTimeStep/(50/30))` (needs f < 1; use f directly when k == 1 to keep 30 fps bit-exact); `ang = acos(d)*57.2958*f'`.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: IkMgr.cpp:99, turn fraction 1-(1-f)^PortK() above 30 fps
 - Evidence: 0x6357e4 call 0x854db0 (acos); fmul qword [0x8a3e88]=57.2958; fmul [edi+0x44] (m_Speed); fmul w (0x634970) -> RtQuatRotate pose.quat; no gTimeStep in 0x635630; pose.quat is set once at chain setup (0x6353c0) and kept between frames; caller: IKChain_c::Func_636250 0x636293 <- CIkMgr::Func_636460 0x6364c9 <- CWorld::Process 0x581d13 (gIkMgr.Func_636460(gTimeStep/50), the argument is not used for the step), per frame
 
@@ -114,7 +114,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW (drive-by aiming only)
 - Confidence: high (asm checked; single s < 0 caller found)
 - Fix: steps `lim[2] * k`, `lim[5] * k` with k = gTimeStep/(50/30), and the same scaled values in the `lim[2] > d` / `lim[5] > d` arrival tests.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: PedIK.cpp:1081, limb steps lim[2]/lim[5] *PortK() for moves and arrival tests
 - Evidence: 0x61999a fadd [edx+0x8] / 0x6199ac fsub [edx+0x8] (lim[2], yaw step), 0x619a0e/0x619a22 fadd/fsub lim[5]; no gTimeStep; only caller with s < 0: 0x619c1c in PointGunInDirection <- 0x648fd0 (drive-by aim) <- CTaskSimpleGangDriveBy::ProcessPed 0x64eca0 (call 0x64f165), per frame
 
 ### P12. src/Entity/Ped/PlayerPedControl.cpp:1336 CPlayerPed::ProcessControl (0x62c1a0), group remark
@@ -123,7 +124,7 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW-MED (audio spam)
 - Confidence: high
 - Fix: port-only frame-equivalent counter (`fc += gTimeStep/(50/30)`), run when `(int)(fc/128)` changes. (`gTimeMs / 4267` is close but not exact at 30 fps.)
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: PlayerPedControl.cpp:1342, group remark every 128 30 fps ticks
 - Evidence: 0x62cfa0 test byte [0xc0fd40],0x7f; jne skip; FindPlayerVehicle; followers > 0; distance 20..100 m; 0x62d06e/0x62d075 push 0x9e/0x9d; call 0x60bd00 (Say); caller: CPlayerPed::ProcessControl 0x62c1a0, per frame
 
@@ -133,7 +134,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: high
 - Fix: `rand() < 1024 * k` with k = gTimeStep/(50/30) (k=1: same probability 1/32 as `(rand() & 31) == 10`).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Object.cpp:1388, 1/32 delete chance PortChance(PortK()/32) above 30 fps
 - Evidence: 0x5b97f0 cmp [ecx+0x1f],0 (causesExplosion); 0x5b9805 call rand; and eax,0x1f; cmp al,0xa -> DeleteRwObject; no gTimeStep; caller: CObject::ProcessControl 0x5b9320 (vtable), per frame for objects in the process lists
 
 ### P14. src/Entity/Ped/PedIntelligenceCore.cpp:603 CPedIntelligence::LookAtInterestingEntities (0x61e4c0)
@@ -142,7 +144,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: med (per-frame caller assumed)
 - Fix: `x = (rand() & 0xffff) * 3.0517578125e-05 * 100.0; hit when 50 <= x < 50 + k` with k = gTimeStep/(50/30) (k=1: same set as RandomRange(0,100) == 50).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: PedIntelligenceCore.cpp:603, 1/100 look-at chance PortChance(PortK()*0.01) above 30 fps
 - Evidence: 0x61e525 push 0x64; push 0; call 0x407320 (RandomRange = (rand()&0xffff)/32768*range, 0x407325 call rand); cmp eax,0x32; jne return; caller: CPedIntelligence::Process 0x624900 (PedIntelligenceProcess.cpp:417) <- CPed::ProcessControl, per frame
 
 ### P15. src/Entity/Ped/Conversations.cpp:614 (0x43d720) and src/Entity/Ped/Ped.cpp:2611 CPed::ProcessControl (0x605200)
@@ -151,7 +154,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW (audio)
 - Confidence: med
 - Fix: `(rand() & 0xfff) == 3` -> `rand() < 8 * k` (k=1: 1/4096); 0x51 remark: frame-equivalent counter (`fc += k`, per ped seeded by m_randomSeed) crossing a multiple of 16384. k = gTimeStep/(50/30).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Conversations.cpp:614, Ped.cpp:2658, Say chance PortChance(PortK()/4096); remark on a 30 fps tick counter
 - Evidence: 0x43dfe2 call rand; and eax,0xfff; cmp 3 -> 0x43e0ea push 0x58; call 0x60bd00 (Say); 0x60598f add ecx,[0xc0fd40]; test ecx,0x3fff -> 0x6059b7 push 0x51 (Say); callers: UpdatePedToPlayerConversations 0x43d720 from CGame::Process (GameStep.cpp:355) and CPed::ProcessControl 0x605200, both per frame
 
 ### P16. src/Weapon/WeaponEffects.cpp:300-318 (0x776040), lock-on target marker
@@ -160,7 +164,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW (visual, very visible when targeting)
 - Confidence: high
 - Fix: multiply the increments (0.75, 0.05, +-2.0, 2.0*size) by k = gTimeStep/(50/30); size by `pow(0.9f, k)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: WeaponEffects.cpp:299, marker rotation/pulse steps *PortK(), shrink 0.9^PortK()
 - Evidence: 0x7769b4 fadd qword [0x8a30c0]=0.75 to m_Rotation; 0x7769c7 fld [0x8a1f70]=2.0; fadd into [0xd162e0+4*i]; 0x7769db fmul [0x8a1e08]=0.9 m_Size; 0x7769e9 fadd [0x8a1e28]=0.05; 0x776a20/0x776a55 pulse add/sub 2.0; no gTimeStep; callers 0x54e1d4 and 0x54e580 (render path), per frame
 
 ### P17. src/Entity/Ped/PlayerInfo.cpp:748-760 CPlayerInfo::Process (0x5626e0), money counter
@@ -169,7 +174,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: high
 - Fix: run the step once per frame-equivalent (`fc += gTimeStep/(50/30); while (fc >= 1) { step; fc -= 1; }`). Scaling the step itself could overshoot m_nMoney.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: PlayerInfo.cpp:748, money roll steps on Port30Tick() only
 - Evidence: 0x563031 cmp m_nDisplayMoney,m_nMoney; steps 0x3039/0x4d2/0x7b/0x2a(42)/1 by |diff| (0x56304a-0x563082); 0x563087 sub / 0x56308b add; mov [esi+0xbc],ecx; no gTimeStep; caller: CPlayerInfo::Process from CWorld::Process 0x581d9d, per frame
 
 ### P18. src/Entity/Ped/Ped.cpp:2471-2481 CPed::ProcessControl (0x605200) and src/Entity/Entity.cpp:1301 CEntity::PreRender (0x545dc0)
@@ -178,7 +184,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW (visual pop)
 - Confidence: high
 - Fix: scale by k = gTimeStep/(50/30) with a port-only float accumulator (k=1: +16/-8 per frame).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Ped.cpp:2495, Entity.cpp:1300, alpha fade steps on Port30Tick() only
 - Evidence: 0x605384 test [esi+0x470],8; sub eax,8 (fade out) / 0x60539d add eax,0x10 (fade in), clamp 0..0xff, 0x6053b1 call 0x767200 (set clump alpha); CEntity::PreRender 0x545e39 add al,0x10 on mi->m_nAlpha (once per model per frame, flag 1); no gTimeStep; callers: CPed::ProcessControl and the per-frame PreRender pass
 
 ### P19. src/Entity/Ped/Ped.cpp:2545-2551 CPed::ProcessControl (0x605200), wetness
@@ -187,7 +194,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: high (but m_nWetness readers not found in scope)
 - Fix: float accumulator scaled by k = gTimeStep/(50/30).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Ped.cpp:2571, wetness steps on Port30Tick() only
 - Evidence: 0x605602 cmp [eax+0x8e],0x32 (water cover > 50) -> 0x605614 inc byte [eax+0x8c] (cap 0x64), else 0x605625 dec byte [eax+0x8c]; no gTimeStep; caller: CPed::ProcessControl 0x605200, per frame
 
 ### P20. src/Entity/Ped/Ped.cpp:1177 CPed::UpdateHeadingAndLean (0x600f10) and src/Entity/Ped/PedIK.cpp:1260 CPedIK::PitchForSlope (0x61a140)
@@ -196,7 +204,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: high
 - Fix: `a = pow(0.75f, k)`, `lean = lean*a + target*(1-a)` with k = gTimeStep/(50/30) (same for 0.9/0.1); heading `d * (1 - pow(0.5f, k))`, blend `* pow(0.5f, k)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Ped.cpp:1149/1193, PedIK.cpp:1275, heading/lean/slope blends pow(w, PortK())
 - Evidence: 0x601465 call 0x8545b0 (asin); fmul [0x8a23f8]=0.25; fld [esi+0x518]; fmul [0x8a30c0]=0.75; faddp (lean518 EMA); 0x60115a fld [0x8a1dd0]=0.5; fmul d; fadd [esi+0x558] (heading); PitchForSlope 0x61a1e2 fld [esi+0x10]; fmul [0x8a1e08]=0.9; fld k (1.0, or [0x8b7538]=0.85 when moveState 4); fmul [0x8b7590]=0.1; no gTimeStep in these steps; callers: CPed::ProcessControl 0x6057ca call 0x600f10, CPed::DoPreRender 0x602a43 call 0x61a140, per frame
 
 ### P21. src/Entity/Object/Object.cpp:1336-1340 CObject::ProcessControl (0x5b9320), rest detection
@@ -205,7 +214,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: med
 - Fix: threshold `0.003f * gTimeStep / k` (= 0.003*(50/30) always; same as now at k=1), count frame-equivalents (`rest += k`, static when > 10), averaging weight `1 - pow(0.5f, k)`. k = gTimeStep/(50/30).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Object.cpp:1335, rest detection: average 0.5^PortK(), threshold per 30 fps frame, m_restFrames on ticks
 - Evidence: 0x5b95e4 fld [0xc0fd50]; fmul qword [0x8a3600]=0.003; squared; two fcompp vs |avg force|^2 and |avg torque|^2; 0x5b9651 inc byte [esi+0xb8]; cmp 0xa; jbe -> else go static; caller: CObject::ProcessControl 0x5b9320, per frame
 
 ### P22. src/Entity/Ped/PedPopulation.cpp:2629 UpdatePopulation (0x6345c0)
@@ -214,7 +224,8 @@ PedStuckChecker (frame count scaled by step), SAM site / train crossing (gTimeSt
 - Impact: LOW
 - Confidence: med
 - Fix: run the generation part (AddToPopulation / GeneratePedsAtAttractors) once per frame-equivalent (`fc += gTimeStep/(50/30); if (fc >= 1) { fc -= 1; generate; }`).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: PedPopulation.cpp:2656, AddToPopulation / GeneratePedsAtAttractors on Port30Tick() only
 - Evidence: 0x6345c0: after ManagePopulation (0x634607 call 0x6340c0) and the early returns, 0x634719 call 0x632500 (AddToPopulation) and GeneratePedsAtAttractors with no time or frame gate; caller: CGame::Process (GameStep.cpp:314, UpdatePopulation(1) when the previous call took < 4 ms), per frame
 
 ## Notes for other groups

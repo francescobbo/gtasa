@@ -1158,8 +1158,21 @@ void CPed::UpdateHeadingAndLean() {
                 k = 0.1f;
             m_fHeadingChangeBlend = k;
         } else {
+#ifdef GTA_PORT
+            // Port: half the heading error per frame, 5.5x faster at 165 fps (docs/fps P20). Above 30 fps the
+            // error left (and the blend) is 0.5^K a frame.
+            if (PortK() == 1.0f) {
+                m_fCurrentRotation = (float)(m_fCurrentRotation + d * 0.5);
+                m_fHeadingChangeBlend = (float)(0.5 * m_fHeadingChangeBlend);
+            } else {
+                float h = powf(0.5f, PortK());
+                m_fCurrentRotation = m_fCurrentRotation + d * (1.0f - h);
+                m_fHeadingChangeBlend = h * m_fHeadingChangeBlend;
+            }
+#else
             m_fCurrentRotation = (float)(m_fCurrentRotation + d * 0.5);
             m_fHeadingChangeBlend = (float)(0.5 * m_fHeadingChangeBlend);
+#endif
         }
         if (!player && (m_nMoveState == 1 || m_nMoveState == 0) && turned && !m_intelligence->GetTaskUseGun() && !m_intelligence->GetTaskFighting())
             m_nMoveState = 0.0f < d ? 2 : 3;
@@ -1189,7 +1202,17 @@ void CPed::UpdateHeadingAndLean() {
             lean520 = 0.0f;
         } else
             lean520 = asinf(Clamp1_600f(dR));
+#ifdef GTA_PORT
+        // Port: a per-frame 0.75/0.25 blend, 5.5x faster at 165 fps (docs/fps P20). Above 30 fps: weight 0.75^K.
+        if (PortK() == 1.0f) {
+            lean518 = (float)(lean518 * 0.75 + asinf(Clamp1_600f(dF)) * 0.25);
+        } else {
+            float w = powf(0.75f, PortK());
+            lean518 = lean518 * w + asinf(Clamp1_600f(dF)) * (1.0f - w);
+        }
+#else
         lean518 = (float)(lean518 * 0.75 + asinf(Clamp1_600f(dF)) * 0.25);
+#endif
     } else if (m_nMoveState >= 4 && m_pedType != 0 && m_pedType != 1) {
         if (fabsf(lean520) > 0.02f)
             lean520 = pow(0.9f, gTimeStep) * lean520;
@@ -2481,6 +2504,11 @@ void CPed::ProcessControl() {
         PruneReferences();
     RwObject* clump = m_rwObject;
     int a = GetClumpPluginInt(clump);
+#ifdef GTA_PORT
+    // Port: the fade stepped the alpha +16 / -8 per frame, 5.5x faster at 165 fps (docs/fps P18). It steps on 30 fps
+    // ticks only (every frame at 30 fps or slower). The if below and its else-if are the body of this if.
+    if (Port30Tick())
+#endif
     if (m_nSecondPedFlags & 8) {
         a -= 8;
         if (a < 0)
@@ -2552,7 +2580,12 @@ void CPed::ProcessControl() {
             m_nFourthPedFlags &= ~0x100u;
     }
     ProcessBuoyancy();
+#ifdef GTA_PORT
+    // Port: wetness stepped +-1 per frame, 5.5x faster at 165 fps (docs/fps P19). It steps on 30 fps ticks only.
+    if (m_playerData && Port30Tick()) {
+#else
     if (m_playerData) {
+#endif
         if ((m_physicalFlags & 0x100) && m_playerData->m_nWaterCoverPerc > 0x32) {
             if ((char)m_playerData->m_nWetness < 0x64)
                 m_playerData->m_nWetness++;
@@ -2634,7 +2667,21 @@ void CPed::ProcessControl() {
     } else
         PedStatsInit(this, 0);
 said:
+#ifdef GTA_PORT
+    // Port: the 0x51 remark came when (seed + frame counter) was a multiple of 16384 frames, 5.5x more often at
+    // 165 fps (docs/fps P15). Above 30 fps a counter of 30 fps ticks stands in for the frame counter (kept once per
+    // frame, keyed on the frame counter: shared by every ped, as the frame counter is).
+    static unsigned s_remarkFrame, s_remarkTicks;
+    if (s_remarkFrame != CTimer::m_FrameCounter) {
+        s_remarkFrame = CTimer::m_FrameCounter;
+        s_remarkTicks += PortTicks30();
+    }
+    if ((PortK() == 1.0f ? ((m_randomSeed + CTimer::m_FrameCounter) & 0x3fff) == 0
+                         : Port30Tick() && ((m_randomSeed + s_remarkTicks) & 0x3fff) == 0) &&
+        (m_nFourthPedFlags & 0x400))
+#else
     if (((m_randomSeed + CTimer::m_FrameCounter) & 0x3fff) == 0 && (m_nFourthPedFlags & 0x400))
+#endif
         Say(0x51, 0, 1.0f, 0, 0, 0);
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100) && !m_intelligence->GetTaskSwim())
         m_weaponAudio.AddAudioEvent(0x99);

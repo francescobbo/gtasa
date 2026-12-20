@@ -39,7 +39,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: high
 - Fix: carry the fraction (like the port's gTimeMs fix in Timer.cpp), or use `gTimeMs - gPrevTimeInMs`. Same truncation in all `(int)(gTimeStep / 50.0 * 1000.0)` HUD timers (MenuPages.cpp:196/505/704/930/970/1013/1215/1702, HudMessages.cpp:245, MenuRows.cpp:418, HudColours.cpp:413, LoadingScreen.cpp:416, MenuMgr.cpp:734) and the shared `GetTimeElapsedInMilliseconds()` (src/Entity/Vehicle/AutoPilot.cpp:155, 0x41cbe0, out of my scope: one fix there covers many callers).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: ScriptManager.cpp:704, above 30 fps the ms fraction carries to the next frame (static double)
 - Evidence: 0x46ef43 fld [0xc0fd4c]; fdiv [0x8a1d38] (50.0); fmul [0x8a1ee0] (1000.0); fldcw chop; fistp -> [ebp-0x4]; 0x46f111 mov eax,[ebp-0x4]; add [0xac0350],eax; add [0xac0354],eax (TIMERA/B), 0x46f13c add [esi+0xbc] / [esi+0xc0] (each script's local timers): the ms fraction is dropped every frame; caller: ProcessGameStep (src/platform/GameStep.cpp:266/300), every frame. Note: the port's Timer.cpp carry fixes gTimeMs only, not this copy
 
@@ -49,7 +49,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: med (original code; depends on which SCM scripts use these opcodes)
 - Fix: replace `ts` with the 30 fps step `50.0f/30.0f` (i.e. multiply result by 1/K).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: RunningScriptCommands1400.cpp:305 / 2000.cpp:228, ts = gTimeStep / PortK() (50/30 above 30 fps)
 - Evidence: 0x5a2: jump table [4*eax+0x496588] (eax = cmd-0x57b) -> 0x494b8d; 0x494ba6 fld [0xc0fd50]; fmul [0xabb614]/[0xabb618]/[0xabb61c]; call 0x5b3260 (Multiply3x3); 0x494c34 fdiv [0x8a1d38] (50.0) -> SetTurnSpeed. 0x7db (0x477b70): 0x477f42 fld [0xc0fd50]; fmul [0xabb614]/[0xabb618]/[0xabb61c]; call 0x5b3260; fdiv 50 at 0x477fc9/0x477fda. The time step is in the original; caller: script command, set once or (usually) each frame in a `WAIT 0` loop; either way the resulting turn speed is proportional to that frame's step
 
@@ -59,7 +59,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: low (only per frame if a script loops it)
 - Fix: `f *= K` when called in a loop (cannot tell from C++; leave unless a mission shows it).
-- Status: VALID
+- Status: VALID (not patched: the opcode adds a turn speed once; only a script loop makes it per frame, and C++ cannot tell the uses apart)
 - Evidence: 0x5a1: jump table -> 0x494a91; fld [0xabb614]; 0x494aaf fld [0x8a1d38] (50.0); fdiv; reads turn speed [esi+0x50..0x58]; fdiv [0xabb618], fdivr [0xabb61c]; call 0x5b3260; then adds to the turn speed - no 0xc0fd50 read in the case; caller: script command, per frame only when an SCM loop calls it
 
 ### S7. src/Audio/Entities/AEGlobalWeaponAudioEntity.cpp:196 and :207 ambience update (0x4e9d60 unit; ambience fn noted as 0x513970)
@@ -68,7 +68,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: high
 - Fix: timer on gTimeMs: trigger when `gTimeMs - last >= 1024 * 1000/30` (~34 s), or keep the frame test but scale with a time accumulator.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEGlobalWeaponAudioEntity.cpp:149, PortAmbienceDue_4e9(): a 30 fps frame counter replaces m_FrameCounter & 0x3ff
 - Evidence: 0x4e9d60 (CAEGlobalWeaponAudioEntity::Service): 0x4e9ec8 test dword [0xc0fd40],0x3ff (gunfire, region 1); 0x4ea01c test dword [0xc0fd40],0x3ff (fog horn); no 0xc0fd50 read; caller: CAudioEngine::Service 0x513970 (src/Audio/AudioEngine.cpp:371) <- Idle 0x54ecc0 call at 0x54ed2f, every frame
 
@@ -78,7 +78,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: high
 - Fix: replace the frame test with a global window that opens on the frame where a time accumulator crosses a 64-step boundary: once per frame `acc += K`, open when `floor(acc / 64)` changes (at a steady 30 fps this is the same 1-in-64-frames cadence). Do not scale the caller's p instead: the gate, not p, sets the rate; and all peds roll in the same open frame as in the original.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEPedSpeechAudioEntity.cpp:1600, the same 30 fps counter, open on multiples of 64
 - Evidence: 0x4f1760: 0x4f17c4 test byte [0xc0fd40],0x3f for context 0x2d, then RandomBool(a3); caller: CTaskComplexWander::ControlSubTask (src/Tasks/TaskTypes/TaskComplexWander.cpp:3311, ped->Say(45,..,0.1)) runs each frame per wandering ped, so every ped rolls p=0.1 in each open frame
 
@@ -88,7 +88,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: high
 - Fix: `+ 1.0 * K`, `- 0.25 * K`.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEVehicleAudioEntity.cpp:4887/4897, m_CrzCount steps *PortK()
 - Evidence: 0x5077b0: 0x507cb6 fld [edi+0x34] (PrevSpeed); fsub [0x93bff8]; fcompp vs [edi+0x1c] (Speed); 0x507cc3 fld [esi+0xac] (m_CrzCount); 0x507cd5 fadd qword [0x8a1dc0] (1.0) clamped to fild word [0x93bff4] (150); 0x507cee fsub qword [0x8a23f8] (0.25); 0x507d03 fstp [esi+0xac]; no 0xc0fd50 read in 0x5077b0-0x508400; caller: CAutomobile::ProcessControl 0x6dfe40 -> CAEVehicleAudioEntity::Service 0x50de40 -> ProcessVehicle -> ProcessPlayerVehicleEngine, every frame
 
@@ -98,7 +98,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: med-high
 - Fix: multiply the three thresholds by K (or compare `(Speed - PrevSpeed) / K`).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEVehicleAudioEntity.cpp:4805, PrevSpeed = Speed - (Speed - PrevSpeed) / PortK() (thresholds per 30 fps frame)
 - Evidence: 0x5077b0: 0x507a76 fld [0x93c0a0] (threshold); fadd [edi+0x34] (PrevSpeed); fcompp vs [edi+0x1c] (Speed) - same at 0x507baa/0x507e2a/0x507fdc/0x508221; 0x507cb9 PrevSpeed - [0x93bff8]; Speed = DotProduct(m_vecMoveSpeed, up) (per 1/50 s unit), PrevSpeed = last frame's (AEVehicleAudioEntity.cpp:3678), so the per-frame difference is accel * gTimeStep; no 0xc0fd50 read; caller as S9, every frame
 
@@ -108,7 +108,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: high
 - Fix: timer on gTimeMs (every 100 ms) or accumulate `K` and fire at >= 3.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEVehicleAudioEntity.cpp:1126, m_RainDropCounter += PortTicks30()
 - Evidence: 0x504f70: 0x504fac inc word [esi+0xb2] (m_RainDropCounter); 0x504fc3 cmp ax,[0x93c0fc] (3); jl return; then a drop sound; no time read; caller: ProcessVehicle (AEVehicleAudioEntity.cpp:3591/3619/3642/...) from Service 0x50de40 <- CAutomobile::ProcessControl, every frame per car
 
@@ -118,7 +118,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: MED
 - Confidence: med (the decrement is outside my scope; check it is per frame and unscaled)
 - Fix: decrement m_hornTimer on time (accumulate K), not per frame.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: horn pattern steps on 30 fps ticks (the V8 timers)
 - Evidence: 0x501c80: 0x501cbe mov ecx,[eax+0x514] (m_hornTimer); clamp 0x2c (0x501cce); index gVehicleHornPatterns[pattern][0x2c - timer]; decrement: CAutomobile::ProcessControl 0x6dfe40 at 0x6e1252 mov eax,[esi+0x514]; test; 0x6e125c dec eax; mov [esi+0x514],eax (once per ProcessControl, AI cars); timer set to 0x2d in Automobile.cpp:376/380; GetHornState from ProcessDummyVehicleEngine (AEVehicleAudioEntity.cpp:3473), every frame
 
@@ -128,9 +128,10 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW-MED
 - Confidence: high
 - Fix: store gTimeMs and require 167 ms.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEFrontendAudioEntity.cpp:104/127, above 30 fps 167 ms of gTimeMs between whizz-bys
 - Evidence: 0x4e8030 AddAudioEvent bullet-pass case: 0x4e861e mov ecx,[esi+0x84] (m_LastFrameBulletPass); 0x4e8624 mov eax,[0xc0fd40]; add ecx,5; cmp; jb skip (same at 0x4e872f, 0x4e8930, 0x4e8a99, ...); caller: bullet-pass events (each bullet near the player), so not every frame, but the limit itself is 5 frames of time and binds under sustained fire
+- Evidence correction: the bullet-pass field is +0x8c (tests 0x4e8a93, 0x4e8bc0, 0x4e8c70, 0x4e8d20); 0x4e861e/0x4e872f/0x4e8930 read +0x84 (m_LastFrameGeneral, see S22).
 
 ### S14. src/Audio/Entities/AEVehicleAudioEntity.cpp:2849 JustFinishedAccelerationLoop (0x501830)
 - Pattern: 3 — `m_FramesAgoACLooped < gEngineAccelerateLoopFrameLimit /*10*/` frames between gear steps.
@@ -138,7 +139,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW-MED (double gear steps per loop end, if the play position updates every frame)
 - Confidence: high
 - Fix: ms timer: store gTimeMs at the last true, require `gTimeMs - last > 333` (10 frames at 30 fps).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: AEVehicleAudioEntity.cpp:2856, m_FramesAgoACLooped += PortTicks30()
 - Evidence: 0x501830: movzx eax,word [ecx+0x14c] (m_FramesAgoACLooped); cmp ax,[0x93c02c] (10); jge; inc eax; store; return 0; else play-position test vs Length - [0x93c028] (120 ms); caller: ProcessPlayerVehicleEngine (AEVehicleAudioEntity.cpp:4979) in the accelerating state, every frame
 
@@ -148,7 +149,8 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: high
 - Fix: steps * K.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: AEVehicleAudioEntity.cpp:328, gas pedal audio rise/fall steps *PortK()
 - Evidence: 0x501890: fabs [eax+0x49c] (gas pedal); 0x5018d1 fadd [0x93bf84] (0.09); 0x5018e8 fsub [0x93bf88] (0.07); fstp [ecx]; no time read; caller: ProcessVehicle (AEVehicleAudioEntity.cpp:3606/3625/3640/...) every frame
 
 ### S16. src/Audio/Entities/AEVehicleAudioEntity.cpp:1264 ProcessMovingParts (0x506eb0)
@@ -157,7 +159,8 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: high
 - Fix: `d /= K`; rise/fall steps * K.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: AEVehicleAudioEntity.cpp:1309/1323, moving-part delta /PortK(), rise/fall steps *PortK()
 - Evidence: 0x506eb0: 0x506f04 movzx [ecx+0x86e] / [ecx+0x86c] (angle prev / angle); 0x506f1a fdiv [0x93c3bc] (30.0); 0x506f9f fadd [0x93c3b4] (0.2); 0x506fb2 fsub [0x93c3b8] (0.2); no 0xc0fd50 read; caller: ProcessVehicle (AEVehicleAudioEntity.cpp:3643/3675), every frame
 
 ### S17. src/Audio/Entities/AEVehicleAudioEntity.cpp:1234 nitro ratio ProcessNitro (0x506cb0) and :3372/3376/3416/3420 ProcessDummyStateTransition (0x508400)
@@ -166,7 +169,8 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: high
 - Fix: steps * K.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: AEVehicleAudioEntity.cpp:1258/3427, nitro ratio and dummy-state fade steps *PortK()
 - Evidence: ProcessNitro 0x506cb0: 0x506d53 fadd [0x93c3ac], 0x506d66 fsub [0x93c3b0]; ProcessDummyStateTransition 0x508400: 0x50843b fadd [0x93bf40], 0x5084ba fadd [0x93bf44], 0x508761 fadd [0x93bf48], 0x5087d5 fadd [0x93bf3c] (fade steps), no 0xc0fd50 read in either; callers: ProcessVehicle (3674) and ProcessDummyVehicleEngine (3540), every frame
 
 ### S18. src/Audio/Entities/AEGlobalWeaponAudioEntity.cpp:280 and :296 (fog horn states 2/4)
@@ -175,7 +179,8 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: high
 - Fix: `* K`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: AEGlobalWeaponAudioEntity.cpp:313/340, fog horn fade *PortK()
 - Evidence: 0x4e9d60: state 2: 0x4ea4fb gTimeMs > [0x91e780]+last; 0x4ea517 fld [eax+0x14] (m_Volume); fsub [0x91e77c] (3.3); fstp [eax+0x14]; state 4 jumps to the same block (0x4ea5fd jbe 0x4ea4fb); caller as S7 (every frame)
 
 ### S19. Per-frame dB fades in sound callbacks (group)
@@ -191,7 +196,8 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: high (UpdateParameters runs per sound service = per frame)
 - Fix: scale each step by K.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: AEWeatherAudioEntity.cpp:160, AEPedAudioEntity.cpp:884/958, AEFireAudioEntity.cpp:44, AEWeaponAudioEntity.cpp:506, AEScriptAudioEntity.cpp:917, AEPoliceScannerAudioEntity.cpp:439: dB and speed steps *PortK()
 - Evidence: no 0xc0fd50/0xc0fd4c read in any of them, fixed steps per call: 0x510a00 fsub/fadd qword [0x8a1dd0] at 0x510d87/0x510da3; 0x4edce0 fadd [0x91e828]/[0x91e838] at 0x4ede72/0x4ee049; 0x4ebea0 fsub/fadd qword [0x8a23c8] at 0x4ec013/0x4ec05f (gated by gTimeMs > last+100 at 0x4ebfb4, step still per frame); 0x4e7a90 fadd [0x8a1f70] 0x4e7af7, fsub 0x4e7b45/0x4e7bc8; 0x5101a0 fsub [0x8a1dc0] 0x5101e3, fadd [0x8a1ef0] 0x5102e1, ...; 0x4f8340 (crane) fsub qword [0x8a1fe8] 0x4f84ef; 0x4f2820 (scanner) fsub [0x938398] 0x4f286e; caller: these are UpdateParameters/Service callbacks run by CAESoundManager::Service per playing sound, from CAudioEngine::Service <- Idle 0x54ecc0, every frame
 
 ### S20. src/Audio/AEAudioEnvironment.cpp:42 GetDopplerRelativeFrequency (with AESound::SetPosition 0x4fb740)
@@ -200,7 +206,7 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: med
 - Fix: use a float frame time (gTimeStep*20 ms) or smooth over several frames.
-- Status: VALID
+- Status: VALID (not patched: at most ~1.3% pitch error, not audible; a fix would change how CAESound::SetPosition stores time)
 - Evidence: 0x4e2110: 0x4e2168 fmul [0x8a1ee0] (1000.0); 0x4e2173 fild dword [ebp+0xc] (integer ms delta); fdivp; the times are gTimeMs copies stored by CAESound::SetPosition 0x4fb740 (0x4fb7ce mov ecx,[0xc0fd74], once per m_FrameCounter 0x4fb7c6/0x4fb7e3); callers: AESound.cpp:287, AESoundManager.cpp:43, every frame per moving sound
 
 ### S21. src/menu/MenuPages.cpp:564 and :591 HUD clock/counter draw (0x597560 unit)
@@ -209,7 +215,8 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 - Impact: LOW
 - Confidence: high
 - Fix: duration on gTimeMs (1667 ms).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: MenuPages.cpp:565/598, flash counters += PortTicks30()
 - Evidence: 0x597560 (CHud::DrawMissionTimers): 0x597750 inc ax; 0x597758 cmp ax,0x32 (clock flash frames); 0x597902 inc eax; 0x597906 cmp ax,0x32 (counter flash frames); the phase is 0x597781/0x597911 test byte [0xc0fd40],4 (already moved to time in the port by the gFlashFrame macro, src/platform/Timer.h:19); caller: HUD draw, every frame
 
 ## Cross-scope notes (not in my folders)
@@ -219,4 +226,12 @@ Fix factor shorthand: K = gTimeStep / (50.0f/30.0f).
 
 ## Checked, not reported
 Audio doppler/position timing, collision/door/explosion audio (gTimeMs), twin-loop swaps (gTimeMs), radio/ambience/cutscene managers (event based), AudioZones `&0xf` (check cadence only), Radar airstrip `&4` (cadence only), radar range (state), HUD fades (GetTimeElapsedInMilliseconds), cutscene clocks (float time), script `+=@` opcodes (scaled), 0x5a7/0x815 (scaled), IsVehicleStopped/IsPedStopped (scaled), AESound frame delay (1 frame).
+
+### S22. src/Audio/Entities/AEFrontendAudioEntity.cpp AddAudioEvent (0x4e8030), m_LastFrameGeneral / m_LastFrameMissionComplete
+- Pattern: 3 — one-shot frontend chimes (pickups, garages, rampage, script) limited to one per 5 frames.
+- Effect at 165 fps: in bursts (several pickups or rampage kills close together) one chime per 30 ms instead of per 167 ms.
+- Impact: LOW
+- Status: FIXED (batch 3)
+- Evidence: frame counter [0xc0fd40] compared with +0x84 + 5 at 0x4e861e, 0x4e8729, 0x4e892a (stores 0x4e864f, 0x4e875a, 0x4e895b) and +0x88 + 5 at 0x4e9228 (store 0x4e9259). Callers: Pickups, Garages, Darkel, CFx, WeaponProjectiles, AEScriptAudioEntity (one-shot events).
+- Patch: AEFrontendAudioEntity.cpp:116/232/250/287/385, above 30 fps 167 ms of gTimeMs between chimes (as S13)
 

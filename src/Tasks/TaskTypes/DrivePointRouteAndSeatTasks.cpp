@@ -640,7 +640,14 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         }
     }
     CEntity* held = ped->GetHeldEntity();
+#ifdef GTA_PORT
+    // Port: the drink-anim chance was rolled every frame (docs/fps T11). It rolls on 30 fps ticks only (every frame
+    // at 30 fps); no RandomRange call on the other frames.
+    if (held && held->m_modelIndex == gModelId && !gIkMgr.IsLooking(ped) && Port30Tick() &&
+        RandomRange(0, 0x3c) == 0xf) {
+#else
     if (held && held->m_modelIndex == gModelId && !gIkMgr.IsLooking(ped) && RandomRange(0, 0x3c) == 0xf) {
+#endif
         CTask* f = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x133);
         if (f) {
             if ((*veh)->IsPassenger(ped))

@@ -70,6 +70,25 @@
 #include "Weather.h"
 #include "World.h"
 
+#ifdef GTA_PORT
+// Port: a frame index for frame-counter throttles (docs/fps V30): m_FrameCounter itself at 30 fps or slower; above,
+// it counts 30 fps ticks. Static, as the frame counter is global: it advances once per frame, for every vehicle.
+// Returns false on frames that are not a 30 fps tick (then no throttle is due).
+static bool PortFrame30(unsigned* frame) {
+    static unsigned s_frame30;
+    static unsigned s_lastFrame = ~0u;
+    if (CTimer::m_FrameCounter != s_lastFrame) {
+        s_lastFrame = CTimer::m_FrameCounter;
+        if (PortK() == 1.0f)
+            s_frame30 = CTimer::m_FrameCounter;
+        else
+            s_frame30 += PortTicks30();
+    }
+    *frame = s_frame30;
+    return PortK() == 1.0f || Port30Tick();
+}
+#endif
+
 void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
@@ -885,6 +904,18 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             if (!(this->m_WheelCounts[w] <= 0.0))
                 continue;
             float* spin = &this->m_wheelSpeed[w];
+#ifdef GTA_PORT
+            // Port: wheels in the air spun down / up by fixed steps per frame (docs/fps V25): steps of a 30 fps frame.
+            const float portK = PortK();
+            if (!driven || accel == 0.0f) {
+                *spin = portK == 1.0f ? *spin * 0.949999988079071 : *spin * powf(0.95f, portK);
+            } else if (accel <= 0.0) {
+                if (-1.0 < *spin)
+                    *spin = *spin + 0.05000000074505806 * portK;
+            } else if (*spin < 1.0) {
+                *spin = *spin - 0.1f * portK;
+            }
+#else
             if (!driven || accel == 0.0f) {
                 *spin = *spin * 0.949999988079071;
             } else if (accel <= 0.0) {
@@ -893,6 +924,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             } else if (*spin < 1.0) {
                 *spin = *spin - 0.1f;
             }
+#endif
             this->m_wheelRotation[w] = GetTimeStepOutOfLine() * *spin + this->m_wheelRotation[w];
         }
     }
@@ -2359,7 +2391,15 @@ void CAutomobile::PreRender() {
             if (this->m_fWheelsSuspensionCompression[i] < 1.0f && this->m_wheelPosition[i] < z)
                 this->m_wheelPosition[i] = z;
             else
+#ifdef GTA_PORT
+                // Port: the visual wheel height followed the suspension by a fixed blend per frame (docs/fps V26):
+                // the blend of a 30 fps frame.
+                this->m_wheelPosition[i] = (z - this->m_wheelPosition[i]) *
+                                               (PortK() == 1.0f ? 0.75 : 1.0 - pow(0.25, (double)PortK())) +
+                                           this->m_wheelPosition[i];
+#else
                 this->m_wheelPosition[i] = (z - this->m_wheelPosition[i]) * 0.75 + this->m_wheelPosition[i];
+#endif
         }
     }
     CMatrixLink* mm = m_matrix;
@@ -3672,6 +3712,11 @@ void CAutomobile::ProcessControl() {
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && (GetDamageEntity()->m_typeStatus & 7) == 3) &&
              !((m_physicalFlags & 0x100) && (*PLACEABLE_POS(this) - *PLACEABLE_POS(&gCamera)).MagnitudeSqr() < 2500.0f)) ||
             forceStop) {
+#ifdef GTA_PORT
+            // Port: the 10-frame wait before a car is put to rest counted frames (docs/fps V18): 30 fps ticks until
+            // it is reached; at rest (10, clamped back each frame) it still counts every frame, as the original.
+            if (Port30Tick() || m_restFrames >= 10)
+#endif
             m_restFrames++;
             if (m_restFrames > 10 || forceStop) {
                 if (!MapCouldMoveInThisArea(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y)) {
@@ -3964,8 +4009,15 @@ void CAutomobile::ProcessControl() {
             ProcessFlyingCarStuff();
     }
     ProcessCarOnFireAndExplode(forceExplosion);
+#ifdef GTA_PORT
+    // Port: traffic was cleared for the player's siren every 8th frame (docs/fps V30): every 8th 30 fps frame.
+    unsigned sirenFrame30;
+    if ((m_vehicleLowerFlagBytes[1] & 0x80) && PortFrame30(&sirenFrame30) && (sirenFrame30 & 7) == 5 && UsesSiren() &&
+        m_modelIndex != 0x1a7 && FindPlayerVehicle(-1, false) == this)
+#else
     if ((m_vehicleLowerFlagBytes[1] & 0x80) && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() &&
         m_modelIndex != 0x1a7 && FindPlayerVehicle(-1, false) == this)
+#endif
         MakeWayForCarWithSiren(this);
 
     // wheel compression and skid effects (pad shake), the averaged wheel spin
@@ -3974,6 +4026,12 @@ void CAutomobile::ProcessControl() {
     float spin = 0.0f;
     for (int i = 0; i < 4; i++) {
         float d = m_fWheelsSuspensionCompressionPrev[i] - m_fWheelsSuspensionCompression[i];
+#ifdef GTA_PORT
+        // Port: the bump rumble compared the suspension change of one frame with 0.3 (docs/fps V29): the change is
+        // taken per 30 fps frame (also the rumble strength below).
+        if (PortK() != 1.0f)
+            d /= PortK();
+#endif
         if (d > 0.3f && !(flags & 8) && speedSq > 0.2f * 0.2f) {
             m_damageManager.GetWheelStatus(i); // sic: result unused
             if (d > maxCompress)
@@ -5538,13 +5596,29 @@ void CAutomobile::ProcessControlInputs(int control) {
     float steerAngle = handling->m_fSteeringLock * PI / 180.0f * gSteerInputSquared;
     m_steerAngle = steerAngle;
     if (handling->m_nHandlingFlags & 0x40) {
+#ifdef GTA_PORT
+        // Port: the handbrake rear steer followed and returned by a fixed blend per frame (docs/fps V21): the blend of
+        // a 30 fps frame.
+        float rearSmoothing = PortK() == 1.0f ? gRearSteerSmoothing : powf(gRearSteerSmoothing, PortK());
+        if (m_vehicleFlagBytes[0] & 0x20)
+            m_f2ndSteerAngle = rearSmoothing * m_f2ndSteerAngle - (1.0f - rearSmoothing) * steerAngle;
+        else
+            m_f2ndSteerAngle *= PortK() == 1.0f ? gRearSteerReturnRate : powf(gRearSteerReturnRate, PortK());
+#else
         if (m_vehicleFlagBytes[0] & 0x20)
             m_f2ndSteerAngle = gRearSteerSmoothing * m_f2ndSteerAngle - (1.0f - gRearSteerSmoothing) * steerAngle;
         else
             m_f2ndSteerAngle *= gRearSteerReturnRate;
+#endif
     }
     if (m_vehicleFlagBytes[1] & 0x10) {
+#ifdef GTA_PORT
+        // Port: the comedy-controls steer state changed by a rand() roll every frame (docs/fps V22): rolled on 30 fps
+        // ticks only (r = 10 changes no state; the steer offset of the state still applies every frame).
+        unsigned short r = Port30Tick() ? rand() % 10 : 10;
+#else
         unsigned short r = rand() % 10;
+#endif
         switch ((unsigned char)m_comedyControlState) {
         case 0:
             if (r < 2)
@@ -6006,7 +6080,13 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
         }
         return;
     }
+#ifdef GTA_PORT
+    // Port: the danger event under a low heli was added every 20th frame (docs/fps V30): every 20th 30 fps frame.
+    unsigned dustFrame30;
+    if (PortFrame30(&dustFrame30) && dustFrame30 % 20 == 0) {
+#else
     if (CTimer::m_FrameCounter % 20 == 0) {
+#endif
         float evDist = (model == 0x208) ? 30.0f : 20.0f;
         if ((pos[2] - groundZ) < evDist) {
             CEventDanger ev(this, evDist);

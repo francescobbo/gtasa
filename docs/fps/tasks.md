@@ -41,7 +41,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (melee AI)
 - Confidence: high
 - Fix: tick gate the three rolls (on a non-tick frame treat them as failed and do not call rand()). An extra rand() against k would change the 30 fps sequence. A per-ped 33 ms timer would also work but needs a field.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: TaskComplexKillPedOnFoot.cpp:2340/2356, move rolls only on Port30Tick()
 - Evidence: 0x644f4e call 0x853e0c (rand); test al,0xf; 0x644fc9 call rand; test al,0x3f; 0x644fe0 call rand; test al,0x3f: no time step; caller: CTaskSimpleFightingControl::ProcessPed (src TaskSimpleFightingControl.cpp:167, when the combo set <= 1), every frame
 
@@ -51,7 +51,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (police, wanted-level gameplay)
 - Confidence: high (asm confirmed)
 - Fix: use the 30 fps step: replace `gTimeStep` with `50.0f/30.0f` under GTA_PORT.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: TaskComplexCopInCar.cpp:317/352, speed test uses 50/30 for gTimeStep above 30 fps
 - Evidence: 0x6bdcf1 and 0x6bdf89 fmul [0xc0fd50]; fmul [0x8a1d38] (50.0); compared with [0x8a1dcc] (1.0) / fld1: the original scales a speed test by the frame step (original quirk, decomp correct); caller: CTaskComplexCopInCar::ControlSubTask, every frame
 
@@ -61,7 +61,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (AI combat damage)
 - Confidence: med (the anim cycle may limit the real fire rate)
 - Fix: tick gate the roll: `GetTaskType() == 0x385 && Port30Tick() && (rand() & 0x3f) == 0` (no rand() call on non-tick frames).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: TaskGoToPoint.cpp:339, fire roll only on Port30Tick()
 - Evidence: 0x69241a call [vtbl+GetTaskType]; 0x692423 call 0x853e0c (rand); test al,0x3f; then ControlGun(...,2 or 1) (0x6ad9d0/0x63db60 calls): per-frame 1/64 roll, no time step; caller: CTaskComplexGoToPointAiming::ControlSubTask, every frame
 
@@ -71,7 +71,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: MED (very visible and audible in gang areas)
 - Confidence: high (ControlSubTask runs every frame)
 - Fix: tick gate each roll (`Port30Tick() && RandomRange(...) == ...`); in the follower and leader the single `r = RandomRange(0, 500)` feeds both the gesture and the hand signal, so gate that one call. One global per-frame flag, not a per-call-site accumulator (a per-site accumulator shared by all peds would let only the first ped processed roll).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: TaskComplexGangFollower.cpp, TaskSocialInteractions.cpp, TaskGangHassleVehicle.cpp: each roll gated by Port30Tick()
 - Evidence: all through RandomRange 0x407320, none reads 0xc0fd50: follower 0x68b9ef push 0x7d0/0; cmp eax,0x1f4 (==500); 0x68bc56 push 0x1f4; cmp eax,0xc8 (==200); 0x68bdd8 cmp eax,0x32 (==50); 0x68be4f lea ecx,[eax-0x33]; cmp ecx,4 (51..55); 0x68bf14 cmp eax,0x64 (==100); hassle ped 0x688988 push 0xc8 (0..200); lea [eax-0x33]; cmp 4; stare 0x68900d push 0x64 (==50); leader 0x68b1de push 0x1f4; cmp 0xc8; 0x68b317 push 0x64; cmp 0x32; 0x68b38c push 0x1f4; lea [eax-0x33]; hassle vehicle 0x68c70c push 0x64; cmp eax,0x3c (>60); callers: the ControlSubTask of each complex task, every frame
 
@@ -81,7 +81,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (fallback path only)
 - Confidence: high
 - Fix: tick gate the increment: `if (Port30Tick()) ++frames_since_silent;` (30 fps unchanged; a gTimeMs timer is not exact at 30 fps because of the port's ms carry).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskComplexPartner.cpp:401, frames_since_silent counts 30 fps ticks
 - Evidence: 0x6af588 add [esi+0x1c],1; cmp [esi+0x1c],0x32; jle; mov [esi+0x1a],1: frame count, no time step; caller: CTaskComplexChat::ControlSubTask, every frame
 
 ### T9. src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp:680 CTaskSimpleCarDrive::ProcessPed (0x669290)
@@ -90,7 +91,7 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW-MED (audio, e.g. girlfriends and mission passengers)
 - Confidence: high
 - Fix: test only on tick frames and use a port tick counter (incremented with the tick flag, started equal to m_FrameCounter) in place of m_FrameCounter: `Port30Tick() && !((ped->m_randomSeed + gPort30Ticks) & 0x3fff)`. At 30 fps the counter equals m_FrameCounter, so the result is unchanged.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: DrivePointRouteAndSeatTasks.cpp:680, 30 fps frame counter (m_FrameCounter at 30 fps), test on Port30Tick()
 - Evidence: 0x669b49 movzx edx,word [esi+0x20] (random seed); add edx,[0xc0fd40] (m_FrameCounter); test edx,0x3fff; jne: frame-counter period; caller: CTaskSimpleCarDrive::ProcessPed, every frame while a ped sits in a car
 
@@ -100,7 +101,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (visual)
 - Confidence: high
 - Fix: tick gate each roll (no rand() call on non-tick frames).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskComplexFlee.cpp:609, TaskSimpleSitIdle.cpp, TaskInterior.cpp, TaskComplexPartner.cpp:983/996, TaskGangHassleVehicle.cpp:161, CarDriveEnterLeaveTasks.cpp:353/365: look-at rolls on Port30Tick()
 - Evidence: flee 0x683310 call rand; and 0xffff; fmul [0x8a1cf8]; fmul [0x8a2228] (100); call ftol; cmp eax,5; jg; sit idle 0x65a7ac same, cmp eax,5; jge; interior chair 0x6a26f9 RandomRange; cmp eax,0x3d4 (>980, about 2 %); be-in-couple 0x6b1596 and 0x6b15f9 RandomRange(0,100); cmp eax,0x50 (>80); hassle vehicle 0x68c60d RandomRange(0,100); cmp eax,0x3c (>60); TriggerIK 0x65fd56 RandomRange; cmp eax,5 and 0x65fdcd rand ... ftol: no 0xc0fd50 in any; callers: ControlSubTask / ProcessPed of each task every frame; TriggerIK from CTaskSimpleCarDrive::ProcessPed (0x6699fa call 0x65fcf0)
 
 ### T11. src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp:115, 135, 141-150 CTaskSimpleCarDrive::HeadTurn (0x666fe0); :202 PlayInCarIdleAnims (0x667220); DrivePointRouteAndSeatTasks.cpp:647 CTaskSimpleCarDrive::ProcessPed (drink anim, `RandomRange(0, 0x3c) == 0xf`)
@@ -109,7 +111,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (visual)
 - Confidence: high
 - Fix: tick gate the rolls (both 0.4 % starts, the 0.4 % stops after 5 s, the drink roll); easing step `(double)0.05f * k` (k = 1.0 exactly at 30 fps). The orientation lerp `m_fHeadBoppingOrientation += (target - o) * factor` is also per frame: use `1 - pow(1 - factor, k)` in place of factor (guard k == 1 to keep the 30 fps value bit-exact).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: LeaveCarAndDriveTasks.cpp:113/138/152/238/297, DrivePointRouteAndSeatTasks.cpp:647: head-turn and idle rolls on ticks, ease step *PortK(), lerp 1-(1-f)^PortK()
 - Evidence: HeadTurn 0x667016 / 0x6670d1 call rand ... cmp eax,0x3e3 (>995); 0x667123 fadd [0x8a1e28] (0.05) and 0x66715e fsub [0x8a1e28]; no 0xc0fd50 in 0x666fe0-0x667220; PlayInCarIdleAnims 0x667306 rand; cmp eax,0x3e3 and 0x667576 RandomRange; cmp 0x3e3; drink 0x669966 push 0x3c/0 call 0x407320; cmp eax,0xf; callers: ProcessBopping 0x6675d0 (HeadTurn + PlayInCarIdleAnims) from CTaskSimpleCarDrive::ProcessPed (DrivePointRouteAndSeatTasks.cpp:606-637), every frame
 
 ### T12. src/Tasks/TaskManager.cpp:366-373 CTaskSimpleClimb::ProcessPed (0x6aced0)
@@ -118,7 +121,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (player visual; about 2.4x faster pull-in)
 - Confidence: med
 - Fix: fraction `k == 1 ? 0.25f : 1 - pow(0.75, k)` in place of 0.25 (the clamp is a speed and stays).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskManager.cpp:375, climb pull-in 1-0.75^PortK()
 - Evidence: 0x6ad405 fld [0x8a23f8] (0.25); fmul diff; 0x6ad431 fld [0xc0fd50]; call 0x4102e0 (CVector / float): speed = diff*0.25/step, a fixed 25 % of the distance per frame; branch taken when distSq >= [0x8a1d10] (0.1); caller: CTaskSimpleClimb::ProcessPed, every frame during the grab
 
 ### T13. src/Tasks/TaskTypes/TaskSimpleSwim.cpp:692, 699, 705 CTaskSimpleSwim::ProcessSwimmingResistance (0x6b7190)
@@ -127,7 +131,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (player swim feel)
 - Confidence: high (not covered by SWIM_TS)
 - Fix: `m_fStateChanger *= (k == 1 ? 0.95f : powf(0.95f, k))` at the three sites (the guard keeps 30 fps bit-exact whatever the libm does for pow(x, 1)).
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskSimpleSwim.cpp:614, SWIM_DECAY 0.95^PortK()
 - Evidence: 0x6b76dd, 0x6b7735, 0x6b77c6 fmul [0x8a2258] (0.95) with no 0xc0fd50 next to them; the adds are scaled (0x6b769d fld [0xc0fd50]; fmul [0x8a2300] (0.002)); caller: CTaskSimpleSwim::ProcessPed -> ProcessSwimmingResistance (0x6b7190), every frame
 
 ### T14. src/Tasks/TaskTypes/TaskInAirAndJump.cpp:854-866 CTaskSimpleJetPack::DoJetPackEffect (0x6a70c0)
@@ -136,7 +141,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (visual)
 - Confidence: high
 - Fix: `0.1f * k`. It runs in the render pass, so use the step of the frame being rendered (gTimeStep), as the other render-side fixes do.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskInAirAndJump.cpp:854, jetpack FX key-time step 0.1*PortK()
 - Evidence: 0x6a7255 fadd [0x8a1d10] (0.1) and 0x6a7285 fsub [0x8a1d10]; no 0xc0fd50 in 0x6a70c0-0x6a72e0; caller: RenderJetPack 0x6ab620 (0x6ab9a0 call 0x6a70c0), called from the ped render 0x603d95: every rendered frame
 
 ### T15. src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp:1157-1162 CTaskSimpleHoldEntity::ProcessPed (0x6c2290, pick-up case 0x134)
@@ -145,7 +151,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW (visual)
 - Confidence: med
 - Fix: replace `0.1 / gTimeStep` with `k == 1 ? 0.1 / gTimeStep : 1 - pow(1 - 0.06, k)` (0.06 = 0.1 / (50/30), the 30 fps fraction per frame). The proposed `1 - pow(0.9, k)` was wrong: the 30 fps fraction is 0.06, not 0.1.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskSimpleHoldEntity.cpp:1158, pick-up slide 1-0.94^PortK()
 - Evidence: 0x6c25ca fld [0x8a1d10] (0.1); fmul; fld [0xc0fd50]; fdivp and 0x6c2609 fdiv [0xc0fd50]; fadd [edi+0x4dc]: 0.1*offset/step added to the anim shift (a per-frame displacement, Ped.cpp:1203 divides it by the step to make the speed); caller: CTaskSimpleHoldEntity::ProcessPed (pick-up 0x134), every frame
 
 ### T16. src/Tasks/TaskTypes/TaskComplexTrackEntityOffset.cpp:57-61 CTaskComplexTrackEntity::CalcMoveRatio (0x688140)
@@ -154,7 +161,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW
 - Confidence: med (called per frame from the control path)
 - Fix: `BLEND_UP_AMOUNT * gTimeStep / (50/30)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskComplexTrackEntityOffset.cpp:61, blend step and threshold *PortK()
 - Evidence: 0x688282 fsub [esi+0x3c]; 0x68828b fld [0x8a1fc0] (0.2); fcom; 0x68829c fadd [esi+0x3c]: fixed +0.2 per call, no time step; caller: CTaskComplexTrackEntity::ControlSubTask (0x68c2e7 call 0x688140, while the sub task is 0x39e), every frame
 
 ### T17. src/Tasks/TaskTypes/TaskComplexGangFollower.cpp:141-153 CTaskComplexGangFollower::ControlSubTask; TaskComplexPartner.cpp:1118-1154 CTaskComplexWalkAlongsidePed::ControlSubTask (0x6b1bc0)
@@ -163,7 +171,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW
 - Confidence: high
 - Fix: `0.0125f * gTimeStep / (50/30)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskComplexGangFollower.cpp:136, TaskComplexPartner.cpp:1121, speed step 0.0125*PortK()
 - Evidence: follower 0x68b7fa fsub [0x8bad88] (0.0125 double), 0x68b87b fsub / 0x68b883 fadd [0x8bad88], tolerance [0x8bad84] (0.013), min [0x8a2524] (0.85); walk-alongside 0x6b1bc0-0x6b2200 uses [0x8bad88] 14 times; no 0xc0fd50 in either function; callers: both ControlSubTask, every frame
 
 ### T18. src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp:1192-1195 CTaskSimpleUseGun::ProcessPed (0x64b640); field_38 starts at 0xff (TaskSimpleUseGun.cpp:65) or StartCountDown(frames)
@@ -172,7 +181,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW
 - Confidence: med (unclear how often the 0xff path is reached)
 - Fix: tick gate the decrement (`if (Port30Tick()) field_38--`, keeping the test of the old value each frame). A ms countdown would need a wider field (+0x38 is a byte) and is not exact at 30 fps with the port's ms carry.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskComplexKillPedOnFoot.cpp:1198, field_38 countdown on 30 fps ticks
 - Evidence: 0x64b7fd cmp byte [esi+9],0 (in control); je 0x64c288; 0x64c294 mov al,[esi+0x38]; lea edx,[eax-1]; mov [esi+0x38],dl; test al,al: a frame countdown; 0x64b807 mov byte [esi+0x38],0xff while in control; caller: CTaskSimpleUseGun::ProcessPed (secondary task), every frame
 
 ### T19. src/Tasks/TaskTypes/TaskInterior.cpp:545-565 AlignToInfo_6a2850 (inlined in the interior sit/use tasks)
@@ -181,7 +191,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW
 - Confidence: med
 - Fix: `0.02f * gTimeStep / (50/30)`.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskInterior.cpp:559, the 0.02 per-frame slide limit *PortK()
 - Evidence: inlined in 0x6a2250 (0x6a25c5 fld [0x8a5624] (0.02); fcom; ... 0x6a266a fstp [edi+0x4d8]) and 0x6a2850 (0x6a2c0e fld [0x8a5624]); no 0xc0fd50 in 0x6a2250-0x6a2850: a fixed 0.02 displacement per frame written as the anim shift; callers: ProcessPed of the interior sit/use tasks, every frame while the sit-down anim plays
 
 ### T20. Timers that convert gTimeStep to integer ms: TaskSimpleChoking.cpp:88, TaskComplexKillPedSubTasks.cpp:309, TaskSocialInteractions.cpp:1714, TaskComplexKillPedOnFoot.cpp:1021 and :2338
@@ -190,7 +201,8 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Impact: LOW
 - Confidence: high
 - Fix: use GetTimeElapsedInMilliseconds() (gTimeMs delta, which the port already carries in Timer.cpp). This makes 30 fps run at real time (33/34 ms frames, +1 % vs the original 33), the same trade the Timer.cpp port fix already made. If 30 fps must stay bit-exact, keep the original expression when k == 1.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: TaskSimpleChoking.cpp:88, TaskComplexKillPedSubTasks.cpp:309/1761, TaskSocialInteractions.cpp:1744, TaskComplexKillPedOnFoot.cpp:1021/2349: ms timers use gTimeMs - gPrevTimeInMs (with the port's ms carry)
 - Evidence: fld [0xc0fd50]; fdiv [0x8a1d38] (50.0); fmul [0x8a1ee0] (1000.0); then ftol/fistp at 0x640267 (choking), 0x645ac4 (gun control leisure), 0x68ffd7 (0x68ff70), 0x64aba3 (0x64ab10), 0x644f06 (CalcMoveCommand); callers: ProcessPed/ControlSubTask of those tasks, every frame
 
 ## Checked and OK (no report)
@@ -200,4 +212,11 @@ Validation note (2026-12-20): k = gTimeStep / (50/30) (exactly 1.0 at the 30 fps
 - Prostitute solicit (car rocking, money), gang drive-by, gun control burst/attack, choking, fight combo timing: on gTimeMs or anim time.
 - CTaskSimpleWander::UpdateDir, StartGetUpAnim, BeHitWhileMoving: frame counter used as a random seed or once per event.
 - HurtPedWithCar/KillPedWithCar impulses, GangHassleVehicle turn force, BMX push-off: one-shot or already scaled.
+
+### T21. src/Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp:1761 CTaskSimpleStealthKill::ManageAnim (0x64a810)
+- Pattern: 6 — the 10 s timeout adds the truncated `(int)(gTimeStep / 50 * 1000)` ms each frame (as T20).
+- Impact: LOW
+- Status: FIXED (batch 3)
+- Evidence: 0x64a9d0 fld [0xc0fd50]; fdiv [0x8a1d38] (50.0); fmul [0x8a1ee0] (1000.0); ftol, added to +0x1c; `10000 < field_1c` sets +0x14. Caller: the stealth-kill per-frame step (not traced further in the asm).
+- Patch: as T20 (gTimeMs - gPrevTimeInMs above 30 fps)
 

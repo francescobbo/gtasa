@@ -400,8 +400,14 @@ __forceinline void FogBallsStep_72eda0() {
             AddFogBall_72ba50(&cam);
             continue;
         }
+#ifdef GTA_PORT
+        // Port: the fog balls drifted a fixed step per rendered frame, 5.5x faster at 165 fps (docs/fps C13).
+        p->x = gFogBallSpeed_ccd9b4[i] * (wx * PortK()) + p->x;
+        p->y = gFogBallSpeed_ccd9b4[i] * (wy * PortK()) + p->y;
+#else
         p->x = gFogBallSpeed_ccd9b4[i] * wx + p->x;
         p->y = gFogBallSpeed_ccd9b4[i] * wy + p->y;
+#endif
         float d = sqrtf((p->z - cam.z) * (p->z - cam.z) + (x - cam.x) * (x - cam.x) + (y - cam.y) * (y - cam.y));
         if (d <= 60.0f) {
             gFogBallAlpha_ccceb8[i] = gFogBallAlpha_ccceb8[i] + gTimeStep;

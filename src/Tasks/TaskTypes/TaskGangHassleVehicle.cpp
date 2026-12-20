@@ -157,7 +157,13 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
     float distSq = 100.0f;
     if (m_pSubTask->GetTaskType() == 0x39d)
         distSq = ((CTaskComplexTrackEntity*)m_pSubTask)->dist_sq;
+#ifdef GTA_PORT
+    // Port: per-frame look-at chance, rolled on 30 fps ticks only (docs/fps T10).
+    if (ped->IsVisibleOnScreen() && distSq < 4.0f && !gIkMgr.IsLooking(ped) && Port30Tick() &&
+        RandomRange(0, 100) > 60) {
+#else
     if (ped->IsVisibleOnScreen() && distSq < 4.0f && !gIkMgr.IsLooking(ped) && RandomRange(0, 100) > 60) {
+#endif
         float time = RandomRange(1000, 3000);
         CPed* driver = m_Vehicle->m_driver;
         if (driver)

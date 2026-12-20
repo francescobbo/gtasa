@@ -502,13 +502,22 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     CAESound* s = sound;
     unsigned now = gTimeMs;
     short pos = playPos;
+#ifdef GTA_PORT
+    // Port: the volume (dB) and speed steps below were per frame, 5.5x faster at 165 fps (docs/fps S19): fades,
+    // minigun and chainsaw spin-up / down. Each step is scaled to a 30 fps frame (k is exactly 1 at 30 fps or slower).
+    const double k = PortK();
+#endif
     if (pos >= 0) {
         float current;
         double lim;
         switch (s->m_Event) {
             case 1:
                 if (gCurrArea) {
+#ifdef GTA_PORT
+                    s->m_Volume = (float)(s->m_Volume - 1.0 * k);
+#else
                     s->m_Volume = (float)(s->m_Volume - 1.0);
+#endif
                     return;
                 }
                 break;
@@ -521,7 +530,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 current = s->m_Volume;
                 lim = gFrontendVolumes[0x91] - 14.0;
                 if (current < lim) {
+#ifdef GTA_PORT
+                    s->m_Volume = current + 2.0 * k < lim ? current + 2.0 * k : lim;
+#else
                     s->m_Volume = current + 2.0 < lim ? current + 2.0 : lim;
+#endif
                     return;
                 }
                 break;
@@ -540,7 +553,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 }
                 current = s->m_Speed;
                 if (current < (double)0.85f) {
+#ifdef GTA_PORT
+                    s->m_Speed = current + (double)0.01f * k < (double)0.85f ? current + (double)0.01f * k : (double)0.85f;
+#else
                     s->m_Speed = current + (double)0.01f < (double)0.85f ? current + (double)0.01f : (double)0.85f;
+#endif
                     return;
                 }
                 break;
@@ -566,7 +583,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 if (m_MiniGunState != 1) {
                     current = s->m_Volume;
                     if (current > -30.0) {
+#ifdef GTA_PORT
+                        s->m_Volume = (float)(current - 1.5 * k);
+#else
                         s->m_Volume = (float)(current - 1.5);
+#endif
                         return;
                     }
                     s->StopSoundAndForget();
@@ -590,7 +611,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                     }
                     current = s->m_Speed;
                     if (current > (double)0.85f) {
+#ifdef GTA_PORT
+                        s->m_Speed = current - (double)0.15f * k > (double)0.85f ? current - (double)0.15f * k : (double)0.85f;
+#else
                         s->m_Speed = current - (double)0.15f > (double)0.85f ? current - (double)0.15f : (double)0.85f;
+#endif
                         return;
                     }
                 } else {
@@ -600,7 +625,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                     }
                     current = s->m_Speed;
                     if (current < 1.0)
+#ifdef GTA_PORT
+                        s->m_Speed = current + (double)0.03f * k < 1.0 ? current + (double)0.03f * k : 1.0;
+#else
                         s->m_Speed = current + (double)0.03f < 1.0 ? current + (double)0.03f : 1.0;
+#endif
                     if (field_84[4] + 300U < now) {
                         PlayChainsawStopSound(s->m_PhysicalEntity);
                         return;
@@ -628,7 +657,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             default:
                 current = s->m_Volume;
                 if (current > 0.0f) {
+#ifdef GTA_PORT
+                    s->m_Volume = current - 2.5 * k > 0.0f ? current - 2.5 * k : 0.0f;
+#else
                     s->m_Volume = current - 2.5 > 0.0f ? current - 2.5 : 0.0f;
+#endif
                     return;
                 }
                 break;

@@ -1045,7 +1045,13 @@ void CBoat::ProcessControl() {
             target = (CPlane::PLANE_STD_PROP_SPEED - CPlane::PLANE_MIN_PROP_SPEED) * m_gasPedal + CPlane::PLANE_STD_PROP_SPEED;
         m_EngineSpeed = (target - m_EngineSpeed) * rate * gTimeStep + m_EngineSpeed;
     } else if (m_EngineSpeed > 0.0f) {
+#ifdef GTA_PORT
+        // Port: the engine of an undriven boat wound down by a fixed factor per frame (docs/fps V28): the factor of a
+        // 30 fps frame.
+        m_EngineSpeed = (float)(m_EngineSpeed * (PortK() == 1.0f ? 0.95f : powf(0.95f, PortK())));
+#else
         m_EngineSpeed = (float)(m_EngineSpeed * 0.95f);
+#endif
     }
 
     // collision damage

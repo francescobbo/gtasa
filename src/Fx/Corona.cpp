@@ -809,6 +809,22 @@ void DoSunAndMoon() {
 // light 2d effect (type 0 at +0xc; type 4: sun glare), fields as used here
 // the entity's light 2d effects: coronas (with flashing patterns, day/night flags), point lights and
 // static light shadows; sun-glare effects (type 4) add a sun-coloured corona when facing the sun
+#ifdef GTA_PORT
+// Port: a 30 fps tick index for the light flicker patterns (docs/fps C18): m_FrameCounter itself at 30 fps or
+// slower; above, it advances by PortTicks30() once per frame (keyed on m_FrameCounter: this runs per entity).
+static unsigned PortLightTick() {
+    static unsigned s_tick, s_lastFrame;
+    if (PortK() == 1.0f) {
+        s_tick = CTimer::m_FrameCounter;
+        s_lastFrame = CTimer::m_FrameCounter;
+    } else if (s_lastFrame != CTimer::m_FrameCounter) {
+        s_lastFrame = CTimer::m_FrameCounter;
+        s_tick += PortTicks30();
+    }
+    return s_tick;
+}
+#endif
+
 // 0x731390
 void CEntity::ProcessLightsForEntity() {
     CEntity* e = this;
@@ -1011,10 +1027,19 @@ void CEntity::ProcessLightsForEntity() {
         {
             if (fl & 0x80)
                 intensity = (float)((1.0 - (rand() & 0x1f) * 0.012f) * intensity);
+#ifdef GTA_PORT
+            // Port: the flicker (0x200) and strobe (0x1000) patterns counted frames, 5.5x faster at 165 fps
+            // (docs/fps C18); they count 30 fps ticks.
+            if ((fl & 0x200) && ((key + PortLightTick()) & 3))
+                intensity = 0.0f;
+            if (fl & 0x1000) {
+                unsigned k = (PortLightTick() + key) & 0x3f;
+#else
             if ((fl & 0x200) && ((key + CTimer::m_FrameCounter) & 3))
                 intensity = 0.0f;
             if (fl & 0x1000) {
                 unsigned k = (CTimer::m_FrameCounter + key) & 0x3f;
+#endif
                 if (k != 0) {
                     if (k == 1)
                         intensity = (float)(intensity * 0.5);

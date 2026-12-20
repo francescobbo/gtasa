@@ -851,17 +851,27 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
     char c = (this->m_ThrustFwd == 0 && this->m_ThrustStrafe == 0.0f) ? 0 : 1;
     float cf = (float)c;
     float* lean = &this->m_FxKeyTime;
+#ifdef GTA_PORT
+    // Port: the thruster FX key time moved 0.1 a rendered frame, 0.06 s to full at 165 fps (docs/fps T14). The step
+    // is scaled to the 30 fps step (0.1 at 30 fps or slower).
+    float fxStep = (float)0.1f * PortK();
+#else
+#define fxStep (float)0.1f
+#endif
     if (cf > *lean) {
-        float f = *lean + (float)0.1f;
+        float f = *lean + fxStep;
         *lean = f;
         if (f > 1.0f)
             *lean = 1.0f;
     } else if (cf < *lean) {
-        float f = *lean - (float)0.1f;
+        float f = *lean - fxStep;
         *lean = f;
         if (f < 0.0f)
             *lean = 0.0f;
     }
+#ifndef GTA_PORT
+#undef fxStep
+#endif
     if (this->m_ThrusterFX != 0)
         this->m_ThrusterFX->SetConstTime(1, *lean);
     if (this->field_68 != 0)

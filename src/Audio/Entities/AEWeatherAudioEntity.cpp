@@ -11,6 +11,9 @@
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
 // 0x511fb8-0x512320: CAEWeatherAudioEntity's thunder.
 #include "AESound.h"
@@ -153,6 +156,17 @@ void CAEWeatherAudioEntity::Func_510a00() {
         level = (float)(t + (int)gFrontendVolumes[0x8f]);
     } else
         level = -100.0f;
+#ifdef GTA_PORT
+    // Port: the rain volume moved 0.5 dB per frame, 5.5x faster at 165 fps (docs/fps S19). Step scaled to a 30 fps
+    // frame (PortK() is exactly 1 at 30 fps or slower).
+    if (level < gRainAudioVolume) {
+        double t = gRainAudioVolume - 0.5 * PortK();
+        gRainAudioVolume = t > level ? t : level;
+    } else if (level > gRainAudioVolume) {
+        double t = gRainAudioVolume + 0.5 * PortK();
+        gRainAudioVolume = t < level ? t : level;
+    }
+#else
     if (level < gRainAudioVolume) {
         double t = gRainAudioVolume - 0.5;
         gRainAudioVolume = t > level ? t : level;
@@ -160,6 +174,7 @@ void CAEWeatherAudioEntity::Func_510a00() {
         double t = gRainAudioVolume + 0.5;
         gRainAudioVolume = t < level ? t : level;
     }
+#endif
     if (level == -100.0 && gRainAudioVolume <= -50.0) {
         gRainAudioVolume = -100.0f;
         if (gRainSoundL.m_IsInUse)

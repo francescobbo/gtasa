@@ -6063,6 +6063,26 @@ void CCamera::StartTransition(int requestedMode) {
     this->m_fAlphaSpeedAtStartInter = active->m_fAlphaSpeedOverOneFrame;
     this->m_fBetaSpeedAtStartInter = active->m_fBetaSpeedOverOneFrame;
     this->m_fFOVSpeedAtStartInter = active->m_fFovSpeedOverOneFrame;
+#ifdef GTA_PORT
+    // Port: the carry-through speeds are the change over the last frame, 5.5x smaller at 165 fps (docs/fps C12).
+    // Above 30 fps they are scaled to a 30 fps frame (unchanged at 30 fps or slower). The scale is capped at 10x
+    // (300 fps) so a tiny paused time step cannot blow the speeds up.
+    if (PortK() < 1.0f) {
+        const float s = 1.0f / (PortK() > 0.1f ? PortK() : 0.1f);
+        m_cvecSourceSpeedAtStartInter.x *= s;
+        m_cvecSourceSpeedAtStartInter.y *= s;
+        m_cvecSourceSpeedAtStartInter.z *= s;
+        m_cvecTargetSpeedAtStartInter.x *= s;
+        m_cvecTargetSpeedAtStartInter.y *= s;
+        m_cvecTargetSpeedAtStartInter.z *= s;
+        m_cvecUpSpeedAtStartInter.x *= s;
+        m_cvecUpSpeedAtStartInter.y *= s;
+        m_cvecUpSpeedAtStartInter.z *= s;
+        this->m_fAlphaSpeedAtStartInter *= s;
+        this->m_fBetaSpeedAtStartInter *= s;
+        this->m_fFOVSpeedAtStartInter *= s;
+    }
+#endif
 
     if (this->m_bLookingAtPlayer) {
         this->m_fFractionInterToStopMovingTarget = 0.0f;
@@ -6682,7 +6702,14 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     CWorld::pIgnoreEntity = (CEntity*)(uintptr_t)((intptr_t)saved);
     if (cVar3 == 0) {
         int old = this->m_TargetLOSCounter;
+#ifdef GTA_PORT
+        // Port: blocked-view frames were counted per frame, so the idle cam dropped a target 5.5x sooner at
+        // 165 fps (docs/fps C11). Counted on 30 fps ticks only (every frame at 30 fps or slower).
+        if (Port30Tick())
+            this->m_TargetLOSCounter = old + 1;
+#else
         this->m_TargetLOSCounter = old + 1;
+#endif
         if (this->m_TargetLOSFramesToReject < old)
             return 0;
     }
@@ -8828,6 +8855,11 @@ bool CCam::Process_DW_CamManCam(int) {
         CWorld::pIgnoreEntity = camEntity1;
         bool noHit = !ProcessLineOfSight(&entPos, &savedSrc, &local_114, &local_88, 1, 1, 0, 0, 0, 0, 0, 0);
         CWorld::pIgnoreEntity = 0;
+#ifdef GTA_PORT
+        // Port: the blocked-view timeout steps once per 30 fps tick, not per frame (docs/fps C10; once per frame
+        // at 30 fps or slower).
+        for (int portN = PortTicks30(); portN > 0; portN--) {
+#endif
         if (!noHit) {
             if (timeout-- == 0) {
                 gbExitCam[1] = 1;
@@ -8838,6 +8870,9 @@ bool CCam::Process_DW_CamManCam(int) {
                 timeout = gTimeOutDefault;
             }
         }
+#ifdef GTA_PORT
+        }
+#endif
         local_c = entMove.z * entMove.z + entMove.x * entMove.x + entMove.y * entMove.y;
         fVar10 = sqrt(local_c);
         fVar1 = (float)fVar10 * tmMul;
@@ -9163,6 +9198,11 @@ LAB_00529602:
         CWorld::pIgnoreEntity = (CEntity*)(uintptr_t)((intptr_t)local_90);
         cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_f8, &local_ac, 1, 1, 0, 0, 0, 0, 0, 0);
         CWorld::pIgnoreEntity = 0;
+#ifdef GTA_PORT
+        // Port: the blocked-view timeout steps once per 30 fps tick, not per frame (docs/fps C10; once per frame
+        // at 30 fps or slower).
+        for (int portN = PortTicks30(); portN > 0; portN--) {
+#endif
         if (cVar1 == '\0') {
             bVar7 = gTimeOutDefault < timeout;
             timeout = timeout + 1;
@@ -9179,6 +9219,9 @@ LAB_00529602:
                 return 0;
             }
         }
+#ifdef GTA_PORT
+        }
+#endif
         ((CCam*)(intptr_t)local_8c)->Finalise_DW_CineyCams((&savedSrc.x), (&entPos.x), 0.0f, 70.0f, 0.3f, 0.0f);
         return 1;
     }
@@ -9297,6 +9340,11 @@ bool CCam::Process_DW_PlaneSpotterCam(int) {
         bool noHit = !ProcessLineOfSight(&entPos, &savedSrc, &local_dc, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
         CWorld::pIgnoreEntity = 0;
         static int timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter; // 0xbfd414
+#ifdef GTA_PORT
+        // Port: the blocked-view timeout steps once per 30 fps tick, not per frame (docs/fps C10; once per frame
+        // at 30 fps or slower).
+        for (int portN = PortTicks30(); portN > 0; portN--) {
+#endif
         if (!noHit) {
             if (timeoutPlaneSpotter-- == 0) {
                 gbExitCam[3] = 1;
@@ -9307,6 +9355,9 @@ bool CCam::Process_DW_PlaneSpotterCam(int) {
                 timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
             }
         }
+#ifdef GTA_PORT
+        }
+#endif
         cVar5 = this->IsTimeToExitThisDWCineyCamMode(0x17, &savedSrc.x, &entPos.x, local_10, 0);
         if (cVar5 == '\0') {
             local_8 = (float)10.0 - (local_14 / (float)70.0) * (float)9.699999809265137;
@@ -9410,6 +9461,11 @@ bool CCam::Process_DW_PlaneCam1(int) {
     bool noHit = !ProcessLineOfSight(&targetPos, &source, &colPoint, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
     CWorld::pIgnoreEntity = 0;
     static int timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1; // 0xbfd430
+#ifdef GTA_PORT
+    // Port: the blocked-view timeout steps once per 30 fps tick, not per frame (docs/fps C10; once per frame
+    // at 30 fps or slower).
+    for (int portN = PortTicks30(); portN > 0; portN--) {
+#endif
     if (!noHit) {
         if (timeoutPlaneCam1-- == 0) {
             gbExitCam[6] = 1;
@@ -9420,6 +9476,9 @@ bool CCam::Process_DW_PlaneCam1(int) {
             timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
         }
     }
+#ifdef GTA_PORT
+    }
+#endif
     if (IsTimeToExitThisDWCineyCamMode(0x1a, &source.x, &targetPos.x, t, 0)) {
         gbExitCam[6] = 1;
         return false;
@@ -9521,6 +9580,11 @@ bool CCam::Process_DW_PlaneCam2(int) {
     bool noHit = !ProcessLineOfSight(&targetPos, &source, &colPoint, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
     CWorld::pIgnoreEntity = 0;
     static int timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2; // 0xbfd43c
+#ifdef GTA_PORT
+    // Port: the blocked-view timeout steps once per 30 fps tick, not per frame (docs/fps C10; once per frame
+    // at 30 fps or slower).
+    for (int portN = PortTicks30(); portN > 0; portN--) {
+#endif
     if (!noHit) {
         if (timeoutPlaneCam2-- == 0) {
             gbExitCam[7] = 1;
@@ -9531,6 +9595,9 @@ bool CCam::Process_DW_PlaneCam2(int) {
             timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
         }
     }
+#ifdef GTA_PORT
+    }
+#endif
     if (IsTimeToExitThisDWCineyCamMode(0x1b, &source.x, &targetPos.x, t, 0)) {
         gbExitCam[7] = 1;
         return false;
@@ -9602,6 +9669,11 @@ bool CCam::Process_DW_PlaneCam3(int) {
     bool noHit = !ProcessLineOfSight(&entPos, &savedSrc, &local_dc, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
     CWorld::pIgnoreEntity = 0;
     static int timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3; // 0xbfd44c
+#ifdef GTA_PORT
+    // Port: the blocked-view timeout steps once per 30 fps tick, not per frame (docs/fps C10; once per frame
+    // at 30 fps or slower).
+    for (int portN = PortTicks30(); portN > 0; portN--) {
+#endif
     if (!noHit) {
         if (timeoutPlaneCam3-- == 0) {
             gbExitCam[8] = 1;
@@ -9612,6 +9684,9 @@ bool CCam::Process_DW_PlaneCam3(int) {
             timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
         }
     }
+#ifdef GTA_PORT
+    }
+#endif
     cVar1 = this->IsTimeToExitThisDWCineyCamMode(0x1c, &savedSrc.x, &entPos.x, local_3c, 0);
     if (cVar1 != '\0') {
         gbExitCam[8] = 1;
@@ -12242,12 +12317,24 @@ void CCam::Process_FollowPed_SA(CVector* target, float TargetOrientation, float 
         unsigned char fade = CDraw::FadeValue;
         if ((gCamera.m_bFading && gCamera.GetFadingDirection() == 1 && fade > 0x2d) || fade > 200) {
             float defaultAlpha = -alphaOffset;
+#ifdef GTA_PORT
+            // Port: the pitch went back to default by 0.05 per frame, 5.5x faster at 165 fps (docs/fps C17). The step
+            // is scaled to a 30 fps frame (0.05 at 30 fps or slower).
+            const float portStep = 0.05f * PortK();
+            if (alpha < defaultAlpha - portStep)
+                stickAlphaOffset = portStep;
+            else if (alpha < defaultAlpha)
+                stickAlphaOffset = defaultAlpha - alpha;
+            else if (alpha > defaultAlpha + portStep)
+                stickAlphaOffset = -portStep;
+#else
             if (alpha < defaultAlpha - 0.05f)
                 stickAlphaOffset = 0.05f;
             else if (alpha < defaultAlpha)
                 stickAlphaOffset = defaultAlpha - alpha;
             else if (alpha > defaultAlpha + 0.05f)
                 stickAlphaOffset = -0.05f;
+#endif
             else if (alpha > defaultAlpha)
                 stickAlphaOffset = defaultAlpha - alpha;
             else
@@ -12265,11 +12352,21 @@ void CCam::Process_FollowPed_SA(CVector* target, float TargetOrientation, float 
         m_fAlphaSpeed = 0.0f;
     }
 
+#ifdef GTA_PORT
+    // Port: a per-frame dead band: drift slower than 1e-4 per frame froze, 5.5x more drift at 165 fps
+    // (docs/fps C22). The tolerance is scaled to the frame (unchanged at 30 fps or slower).
+    if (fabs(gOldAlpha - alpha) < gAlphaTol * PortK())
+        alpha = gOldAlpha;
+    gOldAlpha = alpha;
+    if (fabs(gOldBeta - m_fHorizontalAngle) < gBetaTol * PortK())
+        m_fHorizontalAngle = gOldBeta;
+#else
     if (fabs(gOldAlpha - alpha) < gAlphaTol)
         alpha = gOldAlpha;
     gOldAlpha = alpha;
     if (fabs(gOldBeta - m_fHorizontalAngle) < gBetaTol)
         m_fHorizontalAngle = gOldBeta;
+#endif
     gOldBeta = m_fHorizontalAngle;
     front = CVector(-cos(m_fHorizontalAngle) * cos(alpha),
                          -sin(m_fHorizontalAngle) * cos(alpha), sin(alpha));
@@ -12728,11 +12825,20 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         m_fAlphaSpeed = 0.0f;
     }
 
+#ifdef GTA_PORT
+    // Port: a per-frame dead band (docs/fps C22), the tolerance scaled to the frame as in FollowPed_SA.
+    if (fabs(gOldAlpha - m_fVerticalAngle) < gAlphaTol * PortK())
+        m_fVerticalAngle = gOldAlpha;
+    gOldAlpha = m_fVerticalAngle;
+    if (fabs(gOldBeta - m_fHorizontalAngle) < gBetaTol * PortK())
+        m_fHorizontalAngle = gOldBeta;
+#else
     if (fabs(gOldAlpha - m_fVerticalAngle) < gAlphaTol)
         m_fVerticalAngle = gOldAlpha;
     gOldAlpha = m_fVerticalAngle;
     if (fabs(gOldBeta - m_fHorizontalAngle) < gBetaTol)
         m_fHorizontalAngle = gOldBeta;
+#endif
     gOldBeta = m_fHorizontalAngle;
     m_vecFront = CVector(-cos(m_fHorizontalAngle) * cos(m_fVerticalAngle),
                          -sin(m_fHorizontalAngle) * cos(m_fVerticalAngle), sin(m_fVerticalAngle));
@@ -13329,7 +13435,12 @@ void CCam::Process() {
                 speed = -(0.5f < reverse ? 0.5f : reverse);
             }
             // The original uses the complement of the rounded float multiplier.
+#ifdef GTA_PORT
+            // Port: a per-frame smoothing, 5.5x faster at 165 fps (docs/fps C16); scaled to a 30 fps frame.
+            const float multiplier = PortK() == 1.0f ? 0.895f : powf(0.895f, PortK());
+#else
             const float multiplier = 0.895f;
+#endif
             m_fSpeedVar = (1.0f - multiplier) * speed + multiplier * m_fSpeedVar;
             if (m_nDirectionWasLooking != 3) {
                 if (!CPad::GetPad(0)->GetLookBehindForCar() || CPad::GetPad(0)->GetLookLeft() || CPad::GetPad(0)->GetLookRight())
@@ -14873,7 +14984,14 @@ void CCamera::Process() {
     CVector distDiff = m_cameraMatrix.pos - m_PreviousCameraPosition;
     // Reading Y first preserves the original x87 order of the three squares.
     const float& dy = distDiff.y;
+#ifdef GTA_PORT
+    // Port: the average speed is the distance moved per frame, 5.5x smaller at 165 fps (docs/fps C15). Each frame's
+    // distance is scaled to a 30 fps frame (unchanged at 30 fps or slower; at most 10x, for paused time steps).
+    float sum = sqrt(distDiff.x * distDiff.x + dy * dy + distDiff.z * distDiff.z) / (PortK() > 0.1f ? PortK() : 0.1f) +
+                m_fCameraSpeedSoFar;
+#else
     float sum = sqrt(distDiff.x * distDiff.x + dy * dy + distDiff.z * distDiff.z) + m_fCameraSpeedSoFar;
+#endif
     m_nNumFramesSoFar++;
     m_fCameraSpeedSoFar = sum;
     if (m_nNumFramesSoFar == m_nWorkOutSpeedThisNumFrames) {

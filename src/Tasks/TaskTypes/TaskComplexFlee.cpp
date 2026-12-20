@@ -606,7 +606,13 @@ CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
         } else if (reinterpret_cast<CTaskTimer*>(&timer_start)->IsOutOfTime()) {
             pReturnTask = CreateSubTask(0xf4);
         }
+#ifdef GTA_PORT
+        // Port: the look-at chance was rolled every frame (docs/fps T10). It rolls on 30 fps ticks only (every
+        // frame at 30 fps); no rand() call on the other frames.
+        if (!gIkMgr.IsLooking(ped) && Port30Tick()) {
+#else
         if (!gIkMgr.IsLooking(ped)) {
+#endif
             if ((int)((float)((rand() & 0xffff) * 0.000030517578125) * 100.0) <= 5)
                 gIkMgr.LookAt("TaskFleePoint", ped, 0, 2000, -1, &flee_from_pos, 0, 0.25f, 500, 3, 0);
         }

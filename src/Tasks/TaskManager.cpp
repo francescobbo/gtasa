@@ -371,7 +371,14 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
             ped->m_vecMoveSpeed = targetVel;
         } else if (distSq >= 0.1f) {
             ped->m_nPedFlags &= ~1u;
+#ifdef GTA_PORT
+            // Port: the ped closed 25 % of the distance each frame, 2.4x faster at 165 fps (docs/fps T12). The
+            // fraction is scaled to the 30 fps step (0.25 at 30 fps or slower); the speed clamp stays.
+            float k = PortK();
+            ped->m_vecMoveSpeed = (diff * (k == 1.0f ? 0.25f : 1.0f - powf(0.75f, k))) / gTimeStep;
+#else
             ped->m_vecMoveSpeed = (diff * 0.25f) / gTimeStep;
+#endif
             float mag = ped->m_vecMoveSpeed.Magnitude();
             if (mag > 0.20000000298023224f) {
                 ped->m_vecMoveSpeed = ped->m_vecMoveSpeed * (0.20000000298023224f / mag);

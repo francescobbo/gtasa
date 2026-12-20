@@ -1330,10 +1330,28 @@ void CObject::ProcessControl() {
     if (!GetIsStuck() && !ObjIsStatic_5b9(this)) {
         PhysFlags_5b9 pf = *(PhysFlags_5b9*)&m_physicalFlags;
         if (!pf.door && !pf.hanging && !pf.poolBall) {
+#ifdef GTA_PORT
+            // Port: rest detection was per frame (docs/fps P21): a 1/2 speed average per frame, a threshold of 0.003
+            // units moved per frame and 10 frames at rest (60 ms at 165 fps). Above 30 fps the average keeps 0.5^K a
+            // frame, the threshold is 0.003 per 30 fps frame and the rest count steps on 30 fps ticks.
+            if (PortK() == 1.0f) {
+                m_vecForce = (m_vecForce + m_vecMoveSpeed) / 2.0f;
+                m_vecTorque = (m_vecTorque + m_vecTurnSpeed) / 2.0f;
+            } else {
+                float h = powf(0.5f, PortK());
+                m_vecForce = m_vecForce * h + m_vecMoveSpeed * (1.0f - h);
+                m_vecTorque = m_vecTorque * h + m_vecTurnSpeed * (1.0f - h);
+            }
+            float restLimit = 0.003f * gTimeStep / PortK();
+            if (m_vecForce.MagnitudeSqr() < ObjSqr_5b9(restLimit) && m_vecTorque.MagnitudeSqr() < ObjSqr_5b9(restLimit)) {
+                if (Port30Tick())
+                    m_restFrames++;
+#else
             m_vecForce = (m_vecForce + m_vecMoveSpeed) / 2.0f;
             m_vecTorque = (m_vecTorque + m_vecTurnSpeed) / 2.0f;
             if (m_vecForce.MagnitudeSqr() < ObjSqr_5b9(0.003f * gTimeStep) && m_vecTorque.MagnitudeSqr() < ObjSqr_5b9(0.003f * gTimeStep)) {
                 m_restFrames++;
+#endif
                 if (m_restFrames > 10 && !(bool)pf.neverGoStatic) {
                     m_restFrames = 10;
                     if (!animated)
@@ -1365,7 +1383,13 @@ void CObject::ProcessControl() {
     }
     if (m_objectData->causesExplosion) {
         if ((m_objectFlags & 0x40) && (m_flags & 0x80)) {
+#ifdef GTA_PORT
+            // Port: a 1/32 chance per frame to remove the exploded object, 5.5x sooner at 165 fps (docs/fps P13).
+            // Above 30 fps the chance is scaled by K (rand() still drawn once).
+            if (PortK() == 1.0f ? (rand() & 31) == 10 : (rand(), PortChance(PortK() * (1.0f / 32.0f)))) {
+#else
             if ((rand() & 31) == 10) {
+#endif
                 m_physicalFlags |= 0x800000;
                 m_flags &= ~0x80;
                 m_flags &= ~1;

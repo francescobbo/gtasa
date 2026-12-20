@@ -23,6 +23,9 @@
 #include "TimeInfo.h"
 #include "Weather.h"
 #include "app_light.h"
+#ifdef GTA_PORT
+#include "Timer.h"
+#endif
 #include "ColourSet.h"
 #include "GameStartup.h"
 #include "StaticShadows.h"
@@ -421,6 +424,11 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         CalcPedShadowValues(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gShadowFrontX[i], &gShadowFrontY[i],
                     &gShadowSideX[i], &gShadowSideY[i], &gShadowDisplacementX[i], &gShadowDisplacementY[i]);
     }
+#ifdef GTA_PORT
+    // Port: the fog reduction stepped +-1 per frame (0..64), 5.5x faster at 165 fps (docs/fps W7). It steps on 30 fps
+    // ticks only. The if below and its else are the body of this if.
+    if (Port30Tick())
+#endif
     if (!(gCamera.m_cameraMatrix.up.z < -0.9f) && (gScriptsForceRain || (!PlayerNoRain() && !WheelEffectsInterior() && !gCutsceneRunning))) {
         int v = gFogReduction - 1;
         gFogReduction = v <= 0 ? 0 : v;

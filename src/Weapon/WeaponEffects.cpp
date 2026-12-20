@@ -296,6 +296,36 @@ void RenderWeaponEffects() {
                 RwRenderStateSet(0x14, 1);
                 DrawTriangle(x0, y0, x1, y1, x2, y2, sc.z, t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff, 1.0f, t->m_Color.a);
             }
+#ifdef GTA_PORT
+            // Port: the marker's spin, pulse and shrink stepped per frame, 5.5x faster at 165 fps (docs/fps P16).
+            // Above 30 fps the steps are scaled by K and the shrink is 0.9^K a frame (the original at 30 fps or slower).
+            float pk = PortK();
+            if (t->m_TimeWhenToDeactivate && t->m_TimeWhenToDeactivate != 0xffffffff) {
+                if (pk == 1.0f) {
+                    t->m_Rotation = (float)(t->m_Rotation + 0.75);
+                    gCrosshairExtra_d162e0[i] = (float)(gCrosshairExtra_d162e0[i] + 2.0);
+                    t->m_Size = (float)(t->m_Size * 0.9f);
+                } else {
+                    t->m_Rotation = (float)(t->m_Rotation + 0.75 * pk);
+                    gCrosshairExtra_d162e0[i] = (float)(gCrosshairExtra_d162e0[i] + 2.0 * pk);
+                    t->m_Size = t->m_Size * powf(0.9f, pk);
+                }
+            } else
+                t->m_Rotation = (float)(t->m_Rotation + 0.05000000074505806 * pk);
+            if (t->m_Rotation > TWO_PI)
+                t->m_Rotation = 0.0f;
+            if (!t->m_TimeWhenToDeactivate) {
+                if (gCrosshairPulse_94da04[i]) {
+                    gCrosshairExtra_d162e0[i] = (float)(2.0 * t->m_Size * pk + gCrosshairExtra_d162e0[i]);
+                    if (!(t->m_Size * 20.0 >= gCrosshairExtra_d162e0[i]))
+                        gCrosshairPulse_94da04[i] = 0;
+                } else {
+                    gCrosshairExtra_d162e0[i] = (float)(gCrosshairExtra_d162e0[i] - 2.0 * pk);
+                    if (0.0f > gCrosshairExtra_d162e0[i])
+                        gCrosshairPulse_94da04[i] = 1;
+                }
+            }
+#else
             if (t->m_TimeWhenToDeactivate && t->m_TimeWhenToDeactivate != 0xffffffff) {
                 t->m_Rotation = (float)(t->m_Rotation + 0.75);
                 gCrosshairExtra_d162e0[i] = (float)(gCrosshairExtra_d162e0[i] + 2.0);
@@ -315,6 +345,7 @@ void RenderWeaponEffects() {
                         gCrosshairPulse_94da04[i] = 1;
                 }
             }
+#endif
         }
         RwRenderStateSet(0xc, 0);
         RwRenderStateSet(8, 1);

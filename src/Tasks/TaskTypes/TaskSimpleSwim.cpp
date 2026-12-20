@@ -610,8 +610,14 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
     // CJ swims 4x slower than at 30. Rescaled to the speed at 30 fps (time step 50/30), the rate of the port's frame limiter.
     const float tsFix = (50.0f / 30.0f) / (gTimeStep > 0.001f ? gTimeStep : 0.001f);
 #define SWIM_TS(v) ((v) * tsFix)
+    // Port: the pitch rate decay (m_fStateChanger *= 0.95 a frame) ran 5.5x faster at 165 fps (docs/fps T13). It is
+    // scaled to the 30 fps step; k == 1 (30 fps or slower) keeps 0.95.
+    const float swimK = PortK();
+    const float swimDecay = swimK == 1.0f ? 0.95f : powf(0.95f, swimK);
+#define SWIM_DECAY swimDecay
 #else
 #define SWIM_TS(v) (v)
+#define SWIM_DECAY 0.95f
 #endif
     switch (this->m_nSwimState) {
         case 0:
@@ -688,20 +694,20 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
                     if (m_fStateChanger > 0.05f)
                         m_fStateChanger = 0.05f;
                 } else if (m_fStateChanger > 0.001f) {
-                    m_fStateChanger *= 0.95f;
+                    m_fStateChanger *= SWIM_DECAY;
                 } else {
                     m_fStateChanger = 0.0f;
                 }
                 m_fRotationX += m_fStateChanger * CTimer::GetTimeStep();
             } else if (surface < PLACEABLE_POS(p)->z + 0.65f) {
                 if (m_fStateChanger > 0.025f)
-                    m_fStateChanger *= 0.95f;
+                    m_fStateChanger *= SWIM_DECAY;
                 if (m_fStateChanger < 0.025f)
                     m_fStateChanger = Min(0.025f, m_fStateChanger + 0.002f * CTimer::GetTimeStep());
                 m_fRotationX += m_fStateChanger * CTimer::GetTimeStep();
                 heightBelowWater = m_fRotationX / 0.7853982f * 0.75f * ((double)0.55f - 0.2f) + 0.2f;
             } else if (m_fStateChanger > 0.001f) {
-                m_fStateChanger *= 0.95f;
+                m_fStateChanger *= SWIM_DECAY;
             } else {
                 m_fStateChanger = 0.0f;
             }

@@ -179,8 +179,25 @@ void ShutdownBirds() {
 // 0x72a630
 void UpdateBirds() {
     CVector cam = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+#ifdef GTA_PORT
+    // Port: the flock spawn test (1 frame in 512) and the far-bird slot used the frame counter: flocks came every
+    // 3.1 s at 165 fps instead of 17 s (docs/fps C14). They use a 30 fps tick index instead (m_FrameCounter itself
+    // at 30 fps or slower); the spawn test runs only on frames where the index changed.
+    static unsigned s_birdTick;
+    bool portNewTick;
+    if (PortK() == 1.0f) {
+        s_birdTick = CTimer::m_FrameCounter;
+        portNewTick = true;
+    } else {
+        portNewTick = PortTicks30() > 0;
+        s_birdTick += PortTicks30();
+    }
+    if (gCurrArea == 0 && gNumBirds < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
+        portNewTick && (s_birdTick & 0x1ff) == 6) {
+#else
     if (gCurrArea == 0 && gNumBirds < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
         (CTimer::m_FrameCounter & 0x1ff) == 6) {
+#endif
         int n = RandomRange(1, 7 - gNumBirds);
         int type;
         if (gCamera.m_fDistToWavyWater < 30.0)
@@ -238,7 +255,11 @@ void UpdateBirds() {
             }
         }
     }
+#ifdef GTA_PORT
+    CBird* b = &gBirds[s_birdTick % 6];
+#else
     CBird* b = &gBirds[CTimer::m_FrameCounter % 6];
+#endif
     if (b->active == 1) {
         float dy = b->pos.y - cam.y;
         float dx = b->pos.x - cam.x;

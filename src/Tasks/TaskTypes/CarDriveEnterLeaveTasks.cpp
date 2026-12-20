@@ -350,12 +350,23 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
     if (m == 2 || m == 3 || m == 4 || m == 5 || m == 6) {
         if (gIkMgr.IsLooking(ped))
             return;
+#ifdef GTA_PORT
+        // Port: the look-at chances were rolled every frame (docs/fps T10). They roll on 30 fps ticks only (every
+        // frame at 30 fps); no rand() call on the other frames.
+        if (!Port30Tick())
+            return;
+#endif
         float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 100.0) < 5)
             gIkMgr.LookAt("DriveCar", ped, (CPed*)FindPlayerPed(0), 3000, 5, 0, false, 0.25f, 500, 3, 0);
     } else if (m == 0xf || m == 0x10) {
         if (gIkMgr.IsLooking(ped))
             return;
+#ifdef GTA_PORT
+        // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T10).
+        if (!Port30Tick())
+            return;
+#endif
         if (RandomRange(0, 100) >= 5)
             return;
         CEntity* te = m_pVehicle->m_autoPilot.m_TargetEntity;

@@ -25,6 +25,9 @@
 #include "SimpleBikeAI.h"
 #include "Stats.h"
 #include "VehicleMissionInputs.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK()
+#endif
 
 
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
@@ -150,7 +153,12 @@ void CBmx::ProcessControl() {
             if (pAnimSprint && pAnimSprint->blendAmount > 0.01f)
                 m_leanAngle += fPedalLeanMult * pAnimSprint->blendAmount *
                                BmxAnimationSine_6ee(pAnimSprint, gBmxLeanPhase_ca889c);
+#ifdef GTA_PORT
+            // Port: the sprint lean relaxed by a fixed factor per frame (docs/fps V27): the factor of a 30 fps frame.
+            m_fSprintLeanAngle *= PortK() == 1.0f ? 0.95f : powf(0.95f, PortK());
+#else
             m_fSprintLeanAngle *= 0.95f;
+#endif
         }
     }
 }
@@ -266,8 +274,16 @@ void CBmx::ProcessDrivingAnims(CPed* a0, unsigned char a1) {
             } else
                 crank = pow(0.97f, gTimeStep) * crank;
             if (fabsf(this->m_animLeanLeft) > (double)0.05f || fabsf(this->m_animLeanFwd) > (double)0.05f) {
+#ifdef GTA_PORT
+                // Port: the ride lean poses relaxed by a fixed factor per frame (docs/fps V27): the factor of a 30 fps
+                // frame.
+                const double leanDecay = PortK() == 1.0f ? 0.949999988079071 : pow(0.95, (double)PortK());
+                this->m_animLeanLeft = (float)(this->m_animLeanLeft * leanDecay);
+                this->m_animLeanFwd = (float)(leanDecay * this->m_animLeanFwd);
+#else
                 this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
                 this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
+#endif
             }
         } else {
             bool fading = false;
@@ -284,8 +300,16 @@ void CBmx::ProcessDrivingAnims(CPed* a0, unsigned char a1) {
                     sprint->blendDelta = -8.0f;
                     sprint->flags &= 0xfffe;
                 }
+#ifdef GTA_PORT
+                // Port: the ride lean poses relaxed by a fixed factor per frame (docs/fps V27): the factor of a 30 fps
+                // frame.
+                const double leanDecay = PortK() == 1.0f ? 0.949999988079071 : pow(0.95, (double)PortK());
+                this->m_animLeanLeft = (float)(this->m_animLeanLeft * leanDecay);
+                this->m_animLeanFwd = (float)(leanDecay * this->m_animLeanFwd);
+#else
                 this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
                 this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
+#endif
             } else
                 ProcessRiderAnims(ped, this, (CRideAnimData*)&this->m_rideAnimGroup, this->m_BikeHandling, 0);
             CAnimBlendAssociation* driving = pedal ? pedal : sprint;
@@ -444,7 +468,14 @@ void CBmx::PreRender() {
             float height = lines[i].start.z;
             if (fraction > 0.0f)
                 height -= springLength[i] * fraction;
+#ifdef GTA_PORT
+            // Port: the visual wheel heights followed the suspension by a fixed blend per frame (docs/fps V26): the
+            // blend of a 30 fps frame.
+            wheelHeight[wheel] = (float)(wheelHeight[wheel] + (height - wheelHeight[wheel]) *
+                                                                  (PortK() == 1.0f ? 0.75 : 1.0 - pow(0.25, (double)PortK())));
+#else
             wheelHeight[wheel] = (float)(wheelHeight[wheel] + (height - wheelHeight[wheel]) * 0.75);
+#endif
         }
     }
 

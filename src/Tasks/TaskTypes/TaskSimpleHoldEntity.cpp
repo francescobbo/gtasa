@@ -1155,11 +1155,24 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* ped) {
                 float fDotProd;
                 double fScale;
                 fDotProd = ped->m_matrix->right.y * w.y + ped->m_matrix->right.x * w.x + ped->m_matrix->right.z * w.z;
+#ifdef GTA_PORT
+                // Port: the shift is this frame's displacement, so each frame closed 0.1 / step of the offset: 6 % at
+                // 30 fps, 33 % at 165 fps (docs/fps T15). Above 30 fps each frame closes 1 - 0.94^k (k = the frame
+                // against a 30 fps frame); at 30 fps or slower the original expression.
+                const float k = PortK();
+                const double frac = 1.0 - pow(1.0 - 0.1 / (50.0 / 30.0), (double)k);
+                fScale = k == 1.0f ? fDotProd * (double)0.1f / gTimeStep : fDotProd * frac;
+                ped->m_fAnimMovingShiftLocalX += (float)fScale;
+                fDotProd = ped->m_matrix->up.y * w.y + ped->m_matrix->up.x * w.x + ped->m_matrix->up.z * w.z;
+                fScale = k == 1.0f ? fDotProd * (double)0.1f / gTimeStep : fDotProd * frac;
+                ped->m_fAnimMovingShiftLocalY += (float)fScale;
+#else
                 fScale = fDotProd * (double)0.1f / gTimeStep; // 0.1f widened to double (0x8a1d10)
                 ped->m_fAnimMovingShiftLocalX += (float)fScale;
                 fDotProd = ped->m_matrix->up.y * w.y + ped->m_matrix->up.x * w.x + ped->m_matrix->up.z * w.z;
                 fScale = fDotProd * (double)0.1f / gTimeStep;
                 ped->m_fAnimMovingShiftLocalY += (float)fScale;
+#endif
                 CVector* pp2 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 CVector* ep = m_pEntityToHold->m_matrix ? &m_pEntityToHold->m_matrix->pos : (CVector*)&m_pEntityToHold->m_placement;
                 CVector d;

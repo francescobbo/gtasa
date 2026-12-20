@@ -133,12 +133,19 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
                     float plane = -DotProduct(target, field_10->GetMatrixRef().up);
                     float s = DotProduct(*Pos_687(ped), field_10->GetMatrixRef().up) + plane;
                     if (s < 0.0f) {
+#ifdef GTA_PORT
+                        // Port: the walk-anim speed changed by 0.0125 a frame, 5.5x faster at 165 fps (docs/fps T17).
+                        // The step is scaled to the 30 fps step (0.0125 at 30 fps or slower).
+                        const float speedInc = 0.0125f * PortK();
+#else
+#define speedInc 0.0125f
+#endif
                         float rm = rel.MagnitudeSqr();
                         CTaskSimpleGoTo* point = (CTaskSimpleGoTo*)go;
                         if (rm <= (GetTargetRadius(point) + 1.0f) * (GetTargetRadius(point) + 1.0f)) {
                             target += field_10->GetMatrixRef().up * 2.0f;
                             if (walk) {
-                                float sp = GetSpeed(walk) - 0.0125f;
+                                float sp = GetSpeed(walk) - speedInc;
                                 walk->speed = sp < 0.85f ? 0.85f : sp;
                                 sync = true;
                             }
@@ -148,10 +155,13 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
                             float want = GetSpeed(walk);
                             if (!AreAudioFloatsEqual(sp, want, 0.013f)) {
                                 if (sp > want)
-                                    sp = (float)(sp - 0.0125f);
+                                    sp = (float)(sp - speedInc);
                                 else
-                                    sp = (float)(sp + 0.0125f);
+                                    sp = (float)(sp + speedInc);
                             }
+#ifndef GTA_PORT
+#undef speedInc
+#endif
                             walk->speed = sp;
                             sync = true;
                         }

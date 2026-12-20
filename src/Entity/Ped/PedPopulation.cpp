@@ -2647,7 +2647,13 @@ void UpdatePopulation(char generate) {
     n[3] = n[18] + n[19];
     n[2] = n[6] + n[7] + n[8] + n[9] + n[10] + n[11] + n[12] + n[13] + n[14] + n[15];
     n[1] = n[16] + n[17] + n[2] + n[3];
+#ifdef GTA_PORT
+    // Port: a ped was tried every frame, so streets refilled 5.5x faster at 165 fps (docs/fps P22). Tried on 30 fps
+    // ticks only.
+    if (gCutsceneProcessing || !generate || !Port30Tick())
+#else
     if (gCutsceneProcessing || !generate)
+#endif
         return;
     if (AddToPopulation(gCamera.GenerationDistMultiplier * 42.5 * PedCreationDistMultiplier(), gCamera.GenerationDistMultiplier * 50.5 * PedCreationDistMultiplier(),
                     PedCreationDistMultiplier() * 25.0 - 10.0, PedCreationDistMultiplier() * 25.0)) {

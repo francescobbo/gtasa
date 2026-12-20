@@ -601,8 +601,15 @@ busy:
         return;
     if (!((CEntity*)m_pPed)->IsOnScreen())
         return;
+#ifdef GTA_PORT
+    // Port: a 1/100 chance per frame to look at something, 5.5x more often at 165 fps (docs/fps P14). Above 30 fps the
+    // chance is scaled by K (RandomRange still drawn once).
+    if (PortK() == 1.0f ? RandomRange(0, 100) != 0x32 : (RandomRange(0, 100), !PortChance(PortK() * 0.01f)))
+        return;
+#else
     if (RandomRange(0, 100) != 0x32)
         return;
+#endif
     short count = -1;
     CEntity* found[0x400];
     CEntity* picks[3];

@@ -1821,9 +1821,19 @@ near_camera:
     float minScale = (float)(30.0 - spread);
     float maxScale = (float)(30.0 + spread);
     float velocityScale = (float)(minScale + (double)random * (maxScale - minScale));
+#ifdef GTA_PORT
+    // Port: one particle per unit moved this frame, then the particle gate (FxEmitterParticles.cpp) keeps each with
+    // the chance 30/fps: above 60 m/s the splash was thinned twice at high frame rates (docs/fps C21). Above 30 fps
+    // the count and the spacing use a 30 fps step (the gate does the per-second rate); unchanged at 30 fps or slower.
+    const float portStep = PortK() < 1.0f ? 50.0f / 30.0f : gTimeStep;
+    float stepX = vel.x * portStep;
+    float stepY = vel.y * portStep;
+    float stepZ = vel.z * portStep;
+#else
     float stepX = vel.x * gTimeStep;
     float stepY = vel.y * gTimeStep;
     float stepZ = vel.z * gTimeStep;
+#endif
     float distance = sqrtf(stepX * stepX + stepY * stepY + stepZ * stepZ);
     int count = (int)distance;
     if (count < 1)
@@ -1835,9 +1845,15 @@ near_camera:
         particleVelocity.y = vel.y * velocityScale;
         particleVelocity.z = vel.z * velocityScale;
         CVector particlePosition;
+#ifdef GTA_PORT
+        particlePosition.x = point.x - vel.x * fraction * portStep;
+        particlePosition.y = point.y - vel.y * fraction * portStep;
+        particlePosition.z = (float)(point.z - vel.z * fraction * portStep + 0.25);
+#else
         particlePosition.x = point.x - vel.x * fraction * gTimeStep;
         particlePosition.y = point.y - vel.y * fraction * gTimeStep;
         particlePosition.z = (float)(point.z - vel.z * fraction * gTimeStep + 0.25);
+#endif
         float verticalRandom = (float)((double)rand() / 32767.0 + 1.0);
         particleVelocity.z = particleVelocity.z + verticalRandom * speedScale;
         gFx.prt_wheeldirt->AddParticle(&particlePosition, &particleVelocity, 0.0f, &emitter,

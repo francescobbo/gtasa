@@ -879,6 +879,17 @@ void CAEPedAudioEntity::UpdateWindRush() {
     speed = (float)((skydive * 0.5f + 1.0) * speed);
     float t = skydive * 4.0f + vol;
     vol = -6.0f * para + t;
+#ifdef GTA_PORT
+    // Port: the wind rush volume rose 5 / fell 2 dB per frame, 5.5x faster at 165 fps (docs/fps S19). Steps scaled
+    // to a 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+    if (WINDVOL < vol) {
+        float n = WINDVOL + 5.0f * PortK();
+        WINDVOL = n < vol ? n : vol;
+    } else if (!(WINDVOL < vol)) {
+        float n = WINDVOL - 2.0f * PortK();
+        WINDVOL = n > vol ? n : vol;
+    }
+#else
     if (WINDVOL < vol) {
         float n = WINDVOL + 5.0f;
         WINDVOL = n < vol ? n : vol;
@@ -886,6 +897,7 @@ void CAEPedAudioEntity::UpdateWindRush() {
         float n = WINDVOL - 2.0f;
         WINDVOL = n > vol ? n : vol;
     }
+#endif
     if (vol < -20.0f && WINDVOL < -20.0f)
         WINDVOL = vol;
     if (WINDVOL > -100.0)
@@ -941,6 +953,25 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
             case 0x4c: {
                 float level = (float)gFrontendVolumes[0x4c];
                 float volume;
+#ifdef GTA_PORT
+                // Port: the swim wake faded 0.6 dB per frame, 5.5x faster at 165 fps (docs/fps S19). Step scaled to
+                // a 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+                double step = (double)0.6f * PortK();
+                if (gTimeMs > m_LastSwimWakeTriggerTimeMs + 100) {
+                    level = (float)(level - 20.0);
+                    volume = sound->m_Volume;
+                    if (volume > level) {
+                        sound->m_Volume = level < volume - step ? volume - step : level;
+                    } else {
+                        sound->StopSoundAndForget();
+                        m_LastSwimWakeTriggerTimeMs = 0;
+                    }
+                } else {
+                    volume = sound->m_Volume;
+                    if (volume < level)
+                        sound->m_Volume = level > volume + step ? volume + step : level;
+                }
+#else
                 if (gTimeMs > m_LastSwimWakeTriggerTimeMs + 100) {
                     level = (float)(level - 20.0);
                     volume = sound->m_Volume;
@@ -955,6 +986,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
                     if (volume < level)
                         sound->m_Volume = level > volume + (double)0.6f ? volume + (double)0.6f : level;
                 }
+#endif
                 return;
             }
             case 0x3c:

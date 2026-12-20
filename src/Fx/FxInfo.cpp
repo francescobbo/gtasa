@@ -8,6 +8,9 @@
 #include <string.h>
 #include "rw_api.h"
 #include "World.h"
+#ifdef GTA_PORT
+#include "Timer.h" // PortK (docs/fps)
+#endif
 #include "FxGeometry.h"
 class CEntity;
 // a random unit-cube component in [-1, 1)
@@ -302,7 +305,16 @@ void FxInfoNoise_c::GetValue(float time, float sysTime, float dt, float life, bo
     r.z = FX_RAND1();
     RwV3dNormalize(&r, &r);
     CFxMovementValues* m = (CFxMovementValues*)out;
+#ifdef GTA_PORT
+    // Port: a random kick of v * dt per update is a random walk: its spread per second goes with sqrt(dt), so smoke
+    // and fire swirl was ~2.3x weaker at 165 fps (docs/fps C20). Above 30 fps the kick is divided by sqrt(PortK())
+    // (the same spread per second; unchanged at 30 fps or slower).
     float s = v[0] * dt;
+    if (PortK() < 1.0f)
+        s /= sqrtf(PortK() > 0.1f ? PortK() : 0.1f);
+#else
+    float s = v[0] * dt;
+#endif
     r.x *= s;
     r.y *= s;
     r.z *= s;
@@ -503,7 +515,14 @@ void FxInfoJitter_c::GetValue(float time, float sysTime, float dt, float life, b
     r.y = FX_RAND1();
     r.z = FX_RAND1();
     RwV3dNormalize(&r, &r);
+#ifdef GTA_PORT
+    // Port: random-walk jitter scaled to the same spread per second, as in FxInfoNoise_c (docs/fps C20).
     float s = v[0] * dt;
+    if (PortK() < 1.0f)
+        s /= sqrtf(PortK() > 0.1f ? PortK() : 0.1f);
+#else
+    float s = v[0] * dt;
+#endif
     r.x *= s;
     r.y *= s;
     r.z *= s;

@@ -306,7 +306,12 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         }
     }
     if (m_leisureDurMs > -1) {
+#ifdef GTA_PORT
+        // Port: the frame's ms truncated from gTimeStep (docs/fps T20): above 30 fps the gTimeMs delta.
+        int v = m_leisureDurMs - (PortK() == 1.0f ? (int)(gTimeStep / 50.0 * 1000.0) : (int)(gTimeMs - gPrevTimeInMs));
+#else
         int v = m_leisureDurMs - (int)(gTimeStep / 50.0 * 1000.0);
+#endif
         m_leisureDurMs = v < 0 ? 0 : v;
     }
     if (flag || m_leisureDurMs == 0) {
@@ -1753,7 +1758,13 @@ void CTaskSimpleStealthKill::ManageAnim(CPed* arg2) {
         this->m_bIsFinished = 1;
         return;
     }
+#ifdef GTA_PORT
+    // Port: the frame's ms truncated from gTimeStep (docs/fps T20, the stealth kill's 10 s limit): above 30 fps the
+    // gTimeMs delta.
+    this->field_1c += PortK() == 1.0f ? (int)(gTimeStep / 50.0 * 1000.0) : (int)(gTimeMs - gPrevTimeInMs);
+#else
     this->field_1c += (int)(gTimeStep / 50.0 * 1000.0);
+#endif
     if (10000 < this->field_1c)
         this->field_14 = 1;
 }

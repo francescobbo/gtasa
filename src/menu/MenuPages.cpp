@@ -562,7 +562,13 @@ void DrawMissionTimers() {
             gClockFlashFrames = 1;
         gClockShownLastFrame = 1;
         if (gClockFlashFrames) {
+#ifdef GTA_PORT
+            // Port: the "new timer" flash lasted 50 frames, 0.3 s at 165 fps (docs/fps S21). Counts 30 fps frames
+            // instead (1.7 s; PortTicks30() is 1 per frame at 30 fps or slower).
+            gClockFlashFrames += (short)PortTicks30();
+#else
             gClockFlashFrames++;
+#endif
             if (gClockFlashFrames > 50)
                 gClockFlashFrames = 0;
         }
@@ -589,7 +595,11 @@ void DrawMissionTimers() {
             gCounterFlashFrames[i] = 1;
         gCounterOnLastFrame[i] = 1;
         if (gCounterFlashFrames[i]) {
+#ifdef GTA_PORT
+            gCounterFlashFrames[i] += (unsigned short)PortTicks30(); // Port: docs/fps S21, as the clock flash above
+#else
             gCounterFlashFrames[i]++;
+#endif
             if (gCounterFlashFrames[i] > 50)
                 gCounterFlashFrames[i] = 0;
         }

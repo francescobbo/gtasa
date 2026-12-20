@@ -308,7 +308,13 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 break;
             }
             if (gTimeMs > gFogHornFullVolumeLength + gAmbienceLastTime && gGateSound)
+#ifdef GTA_PORT
+                // Port: the fog horn faded 3.3 dB per frame, 5.5x faster at 165 fps (docs/fps S18). Step scaled to a
+                // 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+                gGateSound->m_Volume -= gFogHornVolumeDec * PortK();
+#else
                 gGateSound->m_Volume -= gFogHornVolumeDec;
+#endif
             break;
         case 3:
             if (gTimeMs > gSecondFogHornDelay + gAmbienceLastTime && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
@@ -329,7 +335,11 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 break;
             }
             if (gTimeMs > gFogHornFullVolumeLength + gAmbienceLastTime && gGateSound)
+#ifdef GTA_PORT
+                gGateSound->m_Volume -= gFogHornVolumeDec * PortK(); // Port: docs/fps S18
+#else
                 gGateSound->m_Volume -= gFogHornVolumeDec;
+#endif
             break;
         case 5:
             waterfallDistanceSqr = (*CamPos_4e9() - gWaterfallPosition2).MagnitudeSqr();

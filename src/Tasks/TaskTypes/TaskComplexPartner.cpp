@@ -393,7 +393,15 @@ CTask* CTaskComplexChat::ControlSubTask(CPed* p) {
             field_1a = 1;
             t->field_1a = 1;
         }
+#ifdef GTA_PORT
+        // Port: the silent-frame count ended the chat after 50 frames, 0.3 s at 165 fps (docs/fps T8). It counts
+        // 30 fps ticks (every frame at 30 fps).
+        if (Port30Tick())
+            ++frames_since_silent;
+        if (frames_since_silent > 50) {
+#else
         if (++frames_since_silent > 50) {
+#endif
             field_1a = 1;
             if (t)
                 t->field_1a = 1;
@@ -967,14 +975,25 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* pPed) {
     }
 
     if (field_16) {
+#ifdef GTA_PORT
+        // Port: the look-at chances were rolled every frame (docs/fps T10). They roll on 30 fps ticks only (every
+        // frame at 30 fps); no RandomRange call on the other frames.
+        if (!gIkMgr.IsLooking(pPed) && Port30Tick()) {
+#else
         if (!gIkMgr.IsLooking(pPed)) {
+#endif
             if (RandomRange(0, 100) > 80) {
                 int time = RandomRange(2000, 4000);
                 gIkMgr.LookAt("TaskBeInCouple", pPed, m_Partner, time, 5, 0, false, 0.25f, 500, 3, false);
             }
         }
 
+#ifdef GTA_PORT
+        // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T10).
+        if (!gIkMgr.IsLooking(m_Partner) && Port30Tick()) {
+#else
         if (!gIkMgr.IsLooking(m_Partner)) {
+#endif
             if (RandomRange(0, 100) > 80) {
                 int time = RandomRange(2000, 4000);
                 gIkMgr.LookAt("TaskBeInCouple", m_Partner, pPed, time, 5, 0, false, 0.25f, 500, 3, false);
@@ -1094,7 +1113,13 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* pPed) {
             const float fDistToSlowDownSqr = 0.0625f;
             const float fDistToSpeedUpSqr = 0.0625f;
 
+#ifdef GTA_PORT
+            // Port: the walk-anim speed changed by 0.0125 a frame, 5.5x faster at 165 fps (docs/fps T17). The step is
+            // scaled to the 30 fps step (0.0125 at 30 fps or slower).
+            const float fSpeedInc = 0.0125f * PortK();
+#else
             const float fSpeedInc = 0.0125f;
+#endif
             const float fSpeedEqual = 0.013f;
             const float fMinSpeed = 0.85f;
             const float fMaxSpeed = 1.25f;

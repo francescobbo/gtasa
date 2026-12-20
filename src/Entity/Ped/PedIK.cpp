@@ -28,6 +28,9 @@
 #include "EventHandler.h"
 #include "BaseModelInfo.h"
 #include <new>
+#ifdef GTA_PORT
+#include "Timer.h"
+#endif
 #include "Vector2D.h"
 #include "GangFollowerOffsets.h"
 #include "DataGlobalsC.h"
@@ -1049,6 +1052,18 @@ void CPedIK::Func_619840(RwMatrix* m, float* a, float* b) {
 // lim: x max, x min, x step, y max, y min, y step; 0 when clamped, 2 when x arrived, else 1
 // 0x619950
 int CPedIK::Func_619950(float* cur, float x, float y, float* lim) {
+#ifdef GTA_PORT
+    // Port: the arm moved a fixed yaw/pitch step per frame, 5.5x faster at 165 fps (docs/fps P11). Above 30 fps the
+    // steps (lim[2], lim[5], also used by the arrival tests) are scaled to a 30 fps frame, in a copy of lim.
+    float portLim[6];
+    if (PortK() != 1.0f) {
+        for (int i = 0; i < 6; i++)
+            portLim[i] = lim[i];
+        portLim[2] *= PortK();
+        portLim[5] *= PortK();
+        lim = portLim;
+    }
+#endif
     int r = 1;
     float d = fabs(cur[0] - x);
     if (lim[2] > d) {
@@ -1231,7 +1246,17 @@ void CPedIK::PitchForSlope() {
         float k = 1.0f;
         if (ped->m_nMoveState == 4)
             k = 0.85f;
+#ifdef GTA_PORT
+        // Port: a per-frame 0.9/0.1 blend, 5.5x faster at 165 fps (docs/fps P20). Above 30 fps: weight 0.9^K.
+        if (PortK() == 1.0f) {
+            k = m_fSlopePitchLimitMult * 0.9f + k * 0.1;
+        } else {
+            float a = powf(0.9f, PortK());
+            k = m_fSlopePitchLimitMult * a + k * (1.0f - a);
+        }
+#else
         k = m_fSlopePitchLimitMult * 0.9f + k * 0.1;
+#endif
         m_fSlopePitchLimitMult = k;
         if (m_fSlopePitch > k * (double)(PI / 6.0f))
             m_fSlopePitch = (double)(PI / 6.0f) * k;

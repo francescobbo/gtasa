@@ -435,7 +435,13 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* sound, short playPo
         PlayNextDialogueSound(); // the call written in each branch (the original has it twice; the merged one reloads ecx)
     } else {
         if (CAEPoliceScannerAudioEntity::s_bStoppingScanner) {
+#ifdef GTA_PORT
+            // Port: the scanner stop fade stepped per frame, 5.5x faster at 165 fps (docs/fps S19). Step scaled to a
+            // 30 fps frame (PortK() is exactly 1 at 30 fps or slower).
+            sound->m_Volume -= gScannerStopFadeStepDb * PortK();
+#else
             sound->m_Volume -= gScannerStopFadeStepDb;
+#endif
             return;
         }
         if (sound->m_Length <= 0 || pos <= sound->m_Length - gScannerNextSoundOverlapMs || sound->m_BankSlotId == 0x25)

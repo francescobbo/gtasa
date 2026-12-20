@@ -803,14 +803,25 @@ void CBike::PreRender() {
         float target = lines[0].start.z;
         if (a > 0.0f)
             target -= m_springLength[0] * a;
+#ifdef GTA_PORT
+        // Port: the visual wheel heights followed the suspension by a fixed blend per frame (docs/fps V26): the blend
+        // of a 30 fps frame.
+        const double wheelBlend = PortK() == 1.0f ? 0.75 : 1.0 - pow(0.25, (double)PortK());
+        m_aWheelSuspensionHeights[0] = (float)((target - m_aWheelSuspensionHeights[0]) * wheelBlend + m_aWheelSuspensionHeights[0]);
+#else
         m_aWheelSuspensionHeights[0] = (float)((target - m_aWheelSuspensionHeights[0]) * 0.75 + m_aWheelSuspensionHeights[0]);
+#endif
         a = 1.0f - m_springLength[2] / m_lineLength[2];
         lo = m_suspensionCompression[2] <= m_suspensionCompression[3] ? m_suspensionCompression[2] : m_suspensionCompression[3];
         a = (lo - a) / (1.0f - a);
         target = lines[2].start.z;
         if (a > 0.0f)
             target -= m_springLength[2] * a;
+#ifdef GTA_PORT
+        m_aWheelSuspensionHeights[1] = (float)((target - m_aWheelSuspensionHeights[1]) * wheelBlend + m_aWheelSuspensionHeights[1]);
+#else
         m_aWheelSuspensionHeights[1] = (float)((target - m_aWheelSuspensionHeights[1]) * 0.75 + m_aWheelSuspensionHeights[1]);
+#endif
     }
     unsigned char status = m_typeStatus >> 3;
     if (status == 3 || status == 0 || status == 1 || status == 2) {

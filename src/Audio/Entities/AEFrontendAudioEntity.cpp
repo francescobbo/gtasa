@@ -111,6 +111,16 @@ static bool PortBulletPassBlocked_4e8(unsigned lastFrame) {
         return CTimer::m_FrameCounter < lastFrame + 5;
     return gTimeMs - sPortLastBulletPassMs_4e8 < 167;
 }
+// Port: the pickup / garage / part-mission-complete chimes have the same 5-frame limit (m_LastFrameGeneral,
+// m_LastFrameMissionComplete): a burst of events (several pickups, rampage kills) played a chime every 30 ms at
+// 165 fps instead of one per 167 ms (docs/fps S13 follow-up). Same rule as above; statics as above.
+static unsigned sPortLastGeneralMs_4e8;
+static unsigned sPortLastMissionCompleteMs_4e8;
+static bool PortFrontendBlocked_4e8(unsigned lastFrame, unsigned lastMs) {
+    if (PortK() == 1.0f)
+        return CTimer::m_FrameCounter < lastFrame + 5;
+    return gTimeMs - lastMs < 167;
+}
 #endif
 
 // 0x4e8030
@@ -216,8 +226,14 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         case 0x13:
         case 0x14:
         case 0x28:
+#ifdef GTA_PORT
+            if (hw.IsSoundBankLoaded(0x3b, 0) && !PortFrontendBlocked_4e8(this->m_LastFrameGeneral, sPortLastGeneralMs_4e8)) {
+                this->m_LastFrameGeneral = CTimer::m_FrameCounter;
+                sPortLastGeneralMs_4e8 = gTimeMs; // Port: docs/fps S13 follow-up
+#else
             if (hw.IsSoundBankLoaded(0x3b, 0) && CTimer::m_FrameCounter >= this->m_LastFrameGeneral + 5) {
                 this->m_LastFrameGeneral = CTimer::m_FrameCounter;
+#endif
                 SND(0, 0x1b, left, 1.0f, 1.0f, 1.0f);
                 REQS(0x111b);
                 SND(0, 0x1c, right, 1.0f, 1.0f, 1.0f);
@@ -228,8 +244,14 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         case 8:
         case 9:
         case 10:
+#ifdef GTA_PORT
+            if (!hw.IsSoundBankLoaded(0x3b, 0) || PortFrontendBlocked_4e8(this->m_LastFrameGeneral, sPortLastGeneralMs_4e8)) break;
+            this->m_LastFrameGeneral = CTimer::m_FrameCounter;
+            sPortLastGeneralMs_4e8 = gTimeMs; // Port: docs/fps S13 follow-up
+#else
             if (!hw.IsSoundBankLoaded(0x3b, 0) || CTimer::m_FrameCounter < this->m_LastFrameGeneral + 5) break;
             this->m_LastFrameGeneral = CTimer::m_FrameCounter;
+#endif
             SND(0, 0x10, left, 1.0f, 1.0f, 1.0f);
             REQS(0x111b);
             SND(0, 0x11, right, 1.0f, 1.0f, 1.0f);
@@ -259,8 +281,14 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         case 0xe:
         case 0xf:
         case 0x11:
+#ifdef GTA_PORT
+            if (!hw.IsSoundBankLoaded(0x3b, 0) || PortFrontendBlocked_4e8(this->m_LastFrameGeneral, sPortLastGeneralMs_4e8)) break;
+            this->m_LastFrameGeneral = CTimer::m_FrameCounter;
+            sPortLastGeneralMs_4e8 = gTimeMs; // Port: docs/fps S13 follow-up
+#else
             if (!hw.IsSoundBankLoaded(0x3b, 0) || CTimer::m_FrameCounter < this->m_LastFrameGeneral + 5) break;
             this->m_LastFrameGeneral = CTimer::m_FrameCounter;
+#endif
             SND(0, 0x1b, left, 1.0f, 0.841f, 1.0f);
             REQ(0x111b);
             SND(0, 0x1c, right, 1.0f, 0.841f, 1.0f);
@@ -351,8 +379,14 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         case 0xc:
         case 0xd:
         case 0x2b:
+#ifdef GTA_PORT
+            if (!hw.IsSoundBankLoaded(0x3b, 0) || PortFrontendBlocked_4e8(this->m_LastFrameMissionComplete, sPortLastMissionCompleteMs_4e8)) break;
+            this->m_LastFrameMissionComplete = CTimer::m_FrameCounter;
+            sPortLastMissionCompleteMs_4e8 = gTimeMs; // Port: docs/fps S13 follow-up
+#else
             if (!hw.IsSoundBankLoaded(0x3b, 0) || CTimer::m_FrameCounter < this->m_LastFrameMissionComplete + 5) break;
             this->m_LastFrameMissionComplete = CTimer::m_FrameCounter;
+#endif
             SND(0, 0x12, left, 1.0f, 1.0f, 1.0f);
             REQS(0x151b);
             SND(0, 0x13, right, 1.0f, 1.0f, 1.0f);

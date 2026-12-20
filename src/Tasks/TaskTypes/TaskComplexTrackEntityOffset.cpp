@@ -3,6 +3,9 @@
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "Placeable.h"
+#ifdef GTA_PORT
+#include "Timer.h"
+#endif
 // 0x687f22-0x6882d0: trivial functions.
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
@@ -55,10 +58,20 @@ void CTaskComplexTrackEntity::CalcMoveRatio(CPed* pPed) {
     }
 
     float diff = field_40 - m_fMoveRatio;
+#ifdef GTA_PORT
+    // Port: the move ratio rose by 0.2 a frame, walk to sprint 5.5x faster at 165 fps (docs/fps T16). The step is
+    // scaled to the 30 fps step (0.2 at 30 fps or slower).
+    const float blendUp = BLEND_UP_AMOUNT * PortK();
+    if (diff > blendUp)
+        m_fMoveRatio += blendUp;
+    else
+        m_fMoveRatio = field_40;
+#else
     if (diff > BLEND_UP_AMOUNT)
         m_fMoveRatio += BLEND_UP_AMOUNT;
     else
         m_fMoveRatio = field_40;
+#endif
 }
 
 // Field offsets follow the original object layout.

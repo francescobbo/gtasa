@@ -1735,7 +1735,12 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* pPed) {
         m_bHadEnough = true;
     }
 
+#ifdef GTA_PORT
+    // Port: the frame's ms truncated from gTimeStep (docs/fps T20): above 30 fps the gTimeMs delta.
+    int iTimeDeltaInMs = PortK() == 1.0f ? (int)((float)(gTimeStep / 50.0f) * 1000.0f) : (int)(gTimeMs - gPrevTimeInMs);
+#else
     int iTimeDeltaInMs = (int)((float)(gTimeStep / 50.0f) * 1000.0f);
+#endif
 
     if (m_bHadEnough) {
         if (m_iShagTimeLeft) {

@@ -554,7 +554,14 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t** pinfo) 
     d.y = b.y - pp->y;
     d.z = b.z - pp->z;
     float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+#ifdef GTA_PORT
+    // Port: the step (the anim shift: this frame's displacement) was at most 0.02 a frame, 5.5x faster at 165 fps
+    // (docs/fps T19). The limit is scaled to the 30 fps step (0.02 at 30 fps or slower).
+    const float maxStep = 0.02f * PortK();
+    float dist = len < maxStep ? len : maxStep;
+#else
     float dist = len < 0.02f ? len : 0.02f;
+#endif
     float inv = 1.0f / len;
     CVector n;
     n.x = d.x * inv; n.y = d.y * inv; n.z = d.z * inv;
@@ -998,7 +1005,12 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
 tail:
     // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
     if (t->m_pAnim && t->m_pAnim->animId == 0x159) {
+#ifdef GTA_PORT
+        // Port: per-frame chance, rolled on 30 fps ticks only (docs/fps T10).
+        if (!gIkMgr.IsLooking(ped) && Port30Tick() && RandomRange(0, 1000) > 0x3d4) {
+#else
         if (!gIkMgr.IsLooking(ped) && RandomRange(0, 1000) > 0x3d4) {
+#endif
             InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup(ped);
             if (node) {
                 InteriorInfo_t* found = 0;

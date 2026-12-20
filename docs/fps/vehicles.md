@@ -39,7 +39,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW (corrected from MED-HIGH)
 - Confidence: low (net effect of the two terms not measured)
 - Fix: test in game first. If patched: threshold `max(0.7f, gTimeStep)` -> `gTimeStep` (no floor), and correction speed `0.3*gap/max(gTimeStep, 50/30)` for steps below 50/30 (closes the same gap per second as at 30 fps). Both are unchanged at gTimeStep = 50/30.
-- Status: VALID
+- Status: VALID (not patched: needs an in-game test first (the threshold may make trailers break off less easily))
 - Evidence: 0x719f91 `fld [0x8a1f90]` (0.7f); 0x719f97 `fld [0xc0fd50]; fcom st(1)` (max(0.7, step)); 0x719fb5 `fcompp` with the gap; 0x71a107 `fld [0xc0fd50]; fcom qword [0x8a1dc0]` (1.0: max(step, 1) for the correction); caller: CAutomobile::ProcessControl (Automobile.cpp:6300, trailer side) and bike paths (Automobile.cpp:4050/4054), every frame while towed.
 
 ### V5. src/Entity/Vehicle/Automobile.cpp:1923 CAutomobile::ProcessBuoyancyInWater (caller ProcessBuoyancy 0x6d6d70)
@@ -58,7 +58,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED
 - Confidence: high
 - Fix: multiply the force by `gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Automobile.cpp:797, burnout yaw factor *PortK()
 - Evidence: 0x6d2d96 `fld [0x8bc384]; fmul [edx+0x90]` (-0.002*turnMass); 0x6d2dae `fld [eax+0x90]; fdivr qword [0x8a32b0]` (3000/turnMass); call 0x404350 (min); 0x6d2e00 `fld [ecx+0x494]` (steer angle); 0x6d2e58 `call 0x553a40` (ApplyTurnForce); no read of 0xc0fd50 anywhere in 0x6d2c90-0x6d3ef0; caller: CAutomobile::ProcessControl (Automobile.cpp:3902-3913) every frame.
 
@@ -68,7 +68,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED
 - Confidence: med (the flag is set by the vehicle audio, AEVehicleAudioEntity.cpp:3423/4824/..., whose own timing is frame-based in places, see S9/S10)
 - Fix: multiply by `gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Automobile.cpp:3849, gear-change pitch force *PortK()
 - Evidence: 0x6e0c91 `fld [ecx+0x10]; fld qword [0x8a1df8]` (-1.0: -up); 0x6e0cb4 `fld [esi+0x90]` vs `[0x8a1fdc]` (2500.0, min); 0x6e0ce1 `fmul qword [0x8ae820]` (-0.008); 0x6e0d2f `call 0x553a40` (ApplyTurnForce); no 0xc0fd50 read between 0x6e0c53 and 0x6e0d2f; runs every frame in ProcessControl while the flag is set.
 
@@ -78,7 +78,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED (audio, very noticeable)
 - Confidence: high
 - Fix: count both timers in ms (e.g. decrement by `gTimeStep/(50/30)` in a float accumulator, or store gTimeMs deadlines). Overlaps with S12 (horn timer, audio group): patch once.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Automobile.cpp:374/3954/4436/5027, BikeControl.cpp:344/159/1512, Bike.cpp:488: horn timers count 30 fps ticks
 - Evidence: 0x6d1515 `mov al, [esi+0x519]; test al, al; dec al; mov [esi+0x519], al` (per-call countdown); 0x6d1529 `call 0x853e0c` (rand); `and al, 0x7f; sub al, 0x6a` (150..255 or 0..21); m_hornTimer = 0x2d stores follow; no time read; callers: PlayHornIfNecessary (0x6d15a0) from CAutomobile::ProcessAI (0x6e2e00, Automobile.cpp:4396/4407) every frame when `m_nCarCtrlFlags & 3` (blocked); Bike.cpp:486/498, Bmx.cpp:726/736; `m_hornTimer--` every frame in ProcessControl (Automobile.cpp:3921) and ProcessAI (4398).
 
@@ -88,7 +88,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW-MED
 - Confidence: high
 - Fix: also require a random roll below `gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: SimpleBikeAI.cpp:1328, siren honk roll on Port30Tick()
 - Evidence: 0x42149e `test byte [esi+0x42d], 0x80` (siren on); 0x4214a7 `call 0x853e0c` (rand); `movzx ecx, word [esi+0x20]; xor ecx, eax; cmp cl, 0xad`; 0x4214b7 `mov dword [esi+0x514], 0x2d`; no time read; callers: CAutomobile::ProcessAI (Automobile.cpp:4382/4404), Bike.cpp:471/495, Bmx.cpp:710/734, Boat.cpp:988/996, every frame for AI-driven vehicles.
 
@@ -98,7 +98,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED
 - Confidence: med-high
 - Fix: count in time: a float timer decremented by `gTimeStep/(50/30)` (start 170), or a gTimeMs deadline (170 * 1000/30 = 5667 ms). (A fixed `0xaa * 5.5` does not handle variable frame times.)
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Heli.cpp:1261, rope frames count 30 fps ticks
 - Evidence: 0x6fb550 `dec byte [esi+0x9b9]`; 0x6fb55e `mov byte [edx+esi+0x9ba], 0xaa`; in CHeli::ProcessControl 0x6fc120 `mov al, [edi]; test al, al; ... dec al; mov [edi], al` for each of the 4 ropes, no 0xc0fd50 read; caller: CHeli::ProcessControl (0x6fb920, vtable slot 11; the scan named it PreRender, which is wrong) every frame.
 
@@ -108,7 +108,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED
 - Confidence: high
 - Fix: also roll `rand01 < gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Heli.cpp:952, SWAT drop roll on Port30Tick()
 - Evidence: 0x6fb2d1 `call 0x853e0c` (rand); 0x6fb2d6 `test al, 0x7f; jne 0x6fb5b3` (return 0); caller: CHeli::ProcessControl 0x6fc0f7 `call 0x6fb260` every frame when mission 0x28 and field_9b9 > 0 (Heli.cpp:1244).
 
@@ -118,7 +118,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW (corrected from MED)
 - Confidence: high
 - Fix: none needed; if wanted, run on a 1067 ms gTimeMs interval.
-- Status: VALID
+- Status: VALID (not patched: the Fix says none needed (choices already gated on gTimeMs))
 - Evidence: 0x702218 `mov eax, [0xc0fd40]; and eax, 0x1f; cmp ... 0x1e`; source AircraftGeneration.cpp:237-290 gates every choice on `gTimeMs > GenPlane_LastTimeGenerated + 60000/120000/350000`; caller: the per-frame car generation (CarRoadLinks.cpp:1339 comment: 0x702200 called after 0x707c20).
 
 ### V13. src/Entity/Vehicle/Automobile.cpp:1320 CAutomobile::ProcessCarOnFireAndExplode (0x6d5000)
@@ -127,7 +127,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED
 - Confidence: high
 - Fix: scale the chance by `gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Automobile.cpp:1332, burning-aircraft explode roll on Port30Tick()
 - Evidence: 0x6d5455 `push 0xfa; push 0; call 0x407320` (RandomRange 0..250); 0x6d5464 `cmp eax, 3; jge`; then AddExplosion; no 0xc0fd50 read in the function; caller: ProcessControl (Automobile.cpp:3926) every frame; the burn timer that ends the burn is in ms.
 
@@ -137,7 +137,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED
 - Confidence: high
 - Fix: `* (1 - pow(0.9f, gTimeStep/(50/30)))` (do NOT use `0.1f * InputStep()`: InputStep() is gTimeStep (VehicleInput.h:13), which would change 30 fps behaviour to 0.167)
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Boat.cpp:523, brake pedal blend 1-0.9^PortK()
 - Evidence: 0x6f1a33 `fild [ebp+8]; fdiv qword [0x8a3248]` (/255); `fsub [esi+0x4a0]; fmul qword [0x8a1d10]` (0.1); `fadd [esi+0x4a0]; ... fst [esi+0x4a0]`; first 0xc0fd50 read is later at 0x6f1b60 (steering); caller: CBoat::ProcessControl every frame for a player-driven boat.
 
@@ -147,7 +147,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED-LOW (damaged planes only)
 - Confidence: med
 - Fix: `pow(1 - cnt*0.2, gTimeStep/(50/30))`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Plane.cpp:921, damage control cut pow(cut, PortK())
 - Evidence: 0x7008ce `fild [ebp-0x1c]; fmul qword [0x8a1fc0]` (cnt*0.2); `fld1; fsubrp; fmul [esi+0x988]; fstp [esi+0x988]`; same at 0x7009fb ([esi+0x98c]) and 0x700b24 ([esi+0x990]); the noise added after it is scaled (`* gTimeStep`); 0x7005ba `fmul qword [0x8a1ee0]` + fistp at the top (damage wave in ms: time-based); caller: CAutomobile::ProcessControl -> ProcessFlyingCarStuff (Automobile.cpp:3924) every frame. (The function is ProcessFlyingCarStuff, not ProcessControl.)
 
@@ -157,7 +157,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW-MED
 - Confidence: med
 - Fix: compute `k = gTimeStep/(50/30)`; divide the delta by k before the audio test and the `> 200` test, and multiply the slam impulse by k (it is added per frame, without a step).
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Vehicle.cpp:7407/7447, slam delta /PortK(), slam force *PortK()
 - Evidence: 0x7170ab `fld [ebp-0x64]; fsub [edx]` (immersion - *prevVolume); 0x7170b0 `fmul qword [0x8a8cb0]` (10000.0); `call 0x853e30` (ftol); 0x717113 `push 0x63` audio event; 0x71711e `mov edx, 0xc8; cmp di, dx; jle` (200); local_68 is gBuoyancy.m_fEntityWaterImmersion (not step-scaled); *prevVolume updated each call (Vehicle.cpp:7442/7447); caller: CBoat::ProcessControl (0x6f2860, 0x6f301f `call 0x715e30`) every frame.
 
@@ -167,7 +167,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW-MED (visual)
 - Confidence: med
 - Fix: `pow(0.97, step/(50/30))`, `angle += speed * step/(50/30)`, and scale the clamp
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Door.cpp:146/192, decays pow(x, PortK()), angle += speed*PortK(), dead band *PortK()
 - Evidence: 0x6f5e0c 0.98 (`[0x8ae878]`), 0x6f5e1e `fmul qword [0x8adc30]` (0.92), 0x6f5e40 `fmul qword [0x8b1e50]` (0.97), `fstp [esi+0x14]` (speed) with no step; only the 0x220 model's spring term reads it (0x6f5e30 `fmul [0x8a1ef0]` 0.01, `fmul [0xc0fd50]`); 0x40 path: 0x6f5dbf `fld [0xc0fd50]; call 0x854b20` (pow) and 0x6f5de5 `fmul [0x8a3110]` (0.06) `fmul [0xc0fd50]`; caller: CAutomobile::ProcessSwingingDoor (Automobile.cpp:2644-2649) from PreRender (0x6d8e40) every frame, and CBoat (Boat.cpp:810).
 
@@ -177,7 +177,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: low-med
 - Fix: count restFrames as time (about 333 ms: accumulate `gTimeStep/(50/30)` and compare with 10); leave the step-scaled limits as they are unless a test shows creep.
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:3714, BikeControl.cpp:896, Train.cpp:1494, m_restFrames counts 30 fps ticks
 - Evidence: 0x6e01ef `fld [0xc0fd50]; fmul [ebp-4]` (step*moveLimit) for the compare; 0x6e0331 `inc byte [esi+0xb8]`; 0x6e0339 `cmp byte [esi+0xb8], bl` (10); resets `mov byte [esi+0xb8], 0` at 0x6e04a3...; caller: every frame in ProcessControl.
 
 ### V19. src/Entity/Vehicle/Boat.cpp:953 CBoat::ProcessControl (0x6f2860)
@@ -186,7 +187,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW-MED
 - Confidence: high
 - Fix: multiply by `gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Boat.cpp:964, sinking buoyancy step *PortK()
 - Evidence: 0x6f2896 `test dword [esi+0x40], 0x20000000`; 0x6f28a5 `fld [esi+0x8c]; fld qword [0x8ae520]` (0.008) ... compare with mass*0.008*100/125; 0x6f28cc `fld [esi+0x8c]; fmul qword [0x8a1fe8]` (0.001); `fmulp; fsubr [esi+0xa0]; fstp [esi+0xa0]`; no 0xc0fd50 read; CBoat::ProcessControl is the boat's per-frame update (vtable).
 
@@ -196,7 +197,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW-MED
 - Confidence: high (runs every frame for an AI plane on mission 0x3b while the player flies a plane, within 70 m and 15 m height)
 - Fix: gate with `rand01 < gTimeStep/(50/30)`
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: CarAISteering.cpp:702, dogfight move roll on Port30Tick()
 - Evidence: 0x42afd9 `call 0x853e0c` (rand); `and eax, 0xff; add eax, -0xc; cmp eax, 3; ja` -> jump table; no time read; caller: GetAIPlaneToAttackPlayer (0x42b390, CarAISteering.cpp:807) <- VehicleMissionInputs.cpp:171 (mission 0x3b) <- the per-frame AI steering.
 
@@ -206,7 +207,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: `pow(k, gTimeStep/(50/30))`
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:5605, rear-steer blend and return rate pow(rate, PortK())
 - Evidence: 0x6dc390 `test byte [esi+0x428], 0x20`; 0x6dc399 `fld [esi+0x498]; fld [0x94a534]` (0.9) blend, `fstp [esi+0x498]`; 0x6dc3bb `fld [esi+0x498]; fmul [0x94a530]` (0.9); no step; caller: ProcessControl (Automobile.cpp:4311/4315) every frame for the player car.
 
 ### V22. src/Entity/Vehicle/Automobile.cpp:5509-5521 CAutomobile::ProcessControlInputs (0x6dbd20)
@@ -215,7 +217,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: roll the state change with a time-scaled chance: `1-(1-p)^(gTimeStep/(50/30))` (p = 0.2 / 0.4 is not small)
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:5621, steer state rolled on Port30Tick() only
 - Evidence: 0x6dc3d1 `test byte [esi+0x429], 0x10`; 0x6dc3da `call 0x853e0c` (rand); `idiv 10`; state byte [esi+0x51a]; 0x6dc404 `fld [esi+0x494]; fsub qword [0x8a1e28]` (0.05); no step; same caller as V21.
 
 ### V23. src/Entity/Vehicle/Transmission.cpp:144 CTransmission::CalcDriveAcceleration (0x70a3d0)
@@ -224,7 +227,7 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: MED (corrected from LOW: driving feel of every car)
 - Confidence: med (size depends on each handling line's inertia; the per-frame dependence is certain)
 - Fix: `k = gTimeStep/(50/30)`; use `change / k` (the change per 30 fps frame) in the damping formula, and `blend = pow(0.85, k)`. Both are identical at k = 1. Bikes pass null pointers and skip this block.
-- Status: FIXED (batch 2)
+- Status: FIXED 716448e2
 - Patch: Transmission.cpp:143, speed change /PortK(), blend 0.85^PortK()
 - Evidence: 0x70a57e `fld [0xc0fd50]` only for fAcceleration (stored 0xcb9214); 0x70a646-0x70a664 progress/interval; 0x70a669 `fsub dword [ebx]` (minus *shiftProgress); 0x70a672/0x70a67e inertia multipliers [0x94b9b8]/[0x94b9bc]; the damping and the 0.85 blend ([0x94b9ac]) that follow read no time value; caller: CAutomobile::ProcessControl (Automobile.cpp:3856) every frame with &m_fIntertiaValue1/2 (non-null for cars).
 
@@ -234,7 +237,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: count in time (accumulate `gTimeStep/(50/30)` in a float, keep the 20/60 thresholds)
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: AutomobileHydraulics.cpp:171, m_wMiscComponentAngle steps on Port30Tick() only
 - Evidence: 0x6ce564 `movzx ecx, word [ebx+0x86c]; cmp ecx, 0x14; jae`; 0x6ce5a3 `mov edx, 0x14` (0 -> 20 at once); 0x6ce5c2 `inc ecx; mov [ebx+0x86c], cx`; 0x6ce5d1 `cmp ecx, 0x3d` / 0x6ce5e9 `lea eax, [ecx-1]; mov [ebx+0x86c], ax`; no step; caller: CAutomobile::ProcessControl (Automobile.cpp:3698) every frame.
 
 ### V25. src/Entity/Vehicle/Automobile.cpp:868-876 ProcessCarWheelPair (0x6d2c90); BikeControl.cpp:1286-1288, 1355-1360 (0x6e7b10)
@@ -243,7 +247,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: scale by `gTimeStep/(50/30)` and use pow
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:906, BikeControl.cpp:1302/1382, airborne wheel decay and steps scaled by PortK()
 - Evidence: car: 0x6d3c60/0x6d3dc9 `fadd qword [0x8a1e28]` (0.05), 0x6d3cbd/0x6d3e26 `fmul qword [0x8a2258]` (0.95), 0x6d3c1b/0x6d3d84 `fsub qword [0x8a1d10]` (0.1), no 0xc0fd50 read in 0x6d2c90-0x6d3ef0; bike: 0x6e9522 `fmul qword [0x8a2258]; ... fst [esi+0x758]; fadd [esi+0x750]; fstp [esi+0x750]` (no step; the other branch at 0x6e9f6d does `fmul [0xc0fd50]`); callers: ProcessControl every frame.
 
 ### V26. src/Entity/Vehicle/Automobile.cpp:2332, Bike.cpp:801/808, Bmx.cpp:447
@@ -252,7 +257,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: `1 - pow(0.25, gTimeStep/(50/30))`
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:2393, Bike.cpp:807, Bmx.cpp:472, wheel-height blend 1-0.25^PortK()
 - Evidence: car: 0x6d8f11 `fld qword [0x8a30c0]` (0.75); 0x6d8f2e `fsub [esi+0x838]; fmul st, st(1); fadd [esi+0x838]; fstp [esi+0x838]`; no step; caller: CAutomobile::PreRender (0x6d8e40) every frame. Bike 0x6ebbd0 and Bmx 0x6ef610: `fld qword [0x8a30c0]` (0.75); `fmul st(1), st`; `fld [esi+0x760]`; `faddp`: the same unscaled blend (checked by the integrator).
 
 ### V27. src/Entity/Vehicle/Bmx.cpp:153, 269-270, 287-288 CBmx::ProcessControl / ProcessDrivingAnims (0x6ee730, 0x6ee880)
@@ -261,7 +267,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: `pow(0.95, gTimeStep/(50/30))`
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Bmx.cpp:157/278/304, lean decays 0.95^PortK()
 - Evidence: 0x6ee86e `fmul qword [0x8a2258]` (0.95) on the sprint lean, no 0xc0fd50 read in 0x6ee730; 0x6ee880 loads [0x8a2258] twice for the anim leans (its two 0xc0fd50 reads, 0x6eed71/0x6eef71, belong to other terms); callers: CBmx::ProcessControl (vtable) and ProcessDrivingAnims from the bike's per-frame update.
 
 ### V28. src/Entity/Vehicle/Boat.cpp:1034 CBoat::ProcessControl (0x6f2860)
@@ -270,7 +277,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: high
 - Fix: `pow(0.95, gTimeStep/(50/30))`
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Boat.cpp:1049, undriven engine speed decay 0.95^PortK()
 - Evidence: 0x6f2b3e `fld [esi+0x5a4]; fmul qword [0x8a2258]` (0.95) -> 0x6f2bf7 `fstp [esi+0x5a4]`; no step in that branch (the driven branch at 0x6f2be2-0x6f2bf1 is step-scaled); per-frame CBoat::ProcessControl.
 
 ### V29. src/Entity/Vehicle/Automobile.cpp:3934-3990 CAutomobile::ProcessControl (0x6dfe40)
@@ -279,7 +287,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - Impact: LOW
 - Confidence: med
 - Fix: compare `d / (gTimeStep/(50/30)) > 0.3`
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:4028, compression change /PortK() before the 0.3 test
 - Evidence: 0x6e1303 `fld [edi+0x10]; fsub [edi]` (prev - current compression, edi = esi+0x7d4); 0x6e130b `fld [0x8a1e10]` (0.3) `fcomp`; no step; StartShake calls at 0x6e1618/0x6e16c0 (`call 0x550480`); every frame in ProcessControl.
 
 ### V30. Frame-counter throttles (scan/AI cadence), LOW each
@@ -290,7 +299,8 @@ Time step at 30 fps = 50/30 = 1.667; at 165 fps about 0.303 (5.5x more frames).
 - SimpleBikeAI.cpp:1363 `& 0xf` cruise-speed update near gangs; PathSteering.cpp:804 `& 3` slow-down scan. (SimpleBikeAI also has two more `& 7` throttles at 0x41f494/0x41f595, same kind.)
 - Effect: more frequent checks. Mostly harmless, but costs CPU, and the siren clear and flee events are 5.5x more frequent.
 - Fix: run on gTimeMs intervals where the effect is visible (MakeWayForCarWithSiren, heli dust event)
-- Status: VALID
+- Status: FIXED (batch 3)
+- Patch: Automobile.cpp:74/4011/6089, PortFrame30() for the siren make-way and heli dust cadence; other sites only spread work (not patched)
 - Evidence: 0x6e128e `mov edx, [0xc0fd40]; and edx, 7; cmp dl, 5` (ProcessControl); 0x6decd6 `mov edi, [0xc0fd40]; mul 0xcccccccd` (% 20, 0x6deb10); 0x6e30c7 `add ecx, [0xc0fd40]; test cl, 0xf` (ProcessAI 0x6e2e00); 0x4344a3 `and eax, 7; cmp al, 3` (0x4344a0); 0x4256d3 `and eax, 0x3f; cmp al, 0x13` (0x4256d0); 0x421654 `and edx, 0xf; cmp dl, 0xe` (0x41ea40); 0x436c4d `add eax, [0xc0fd40]; test al, 3` (0x436c40); all per-frame AI/control/generation paths.
 
 ## Checked and OK (already scaled or time-based)

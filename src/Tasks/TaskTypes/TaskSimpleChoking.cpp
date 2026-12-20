@@ -85,7 +85,13 @@ bool CTaskSimpleChoking::ProcessPed(CPed* p) {
         if (dot > 0.0f)
             ped->m_fAimingRotation = atan2(-d.x, d.y);
     }
+#ifdef GTA_PORT
+    // Port: the frame's ms truncated from gTimeStep lose up to 14 % at high rates (docs/fps T20). Above 30 fps the
+    // frame's gTimeMs delta (with the port's ms carry); at 30 fps or slower the original expression.
+    unsigned step = PortK() == 1.0f ? (unsigned)(gTimeStep / 50.0 * 1000.0) : gTimeMs - gPrevTimeInMs;
+#else
     unsigned step = (unsigned)(gTimeStep / 50.0 * 1000.0);
+#endif
     if (m_TimeRemaining > step)
         m_TimeRemaining -= step;
     else

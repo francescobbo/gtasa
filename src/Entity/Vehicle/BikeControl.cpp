@@ -892,6 +892,11 @@ void CBike::ProcessControl() {
              averagedTurn.MagnitudeSqrCall() <= Square(turnThreshold * gTimeStep) &&
              GetDistanceTravelled() < maxDistance) ||
             forcedRest) {
+#ifdef GTA_PORT
+            // Port: the 10-frame wait before a bike is put to rest counted frames (docs/fps V18): 30 fps ticks until
+            // it is reached; at rest (10, clamped back each frame) it still counts every frame, as the original.
+            if (Port30Tick() || m_restFrames >= 10)
+#endif
             ++m_restFrames;
             if (m_restFrames > 10 || forcedRest) {
                 if (!MapCouldMoveInThisArea(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y)) {
@@ -1293,9 +1298,20 @@ void CBike::ProcessControl() {
                             gBikeWheelStates_6e[0] = 0;
                     } else {
                         frontWheelSpeed = m_wheelSpeed[0];
+#ifdef GTA_PORT
+                        // Port: the front wheel in the air spun down and turned by fixed steps per frame (docs/fps
+                        // V25): steps of a 30 fps frame.
+                        if (PortK() == 1.0f)
+                            frontWheelSpeed = (float)(frontWheelSpeed * (double)0.95f);
+                        else
+                            frontWheelSpeed = frontWheelSpeed * powf(0.95f, PortK());
+                        m_wheelSpeed[0] = frontWheelSpeed;
+                        m_wheelRotation[0] += PortK() == 1.0f ? m_wheelSpeed[0] : m_wheelSpeed[0] * PortK();
+#else
                         frontWheelSpeed = (float)(frontWheelSpeed * (double)0.95f);
                         m_wheelSpeed[0] = frontWheelSpeed;
                         m_wheelRotation[0] += m_wheelSpeed[0];
+#endif
                     }
                 }
                 if (m_contactTime[2] > 0.0f || m_contactTime[3] > 0.0f) {
@@ -1362,12 +1378,23 @@ void CBike::ProcessControl() {
                     if (m_vehicleFlagBytes[0] & 0x20)
                         m_wheelSpeed[1] = 0.0f;
                     else if (drive != 0.0f) {
+#ifdef GTA_PORT
+                        // Port: the rear wheel in the air spun up by fixed steps per frame (docs/fps V25): steps of a
+                        // 30 fps frame.
+                        if (drive > 0.0f) {
+                            if (m_wheelSpeed[1] < 1.0f)
+                                m_wheelSpeed[1] -= (double)0.1f * PortK();
+                        } else if (m_wheelSpeed[1] > -1.0f) {
+                            m_wheelSpeed[1] = (float)(m_wheelSpeed[1] + (double)0.05f * PortK());
+                        }
+#else
                         if (drive > 0.0f) {
                             if (m_wheelSpeed[1] < 1.0f)
                                 m_wheelSpeed[1] -= (double)0.1f;
                         } else if (m_wheelSpeed[1] > -1.0f) {
                             m_wheelSpeed[1] = (float)(m_wheelSpeed[1] + (double)0.05f);
                         }
+#endif
                     }
                     m_wheelRotation[1] += m_wheelSpeed[1] * gTimeStep;
                 }
