@@ -16,6 +16,8 @@ public:
     int field_0[28];                                                     // +0x0
     float field_70;                                                      // +0x70
     float field_74;                                                      // +0x74
+public:
+    static int GetDefaultPlayerMotionGroup(); // 0x5bc0b0
 };
 typedef char CClothes_size_check[sizeof(CClothes) == 0x78 || sizeof(void*) != 4 ? 1 : -1];
 // The player's previous clothes description at 0xc4a2a8 (0x5bc1c0 passes it to 0x5bc0e0 as the old one, then

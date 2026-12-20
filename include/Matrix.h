@@ -11,7 +11,7 @@ public:
 
     void RotateByVector(const CVector* angles); // 0x552eb0
     CMatrix() { m_attached = 0; m_ownsAttached = 0; } // inline: guarded statics (ProcessColModels, CTaskSimpleClimb_ScanToGrabSectorList) and locals (InterpolateFrame_45e1b0, InvertByValue) clear +0x40/+0x44
-    explicit CMatrix(float s) { Func_5b1320(s); }                   // inline: the uniform scale only (the static initializer 0x89ac70 at 0xc015b8; 0x55fc00 is another copy that also clears the attached rw matrix)
+    explicit CMatrix(float s) { SetScaleUniform(s); }                   // inline: the uniform scale only (the static initializer 0x89ac70 at 0xc015b8; 0x55fc00 is another copy that also clears the attached rw matrix)
     CMatrix(RwMatrix* rw, bool owns);                                 // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
     ~CMatrix();                                                     // 0x5b1130 destroys the attached rw matrix it owns
@@ -23,7 +23,7 @@ public:
     void Func_43a7b0(float x, float y, float z);                    // 0x43a7b0 adds (x, y, z) to pos
     void SetUnity();                                                // 0x5b12d0 identity, translation cleared
     void ResetOrientation();                                             // 0x5b1300 identity rotation, translation kept (gta-reversed, by behaviour)
-    void Func_5b1320(float s);                                      // 0x5b1320 uniform scale, translation cleared
+    void SetScaleUniform(float s);                                      // 0x5b1320 uniform scale, translation cleared (Android: CMatrix::SetScale(float), an overload; a distinct name for the build tools)
     void SetScale(float x, float y, float z);                    // 0x5b1350 scale per axis, translation cleared
     void SetTranslate(float x, float y, float z);                   // 0x5b1390 identity rotation plus translation
     void SetTranslationFromVector(const CVector* pos);              // 0x4655c0

@@ -43,8 +43,8 @@ struct CEventHandler {
     int GetCurrentEventType();                                                  // 0x4c1d10
     void HandleEvents();                                                          // 0x4cdf00
     void HandleEvent(CEvent* e, CTask* task);                                     // 0x4cd450
-    void Func_4c1b80(CTask* t);                                                   // 0x4c1b80 sets field_30 (no caller)
-    void Func_4c1ba0(CTask* a, CTask* b, CTask* c);                               // 0x4c1ba0 sets field_20, field_24, field_28 (no caller)
+    void SetSecondaryPartialAnimTask(CTask* t);                                                   // 0x4c1b80 sets field_30 (no caller)
+    void SetResponseTasks(CTask* a, CTask* b, CTask* c);                               // 0x4c1ba0 sets field_20, field_24, field_28 (no caller)
     void Flush();                                                          // 0x4cd360 response tasks and history deleted
     void ComputePersonalityResponseToDamage(CEvent* e, CEntity* other);                                 // 0x4c8db0 e's response task (+0xe) towards the ped other
     void StartResponse(CEvent* e);                                                // 0x4c5910
@@ -115,10 +115,12 @@ struct CEventHandler {
     CTask* m_AttackTask;                                                              // +0x28 (gta-reversed, by use)
     CTask* m_SayTask;                                                              // +0x2c (gta-reversed, by use)
     CTask* m_PartialAnimTask;                                                              // +0x30 (gta-reversed, by use)
+public:
+    static void RegisterKill(CPed* victim, CEntity* by, int c, int d); // 0x4c23f0 (Events/CEventHandler.cpp)
+    static int IsTemporaryEvent(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
 };
 typedef char CEventHistory_size_check[sizeof(CEventHistory) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CEventHandler_size_check[sizeof(CEventHandler) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 // free functions of the event handler units
 bool Func_4c5680(CPed* ped, CEntity* other, CEvent* e); // 0x4c5680 (Events/CEventHandler.cpp)
-void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (Events/CEventHandler.cpp)
 CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0 the response task a fresh handler for ped would give to e (Events/EventHandler.cpp)

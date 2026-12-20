@@ -2,7 +2,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66b690
-void Func_66b690(CAnimBlendAssociation* a0, void* data) {
+void CTaskSimpleCarCloseDoorFromOutside::FinishAnimCarCloseDoorFromOutsideCB(CAnimBlendAssociation* a0, void* data) {
     CTaskSimpleCarCloseDoorFromOutside* p1 = (CTaskSimpleCarCloseDoorFromOutside*)data;
     p1->m_anim = 0;
     p1->m_animHasFinished = 1;

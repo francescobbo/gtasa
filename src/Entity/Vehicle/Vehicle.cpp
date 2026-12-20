@@ -1,4 +1,3 @@
-#define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
 #include "EffectId.h"
 #include "Shadows.h"
 #include "ShadowLights.h"
@@ -8,7 +7,6 @@
 #include "ColourSet_577.h"
 #include "Maths.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "DamageMgr.h"
 #include "Clothes.h"

@@ -8,7 +8,7 @@
 CTask* CTaskSimpleHitFromLeft::Clone() { return new CTaskSimpleHitFromLeft(); }
 
 // 0x650f80
-bool CTaskSimpleHitFromLeft::Func_650f80(int arg0) {
+bool CTaskSimpleHitFromLeft::IsInterruptable(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
     return false;
 }

@@ -8,7 +8,6 @@
 #include "ColTrianglePlane.h"
 #include "CompressedVector.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Matrix.h"
 #include "Placeable.h"
 #include "TrainNode.h"

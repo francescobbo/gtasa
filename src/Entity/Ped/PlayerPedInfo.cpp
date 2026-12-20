@@ -1,7 +1,6 @@
 // Boundary: unproven: objmap high confidence for 0x624f50-0x62d160 as one object; kept as the address run 0x6261d0-0x627620 (CPlayerPed info, CPed wanted level and crosshair scale)
 // Unit 0x625f30–0x627771: reconstructed game code.
 #include <stddef.h> // intptr_t
-#include "RdataConsts.h"
 #include "PlayerPed.h"
 #include "Wanted.h"
 #include "Weapon.h"
@@ -47,7 +46,7 @@ void CPlayerPed::UpdatePlayerInfo() {
 void CPed::SetWantedLevel(int param_2) {
     // sic: retail makes this call with null this when player data is absent; the target dereferences it.
     CWanted* wanted = m_playerData ? m_playerData->m_pWanted : 0;
-    wanted->Func_57b580(param_2);
+    wanted->SetWantedLevel(param_2);
 }
 
 // 0x626b60

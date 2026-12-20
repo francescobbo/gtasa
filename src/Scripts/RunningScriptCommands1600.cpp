@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"
@@ -48,7 +47,6 @@ float GetStatValue(unsigned short a0);                 // 0x56f540
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
-void Func_498980(int handle);        // 0x498980
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
@@ -77,7 +75,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 6);
             char r = 0;
             if (i <= 0x3f) {
-                CPed* user = GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)gScriptAttractors[i], 0);
+                CPed* user = GetPedAttractorManager()->GetPedUsingEffect((C2dEffectAttractor*)gScriptAttractors[i], 0);
                 if (h == -1)
                     r = user != 0;
                 else
@@ -108,7 +106,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int h = gScriptParams[0].iParam;
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
-                if (gIkMgr.Func_635f30(ped))
+                if (gIkMgr.IsLooking(ped))
                     gIkMgr.AbortLookAt(ped, 500);
             } else {
                 CTaskSimpleClearLookAt* t = new CTaskSimpleClearLookAt();
@@ -177,7 +175,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 fx->Stop();
             else {
                 fx->Kill();
-                Func_498980(h);
+                CTheScripts::RemoveScriptEffectSystem(h);
                 if (missionCleanup)
                     MissionCleanUp.Remove(h, 4);
             }
@@ -190,7 +188,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (i < 0 || !gScriptFx[i].m_pFxSystem)
                 return 0;
             ((CFxSystem*)gScriptFx[i].m_pFxSystem)->PlayAndKill();
-            Func_498980(h);
+            CTheScripts::RemoveScriptEffectSystem(h);
             if (missionCleanup)
                 MissionCleanUp.Remove(h, 4);
             return 0;

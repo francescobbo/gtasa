@@ -28,9 +28,18 @@ public:
     float m_processDoorStartTimes[4]; // +0x20 (0x66a530 / 0x66a4b0 index it; [0]: 0x673d40 the open-door anim time where the door starts to move); name: Android CVehicleAnimGroup::m_processDoorStartTimes
     float m_processDoorStopTimes[4]; // +0x30 (0x66a530); name: Android CVehicleAnimGroup::m_processDoorStopTimes
     CVector m_offsets[7]; // +0x40 Android CVehicleAnimGroup::m_offsets. 0x5daa30 clears only the first five.
-    void Func_66a5e0(char a0);                        // 0x66a5e0
-    void Func_66a5f0(char a0);                        // 0x66a5f0
-    float* Func_66a4b0(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = m_processDoorStartTimes[a0], *p2 = m_processDoorStopTimes[a0])
+    void DeadCode_66a5e0(char a0);                        // 0x66a5e0
+    void DeadCode_66a5f0(char a0);                        // 0x66a5f0
+    float* ComputeProcessDoorTimes(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = m_processDoorStartTimes[a0], *p2 = m_processDoorStopTimes[a0])
 };
 typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 || sizeof(void*) != 4 ? 1 : -1]; // imul 0x94 at 0xcb9468
 extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to gHeaderConstTenfoldA (0xcba5c0) is 30 * 0x94 (index: handling +0xde)
+
+class CVehicleAnimGroupData {
+public:
+    static int GetAnimGroup(int group, int animation); // 0x65d7f0 the anim of a vehicle anim group
+    static CVector ComputeAnimDoorOffsets(int group, int index); // 0x66a500
+    static int DoCloseDoorAfterGettingOut(int a0); // 0x66a560
+    static int DoCloseDoorAfterGettingIn(int a0); // 0x66a580
+    static int DoOpenDoorBeforeGettingIn(int a0); // 0x66a5a0
+};

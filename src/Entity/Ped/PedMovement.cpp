@@ -6,7 +6,6 @@
 #include "Maths.h"
 // CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
-#include "RdataConsts.h"
 #include <math.h>
 #include "SurfaceInfos.h"
 #include "AudioEngine.h"
@@ -29,7 +28,7 @@
 #include "PathFind.h"
 #include "PathNode.h"
 #include "PedRelations.h"
-#include "CarEnterExit.h" // 0x674f20 Func_674f20
+#include "CarEnterExit.h" // 0x674f20 CCarEnterExit::GetPositionToOpenCarDoor
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -348,13 +347,13 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     // the door spot: the vehicle's own door point, or the boat-special spots
     if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
         if (door != 0) {
-            Func_674f20(&tmp, (CVehicle*)veh, door);
+            CCarEnterExit::GetPositionToOpenCarDoor(&tmp, (CVehicle*)veh, door);
             cur.x = tmp.x;
             cur.y = tmp.y;
             cur.z = tmp.z;
             ok = ClearAt_5fc40e(this, &vehPos, &cur);
             if (!ok && ((CVehicle*)veh)->m_nVehicleType == 9 && (door == 10 || door == 11)) {
-                Func_674f20(&tmp, (CVehicle*)veh, door == 11 ? 9 : 8);
+                CCarEnterExit::GetPositionToOpenCarDoor(&tmp, (CVehicle*)veh, door == 11 ? 9 : 8);
                 cur.x = tmp.x;
                 cur.y = tmp.y;
                 cur.z = tmp.z;
@@ -470,7 +469,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
                 cur = pn->GetPos();
         } else if (!haveCar)
             return false;
-        Func_624a40(&cur);
+        CPedPlacement::FindZCoorForPed(&cur);
         this->SetPosnV(&cur);
         float heading = veh->GetHeading();
         if (this->m_matrix)
@@ -528,7 +527,7 @@ void CPed::MoveToNearbyFreeSpot() {
         CVector* ref = this->GetPosition();
         CVector p = CVector(ref->x - (float)3.5, y, z);
         for (int ix = 15; ix != 0; ix--) {
-            Func_624a40(&p);
+            CPedPlacement::FindZCoorForPed(&p);
             if (TestSphereAgainstWorld(p, 0.6f, this, 1, 0, 0, 1, 0, 0) == 0) {
                 ref = this->GetPosition();
                 float d = (p.z - ref->z) * (p.z - ref->z) + (p.x - ref->x) * (p.x - ref->x) +

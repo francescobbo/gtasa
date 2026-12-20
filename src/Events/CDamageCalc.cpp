@@ -5,7 +5,6 @@
 #include <math.h>
 #include "DataGlobals.h"
 #include "ColSphere.h"
-#include "RdataConsts.h"
 #include "DecisionMakers.h"
 #include "EventHandler.h"
 #include "EventGroup.h"
@@ -44,6 +43,7 @@
 #include "AnimBlendAggregate.h"
 #include "PedObstacleRouting.h"
 #include "PedPopulation.h"
+#include "Weather.h"
 
 // This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.
 inline CEventDamage::~CEventDamage() {
@@ -56,20 +56,16 @@ extern float g_c97e7c; // 0xc97e7c (a facing threshold)
 extern double g_9158ac; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-int Func_4b36b0();                         // 0x4b36b0
-bool Func_6399d0(CTask* t);                                     // 0x6399d0
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float gRain;     // 0xd0d074
-int Func_4c5610(CEvent*); // 0x4c5610
 void FlushInformFriendsEvents();        // 0x4b3a70
 void FlushInformGroupEvents();        // 0x4b3c00
 
 extern float g_9158a8;             // 0x9158a8
-int Func_4b36b0();
 void FlushInformFriendsEvents();
 void FlushInformGroupEvents();
 

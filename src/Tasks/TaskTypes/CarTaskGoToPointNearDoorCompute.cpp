@@ -1,11 +1,10 @@
 // Boundary: unproven: one original object (the HEAD unit Tasks/TaskTypes/CarTaskGoToPointNearDoorCompute.cpp) kept whole; named by content. Restored after the class split lost matches.
 #include <stddef.h> // intptr_t
-#include "RdataConsts.h"
 #include "Task.h"
 #include "Entity.h"
 #include "Vehicle.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "CarEnterExit.h" // 0x674f20 Func_674f20
+#include "CarEnterExit.h" // 0x674f20 CCarEnterExit::GetPositionToOpenCarDoor
 
 // 0x66c000
 void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_param_2) {
@@ -16,7 +15,7 @@ void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_
     CVector* pfVar6;
     CVector door;
 
-    Func_674f20(&door, this->m_TaskWaitForDoor->field_8, this->m_TaskWaitForDoor->field_c);
+    CCarEnterExit::GetPositionToOpenCarDoor(&door, this->m_TaskWaitForDoor->field_8, this->m_TaskWaitForDoor->field_c);
     iVar1 = this->m_TaskWaitForDoor->field_8;
     CMatrixLink* mat = iVar1->m_matrix;
     if (mat == 0) {

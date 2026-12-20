@@ -13,7 +13,6 @@
 #include "TheScriptsData.h"
 #include "Sprite2d.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "AudioZones.h"
 #include "RealTimeShadowManager.h"
 #include "App.h"
@@ -166,7 +165,7 @@ unsigned char gFireGrid[1024]; // 0xbfee48 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
 // the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
 // 0x548eb0
-CFire* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
+CFire* CFireMgr::FindNearestFire(CVector* pos, bool skip8, bool skip2) {
     float best = 3.402823466e+38f;
     CFire* r = 0;
     for (int i = 0; i < 60; i++) {

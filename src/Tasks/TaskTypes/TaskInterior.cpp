@@ -3,7 +3,6 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "PathNode.h"
 #include "Task.h"
-#include "RdataConsts.h"
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
@@ -20,6 +19,9 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "PathFind.h"
+// The original signature takes the position by value (CVector, 12 bytes on the stack):
+// call through a member-pointer cast so the arguments copy like the original.
+typedef bool (InteriorGroup_c::*FindClosestInteriorInfoFn)(int, CVector, float, InteriorInfo_t**, Interior_c**, float*);
 
 // This unit inlines the dtor (0x6a0200 is its out-of-line copy, in CEventInteriorUseInfo.cpp): it saw an inline definition.
 inline CEventInteriorUseInfo::~CEventInteriorUseInfo() {}
@@ -66,11 +68,11 @@ void CTaskInteriorBeInOffice::GetInfoForPedToUse(int* out) {
         m_IntGrp->FindInteriorInfo(state, &m_CurrIntInfo, &m_CurrInt);
         if (state == 6) {
             int v = (int)(RandScaled_6a0300() * 100.0);
-            if (v <= 20) {
+            if (v > 20) {
+                *out = -1;
+            } else {
                 int w = (int)(RandScaled_6a0300() * -25000.0);
                 *out = 5000 - w;
-            } else {
-                *out = -1;
             }
         } else if (state == 7) {
             int w = (int)(RandScaled_6a0300() * -5000.0);
@@ -79,14 +81,10 @@ void CTaskInteriorBeInOffice::GetInfoForPedToUse(int* out) {
     } while (m_CurrIntInfo == 0);
 }
 
-// dir for the ctor below (rand() scaled to 0..8)
-static unsigned char ShopDir_6a0730() {
-    float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
-    return (unsigned char)(r * 8.0);
-}
 // 0x6a0730
-CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c* a0) : CTaskComplexWander(4, ShopDir_6a0730(), 1, 0.2f) {
-    m_CurrIntGrp = (InteriorGroup_c*)(intptr_t)a0;
+CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c* group)
+    : CTaskComplexWander(4, (int)(RandScaled_6a0300() * 8.0), 1, 0.2f) {
+    m_CurrIntGrp = group;
     m_CurrIntInfo = 0;
     m_bScanForStuff = 1;
 }
@@ -105,7 +103,8 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
     InteriorInfo_t* ptrA = 0;
     Interior_c* ptrB = 0;
     float d = 0.0f;
-    bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, src->x, src->y, src->z, 2.0f, &ptrA, &ptrB, &d);
+    FindClosestInteriorInfoFn findClosest = (FindClosestInteriorInfoFn)&InteriorGroup_c::FindClosestInteriorInfo;
+    bool ok = (m_CurrIntGrp->*findClosest)(-1, *src, 2.0f, &ptrA, &ptrB, &d);
     if (!ok || m_CurrIntInfo == ptrA) return;
     unsigned char kind = ptrA->type;
     if (kind == 8) {
@@ -128,10 +127,10 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
 // 0x6a09d0
 CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(InteriorGroup_c* a0, char a1) {
     field_10 = a0;
+    m_bIsSetup = a1;
     m_IntInfo = 0;
     m_Int = 0;
     field_c = 0;
-    m_bIsSetup = a1;
 }
 
 // 0x6a0a00
@@ -251,7 +250,7 @@ CTask* CTaskInteriorSitInChair::Clone() {
 // 0x6a1170
 bool CTaskInteriorSitInChair::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
-        if (gIkMgr.Func_635f30(ped))
+        if (gIkMgr.IsLooking(ped))
             gIkMgr.AbortLookAt(ped, 0xfa);
         if (m_pAnim) {
             m_pAnim->blendDelta = -1000.0f;
@@ -384,10 +383,7 @@ CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigne
 
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
-    int f8 = this->m_Duration;
-    InteriorInfo_t* fc = this->m_InteriorInfo;
-    unsigned char f10 = this->sit_down_first;
-    return new CTaskInteriorSitAtDesk(f8, fc, f10);
+    return new CTaskInteriorSitAtDesk(m_Duration, m_InteriorInfo, sit_down_first);
 }
 
 // 0x6a1670
@@ -551,8 +547,8 @@ float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x
 // the three interior tasks end alike (inlined in each original): steps the ped (at most g_8a5624 per frame)
 // towards the info record's position, sets its +0x4d8 / +0x4dc (the step along its right / forward vectors)
 // and its heading from the record's direction
-static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
-    CVector b = info->pos;
+static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t** pinfo) {
+    CVector b = (*pinfo)->pos;
     CMatrix* m = ped->m_matrix;
     CVector* pp = m ? &m->pos : (CVector*)&ped->m_placement;
     CVector d;
@@ -560,51 +556,49 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
     d.y = b.y - pp->y;
     d.z = b.z - pp->z;
     float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-    if (len > 0.02f)
-        len = 0.02f;
+    float dist = len < 0.02f ? len : 0.02f;
     float inv = 1.0f / len;
     CVector n;
-    n.x = d.x * inv;
-    n.y = d.y * inv;
-    n.z = d.z * inv;
-    CVector right = m->right, fwd = m->up;
-    d.x = n.x * len;
-    d.y = n.y * len;
-    d.z = n.z * len;
-    ped->m_fAnimMovingShiftLocalX = d.x * right.x + d.y * right.y + d.z * right.z;
-    ped->m_fAnimMovingShiftLocalY = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
-    ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints(info->dir.x, info->dir.y, 0.0f, 0.0f));
+    n.x = d.x * inv; n.y = d.y * inv; n.z = d.z * inv;
+    d = n * dist;
+    CVector right = m->right;
+    CVector fwd = m->up;
+    ped->m_fAnimMovingShiftLocalX = DotProduct(d, right);
+    ped->m_fAnimMovingShiftLocalY = DotProduct(d, fwd);
+    float heading = GetRadianAngleBetweenPoints((*pinfo)->dir.x, (*pinfo)->dir.y, 0.0f, 0.0f);
+    ped->m_fAimingRotation = LimitAngle(heading);
 }
 // 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAVCTask@@PAVCPed@@@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm.
 CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
+    CVector pos, dir;
     if (m_IntInfo == 0) return 0;
-    if (m_bDoInstantly == 0) {
-        Interior_c* interior = g_interiorMan.GetPedsInterior(p);
-        if (interior != m_Int) {
-            CNodeAddress node = m_Int->field_3f0; // a node address (area, index)
-            CPathNode* e = gPaths.m_pPathNodes[node.m_wAreaId] + node.m_wNodeId;
-            float s = 0.125;
-            float tuple[3] = {(float)e->field_8 * s, (float)e->field_a * s, (float)e->field_c * s};
-            CTaskComplexFollowNodeRoute* o = new CTaskComplexFollowNodeRoute(4, (CVector*)tuple, 0.2f, 3.0f, 2.0f, 0, -1, 1);
-            o->m_StartNode = interior->field_3f0;
-            return o;
-        }
-        CVector t = m_IntInfo->pos;
-        return new CTaskSimpleGoToPoint(4, &t, 0.2f, false, false);
-    }
-    CVector pos = m_IntInfo->pos;
-    float angle = GetRadianAngleBetweenPoints(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f);
-    ((CPlaceable*)p)->SetPosnV(&pos);
-    float heading = LimitAngle(angle);
-    p->m_fAimingRotation = heading;
-    p->m_fCurrentRotation = heading;
-    if (p->m_matrix != 0) {
-        ((CMatrix*)p->m_matrix)->SetRotateZOnly(heading);
+    if (m_bDoInstantly != 0) {
+        dir = m_IntInfo->dir;
+        pos = m_IntInfo->pos;
+        ((CPlaceable*)p)->SetPosnV(&pos);
+        float angle = GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+        float heading = LimitAngle(angle);
+        p->m_fAimingRotation = heading;
+        p->m_fCurrentRotation = heading;
+        if (p->m_matrix != 0)
+            p->m_matrix->SetRotateZOnly(heading);
+        else
+            p->m_placement.heading = heading;
         return 0;
     }
-    p->m_placement.heading = heading;
-    return 0;
+    Interior_c* interior = g_interiorMan.GetPedsInterior(p);
+    if (interior == m_Int) {
+        pos = m_IntInfo->pos;
+        return new CTaskSimpleGoToPoint(4, &pos, 0.2f, false, false);
+    }
+    CNodeAddress node = m_Int->field_3f0;
+    CPathNode* e = gPaths.m_pPathNodes[node.m_wAreaId] + node.m_wNodeId;
+    float s = 0.125;
+    float tuple[3] = {(float)e->field_8 * s, (float)e->field_a * s, (float)e->field_c * s};
+    CTaskComplexFollowNodeRoute* o = new CTaskComplexFollowNodeRoute(4, (CVector*)tuple, 0.2f, 3.0f, 2.0f, 0, -1, 1);
+    o->m_StartNode = interior->field_3f0;
+    return o;
 }
 
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAVCTask@@PAVCPed@@@Z
@@ -612,8 +606,8 @@ CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
 void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
 CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     if (field_c == 0) return 0;
-    char kind = field_c->type;
     if (m_pSubTask->GetTaskType() == 0x579) {
+        char kind = field_c->type;
         if (kind == 3)
             return new CTaskInteriorLieInBed(field_14, field_c, 0, m_DoInstantly);
         if (kind == 4)
@@ -624,7 +618,8 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
             return new CTaskSimpleStandStill(0x98967f, false, false, 8.0f);
         if (kind == 5) {
             if (g_interiorMan.AreAnimsLoaded(0)) {
-                float blend = m_DoInstantly ? 1000.0f : 4.0f;
+                float blend = 4.0f;
+                if (m_DoInstantly) blend = 1000.0f;
                 return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, 4.0f, field_14, 0);
             }
         } else if (kind == 6) {
@@ -642,7 +637,8 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
                 // asm 0x6a2088: ecx = [[this + 0x10] + 0xc], i.e. the group of the task's interior (field_10); the old
                 // reading passed the address of the interior manager as the group
                 CPed* ped = field_10->m_pGroup->GetPed(0);
-                CTask* task = ped->m_intelligence->m_TaskMgr.primary[4];
+                CPedIntelligence* intel = ped->m_intelligence;
+                CTask* task = intel->m_TaskMgr.primary[4];
                 if (task->GetTaskType() == 0x57d) {
                     ((CTaskInteriorShopKeeper*)task)->field_c = 1;
                     p->Say(0xbd, 0, 1.0f, 0, 0, 0);
@@ -665,29 +661,34 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
     CPed* ped = p;
     CTaskInteriorLieInBed* t = this;
     int cur = -1;
+    int animToPlay;
     if (t->m_Anim)
         cur = t->m_Anim->animId;
     ped->SetMoveState(1);
-    if (t->m_LastAnimFinished && !GetAssociation(ped->m_rwObject, t->m_BaseAnimId + 2)) {
-    done:
-        CPedAcquaintanceScanner* in = &ped->GetIntelligence()->m_eventScanner.m_pedAcquaintanceScanner;
-        in->m_bScanAllowedScriptPed = 1;
-        in->m_bScanAllowedInVehicle = 0;
-        in->m_bScanAllowedScriptedTask = 0;
-        return true;
+    if (t->m_LastAnimFinished) {
+        if (!GetAssociation(ped->m_rwObject, t->m_BaseAnimId + 2)) {
+            CPedAcquaintanceScanner* in = &ped->GetIntelligence()->m_eventScanner.m_pedAcquaintanceScanner;
+            in->m_bScanAllowedScriptPed = 1;
+            in->m_bScanAllowedInVehicle = 0;
+            in->m_bScanAllowedScriptedTask = 0;
+            return true;
+        }
     }
     if (t->m_TaskAborting) {
-        if (!g_interiorMan.AreAnimsLoaded(0))
-            goto done;
+        if (!g_interiorMan.AreAnimsLoaded(0)) {
+            CPedAcquaintanceScanner* in = &ped->GetIntelligence()->m_eventScanner.m_pedAcquaintanceScanner;
+            in->m_bScanAllowedScriptPed = 1;
+            in->m_bScanAllowedInVehicle = 0;
+            in->m_bScanAllowedScriptedTask = 0;
+            return true;
+        }
         if (cur == t->m_BaseAnimId) {
             t->m_Anim->blendDelta = -8.0f;
         } else if (cur == t->m_BaseAnimId + 1) {
             if (!t->m_UpdatePedPos) {
                 t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
-                t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
-                t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
-                t->m_UpdatePedPos = 1;
-                return false;
+                animToPlay = t->m_BaseAnimId + 2;
+                goto StartLoopAnim;
             }
         } else if (cur == t->m_BaseAnimId + 2) {
             t->m_Anim->speed = 3.0f;
@@ -707,10 +708,8 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
                     t->timer.length = t->m_GetOutAfterInterval;
                     t->timer.set = 1;
                 }
-                t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 1, 1000.0f);
-                t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
-                t->m_UpdatePedPos = 1;
-                return false;
+                animToPlay = t->m_BaseAnimId + 1;
+                goto StartLoopAnim;
             }
             t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId, 4.0f);
             t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
@@ -722,24 +721,25 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
                 t->timer.length = t->m_GetOutAfterInterval;
                 t->timer.set = 1;
             }
-            t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 1, 1000.0f);
-            t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
-            t->m_UpdatePedPos = 1;
+            animToPlay = t->m_BaseAnimId + 1;
+            goto StartLoopAnim;
         }
         return false;
     }
     if (t->m_UpdatePedPos) {
         CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
+        CVector tmp;
         if (cur == 0x152 || cur == 0x153)
-            pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[0]);
+            pos = *MultiplyMatrixWithVector(&tmp, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[0]);
         else if (cur == 0x155 || cur == 0x156)
-            pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[1]);
+            pos = *MultiplyMatrixWithVector(&tmp, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[1]);
         pos.z = z;
         ped->SetPosnV(&pos);
         t->m_UpdatePedPos = 0;
         if (cur == t->m_BaseAnimId + 1) {
-            float h = LimitAngle((float)(ped->m_fCurrentRotation + 3.1415927410125732));
+            float curRot = ped->m_fCurrentRotation;
+            float h = LimitAngle((float)(curRot + 3.1415927410125732));
             ped->m_fAimingRotation = h;
             ped->m_fCurrentRotation = h;
             if (ped->m_matrix)
@@ -748,20 +748,19 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
                 ped->m_placement.heading = h;
         }
     }
-    if (t->timer.set) {
-        if (t->timer.reset) {
-            t->timer.start = gTimeMs;
-            t->timer.reset = 0;
-        }
-        if (t->timer.length + t->timer.start <= gTimeMs && t->m_Anim->animId != t->m_BaseAnimId + 2) {
-            t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
-            t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
-            t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
-            t->m_UpdatePedPos = 1;
-        }
+    if (t->timer.IsOutOfTime() && t->m_Anim->animId != t->m_BaseAnimId + 2) {
+        t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+        t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
+        t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
+        t->m_UpdatePedPos = 1;
     }
     if (t->m_Anim->animId == t->m_BaseAnimId)
-        AlignToInfo_6a2850(ped, t->m_IntInfo);
+        AlignToInfo_6a2850(ped, &t->m_IntInfo);
+    return false;
+StartLoopAnim:
+    t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, animToPlay, 1000.0f);
+    t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
+    t->m_UpdatePedPos = 1;
     return false;
 }
 
@@ -775,22 +774,26 @@ void CTaskInteriorSitAtDesk::StartSitAnim(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
         t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
-    // random in 0..0xffff, scaled by 1/32768 (float), then by 100 / -3000 / -5000
-    int roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0);
     int anim, dur;
-    if (roll < 0x29) {
-        anim = roll < 0xb ? 0x14c : 0x14a;
-        roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -3000.0);
-        dur = 2000;
-    } else {
+    float r = (float)(rand() & 0xffff) * 0.000030517578125;
+    int roll = (int)(r * 100.0);
+    if (roll > 0x28) {
         anim = 0x14b;
-        roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -5000.0);
-        dur = 7000;
+        r = (float)(rand() & 0xffff) * 0.000030517578125;
+        dur = 0x1b58 - (int)(r * -5000.0);
+    } else if (roll > 0xa) {
+        anim = 0x14a;
+        r = (float)(rand() & 0xffff) * 0.000030517578125;
+        dur = 0x7d0 - (int)(r * -3000.0);
+    } else {
+        anim = 0x14c;
+        r = (float)(rand() & 0xffff) * 0.000030517578125;
+        dur = 0x7d0 - (int)(r * -3000.0);
     }
     t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, anim, blend);
     t->field_14->SetFinishCallback(SitAtDeskAnimFinishCB, this);
-    t->m_AnimTimer.length = dur - roll;
     t->m_AnimTimer.start = gTimeMs;
+    t->m_AnimTimer.length = dur;
     t->m_AnimTimer.set = 1;
 }
 
@@ -821,7 +824,8 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         cur = t->field_14->animId;
     ped->SetMoveState(1);
     if (t->m_TaskFinished && !GetAssociation(ped->m_rwObject, 0x149)) {
-        float h = LimitAngle((float)(ped->m_fCurrentRotation + 3.1415927410125732));
+        float curRot = ped->m_fCurrentRotation;
+        float h = LimitAngle((float)(curRot + 3.1415927410125732));
         ped->m_fAimingRotation = h;
         ped->m_fCurrentRotation = h;
         if (ped->m_matrix)
@@ -883,19 +887,21 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
         if ((unsigned)(cur - 330) <= 2) {
-            pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[2]);
+            CVector tmp;
+            pos = *MultiplyMatrixWithVector(&tmp, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[2]);
         } else if (cur == 0x149) {
             CVector neg;
             neg.x = -gAnimOffsets_ca6430[2][0];
             neg.y = -gAnimOffsets_ca6430[2][1];
             neg.z = -gAnimOffsets_ca6430[2][2];
-            pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, &neg);
+            CVector tmp;
+            pos = *MultiplyMatrixWithVector(&tmp, ped->m_matrix, &neg);
         }
         pos.z = z;
         ped->SetPosnV(&pos);
         t->m_UpdatePedPos = 0;
     }
-    if (t->sit_timer.set && (t->sit_timer.reset ? (t->sit_timer.start = gTimeMs, t->sit_timer.reset = 0) : 0, t->sit_timer.length + t->sit_timer.start <= gTimeMs)) {
+    if (t->sit_timer.IsOutOfTime()) {
         if (t->field_14->animId != 0x149) {
             t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, 0x149, 1000.0f);
@@ -912,7 +918,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         }
     }
     if (t->field_14->animId == 0x148)
-        AlignToInfo_6a2850(ped, t->m_InteriorInfo);
+        AlignToInfo_6a2850(ped, &t->m_InteriorInfo);
     return false;
 }
 
@@ -970,9 +976,11 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
     if (t->follow_up_anim) {
         CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
+        CVector tmp;
         if (cur == 0x159) {
-            pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);
-            float h = LimitAngle((float)(ped->m_fCurrentRotation + 3.1415927410125732));
+            pos = *MultiplyMatrixWithVector(&tmp, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);
+            float cur = ped->m_fCurrentRotation;
+            float h = LimitAngle((float)(cur + 3.1415927410125732));
             ped->m_fAimingRotation = h;
             ped->m_fCurrentRotation = h;
             if (ped->m_matrix)
@@ -980,37 +988,32 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
             else
                 ped->m_placement.heading = h;
         } else if (cur == 0x158) {
-            pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);
+            pos = *MultiplyMatrixWithVector(&tmp, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);
         }
         pos.z = z;
         ped->SetPosnV(&pos);
         t->follow_up_anim = 0;
     }
-    if (t->sit_timer.set) {
-        if (t->sit_timer.reset) {
-            t->sit_timer.start = gTimeMs;
-            t->sit_timer.reset = 0;
-        }
-        if (t->sit_timer.length + t->sit_timer.start <= gTimeMs && t->m_pAnim->animId != 0x158) {
-            t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
-            t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
-            t->m_pAnim->SetFinishCallback(SitInChairAnimFinishCB, this);
-            t->follow_up_anim = 1;
-        }
+    if (t->sit_timer.IsOutOfTime() && t->m_pAnim->animId != 0x158) {
+        t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+        t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
+        t->m_pAnim->SetFinishCallback(SitInChairAnimFinishCB, this);
+        t->follow_up_anim = 1;
     }
     if (t->m_pAnim->animId == 0x157)
-        AlignToInfo_6a2850(ped, t->m_pInteriorInfo);
+        AlignToInfo_6a2850(ped, &t->m_pInteriorInfo);
 tail:
     // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
     if (t->m_pAnim && t->m_pAnim->animId == 0x159) {
-        if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
+        if (!gIkMgr.IsLooking(ped) && RandomRange(0, 1000) > 0x3d4) {
             InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup(ped);
             if (node) {
                 InteriorInfo_t* found = 0;
                 Interior_c* a = 0;
                 float c;
-                CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                node->FindClosestInteriorInfo(0, pp->x, pp->y, pp->z, 10.0f, &found, &a, &c);
+                CVector& pp = *PLACEABLE_POS(ped);
+                FindClosestInteriorInfoFn findClosest = (FindClosestInteriorInfoFn)&InteriorGroup_c::FindClosestInteriorInfo;
+                (node->*findClosest)(0, pp, 10.0f, &found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
                     gIkMgr.LookAt("TaskSitInChair", ped, 0, time, -1, &found->pos, false, 0.25f, 500, 3, 0);
@@ -1018,7 +1021,7 @@ tail:
                 }
             }
         }
-    } else if (gIkMgr.Func_635f30(ped)) {
+    } else if (gIkMgr.IsLooking(ped)) {
         gIkMgr.AbortLookAt(ped, 0xfa);
     }
     return false;

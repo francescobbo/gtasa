@@ -5,7 +5,6 @@
 #include "Maths.h"
 #include "Pad.h"
 #include "Task.h"
-#include "RdataConsts.h"
 #include "IkMgr.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -20,12 +19,13 @@
 #include "Vector2D.h"
 #include "Timer.h"
 #include "PointRoute.h"
+#include "EventHandler.h"
 extern float gTimeStep;                               // 0xc0fd50 time step
+extern const double gDoubleOne_8a1dc0; // 0x8a1dc0
+extern const double gDoubleHalf_8a1dd0; // 0x8a1dd0
 float LimitAngle(float a);                            // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
-int Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
-void Func_468190(CNodeRoute*); // 0x468190
 
 // 0x6914d0
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) {
@@ -43,14 +43,14 @@ int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
 // 0x691520
 void CTaskSimpleAchieveHeading::QuitIK(CPed* p) {
     CPed* ped = p;
-    if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
+    if ((field_14 & 1) && gIkMgr.IsLooking(ped))
         gIkMgr.AbortLookAt(ped, 250);
 }
 
 // 0x691560
 bool CTaskSimpleAchieveHeading::MakeAbortable(CPed* p, int priority, CEvent* ev) {
     CPed* ped = p;
-    if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
+    if ((field_14 & 1) && gIkMgr.IsLooking(ped))
         gIkMgr.AbortLookAt(ped, 250);
     if (priority == 2) {
         ped->m_fAimingRotation = ped->m_fCurrentRotation;
@@ -70,7 +70,7 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
     CPad* pad = CPad::GetPad(0);
     if (ped == (CPed*)FindPlayerPed(-1) && !pad->DisablePlayerControls)
         return;
-    if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
+    if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.GetLookAtEntity(ped))
         return;
     if (ped->m_intelligence->m_TaskMgr.GetTaskSecondary(5))
         return;
@@ -105,34 +105,31 @@ bool CTaskSimpleAchieveHeading::ProcessPed(CPed* p) {
     }
     ped->m_fAimingRotation = ped->m_fCurrentRotation;
     ped->ResetTurnSpeed();
-    if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
+    if ((field_14 & 1) && gIkMgr.IsLooking(ped))
         gIkMgr.AbortLookAt(ped, 250);
     return true;
 }
 
 // 0x691820
-CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b) {
-    CVector* target = &m_vecTargetPoint;
-    CVector* np = p;
-    m_moveState = moveState;
+CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b)
+    : m_moveState(moveState) {
     m_bMustOverShootTarget = a & 1;
     m_bStopExactly = b & 1;
     m_bTrackingEntity = 0;
     field_24_10 = 0;
-    if (target->x != np->x || target->y != np->y || target->z != np->z || m_fRadius != r || m_fMoveStateRadius != r2) {
-        *target = *np;
+    CVector& target = m_vecTargetPoint;
+    if (target.x != p->x || target.y != p->y || target.z != p->z || m_fRadius != m_fRadius || m_fMoveStateRadius != r2) {
+        m_vecTargetPoint = *p;
         m_fRadius = r;
-        m_fMoveStateRadius = r2;
         m_bNewTarget = 1;
+        m_fMoveStateRadius = r2;
     }
     if (m_bStopExactly) {
         m_bMustOverShootTarget = 0;
-        float rr;
         if (moveState > 4)
-            rr = m_fRadius < 1.0 ? 1.0f : m_fRadius;
+            m_fRadius = m_fRadius < gDoubleOne_8a1dc0 ? 1.0f : m_fRadius;
         else
-            rr = m_fRadius < 0.5 ? 0.5f : m_fRadius;
-        m_fRadius = rr;
+            m_fRadius = m_fRadius < gDoubleHalf_8a1dd0 ? 0.5f : m_fRadius;
         m_fMoveStateRadius = 0.0f;
     }
 }
@@ -230,7 +227,7 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
 // 0x691e10
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
     bool r = m_pSubTask->MakeAbortable(a, b, c);
-    if (r && b == 1 && (!c || !(char)Func_4c5610(c)) && timer.set) {
+    if (r && b == 1 && (!c || !(char)CEventHandler::IsTemporaryEvent(c)) && timer.set) {
         timer.reset = true;
         const unsigned& elapsed = gTimeMs - timer.start; // a reference temporary keeps `now - start` (see 0x65e840)
         timer.length -= elapsed;
@@ -240,7 +237,7 @@ bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEve
 
 // 0x691e70
 void CTaskComplexGoToPointAndStandStillTimed::StopTimer(CEvent* ev) {
-    if (!(char)Func_4c5610(ev) && timer.set) {
+    if (!(char)CEventHandler::IsTemporaryEvent(ev) && timer.set) {
         timer.reset = true;
         const unsigned& elapsed = gTimeMs - timer.start; // a reference temporary keeps `now - start` (see 0x65e840)
         timer.length -= elapsed;
@@ -269,7 +266,7 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(int moveState, CVector*
     if (m_aimAtEntity)
         m_aimAtEntity->RegisterReference(&m_aimAtEntity);
     // field_20 / field_2c / field_30 are compared before they were ever set (sic)
-    if (target->x != m_movePos.x || target->y != m_movePos.y || target->z != m_movePos.z || radius != m_moveTargetRadius || radius2 != m_slowDownDistance) {
+    if (m_movePos.x != target->x || m_movePos.y != target->y || m_movePos.z != target->z || m_moveTargetRadius != radius || m_slowDownDistance != radius2) {
         m_movePos = *target;
         m_moveTargetRadius = radius;
         m_newTargetSet |= 1;
@@ -339,9 +336,9 @@ CTask* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
                     mgr->SetTaskSecondary(new CTaskSimpleUseGun(m_aimAtEntity, m_aimPos, 1, 1, 0), 0);
                 } else if (intel->GetTaskUseGun()) {
                     if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
-                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, m_aimAtEntity, 2);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->ControlGun(ped, m_aimAtEntity, 2);
                     else
-                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, m_aimAtEntity, 1);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->ControlGun(ped, m_aimAtEntity, 1);
                 } else {
                     mgr->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                 }
@@ -391,24 +388,6 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed*
     if (m_pSubTask->GetTaskType() == 0x384)
         ((CTaskSimpleGoToPoint*)m_pSubTask)->move_state = m_MoveState;
     return m_pSubTask;
-}
-
-// 0x692d60
-CNodeRoute* CNodeRoute::Func_692d60(char a0) {
-    if ((a0 & 1)) {
-        Func_468190(this);
-    }
-    return this;
-}
-
-// a temporary event pauses the time limit
-// 0x692d80
-void CTaskComplexFollowNodeRoute::StopTimer(CEvent* ev) {
-    if (!(char)Func_4c5610(ev) && timerSet) {
-        timerReset = true;
-        const unsigned& elapsed = gTimeMs - timerStart; // a reference temporary keeps `now - start` (see 0x65e840)
-        timerLength -= elapsed;
-    }
 }
 
 // 0x697740 target: ??_GCTaskSimpleAchieveHeading@@UAEPAXI@Z

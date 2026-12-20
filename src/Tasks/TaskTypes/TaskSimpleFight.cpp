@@ -2,7 +2,6 @@
 #include <string.h>
 #include <math.h>
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "Vector.h"
 #include "FxManager.h"
@@ -17,6 +16,7 @@
 #include "AnimBlendAssoc.h"
 #include "TaskManager.h"
 #include "MeleeCombo.h"
+#include "GameFlags.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
 CColSphere gFightSphere_ca4ff4; // 0xca4ff4 the sphere of the fight's col model (gStrikeColModel -> gStrikeColData)
@@ -24,46 +24,34 @@ extern CColData gStrikeColData; // 0xca508c (Tasks/TaskTypes/TaskComplexKillPedS
 extern CColModel gStrikeColModel; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
 
 // callees (this-call with the object in ecx): member calls on the class that declares the address.
-static inline void Func_5537f0(CEntity* self) { ((CPhysical*)self)->AddToMovingList(); }
-static inline void Func_553b20(CEntity* self, float fx, float fy, float fz, float px, float py, float pz, int turn) {
-    CVector f = CVector(fx, fy, fz);
-    CVector p = CVector(px, py, pz);
-    ((CPhysical*)self)->ApplyForce(f, p, turn != 0);
-}
-static inline void Func_5b7ee0(CEntity* self, float f, CVector* pos, CVector* normal, CPed* by, int type) {
-    ((CObject*)self)->TakeDamage(f, pos, normal, by, type);
-}
-bool Func_54d790(); // 0x54d790 (Pad.cpp; this in ecx is ignored)
 static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((CPed*)self)->GetBonePosition(pos, a, b != 0); }
-// 0x5fbea0 is CPed::IsAlive (Ped.h); the caller tests the target as a ped (see the type test above)
-static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
 
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).
-void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
+void CTaskSimpleFight::FightHitObj(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     CVector n = *normal;
     CEntity* o = obj;
-    float scale = (float)(this->Func_63bfa0(ped) * 10.0);
+    float scale = (float)(this->GetStrikeDamage(ped) * 10.0);
     if (((CObject*)o)->m_damageEffect < 200 && !(((CPhysical*)o)->m_physicalFlags & 4) && !(99.9f <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
         unsigned flags = obj->m_flags;
         CObjectInfo* ci = ((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(ci->uprootLimit > 0.0f)) {
             obj->SetIsStatic(0);
-            Func_5537f0(obj);
+            ((CPhysical*)obj)->AddToMovingList(); // 0x5537f0
         }
         flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
             float k = (((CPhysical*)o)->m_physicalFlags & 0x80) ? -0.1f : -0.5f;
             CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : obj->m_placement.GetPos();
-            Func_553b20(obj, (k * n.x), (k * n.y), (k * n.z),
-                        pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);
+            ((CPhysical*)obj)->ApplyForce(CVector((k * n.x), (k * n.y), (k * n.z)),
+                                          CVector(pos->x - pb->x, pos->y - pb->y, pos->z - pb->z), true); // 0x553b20
         }
     }
     int idx = ped->m_currentWeaponSlot;
     int weapon = ped->m_weapons[idx].type;
-    Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
+    ((CObject*)obj)->ObjectDamage(scale, pos, &n, ped, weapon); // 0x5b7ee0
     idx = ped->m_currentWeaponSlot;
     if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.AddAudioEvent(0x9b);
     int sound = gMeleeCombos[m_nComboSet - 4].animA[combo_move];
@@ -73,7 +61,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
 }
 
 // 0x63cf50
-void CTaskSimpleFight::Func_63cf50(float radius) {
+void CTaskSimpleFight::FightSetUpCol(float radius) {
     if (gStrikeColModel.m_pColData == 0) {
         gStrikeColModel.m_pColData = &gStrikeColData;
         gStrikeColData.m_pSpheres = &gFightSphere_ca4ff4;
@@ -92,8 +80,8 @@ void CTaskSimpleFight::Func_63cf50(float radius) {
 // 0x63d030
 // Draft: branch structure follows the asm; float temporaries are named by role. Parts marked
 // "unsure" are read from the asm but not checked against the original's float order yet.
-bool CTaskSimpleFight::Func_63d030(CPed* ped) {
-    if (!Func_54d790()) return false;
+bool CTaskSimpleFight::FindTargetOnGround(CPed* ped) {
+    if (!CLocalisation::KickingWhenDown()) return false;
     CPed* ped_c = ped;
     CVector origin = CVector(0.0f, 0.0f, 0.0f);
     float row = gMeleeCombos[this->m_nComboSet - 4].radius[3];
@@ -106,7 +94,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
             return target == ped->m_standingOnEntity;
         }
         GetBonePosition(target, &origin, 3, 0);
-        if (Func_5fbea0(target)) {
+        if (((CPed*)target)->IsAlive()) { // 0x5fbea0
             CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped_c->m_placement.GetPos();
             if (p->z - (float)0.20000000298023224 > 0.0f) { // unsure: sign test on the ped's z
                 if (!(((CPed*)target)->m_nPedFlags & 0x4000000)) return false;
@@ -183,7 +171,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 }
 
 // 0x63d4c0
-void CTaskSimpleFight::Func_63d4c0(CAnimBlendAssociation* assoc, void* task) {
+void CTaskSimpleFight::FinishMeleeAnimCB(CAnimBlendAssociation* assoc, void* task) {
     CTaskSimpleFight* t = (CTaskSimpleFight*)task;
     if (t->attack_anim == assoc) {
         t->attack_anim = 0;

@@ -138,16 +138,16 @@ CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed)
 
 // 0x651d00 target: ??0CTaskSimpleDie@@QAE@PAXHMM@Z
 CTaskSimpleDie::CTaskSimpleDie(void* hier, int flags, float blend, float speed) {
-    m_blendDelta = blend;
     CAnimBlendHierarchy* h = (CAnimBlendHierarchy*)hier;
     int f = flags;
-    m_animSpeed = speed;
     m_animGroupId = 0;
-    m_animAssociation = 0;
-    m_nFlags &= 0xfc;
     m_animId = 0xf;
     m_animHierarchy = h;
     m_animFlags = f;
+    m_blendDelta = blend;
+    m_animSpeed = speed;
+    m_nFlags &= 0xfc;
+    m_animAssociation = 0;
 }
 
 // 0x651c70 target: ??0CTaskSimpleDie@@QAE@PBD0HMM@Z

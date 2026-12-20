@@ -4,7 +4,6 @@
 #include "Maths.h"
 #include "Matrix.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "QuadTreeNode.h"
 #include "EntryExit.h"
 #include "Rect.h"

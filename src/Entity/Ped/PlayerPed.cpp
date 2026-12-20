@@ -3,7 +3,6 @@
 #include "VisibilityPlugins.h"
 #include "PlayerPed.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedGroupMembers.h"
 #include "PedIntelligence.h"
 #include "TaskManager.h"
@@ -30,11 +29,11 @@
 #include "PedModelInfo.h"
 #include "AnimBlendHierarchy.h"
 #include "GameLogic.h"
+#include "WeaponEffects.h"
 // This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
 inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
 inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
-void Func_775fa0(int);                  // 0x775fa0
 float g_945b18 = 5.0f; // 0x945b18
 void WorldRemove(CEntity* e); // 0x57c480
 void WorldAdd(CEntity* e);    // 0x57c410
@@ -62,7 +61,6 @@ SprintControlData PLAYER_SPRINT_SET[4] = { // 0x945b20 (8 floats, 0x20 bytes per
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
-int Func_5bc0b0();                             // 0x5bc0b0
 void RequestModel(int id, int flags);   // 0x408b00
 // 0x626010
 void CPlayerPed::SetMoveAnim() {}
@@ -227,7 +225,7 @@ player1:
         }
     }
 add:
-    group = group + Func_5bc0b0() - 54;
+    group = group + CClothes::GetDefaultPlayerMotionGroup() - 54;
 set:
     if (m_animGroup != group) {
         m_animGroup = group;
@@ -294,7 +292,7 @@ void CPed::ClearWeaponTarget() {
         }
         m_pTargetedObject = 0;
         gCamera.ClearPlayerWeaponMode();
-        Func_775fa0(m_pedType);
+        CWeaponEffects::ClearCrossHair(m_pedType);
     }
 }
 
@@ -599,7 +597,7 @@ void CPlayerPed::ResetPlayerBreath() {
 }
 
 // 0x6269c0
-bool Func_6269c0(CEntity* e) { // callers test al
+bool PedCanBeTargettedVehicleWise(CEntity* e) { // callers test al
     CPed* ped = (CPed*)e;
     if (!(ped->m_nPedFlags & 0x100))
         return true;

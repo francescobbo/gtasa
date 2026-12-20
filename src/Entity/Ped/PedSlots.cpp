@@ -1,6 +1,5 @@
 // Boundary: unproven: objmap medium confidence; kept whole (CPedSlots, CPedSlot, CCoverPoint and the Func_638xxx helpers)
 #include <windows.h>
-#include "RdataConsts.h"
 #include "TaskManager.h"
 #include <string.h>
 #include <stdio.h>
@@ -17,6 +16,7 @@
 #include "PtrList.h"
 #include "PtrListDouble.h"
 #include "CoverPoint.h"
+#include "Cover.h"
 #include "Timer.h"
 #include "FormationHelpers.h"
 #include "Sector.h"
@@ -176,7 +176,7 @@ static void AddToListHead_639(CEntity* e) {
 // P = the point's position (entity matrix pos for used 1/2, record pos for used 3).
 // The original calls GetPosition() at each use (5 calls) and sqrt 3 times; the two sqrt results for
 // param_2 (d2 from ref, d3 from P) are computed but their use is not traced yet (asm 638e9c-638ee8).
-CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
+CCoverPoint* CCover::FindAndReserveCoverPoint(CEntity* param_1, float* param_2, char param_3) {
     float best = 99999.9f;
     int bestIdx = -1;
     int slot = 0;
@@ -270,7 +270,7 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
 // 0x638f60
 // draft: for record r (owner `who`), writes the point of its entity (type 1), the nearest of two
 // candidate points (type 2) or its own position (type 3) to out. Returns false when no point fits.
-bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
+bool CCover::FindCoordinatesCoverPoint(CCoverPoint* r, CEntity* who, float* from, float* out) {
     if ((CEntity*)r->m_CoveredPeds[1] != who && (CEntity*)r->m_CoveredPeds[0] != who) return false;
     switch (r->used) {
         case 1: {
@@ -743,7 +743,7 @@ float* Func_6386c0(float* p, unsigned char a) {
 // 0x638730
 // Record test: frees a type 1-3 record whose entity is gone, then returns 1 unless the point
 // lies on the back side (dot with the record's direction <= threshold) of a type-3 record.
-unsigned char Func_638730(CCoverPoint* rec, float x, float y, float z) {
+unsigned char CCover::DoesCoverPointStillProvideCover(CCoverPoint* rec, float x, float y, float z) {
     float dx, dy, dz;
     float buf[3];
     float* dir;

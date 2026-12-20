@@ -201,7 +201,7 @@ public:
     CEntity* GetSourceEntity();                // 0x4b52a0
     bool TakesPriorityOver(CEvent* other);  // 0x4b5330
     float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
-    __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see Events/CEvent.cpp)
+    __declspec(noinline) int HasKilledPed(); // 0x4b33e0 the response's field_8 and the editable response's flag (see Events/CEvent.cpp)
     void Func_4c1060(int group, int id, float a, float b); // 0x4c1060 stores +0x28, +0x2c, +0x30, +0x34 (no caller)
     unsigned Func_4c0fb0(); // 0x4c0fb0 returns m_nStartTime
     CEntity* Func_4c0fc0(); // 0x4c0fc0 returns m_pSourceEntity
@@ -300,7 +300,7 @@ public:
 class CEventDraggedOutCar : public CEventEditableResponse { // vtable 0x8a47ac
 public:
     CEventDraggedOutCar(CEntity* veh, CEntity* ped, bool driver); // 0x4b4a40
-    ~CEventDraggedOutCar();
+    ~CEventDraggedOutCar(); // 0x4b4b20
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();

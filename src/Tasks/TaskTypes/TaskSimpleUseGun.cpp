@@ -2,7 +2,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "AnimManager.h"
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Entity.h"
 #include "Ped.h"
@@ -17,27 +16,38 @@
 #include <math.h>
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float gTimeStep;            // 0xc0fd50
+static inline bool WeaponFlag(const CWeaponInfo* wi, int bit) { return (wi->flags >> bit) & 1; }
+static inline bool IkFlag(const CPedIK* ik, int bit) { return ((ik->m_flags >> bit) & 1) != 0; }
+static inline void IkSetFlag(CPedIK* ik, unsigned f) { ik->m_flags |= f; }
+static inline void IkClearFlag(CPedIK* ik, unsigned f) { ik->m_flags &= ~f; }
+static inline float MathAbs(float f) { return fabsf(f); }
+static inline float MathMax(float v1, float v2) { if (v1 > v2) return v1; else return v2; }
+static inline float MathMin(float v1, float v2) { if (v1 < v2) return v1; else return v2; }
+#define FIGHT_MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define FIGHT_MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 
 // 0x63d9a0
 CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c) {
-    field_f = a;
-    this->m_IsFinished = 0;
-    this->m_IsInControl = 1;
+    m_IsFinished = 0;
+    m_IsInControl = 1;
     m_HasMoveControl = 0;
     m_HasFiredGun = 0;
-    this->field_c = 0;
-    this->field_d = 0;
+    field_c = 0;
+    field_d = 0;
     field_e = 0;
+    field_f = a;
     m_nLastCommand = -1;
-    field_14 = 0.0f;
-    field_18 = 0.0f;
+    // The shared header splits the CVector2D at +0x14 into two floats; the Android source's
+    // CVector2D assignment gives the original store order.
+    CVector2D& mv = *(CVector2D*)&field_14;
+    mv.x = 0.0f;
+    mv.y = 0.0f;
     field_1c = target;
-    if (target) {
-        target->RegisterReference((CEntity**)&field_1c);
+    if (field_1c) {
+        field_1c->RegisterReference((CEntity**)&field_1c);
     }
     field_20 = v;
-    field_3b = c;
     field_2c = 0;
     weapon_info = 0;
     field_34 = b;
@@ -45,6 +55,7 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b
     field_36 = 0;
     field_38 = 0xff;
     field_39 = 0;
+    field_3b = c;
 }
 
 // 0x63da50
@@ -62,7 +73,7 @@ CTaskSimpleUseGun::~CTaskSimpleUseGun() {
 }
 
 // 0x63db60
-bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
+bool CTaskSimpleUseGun::ControlGun(CPed* ped, CEntity* target, char mode) {
     m_IsInControl = 1;
     if (target != field_1c) {
         if (field_1c) {
@@ -86,13 +97,13 @@ bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
 void CTaskSimpleUseGun::AbortIK(CPed* ped) {
     if (field_39) {
         if (gIkMgr.HasChain(0, ped))
-            gIkMgr.Func_6360a0(0, ped, 250);
+            gIkMgr.AbortPointArm(0, ped, 250);
         if (gIkMgr.HasChain(1, ped))
-            gIkMgr.Func_6360a0(1, ped, 250);
+            gIkMgr.AbortPointArm(1, ped, 250);
         field_39 = 0;
     }
     if (field_3a) {
-        if (gIkMgr.Func_635f30(ped))
+        if (gIkMgr.IsLooking(ped))
             gIkMgr.AbortLookAt(ped, 250);
         field_3a = 0;
     }
@@ -100,7 +111,7 @@ void CTaskSimpleUseGun::AbortIK(CPed* ped) {
 }
 
 // 0x63dbc0
-bool CTaskSimpleUseGun::Func_63dbc0() {
+bool CTaskSimpleUseGun::PlayerPassiveControlGun() {
     m_IsInControl = 1;
     if (m_nLastCommand < 2) {
         if (field_f < 2) {
@@ -113,23 +124,23 @@ bool CTaskSimpleUseGun::Func_63dbc0() {
 }
 
 // 0x63dbe0
-bool CTaskSimpleUseGun::ControlGunMove(CVector2D* p0) {
-    if (!((p0->y - field_18) > (float)(gTimeStep * 0.07000000029802322))) {
-    }
-    field_18 = (p0->y - field_18) > (float)(gTimeStep * 0.07000000029802322) ? field_18 + (float)(gTimeStep * 0.07000000029802322) : (p0->y - field_18) < -(float)(gTimeStep * 0.07000000029802322) ? field_18 - (float)(gTimeStep * 0.07000000029802322)
-                                                                                                                                                                                                               : p0->y;
-    if ((float)(gTimeStep * 0.07000000029802322) < (p0->x - field_14)) {
-        m_HasMoveControl = 1;
-        field_14 = (float)(gTimeStep * 0.07000000029802322) + field_14;
-        return true;
-    }
-    if ((p0->x - field_14) < -(float)(gTimeStep * 0.07000000029802322)) {
-        m_HasMoveControl = 1;
-        field_14 = field_14 - (float)(gTimeStep * 0.07000000029802322);
-    } else {
-        m_HasMoveControl = 1;
-        field_14 = p0->x;
-    }
+bool CTaskSimpleUseGun::ControlGunMove(CVector2D* pMoveVec) {
+    float maxAccel = (float)(gTimeStep * 0.07000000029802322);
+    float diff = pMoveVec->y - field_18;
+    if (diff > maxAccel)
+        field_18 = field_18 + maxAccel;
+    else if (diff < -maxAccel)
+        field_18 -= maxAccel;
+    else
+        field_18 = pMoveVec->y;
+    diff = pMoveVec->x - field_14;
+    if (diff > maxAccel)
+        field_14 += maxAccel;
+    else if (diff < -maxAccel)
+        field_14 -= maxAccel;
+    else
+        field_14 = pMoveVec->x;
+    m_HasMoveControl = 1;
     return true;
 }
 
@@ -164,24 +175,14 @@ void UseGunAnimFinishCB(CAnimBlendAssociation* param_1, void* task) {
 // Field offsets follow the original object layout.
 // 0x63dcc0
 void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
-    CTaskSimpleUseGun* param_1 = this;
-    CPed* param_2 = ped;
-    float fVar1;
-
-    CAnimBlendAssociation* assoc = this->field_2c;
-    if (((assoc != 0) && (0.0 < assoc->blendAmount)) &&
-        (fVar1 = assoc->blendDelta, !(fVar1 != fVar1) && 0.0 < fVar1 != (fVar1 == 0.0))) {
-        assoc->blendDelta = -8.0f;
-    }
-    if (this->field_2c != (void*)0x0) {
-        this->field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
-    }
-    this->field_2c = 0;
-    if (this->m_nLastCommand < '\x06') {
-        this->m_nLastCommand = 0;
-    }
-    param_1->AbortIK((CPed*)(uintptr_t)((intptr_t)param_2));
-    return;
+    if (field_2c && field_2c->blendAmount > 0.0f && field_2c->blendDelta >= 0.0f)
+        field_2c->blendDelta = -8.0f;
+    if (field_2c)
+        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+    field_2c = 0;
+    if (m_nLastCommand < 6)
+        m_nLastCommand = 0;
+    AbortIK(ped);
 }
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
@@ -191,14 +192,12 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // Callee conventions are guessed from the call sites; the names are placeholders.
 float g_94673c = 1.0f; // 0x94673c
 float g_946740 = 0.5773f; // 0x946740
-unsigned int g_946744 = 0x3f000000; // 0x946744 (raw bits = 0.5f in the exe; Func_63e8d0 resets it to 1.0f)
-unsigned int g_946748 = 250; // 0x946748 (raw bits)
+float g_946744 = 0.5f; // 0x946744 ARM_IK_AIM_RATE
+int g_946748 = 250; // 0x946748 ARM_IK_AIM_BLEND_TIME
 
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
 void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
-bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
-
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
 static CVector* DraftEntityPoint(CEntity* e) {
     CMatrixLink* q = e->m_matrix;
@@ -206,493 +205,381 @@ static CVector* DraftEntityPoint(CEntity* e) {
 }
 
 // 0x63dd30
-bool Func_63dd30(CPed* ped, CEntity* target) {
-    CPed* p = ped;
-    CPedIntelligence* intel = ped->m_intelligence;
-    int slot = 0;
-    CEntity* cand = 0;
+bool CTaskSimpleUseGun::RequirePistolWhip(CPed* ped, CEntity* target) {
+    CPed* pTestPed = NULL;
+    CEntity** ppClosePeds = ped->m_intelligence->m_pedScanner.m_apEntities;
+    int i = 0;
     if (target && (target->m_typeStatus & 7) == 3) {
-        slot = 0xf;
-        cand = target;
+        pTestPed = (CPed*)target;
+        i = 0xf;
     }
-    CTaskSimpleUseGun* t = (CTaskSimpleUseGun*)intel->GetTaskUseGun();
-    if (t && t->m_nLastCommand == 5) return false;
-    for (; slot < 0x10; ++slot) {
-        CPed* c = (CPed*)cand;
-        cand = 0;
-        if (!c) {
-            c = (CPed*)intel->m_pedScanner.m_apEntities[slot];
-            if (!c) continue;
+    CTaskSimpleUseGun* pTask = (CTaskSimpleUseGun*)ped->m_intelligence->GetTaskUseGun();
+    if (pTask && pTask->m_nLastCommand == 5)
+        return false;
+    for (; i < 0x10; i++) {
+        if (pTestPed == NULL)
+            pTestPed = (CPed*)ppClosePeds[i];
+        if (pTestPed) {
+            CVector vecHeadPos;
+            pTestPed->GetBonePosition(&vecHeadPos, 5, false);
+            if (pTestPed->IsAlive() &&
+                (double)vecHeadPos.z > ped->GetPosition()->z &&
+                (double)vecHeadPos.z < ped->GetPosition()->z + 1.5) {
+                if (!(pTestPed->m_nThirdPedFlags & 0x100000) ||
+                    ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask()->GetTaskType() == 0xcd) {
+                    CMatrix* mat = ped->m_matrix;
+                    float fFwd = DotProduct(*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition(), mat->up);
+                    if (fFwd > 0.0f &&
+                        (*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition()).Magnitude2D() < g_94673c) {
+                        float fRight = DotProduct(*DraftEntityPoint((CEntity*)pTestPed) - *ped->GetPosition(), mat->right);
+                        if (fabsf(fRight) / fFwd < g_946740)
+                            return true;
+                    }
+                }
+            }
         }
-        float buf[3];
-        c->GetBonePosition((CVector*)buf, 5, false);
-        if (!c->IsAlive()) continue;
-        CVector* ref = ((CPlaceable*)p)->GetPosition();
-        if (!(ref->z < buf[2] && ref->z + (float)1.5 > buf[2])) continue;
-        if (c->m_nThirdPedFlags & 0x100000) {
-            if (intel->m_TaskMgr.GetSimplestActiveTask()->GetTaskType() != 0xcd) continue;
-        }
-        CMatrix* esi = ped->m_matrix;
-        CVector* ep = DraftEntityPoint((CEntity*)c);
-        CVector* r0 = ((CPlaceable*)p)->GetPosition();
-        float dx = ep->x - r0->x, dy = ep->y - r0->y, dz = ep->z - r0->z;
-        float facing = esi->up.x * dx + esi->up.y * dy + esi->up.z * dz;
-        if (!(facing > 0.0f)) continue;
-        ep = DraftEntityPoint((CEntity*)c);
-        r0 = ((CPlaceable*)p)->GetPosition();
-        float ex = ep->x - r0->x, ey = ep->y - r0->y;
-        float len = sqrt(ex * ex + ey * ey);
-        if (!(len < g_94673c)) continue;
-        ep = DraftEntityPoint((CEntity*)c);
-        r0 = ((CPlaceable*)p)->GetPosition();
-        float fx = ep->x - r0->x, fy = ep->y - r0->y, fz = ep->z - r0->z;
-        float dot2 = esi->right.x * fx + esi->right.y * fy + esi->right.z * fz;
-        float ratio = (dot2 < 0 ? -dot2 : dot2) / facing;
-        if (ratio < g_946740) return true;
+        pTestPed = NULL;
     }
     return false;
 }
 
 // 0x63df70
 void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
-    CPed* p = ped;
-    RwObject* clump = ped->m_rwObject;
-    CAnimBlendAssociation* h31 = GetAssociation(clump, 0x31);
-    CAnimBlendAssociation* h32 = GetAssociation(clump, 0x32);
-    CAnimBlendAssociation* h33 = GetAssociation(clump, 0x33);
-    CAnimBlendAssociation* h34 = GetAssociation(clump, 0x34);
-    CAnimBlendAssociation* h35 = GetAssociation(clump, 0x35);
+    float fMoveLength, fRealMoveLength;
+    CAnimBlendAssociation* pAnimStance = GetAssociation(ped->m_rwObject, 0x31);
+    CAnimBlendAssociation* pAnimFwd = GetAssociation(ped->m_rwObject, 0x32);
+    CAnimBlendAssociation* pAnimLeft = GetAssociation(ped->m_rwObject, 0x33);
+    CAnimBlendAssociation* pAnimBack = GetAssociation(ped->m_rwObject, 0x34);
+    CAnimBlendAssociation* pAnimRight = GetAssociation(ped->m_rwObject, 0x35);
     if (ped->m_nPedFlags & 0x4000000) {
         CTaskSimpleDuck* duck = (CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(1);
-        char kind = this->m_nLastCommand;
-        if (duck && (kind == 2 || kind == 3 || kind == 4))
+        if (duck && (m_nLastCommand == 2 || m_nLastCommand == 3 || m_nLastCommand == 4))
             duck->ForceStopMove();
         field_14 = 0.0f;
         field_18 = 0.0f;
         m_HasMoveControl = 0;
         return;
     }
-    float local_93f578, local_93f584 = 1.0f, local_c;
-    if (this->m_HasMoveControl == 0 ||
-        (this->m_nLastCommand == 2 && (this->weapon_info->flags >> 5 & 1) == 0)) {
-        local_93f578 = 0.0f;
-        local_c = 0.0f;
+    if (m_HasMoveControl && (m_nLastCommand != 2 || WeaponFlag(this->weapon_info, 5))) {
+        fMoveLength = MathAbs(field_18) + MathAbs(field_14);
+        fRealMoveLength = sqrt(field_18 * field_18 + field_14 * field_14);
     } else {
-        local_93f578 = (field_18 < 0 ? -field_18 : field_18) + (field_14 < 0 ? -field_14 : field_14);
-        // asm 0x63e049..0x63e06b: local_c is the Euclidean length sqrt(x*x + z*z), not the L1 sum above
-        local_c = sqrt(field_14 * field_14 + field_18 * field_18);
+        fMoveLength = 0.0f;
+        fRealMoveLength = 0.0f;
     }
-    float fVar3 = local_93f578;
-    if ((float)0.1f <= local_93f578) {
-        if ((this->weapon_info->flags >> 1 & 1) == 0) {
-            // ground-contact branch: weighted steering of the h31..h35 nodes
-            if (h31) {
-                float f1c = h31->blendDelta;
-                float fv = (float)50.0;
-                local_93f584 = 0.0f;
-                // asm 0x63e25e: jp skips only for delta < 0 (0 vs delta: 'delta >= 0' decays, equal included)
-                if (f1c >= 0.0f) {
-                    h31->blendDelta = 0.0f;
-                    local_93f578 = h31->blendAmount - (gTimeStep * (float)8.0) / fv;
-                    if (local_93f578 < 0.0f) local_93f578 = 0.0f;
-                    h31->blendAmount = local_93f578;
-                }
-                float w = h31->blendAmount + (gTimeStep * h31->blendDelta) / fv;
-                if (w > 1.0f) w = 1.0f;
-                local_93f584 = 1.0f - (w < 0.0f ? 0.0f : w);
-            }
-            float fx = (local_93f584 * field_14) / fVar3;
-            float fy = (local_93f584 * field_18) / fVar3;
-            if (fx <= 0.0f) {
-                if (fx < 0.0f) {
-                    if (h35) {
-                        h35->blendAmount = 0.0f;
-                        h35->blendDelta = 0.0f;
-                    }
-                    if (!h33) h33 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x33);
-                    h33->blendAmount = -fx;
-                    h33->blendDelta = 0.0f;
-                    h33->flags |= 1;
-                    h33->speed = this->weapon_info->m_fMoveSpeed * local_c;
-                }
-            } else {
-                if (h33) {
-                    h33->blendAmount = 0.0f;
-                    h33->blendDelta = 0.0f;
-                }
-                if (!h35) h35 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x35);
-                h35->blendAmount = fx;
-                h35->blendDelta = 0.0f;
-                h35->flags |= 1;
-                h35->speed = this->weapon_info->m_fMoveSpeed * local_c;
-            }
-            if (fy >= 0.0f) {
-                if (fy > 0.0f) {
-                    if (h32) {
-                        h32->blendAmount = 0.0f;
-                        h32->blendDelta = 0.0f;
-                    }
-                    if (!h34) h34 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x34);
-                    h34->blendAmount = fy;
-                    h34->blendDelta = 0.0f;
-                    h34->speed = this->weapon_info->m_fMoveSpeed * local_c;
-                    h34->flags |= 1;
-                }
-            } else {
-                if (h34) {
-                    h34->blendAmount = 0.0f;
-                    h34->blendDelta = 0.0f;
-                }
-                if (!h32) h32 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x32);
-                h32->blendAmount = -fy;
-                h32->blendDelta = 0.0f;
-                h32->speed = this->weapon_info->m_fMoveSpeed * local_c;
-                h32->flags |= 1;
-            }
-            if (this->m_nLastCommand == 1 && this->field_2c) {
-                CAnimBlendAssociation* n = this->field_2c;
-                // asm 0x63e455..0x63e467: bails only for delta < 0 (delta == 0 still fades out)
-                if (n->blendAmount > 0.0f && n->blendDelta >= 0.0f &&
-                    (this->weapon_info->flags >> 4 & 1) == 0) {
-                    n->blendDelta = -4.0f;
-                    this->m_HasMoveControl = 0;
-                    return;
-                }
-            }
-            this->m_HasMoveControl = 0;
-            return;
-        }
-        // weapon flag bit 1: one directional move anim (0x35 right, 0x33 left, 0x34 forward, 0x32 back) by the stick
-        int type;
-        if (field_14 <= 0.75f) {
-            if (field_14 < -0.75f)
-                type = 0x33;
-            else if (0.0f < field_18)
-                type = 0x34;
+    float fBlendAmountForMovement = 1.0f;
+    if (fMoveLength < 0.1f) {
+        if (WeaponFlag(this->weapon_info, 1)) {
+            ped->SetMoveState(1);
+            if ((ped->m_pedType >= 7 && ped->m_pedType <= 0xf) || ped->m_pedType == 6)
+                pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbe, 4.0f);
             else
-                type = 0x32;
+                pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         } else {
-            type = 0x35;
+            pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x31, 8.0f);
         }
-        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(((void*)clump), 0, type, 8.0f);
-        a->flags |= 1;
-        p->SetMoveState(0);
+        if (pAnimFwd) pAnimFwd->flags &= 0xfffe;
+        if (pAnimLeft) pAnimLeft->flags = pAnimLeft->flags & 0xfffe;
+        if (pAnimBack) pAnimBack->flags &= 0xfffe;
+        if (pAnimRight) pAnimRight->flags &= 0xfffe;
+        if (pAnimStance && pAnimStance->blendAmount > (float)0.95f) {
+            if (pAnimFwd) pAnimFwd->SetCurrentTime(0.0f);
+            if (pAnimLeft) pAnimLeft->SetCurrentTime(0.0f);
+            if (pAnimBack) pAnimBack->SetCurrentTime(0.0f);
+            if (pAnimRight) pAnimRight->SetCurrentTime(0.0f);
+        }
+        field_14 = 0.0f;
+        field_18 = 0.0f;
+        m_HasMoveControl = 0;
         return;
-    } else {
-        CAnimBlendAssociation* r;
-        if ((this->weapon_info->flags >> 1 & 1) == 0) {
-            r = CAnimManager::BlendAnimation(((void*)clump), 0, 0x31, 8.0f);
-        } else {
-            p->SetMoveState(1);
-            int n598 = ped->m_pedType;
-            if (((n598 < 7) || (n598 > 0xf)) && n598 != 6)
-                r = CAnimManager::BlendAnimation(((void*)clump), ped->m_animGroup, 3, 8.0f);
-            else
-                r = CAnimManager::BlendAnimation(((void*)clump), 0, 0xbe, 4.0f);
-        }
-        if (h32) h32->flags &= 0xfffe;
-        if (h33) h33->flags &= 0xfffe;
-        if (h34) h34->flags &= 0xfffe;
-        if (h35) h35->flags &= 0xfffe;
-        if (r && r->blendAmount > 0.949999988079071) {
-            if (h32) h32->SetCurrentTime(0.0f);
-            if (h33) h33->SetCurrentTime(0.0f);
-            if (h34) h34->SetCurrentTime(0.0f);
-            if (h35) h35->SetCurrentTime(0.0f);
-        }
+    } else if (WeaponFlag(this->weapon_info, 1)) {
+        if (field_14 > 0.75f)
+            pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x35, 8.0f);
+        else if (field_14 < -0.75f)
+            pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x33, 8.0f);
+        else if (field_18 > 0.0f)
+            pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x34, 8.0f);
+        else
+            pAnimStance = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x32, 8.0f);
+        pAnimStance->flags |= 1;
+        ped->SetMoveState(0);
+        return;
     }
-    field_14 = 0.0f;
-    field_18 = 0.0f;
-    this->m_HasMoveControl = 0;
+    if (pAnimStance) {
+        if (pAnimStance->blendDelta >= 0.0f) {
+            pAnimStance->blendDelta = 0.0f;
+            pAnimStance->blendAmount = MathMax(0.0f, pAnimStance->blendAmount + -8.0f * gTimeStep / 50.0f);
+        }
+        fBlendAmountForMovement = 1.0f -
+            FIGHT_MAX(0.0f, FIGHT_MIN(1.0f, pAnimStance->blendAmount + pAnimStance->blendDelta * gTimeStep / 50.0f));
+    }
+    float fBlendX = (fBlendAmountForMovement * field_14) / fMoveLength;
+    float fBlendY = (fBlendAmountForMovement * field_18) / fMoveLength;
+    if (fBlendX > 0.0f) {
+        if (pAnimLeft) {
+            pAnimLeft->blendAmount = 0.0f;
+            pAnimLeft->blendDelta = 0.0f;
+        }
+        if (!pAnimRight)
+            pAnimRight = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x35);
+        pAnimRight->blendAmount = fBlendX;
+        pAnimRight->blendDelta = 0.0f;
+        pAnimRight->speed = fRealMoveLength * this->weapon_info->m_fMoveSpeed;
+        pAnimRight->flags |= 1;
+    } else if (fBlendX < 0.0f) {
+        if (pAnimRight) {
+            pAnimRight->blendAmount = 0.0f;
+            pAnimRight->blendDelta = 0.0f;
+        }
+        if (!pAnimLeft)
+            pAnimLeft = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x33);
+        pAnimLeft->blendAmount = -fBlendX;
+        pAnimLeft->blendDelta = 0.0f;
+        pAnimLeft->speed = fRealMoveLength * this->weapon_info->m_fMoveSpeed;
+        pAnimLeft->flags |= 1;
+    }
+    if (fBlendY < 0.0f) {
+        if (pAnimBack) {
+            pAnimBack->blendAmount = 0.0f;
+            pAnimBack->blendDelta = 0.0f;
+        }
+        if (!pAnimFwd)
+            pAnimFwd = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x32);
+        pAnimFwd->blendAmount = -fBlendY;
+        pAnimFwd->blendDelta = 0.0f;
+        pAnimFwd->speed = fRealMoveLength * this->weapon_info->m_fMoveSpeed;
+        pAnimFwd->flags |= 1;
+    } else if (fBlendY > 0.0f) {
+        if (pAnimFwd) {
+            pAnimFwd->blendAmount = 0.0f;
+            pAnimFwd->blendDelta = 0.0f;
+        }
+        if (!pAnimBack)
+            pAnimBack = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x34);
+        pAnimBack->blendAmount = fBlendY;
+        pAnimBack->blendDelta = 0.0f;
+        pAnimBack->speed = fRealMoveLength * this->weapon_info->m_fMoveSpeed;
+        pAnimBack->flags |= 1;
+    }
+    if (m_nLastCommand == 1 && field_2c && field_2c->blendAmount > 0.0f &&
+        field_2c->blendDelta >= 0.0f && !WeaponFlag(this->weapon_info, 4)) {
+        field_2c->blendDelta = -4.0f;
+        m_HasMoveControl = 0;
+        return;
+    }
+    m_HasMoveControl = 0;
 }
+static inline float DraftLoopStart(CWeaponInfo* w, bool duck) { return duck ? w->m_fAnimLoop2Start : w->m_fAnimLoopStart; }
+static inline float DraftLoopEnd(CWeaponInfo* w, bool duck) { return duck ? w->m_fAnimLoop2End : w->m_fAnimLoopEnd; }
 // 0x63e4a0
-void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
-    CPed* param_2 = ped;
-    int unused0 = *(int*)&unused0_f;
-    unsigned short* puVar1;
-    int iVar2;
-    bool bVar3;
-    short sVar4;
-    CAnimBlendAssociation* pvVar5;
-    CAnimBlendAssociation* pvVar6;
-    CAnimBlendAssociation* pvVar7;
-    CAnimBlendAssociation* pvVar8;
-    CAnimBlendAssociation* pvVar9;
-    CPad* pad;
-
-    pvVar5 = this->field_2c;
-    if (((pvVar5 != 0) && ((pvVar5->flags & 1) == 0)) &&
-        (pvVar5->currentTime < pvVar5->hier->totalTime)) {
-        CWeaponInfo* wi = this->weapon_info; // the weapon info in use
-        if ((wi != 0) && (pvVar5->currentTime == wi->m_fAnimLoopStart)) {
-            pvVar5->SetCurrentTime(wi->m_fAnimLoopEnd);
+void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float unused0_f) {
+    if (field_2c && !(field_2c->flags & 1) && field_2c->currentTime < field_2c->hier->totalTime) {
+        if (weapon_info && DraftLoopStart(weapon_info, false) == field_2c->currentTime)
+            field_2c->SetCurrentTime(DraftLoopEnd(weapon_info, false));
+        field_2c->flags |= 1;
+    }
+    bool bFoundAnim = false;
+    CAnimBlendAssociation* pAnim = GetAssociation(pPed->m_rwObject, 0x31);
+    if (pAnim) {
+        pAnim->flags |= 4;
+        bFoundAnim = true;
+    }
+    pAnim = GetAssociation(pPed->m_rwObject, 0x32);
+    if (pAnim) {
+        pAnim->flags |= 4;
+        bFoundAnim = true;
+    }
+    pAnim = GetAssociation(pPed->m_rwObject, 0x33);
+    if (pAnim) {
+        pAnim->flags |= 4;
+        bFoundAnim = true;
+    }
+    pAnim = GetAssociation(pPed->m_rwObject, 0x34);
+    if (pAnim) {
+        pAnim->flags |= 4;
+        bFoundAnim = true;
+    }
+    pAnim = GetAssociation(pPed->m_rwObject, 0x35);
+    if (pAnim) {
+        pAnim->flags |= 4;
+        bFoundAnim = true;
+    }
+    pPed->SetMoveState(1);
+    pPed->m_nSwimmingMoveState = 1;
+    if (bFoundAnim) {
+        CPad* pPad;
+        if (pPed->IsPlayer() && (pPad = pPed->GetPad()) != NULL &&
+            (pPad->GetPedWalkUpDown() > 50.0 ||
+             pPad->GetPedWalkUpDown() < -50.0 ||
+             pPad->GetPedWalkLeftRight() > 50.0 ||
+             pPad->GetPedWalkLeftRight() < -50.0)) {
+            CAnimManager::BlendAnimation(pPed->m_rwObject, pPed->m_animGroup, 0, 8.0f)->flags |= 1;
+            pPed->SetMoveState(4);
+            pPed->m_nSwimmingMoveState = 4;
+            if (pPed->m_playerData)
+                pPed->m_playerData->m_fMoveBlendRatio = 1.0f;
+        } else {
+            CAnimManager::BlendAnimation(pPed->m_rwObject, pPed->m_animGroup, 3, 8.0f)->flags |= 1;
+            if (field_f == 6 && pPed->m_animGroup != 0x39 && pPed->m_animGroup != 0x3a &&
+                pPed->m_animGroup != 0x3b)
+                CAnimManager::BlendAnimation(pPed->m_rwObject, 0, 0x36, 8.0f);
         }
-        puVar1 = &this->field_2c->flags;
-        *puVar1 = *puVar1 | 1;
     }
-    pvVar5 = GetAssociation(param_2->m_rwObject, 0x31);
-    if (pvVar5 != 0) {
-        pvVar5->flags = pvVar5->flags | 4;
-    }
-    pvVar6 = GetAssociation(param_2->m_rwObject, 0x32);
-    if (pvVar6 != 0) {
-        pvVar6->flags = pvVar6->flags | 4;
-    }
-    pvVar7 = GetAssociation(param_2->m_rwObject, 0x33);
-    if (pvVar7 != 0) {
-        pvVar7->flags = pvVar7->flags | 4;
-    }
-    pvVar8 = GetAssociation(param_2->m_rwObject, 0x34);
-    if (pvVar8 != 0) {
-        pvVar8->flags = pvVar8->flags | 4;
-    }
-    pvVar9 = GetAssociation(param_2->m_rwObject, 0x35);
-    if (pvVar9 != 0) {
-        pvVar9->flags = pvVar9->flags | 4;
-    }
-    param_2->SetMoveState(1);
-    param_2->m_nSwimmingMoveState = 1;
-    if (pvVar9 != 0 ||
-        (pvVar8 != 0 ||
-         (pvVar7 != 0 || (pvVar6 != 0 || pvVar5 != 0)))) {
-        bVar3 = param_2->IsPlayer();
-        if ((bVar3 && (pad = ((CPlayerPed*)param_2)->GetPad(), pad != 0)) &&
-            (sVar4 = pad->GetPedWalkUpDown(), 50.0 < (double)(int)sVar4 ||
-                                          ((sVar4 = pad->GetPedWalkUpDown(), (double)(int)sVar4 < -50.0 ||
-                                                                          (sVar4 = pad->GetPedWalkLeftRight(), 50.0 < (double)(int)sVar4)) ||
-                                            (sVar4 = pad->GetPedWalkLeftRight(), (double)(int)sVar4 < -50.0)))) {
-            pvVar5 = CAnimManager::BlendAnimation(param_2->m_rwObject, param_2->m_animGroup, 0, 8.0f);
-            pvVar5->flags = pvVar5->flags | 1;
-            param_2->SetMoveState(4);
-            param_2->m_nSwimmingMoveState = 4;
-            if (param_2->m_playerData == 0) {
-                return;
-            }
-            param_2->m_playerData->m_fMoveBlendRatio = 1.0f;
-            return;
-        }
-        pvVar5 = CAnimManager::BlendAnimation(param_2->m_rwObject, param_2->m_animGroup, 3, 8.0f);
-        pvVar5->flags = pvVar5->flags | 1;
-        if (((this->field_f == '\x06') &&
-             (iVar2 = param_2->m_animGroup, iVar2 != 0x39)) &&
-            (iVar2 != 0x3a && (iVar2 != 0x3b))) {
-            CAnimManager::BlendAnimation(param_2->m_rwObject, 0, 0x36, 8.0f);
-        }
-        return;
-    }
-    return;
 }
 
 unsigned short gBranchDraft_946804 = 250; // 0x946804
 
 // 0x63e6f0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
-    CPed* param_2 = ped;
-    unsigned int param_3 = (unsigned int)hand;
-    CTaskSimpleUseGun* param_1 = this;
-    char cVar1;
-    float* pfVar2;
-    int* piVar3;
-    CEntity* pTarget;
-    unsigned int uVar5;
-    CVector local_1c;
-    CVector local_10;
-
-    local_10.x = 0.0;
-    local_10.y = 0.0;
-    local_10.z = 0.0;
-    local_1c.x = this->weapon_info->m_vecFireOffset.x;
-    local_1c.y = this->weapon_info->m_vecFireOffset.y;
-    local_1c.z = this->weapon_info->m_vecFireOffset.z;
-    if ((ped->m_nThirdPedFlags & 0x400) == 0) {
-        if (param_2->m_matrix == 0) {
-            pfVar2 = &param_2->m_placement.x;
-        } else {
-            pfVar2 = &param_2->m_matrix->pos.x;
-        }
-        local_1c.x = *pfVar2;
-        local_1c.y = pfVar2[1];
-        local_1c.z = pfVar2[2] + (float)0.699999988079071;
-        local_10.x = local_1c.x;
-        local_10.y = local_1c.y;
-        local_10.z = local_1c.z;
-        if ((ped->m_pedIK.m_flags >> 2 & 1) != 0) {
-            ped->m_pedIK.m_flags = ped->m_pedIK.m_flags | 1;
-        }
+void CTaskSimpleUseGun::FireGun(CPed* ped, int hand) {
+    CVector vecShotPos(0.0f, 0.0f, 0.0f);
+    CVector vecBarrelPos = weapon_info->m_vecFireOffset;
+    if (!(ped->m_nThirdPedFlags & 0x400)) {
+        vecShotPos = *DraftEntityPoint((CEntity*)ped);
+        vecShotPos.z += 0.7;
+        vecBarrelPos = vecShotPos;            if ((ped->m_pedIK.m_flags >> 2 & 1) != 0)
+            ped->m_pedIK.m_flags |= 1;
     } else {
-        if ((char)param_3 == '\0') {
-            param_2->GetBonePosition(&local_10, 0x18, false);
-            local_10.z = local_1c.z + (float)0.15000000596046448 + local_10.z;
-            param_2->GetTransformedBonePosition(&local_1c, 0x18, false);
-            if ((ped->m_pedIK.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
-            uVar5 = 1;
+        if ((char)hand != 0) {
+            ped->GetBonePosition(&vecShotPos, 0x22, false);
+            vecShotPos.z += vecBarrelPos.z + 0.15;
+            ped->GetTransformedBonePosition(&vecBarrelPos, 0x22, false);            if ((ped->m_pedIK.m_flags >> 2 & 1) != 0) {
+                if (gIkMgr.IsFacingTarget(ped, 2))
+                    ped->m_pedIK.m_flags |= 1;
+                else
+                    ped->m_pedIK.m_flags &= ~1u;
+            }
         } else {
-            param_2->GetBonePosition(&local_10, 0x22, false);
-            local_10.z = local_1c.z + (float)0.15000000596046448 + local_10.z;
-            param_2->GetTransformedBonePosition(&local_1c, 0x22, false);
-            if ((ped->m_pedIK.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
-            uVar5 = 2;
-        }
-        cVar1 = (char)gIkMgr.Func_6360e0(param_2, uVar5);
-        if (cVar1 == '\0') {
-            ped->m_pedIK.m_flags = ped->m_pedIK.m_flags & 0xfffffffe;
-        } else {
-            ped->m_pedIK.m_flags = ped->m_pedIK.m_flags | 1;
+            ped->GetBonePosition(&vecShotPos, 0x18, false);
+            vecShotPos.z += vecBarrelPos.z + 0.15;
+            ped->GetTransformedBonePosition(&vecBarrelPos, 0x18, false);            if ((ped->m_pedIK.m_flags >> 2 & 1) != 0) {
+                if (gIkMgr.IsFacingTarget(ped, 1))
+                    ped->m_pedIK.m_flags |= 1;
+                else
+                    ped->m_pedIK.m_flags &= ~1u;
+            }
         }
     }
-LAB_0063e819:
-    pfVar2 = &param_1->field_20.x;
-    if ((this->field_20.x == 0.0) || (this->field_20.y == 0.0)) {
-        pTarget = this->field_1c;
-        pfVar2 = (float*)0x0;
-        piVar3 = &param_2->m_weapons[ped->m_currentWeaponSlot].type;
-    } else {
-        pTarget = this->field_1c;
-        piVar3 =&param_2->m_weapons[ped->m_currentWeaponSlot].type;
-    }
-    ((CWeapon*)piVar3)->Fire((CPed*)((intptr_t)param_2), &local_10, &local_1c, pTarget,(CVector*)pfVar2, (CVector*)0);
-    if (param_2->m_weapons[ped->m_currentWeaponSlot].state == 1) {
-        ((CPed*)((intptr_t)param_2))->DoGunFlash((int)((unsigned int)gBranchDraft_946804), ((char)param_3));
-    }
-    return;
+    if (field_20.x != 0.0f && field_20.y != 0.0f)
+        ped->m_weapons[ped->m_currentWeaponSlot].Fire(ped, &vecShotPos, &vecBarrelPos, field_1c, &field_20, 0);
+    else
+        ped->m_weapons[ped->m_currentWeaponSlot].Fire(ped, &vecShotPos, &vecBarrelPos, field_1c, 0, 0);
+    if (ped->m_weapons[ped->m_currentWeaponSlot].state == 1)
+        ped->DoGunFlash(gBranchDraft_946804, (char)hand);
 }
 
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
 static void DraftUseGunTail(CTaskSimpleUseGun* self, CPed* p) {
     if (((self->weapon_info->flags >> 0xb) & 1) &&
         (p->m_nThirdPedFlags & 0x20000) && gIkMgr.HasChain(1, p))
-        gIkMgr.Func_6360a0(1, p, 0xfa);
+        gIkMgr.AbortPointArm(1, p, 0xfa);
 }
 
 // name from Android CTaskSimpleUseGun::AimGun (arm IK flags, target bone, LookAt "TaskUseGun")
 // 0x63e8d0
 void CTaskSimpleUseGun::AimGun(CPed* ped) {
-    CPed* p = ped;
-    unsigned int dflt = g_946744; // float 1.0f when the reset flag is set
-    unsigned int dflt2 = g_946748;
+    float armIKAimRate = g_946744;
+    int armIKBlendTime = g_946748;
     if (this->field_3b != 0) {
-        dflt2 = 0;
-        dflt = 0x3f800000;
+        armIKAimRate = 1.0f;
+        armIKBlendTime = 0;
         this->field_3b = 0;
     }
-    float dflt_f = *(float*)&dflt;
-    if (!(ped->m_nPedFlags & 0x4000000) &&
-        ((this->weapon_info->flags >> 1) & 1)) {
-        ped->m_pedIK.m_flags |= 4;
-        ped->m_pedIK.m_flags &= 0xffffffef;
+    if (!(ped->m_nPedFlags & 0x4000000) && WeaponFlag(this->weapon_info, 1)) {
+        IkSetFlag(&ped->m_pedIK, 4);
+        IkClearFlag(&ped->m_pedIK, 0x10);
     } else {
-        if (!((ped->m_pedIK.m_flags >> 4) & 1)) AbortIK(ped);
-        ped->m_pedIK.m_flags &= 0xfffffffb;
-        ped->m_pedIK.m_flags |= 0x10;
+        if (!IkFlag(&ped->m_pedIK, 4))
+            AbortIK(ped);
+        IkClearFlag(&ped->m_pedIK, 4);
+        IkSetFlag(&ped->m_pedIK, 0x10);
     }
-    CEntity* tgt = field_1c;
-    float v[3];
-    if (tgt) {
-        if ((tgt->m_typeStatus & 7) == 3) {
-            CPlayerPedData* p480 = ped->m_playerData;
-            if (!p480) {
-                // asm 0x63e997: ecx is the target here, so bone 3 of the target (not of the shooter)
-                ((CPed*)tgt)->GetBonePosition((CVector*)v, 3, false);
+    if (field_1c) {
+        CVector posn;
+        if ((field_1c->m_typeStatus & 7) == 3) {
+            CPlayerPedData* pd = ped->m_playerData;
+            if (pd) {
+                posn = *(CVector*)pd->m_vecTargetBoneOffset;
+                ((CPed*)field_1c)->GetTransformedBonePosition(&posn, (int)pd->m_nTargetBone, false);
             } else {
-                v[0] = p480->m_vecTargetBoneOffset[0];
-                v[1] = p480->m_vecTargetBoneOffset[1];
-                v[2] = p480->m_vecTargetBoneOffset[2];
-                ((CPed*)tgt)->GetTransformedBonePosition((CVector*)v, (int)p480->m_nTargetBone, false);
+                ((CPed*)field_1c)->GetBonePosition(&posn, 3, false);
             }
         } else {
-            CVector* pf = DraftEntityPoint(tgt);
-            v[0] = pf->x;
-            v[1] = pf->y;
-            v[2] = pf->z;
+            posn = *DraftEntityPoint(field_1c);
         }
-        if (!p->IsPlayer()) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
-        if (((ped->m_pedIK.m_flags >> 2) & 1) == 0) {
-            ped->m_pedIK.Func_619de0((CVector*)v, this->field_2c->blendAmount);
-        } else {
+        if (!ped->IsPlayer())
+            ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
+        if (IkFlag(&ped->m_pedIK, 2)) {
             if (this->field_39 == 0 || this->field_3a == 0) {
-                unsigned int who = 0xffffffff;
-                if ((tgt->m_typeStatus & 7) == 3) {
-                    who = p->IsPlayer() ? ped->m_playerData->m_nTargetBone : 3;
+                int who = -1;
+                if ((field_1c->m_typeStatus & 7) == 3) {
+                    if (ped->IsPlayer())
+                        who = ped->m_playerData->m_nTargetBone;
+                    else
+                        who = 3;
                 }
                 if (this->field_3a == 0 && 0.9800000190734863 < this->field_2c->blendAmount) {
-                    gIkMgr.LookAt("TaskUseGun", ped, tgt, 0x98967f, (int)who, 0, 1, 0.25f, 0xfa, 3, 0);
+                    gIkMgr.LookAt("TaskUseGun", ped, field_1c, 0x98967f, who, 0, 1, 0.25f, 0xfa, 3, 0);
                     this->field_3a = 1;
                 }
                 if (this->field_39 == 0) {
-                    gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, tgt, (int)who, 0, dflt_f, (int)dflt2, 100.0f);
-                    if (((this->weapon_info->flags >> 0xb) & 1) &&
-                        !(ped->m_nThirdPedFlags & 0x20000))
-                        gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, tgt, (int)who, 0, dflt_f, (int)dflt2, 100.0f);
+                    gIkMgr.PointArm("CTaskSimpleUseGun", 0, ped, field_1c, who, 0, armIKAimRate, armIKBlendTime, 100.0f);
+                    if (WeaponFlag(this->weapon_info, 0xb) && !(ped->m_nThirdPedFlags & 0x20000))
+                        gIkMgr.PointArm("CTaskSimpleUseGun", 1, ped, field_1c, who, 0, armIKAimRate, armIKBlendTime, 100.0f);
                     this->field_39 = 1;
                 }
             }
-            p->m_pedIK.RotateTorsoForArm(DraftEntityPoint(tgt));
-        }
-        DraftUseGunTail(this, p);
-        return;
-    }
-    if (((ped->m_pedIK.m_flags >> 2) & 1) == 0) {
-        if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
-            if (!p->IsPlayer())
-                ped->m_pedIK.Func_619b30(ped->m_fLookDirection, 0.0f, false, this->field_2c->blendAmount);
-            else
-                ped->m_pedIK.Func_619b30(ped->m_fCurrentRotation, ped->m_playerData->m_fLookPitch, false,
-                                             this->field_2c->blendAmount);
+            ped->m_pedIK.RotateTorsoForArm(DraftEntityPoint(field_1c));
         } else {
-            ped->m_pedIK.Func_619de0(&this->field_20, this->field_2c->blendAmount);
+            ped->m_pedIK.PointGunAtPosition(&posn, this->field_2c->blendAmount);
         }
-        DraftUseGunTail(this, p);
-        return;
-    }
-    if (ped->m_playerData != 0 && (ped->m_playerData->m_nPlayerFlags & 8) &&
-        this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
-        (gCamera.m_cams[0].GetMode() == 0x35 || gCamera.m_cams[0].GetMode() == 0x41)) {
-        CVector* pf = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
-        float lv[3];
-        lv[0] = pf->x + 0.0f;
-        lv[1] = pf->y + 0.0f;
-        lv[2] = pf->z + (float)0.699999988079071;
-        char local24[12];
-        gCamera.Find3rdPersonCamTargetVector(20.0f, *(CVector*)lv, (float*)local24, lv);
-        if (0.9800000190734863 < this->field_2c->blendAmount) {
-            gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
-            this->field_3a = 1;
+    } else if (IkFlag(&ped->m_pedIK, 2)) {
+        if (ped->m_playerData != 0 && (ped->m_playerData->m_nPlayerFlags & 8) &&
+            this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
+            (gCamera.m_cams[0].GetMode() == 0x35 || gCamera.m_cams[0].GetMode() == 0x41)) {
+            CVector start, end;
+            gCamera.Find3rdPersonCamTargetVector(20.0f, *DraftEntityPoint((CEntity*)ped) + CVector(0.0f, 0.0f, 0.7f), &start.x, &end.x);
+            if (0.9800000190734863 < this->field_2c->blendAmount) {
+                gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, &end, 1, 0.25f, 0xfa, 3, 0);
+                this->field_3a = 1;
+            }
+            gIkMgr.PointArm("CTaskSimpleUseGun", 0, ped, 0, -1, &end, armIKAimRate, armIKBlendTime, 100.0f);
+            if (WeaponFlag(this->weapon_info, 0xb) && !(ped->m_nThirdPedFlags & 0x20000))
+                gIkMgr.PointArm("CTaskSimpleUseGun", 1, ped, 0, -1, &end, armIKAimRate, armIKBlendTime, 100.0f);
+            this->field_39 = 1;
+            ped->m_pedIK.RotateTorsoForArm(&end);
+        } else if (this->field_39 != 0 && this->field_3a != 0) {
+            // both IK chains already run
+        } else if (this->field_20.x != 0.0f && this->field_20.y != 0.0f) {
+            if (0.9800000190734863 < this->field_2c->blendAmount)
+                gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, &this->field_20, 1, 0.25f, 0xfa, 3, 0);
+            gIkMgr.PointArm("CTaskSimpleUseGun", 0, ped, 0, -1, &this->field_20, armIKAimRate, armIKBlendTime, 100.0f);
+            if (WeaponFlag(this->weapon_info, 0xb) && !(ped->m_nThirdPedFlags & 0x20000))
+                gIkMgr.PointArm("CTaskSimpleUseGun", 1, ped, 0, -1, &this->field_20, armIKAimRate, armIKBlendTime, 100.0f);
+            this->field_39 = 1;
+        } else {
+            CVector offset;
+            offset.x = 0.0f;
+            offset.y = 2.0f;
+            offset.z = 0.0f;
+            if (0.9800000190734863 < this->field_2c->blendAmount && this->field_3a == 0) {
+                gIkMgr.LookAt("TaskUseGun", ped, (CEntity*)ped, 0x98967f, 0x16, &offset, 1, 0.25f, 0xfa, 3, 0);
+                this->field_3a = 1;
+            }
+            gIkMgr.PointArm("CTaskSimpleUseGun", 0, ped, ped, 0x16, &offset, armIKAimRate, armIKBlendTime, 100.0f);
+            if (WeaponFlag(this->weapon_info, 0xb) && !(ped->m_nThirdPedFlags & 0x20000))
+                gIkMgr.PointArm("CTaskSimpleUseGun", 1, ped, ped, 0x16, &offset, armIKAimRate, armIKBlendTime, 100.0f);
+            this->field_39 = 1;
         }
-        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
-        if (((this->weapon_info->flags >> 0xb) & 1) &&
-            !(ped->m_nThirdPedFlags & 0x20000))
-            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
-        this->field_39 = 1;
-        p->m_pedIK.RotateTorsoForArm((CVector*)lv);
-        DraftUseGunTail(this, p);
-        return;
-    }
-    if (this->field_39 != 0 && this->field_3a != 0) {
-        DraftUseGunTail(this, p);
-        return;
-    }
-    float* vec = &this->field_20.x;
-    if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
-        float lv[3] = {0.0f, 2.0f, 0.0f};
-        if (0.9800000190734863 < this->field_2c->blendAmount && this->field_3a == 0) {
-            gIkMgr.LookAt("TaskUseGun", ped, (CEntity*)p, 0x98967f, 0x16, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
-            this->field_3a = 1;
-        }
-        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
-        if (((this->weapon_info->flags >> 0xb) & 1) &&
-            !(ped->m_nThirdPedFlags & 0x20000))
-            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
+    } else if (this->field_20.x != 0.0f && this->field_20.y != 0.0f) {
+        ped->m_pedIK.PointGunAtPosition(&this->field_20, this->field_2c->blendAmount);
+    } else if (ped->IsPlayer()) {
+        ped->m_pedIK.PointGunInDirection(ped->m_fCurrentRotation, ped->m_playerData->m_fLookPitch, false, this->field_2c->blendAmount);
     } else {
-        if (0.9800000190734863 < this->field_2c->blendAmount)
-            gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)vec, 1, 0.25f, 0xfa, 3, 0);
-        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, 100.0f);
-        if (((this->weapon_info->flags >> 0xb) & 1) &&
-            !(ped->m_nThirdPedFlags & 0x20000))
-            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, 100.0f);
+        ped->m_pedIK.PointGunInDirection(ped->m_fLookDirection, 0.0f, false, this->field_2c->blendAmount);
     }
-    this->field_39 = 1;
-    DraftUseGunTail(this, p);
+    if (WeaponFlag(this->weapon_info, 0xb) && (ped->m_nThirdPedFlags & 0x20000) &&
+        gIkMgr.HasChain(1, ped))
+        gIkMgr.AbortPointArm(1, ped, 0xfa);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

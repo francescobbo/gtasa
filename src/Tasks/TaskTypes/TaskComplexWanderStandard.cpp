@@ -43,11 +43,11 @@ int CTaskComplexWanderCriminal::GetWanderType() {
     return 3;
 }
 
-// CPedIntelligence::Func_494030 (PedIntelligence.h; m_TaskMgr is at +0x4).
+// CPedIntelligence::AddTaskSecondarySay (PedIntelligence.h; m_TaskMgr is at +0x4).
 // 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
 
 // 0x494030
-void CPedIntelligence::Func_494030(unsigned int* param_2) {
+void CPedIntelligence::AddTaskSecondarySay(unsigned int* param_2) {
     m_TaskMgr.SetTaskSecondary((CTask*)param_2, 2);
 }
 

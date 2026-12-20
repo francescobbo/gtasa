@@ -1,3 +1,4 @@
+#define CEVENT_CTOR_OUT_OF_LINE
 // units.txt row 0x65da60-0x65e40c: CTaskComplexEnterCar (class name from RTTI; slot names are placeholders)
 #include "CarEnterExit.h"
 #include <math.h>
@@ -44,12 +45,10 @@
 #include "UpsideDownCarCheck.h"
 #include "Camera.h"
 extern unsigned char gPlayerIndex;                                                  // 0xc100bc
-void Func_66ca90(CPed* ped, CVehicle* veh, int door);                               // 0x66ca90
 extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
 extern CText gText;                                                                 // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 extern char gCheatActive[0x5c];                                                     // 0x9e0c58
-void Func_4680f0(CPointRoute*);                                                     // 0x4680f0
 
 // 0x65da60
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
@@ -72,6 +71,8 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
     if (m_Car)
         m_Car->RegisterReference((CEntity**)&m_Car);
 }
+
+// 0x65db20 target: ??_GCDriveTarget@@QAEPAXI@Z
 
 // 0x65db50
 CVector CTaskComplexEnterCar::GetTargetPos() {
@@ -118,10 +119,9 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed* ped, float dist, float* 
     CPlaceable* veh = (CPlaceable*)m_Car;
     float a;
     float h = veh->GetHeading() - HALF_PI;
-    CMatrixLink* right = veh->m_matrix;
-    CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-    CPlaceable* p = (CPlaceable*)ped;
-    CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+    CMatrix* right = veh->m_matrix;
+    CVector* vp = PLACEABLE_POS(m_Car);
+    CVector* pp = PLACEABLE_POS(ped);
     CVector d;
     d.x = pp->x - vp->x;
     d.y = pp->y - vp->y;
@@ -208,50 +208,85 @@ bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event)
         }
         return true;
     }
+    bool bIsAbortable = false;
     if (m_pSubTask->GetTaskType() == 0x320)
-        return m_pSubTask->MakeAbortable(ped, priority, event);
-    return false;
+        bIsAbortable = m_pSubTask->MakeAbortable(ped, priority, event);
+    return bIsAbortable;
 }
 
 bool IsGroupLeader(CPed* p); // 0x6139b0
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
-static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
-    CPedGroup* g = FindPedGroupOf(ped);
-    if (g && g->membership.IsLeader(ped)) {
-        CEventGroupEvent ge(ped, new CEventLeaderQuitEnteringCarAsDriver);
-        g->intel.AddEvent(&ge);
-    }
-}
+inline CEventLeaderQuitEnteringCarAsDriver::CEventLeaderQuitEnteringCarAsDriver() {}
 // a player giving up (0x675960): the group is told (as leader entering as driver), then flag 2 when
 // the door's seat holds a ped with +0x46c bit 29, else flag 4. Vehicle unusable: the subtask is
 // aborted (+0x3c set); a player giving up during 0x320 / 0xc8 / 0x2cb / 0x32a ends the task. A 0x320
 // subtask's door position (+0x38, when +0x34) is copied to +0x2c.
 
 // 0x65e130
-CTask* CTaskComplexEnterCar::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    CTask* result = m_pSubTask;
-    if (ped->IsPlayer() && !flag_10_2 && m_Car && Func_675960(ped, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
-        if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped) && m_pSubTask->GetTaskType() != 0x327)
-            TellGroupLeaderQuit_65e(ped);
-        CPed* occupant;
-        if (m_TargetDoor > 0 && (occupant = Func_675780(m_Car, m_TargetDoor)) != 0 && (occupant->m_nPedFlags & 0x20000000))
+CTask* CTaskComplexEnterCar::ControlSubTask(CPed* pPed) {
+    CTask* pReturnSubTask = m_pSubTask;
+    if (pPed->IsPlayer() && !flag_10_2 && m_Car &&
+        CCarEnterExit::IsPlayerToQuitCarEnter(pPed, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
+        if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(pPed) &&
+            m_pSubTask->GetTaskType() != 0x327) {
+            CPedGroup* pPedGroup = FindPedGroupOf(pPed);
+            if (pPedGroup && (char)pPedGroup->membership.IsLeader(pPed)) {
+                CEvent* pEvent = new CEventLeaderQuitEnteringCarAsDriver;
+                CEventGroupEvent eventGroupEvent(pPed, pEvent);
+                pPedGroup->intel.AddEvent(&eventGroupEvent);
+            }
+        }
+        CPed* pTempDraggedPed = 0;
+        if (m_TargetDoor > 0)
+            pTempDraggedPed = CCarEnterExit::ComputeSlowJackedPed(m_Car, m_TargetDoor);
+        if (pTempDraggedPed && (pTempDraggedPed->m_nPedFlags & 0x20000000))
             flag_10_1 = 1;
         else
             flag_10_2 = 1;
     }
-    if (!m_Car || !Func_6755e0(m_Car) || !Func_675600(ped)) {
+    if (!m_Car || !CCarEnterExit::IsVehicleHealthy(m_Car) || !(char)CCarEnterExit::IsPedHealthy(pPed)) {
         m_bAborting = 1;
-        m_pSubTask->MakeAbortable(ped, 0, 0);
-    } else if (flag_10_0 || ped->IsPlayer()) {
-        int type = m_pSubTask->GetTaskType();
-        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer() && Func_675960(ped, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
-            if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped))
-                TellGroupLeaderQuit_65e(ped);
-            result = 0;
+        m_pSubTask->MakeAbortable(pPed, 0, 0);
+    } else if (flag_10_0 || pPed->IsPlayer()) {
+        switch (m_pSubTask->GetTaskType()) {
+            case 0xc8:
+            case 0x2cb:
+            case 0x320:
+            case 0x32a:
+                if (pPed->IsPlayer() && CCarEnterExit::IsPlayerToQuitCarEnter(pPed, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
+                    if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(pPed)) {
+                        CPedGroup* pPedGroup = FindPedGroupOf(pPed);
+                        if (pPedGroup && (char)pPedGroup->membership.IsLeader(pPed)) {
+                            CEvent* pEvent = new CEventLeaderQuitEnteringCarAsDriver;
+                            CEventGroupEvent eventGroupEvent(pPed, pEvent);
+                            pPedGroup->intel.AddEvent(&eventGroupEvent);
+                        }
+                    }
+                    pReturnSubTask = 0;
+                }
+                break;
         }
     }
-    if (m_pSubTask->GetTaskType() == 0x320 && ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->m_TargetDoor)
-        m_TargetDoorPos = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->m_TargetPt;
-    return result;
+    if (m_pSubTask->GetTaskType() == 0x320) {
+        CTaskComplexGoToCarDoorAndStandStill* p = (CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask;
+        if (p->m_TargetDoor)
+            m_TargetDoorPos = p->m_TargetPt;
+    }
+    return pReturnSubTask;
 }
+
+// 0x661d60
+CTaskComplexEnterCar::~CTaskComplexEnterCar() {
+    if (m_Car)
+        m_Car->CleanUpOldReference((CEntity**)&m_Car);
+    CDriveTarget* t = (CDriveTarget*)line_up; // same object as CLineUp (LineUp.h)
+    if (t) {
+        delete t;
+    }
+    if (m_Car) {
+        m_Car->m_nNumGettingIn -= field_28;
+        m_Car->ClearGettingInFlags(m_DoorFlagsSet);
+    }
+}
+
+// 0x668350 target: ??_GCTaskComplexEnterCar@@UAEPAXI@Z

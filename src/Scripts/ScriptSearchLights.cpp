@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"
@@ -43,8 +42,8 @@
 #include "CShortArrayHolder.h"
 #include "TheScripts.h"
 #include "PedRelations.h"
+#include "Checkpoints.h"
 
-CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
@@ -77,7 +76,7 @@ int GetScriptFxHandle(CFxSystem* param_1) {
 
 
 // 0x498980
-void Func_498980(int handle) {
+void CTheScripts::RemoveScriptEffectSystem(int handle) {
     int i = GetActualScriptThingIndex(handle, 1);
     if (i != -1) {
         gScriptFx[i].m_bUsed = 0;
@@ -304,7 +303,7 @@ unsigned int Func_498fb0(float x, float y, float z, float toX, float toY, float 
     g = 0;
     r = 0xff;
 switchD_00499040_default:
-    CCheckpoint* pCheckpoint = Func_74f0c0(handle, (short)type, &pos, &to, radius, r, g, b, a, (short)0x400, 0.075f, (short)0);
+    CCheckpoint* pCheckpoint = CCheckpoints::PlaceMarker(handle, (short)type, &pos, &to, radius, r, g, b, a, (short)0x400, 0.075f, (short)0);
     gNumberOfScriptCheckpoints = gNumberOfScriptCheckpoints + 1;
     gScrN[i].m_Checkpoint = pCheckpoint;
     return (unsigned int)handle;

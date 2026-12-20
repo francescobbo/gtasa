@@ -12,11 +12,14 @@ import collections
 from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
 import re
 import struct
+import subprocess
+import time
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -183,6 +186,28 @@ def kind(name, code=False):
     return "function" if code else "data"
 
 
+class Progress:
+    """`label: i/total (pct), elapsed, eta` on stderr at most every `every` seconds: the audit phases run for minutes."""
+    def __init__(self, label, total, every=5.0):
+        self.label, self.total, self.every = label, max(total, 1), every
+        self.start = self.last = time.time()
+        self.i = 0
+        print(f"audit: {label} ({total} items)", file=sys.stderr, flush=True)
+
+    def tick(self, detail=""):
+        self.i += 1
+        now = time.time()
+        if now - self.last >= self.every:
+            self.last = now
+            spent = now - self.start
+            eta = spent * (self.total - self.i) / self.i
+            print(f"audit: {self.label} {self.i}/{self.total} ({100 * self.i // self.total}%) {spent:.0f}s elapsed, "
+                  f"~{eta:.0f}s left {detail}", file=sys.stderr, flush=True)
+
+    def done(self):
+        print(f"audit: {self.label} done in {time.time() - self.start:.1f}s", file=sys.stderr, flush=True)
+
+
 class Audit:
     def __init__(self, image, units, address_of, annotations):
         self.image, self.units, self.address_of = image, units, address_of
@@ -226,6 +251,10 @@ class Audit:
         library = self.library_addresses.get(symbol["name"], set())
         if len(library) == 1:
             return next(iter(library)), "libcmt"
+        local = relocs.local_static_address(symbol["name"], unit.source, self.image.sections[".text"][0],
+                                            self.image.sections[".reloc"][0])
+        if local is not None:
+            return local, "local static comment"
         key = (unit.source if symbol["cls"] == 3 else "external", symbol["name"])
         observed = self.observed.get(key, set())
         if len(observed) == 1 and not symbol["name"].startswith("."):
@@ -239,7 +268,9 @@ class Audit:
             self.observed[key].add(native - (point - symbol["value"]))
 
     def _code_anchors(self):
+        progress = Progress("code anchors (per unit)", len(self.units))
         for unit in self.units:
+            progress.tick(relative(unit.source))
             for index, symbol in unit.symbols.items():
                 if not symbol["func"] or symbol["sec"] <= 0:
                     continue
@@ -283,9 +314,11 @@ class Audit:
         """Follow matching observed EH/helper code, without treating context copies as owners."""
         by_source = {relative(u.source): u for u in self.units}
         checked = set()
-        for _ in range(8):
+        for round_ in range(8):
             progress = False
+            tick = Progress(f"discover code, round {round_ + 1} (per function)", len(self.function_rows))
             for row in self.function_rows:
+                tick.tick(row["source"])
                 if row["annotated_address"] is not None:
                     continue
                 unit = by_source[row["source"]]
@@ -409,7 +442,9 @@ class Audit:
 
     def data(self):
         rows = []
+        progress = Progress("data (per unit)", len(self.units))
         for unit in self.units:
+            progress.tick(relative(unit.source))
             initializers = {i for i, s in unit.symbols.items() if s["func"] and s["sec"] > 0 and s["name"].startswith("??__E")}
             init_refs = {si for i in initializers for _, si, _ in unit.sections[unit.symbols[i]["sec"] - 1]["rels"]}
             for index, symbol in unit.symbols.items():
@@ -431,6 +466,11 @@ class Audit:
                     status, issues = "UNKNOWN", [dict(reason="type size unavailable")]
                 elif address is None:
                     status, issues = "UNKNOWN", [dict(reason="native address unresolved")]
+                elif how == "name suffix" and self.image.executable_address(address) and any(
+                        address in self.known.get((unit.source, unit.symbols[i]["name"]), ()) for i in initializers):
+                    # `gStatic_<hex>`: an empty anchor object named after its unit's static-init thunk (`??__E`, annotated
+                    # at that address). The suffix is the thunk's address, the object has no storage in the original.
+                    status, issues = "ANCHOR", [dict(reason="lifetime anchor named after a static-init thunk: no storage address")]
                 elif how == "name suffix" and self.image.executable_address(address):
                     status, issues = "UNKNOWN", [dict(reason="weak data address hint points to executable code")]
                 else:
@@ -469,14 +509,23 @@ class Audit:
 
     def contributions(self, data_rows):
         rows = []
+        progress = Progress("contributions (per unit)", len(self.units))
+        # one pass over the rows, not one per section: with rescanning this phase was quadratic in the tree
+        by_function, by_data = collections.defaultdict(list), collections.defaultdict(list)
+        for r in self.function_rows:
+            by_function[(r["source"], r["section"])].append(r)
+        for r in data_rows:
+            by_data[(r["source"], r["section"])].append(r)
         for unit in self.units:
+            progress.tick(relative(unit.source))
+            unit_name = relative(unit.source)
             for number, sec in enumerate(unit.sections, 1):
                 if not sec["size"]:
                     continue
                 symbols = [s for s in unit.symbols.values() if s["sec"] == number and s["cls"] in (2, 3)
                            and not (s["name"].startswith(".") and s["value"] == 0 and not s["func"])]
-                functions = [r for r in self.function_rows if r["source"] == relative(unit.source) and r["section"] == number]
-                typed = [r for r in data_rows if r["source"] == relative(unit.source) and r["section"] == number]
+                functions = by_function[(unit_name, number)]
+                typed = by_data[(unit_name, number)]
                 spans = [(r["offset"], r["offset"] + r["size"]) for r in functions + typed if r["size"] is not None]
                 covered, end = 0, 0
                 for a, b in sorted(spans):
@@ -586,7 +635,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scope", nargs="?", default="src/Audio")
     parser.add_argument("--out", default="build/contribcheck/audio")
-    parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    parser.add_argument("--no-cache", action="store_true", help="recompile every source (default: reuse objects whose source, "
+                        "headers, flags and tool are unchanged; build/contribcheck/cache)")
     args = parser.parse_args(argv)
     scope, out = Path(args.scope).resolve(), Path(args.out).resolve()
     sources, inputs = input_files(scope)
@@ -596,31 +647,72 @@ def main(argv=None):
     clangdb.build_shim()
     before = fingerprints(inputs)
     run = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"-{os.getpid()}"
+    # a persistent wineserver for the compiler prefix: without it Wine starts and stops one around bursts of cl
+    subprocess.run(["wineserver", "-p600"], env=dict(os.environ, WINEPREFIX=str(ROOT / "prefix")),
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     objects = out / "objects" / run
     objects.mkdir(parents=True, exist_ok=True)
+    cache = ROOT / "build" / "contribcheck" / "cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    # an object depends on its source, every header, the flags and this tool: one digest of the headers serves all sources
+    header_digest = hashlib.sha256("".join(f"{p}:{h}\n" for p, h in sorted(before.items()) if not p.endswith(".cpp")).encode()).hexdigest()
+
+    # only what shapes a cached object: the compile flags and the type extents parse; editing the audit code keeps the cache
+    parse_hash = hashlib.sha256(inspect.getsource(type_definitions).encode()).hexdigest()
+
+    def cache_key(source):
+        return hashlib.sha256(f"{header_digest}|{before[str(source)]}|{match.DEFAULT_FLAGS}|{parse_hash}|{source}".encode()).hexdigest()[:24]
+
+    # cl (a Wine process) and libclang each take about a second per file and share nothing: run both
+    # at once, and many files at once; the pool is wider than the CPU count so a waiting cl does not idle a core
+    pool = ThreadPoolExecutor(args.jobs * 2)
 
     def compile_source(source):
-        name = hashlib.sha256(str(source).encode()).hexdigest()[:12] + "_" + source.stem + ".obj"
-        path = objects / name
-        parsed, messages = match.compile_unit(str(source), match.DEFAULT_FLAGS, obj=str(path))
+        key = cache_key(source)
+        path, meta = cache / (key + ".obj"), cache / (key + ".json")
+        if not args.no_cache and path.exists() and meta.exists():
+            unit = Object(source, path)
+            unit.types, unit.type_errors = json.loads(meta.read_text())
+            print(f"cached {relative(source)}", flush=True)
+            return unit, None
+        types_future = pool.submit(type_definitions, source, ci)
+        parsed, messages = match.compile_unit(str(source), match.DEFAULT_FLAGS, obj=str(objects / (key + ".obj")))
+        types = types_future.result()
         if parsed is None:
             return None, dict(source=relative(source), errors=messages)
+        os.replace(objects / (key + ".obj"), path)
+        meta.write_text(json.dumps(types))
         unit = Object(source, path)
-        unit.types, unit.type_errors = type_definitions(source, ci)
+        unit.types, unit.type_errors = types
         print(f"compiled {relative(source)}", flush=True)
         return unit, None
 
-    with ThreadPoolExecutor(args.jobs) as pool:
-        results = list(pool.map(compile_source, sources))
+    with ThreadPoolExecutor(args.jobs) as outer:
+        results = list(outer.map(compile_source, sources))
+    pool.shutdown()
     units, failures = [u for u, _ in results if u is not None], [e for _, e in results if e is not None]
+    def phase(name, t0=[time.time()]):
+        now = time.time()
+        print(f"phase: {name} ({now - t0[0]:.1f}s since the previous phase)", file=sys.stderr, flush=True)
+        t0[0] = now
+
+    phase("compile + parse finished")
     image = Image(match.EXE)
+    phase("original image read")
     pairs = [(u.source, u.path) for u in units]
     info = {u.path: (u.raw, u.sections, u.symbols) for u in units}
     address_of = build.resolver(pairs, info, image)
-    audit = Audit(image, units, address_of, list(match.annotations()))
+    phase("address resolver built")
+    annotations = list(match.annotations())
+    phase(f"annotations listed ({len(annotations)})")
+    audit = Audit(image, units, address_of, annotations)
+    phase("audit constructed (code anchors + discover code)")
     data = audit.data()
+    phase("data rows")
     audit.discover_code()
+    phase("discover code, second pass")
     contributions = audit.contributions(data)
+    phase("contributions")
     _, final_inputs = input_files(scope)
     after = fingerprints(final_inputs)
     changed = [relative(p) for p in sorted(before.keys() | after.keys()) if before.get(p) != after.get(p)]

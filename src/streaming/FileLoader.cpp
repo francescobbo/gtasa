@@ -5,7 +5,6 @@
 #include "AnimManager.h"
 #include "ModelIndices.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PathFind.h"
 #include "FileCarGenerator.h"
 #include "UpgradeLinks.h"

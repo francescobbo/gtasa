@@ -12,7 +12,6 @@
 #include "TheScriptsData.h"
 #include "Sprite2d.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "AudioZones.h"
 #include "RealTimeShadowManager.h"
 #include "App.h"

@@ -147,6 +147,45 @@ def name_key(sym):
 
 DECL = re.compile(r"^(.*?)//\s*0x([0-9a-fA-F]{6,8})\b")
 
+LOCAL_STATIC = re.compile(r"\?(\w+)@\?\d+\?\?")  # ?name@?1??Func@Class@@QAEMH@Z@4MA: a function-local static
+_FILE_DECLS = {}
+
+
+def local_static_address(sym, src, lo, hi):
+    """Address of a function-local static from its `static T name; // 0x...` comment in `src`, or None when the
+    file has no comment for that name or two different ones (several functions can have a static of one name).
+    name_key cannot do this: the mangling has no class scope for the variable and only the file can say which
+    comment is meant."""
+    m = LOCAL_STATIC.match(sym)
+    if not m or not src:
+        return None
+    if src not in _FILE_DECLS:
+        out = collections.defaultdict(set)
+        _scan(src, out, lo, hi)
+        _FILE_DECLS[src] = out
+    addrs = _FILE_DECLS[src].get(((), m.group(1)))
+    if addrs and len(addrs) == 1:
+        return next(iter(addrs))
+    fn = re.match(r"\?\w+@\?\d+\?\?(\??\w+)@", sym)  # the enclosing function's name is in the mangling
+    return _static_in_function(src, fn.group(1), m.group(1)) if fn else None
+
+
+def _static_in_function(src, func, name):
+    """`static T name ...; // 0x...` inside the body of `func` (a definition: `[Class::]func(...) {`), when exactly one."""
+    text = open(src, errors="replace").read()
+    found = set()
+    for d in re.finditer(r"^[^\n;{}]*\b(?:\w+::)?%s\s*\([^;{]*\{" % re.escape(func), text, re.M):
+        depth, i = 1, d.end()
+        while i < len(text) and depth:
+            depth += (text[i] == "{") - (text[i] == "}")
+            i += 1
+        for line in text[d.end():i].splitlines():
+            if re.search(r"\bstatic\b", line) and re.search(r"\b%s\b" % re.escape(name), line):
+                a = DECL.match(line)
+                if a:
+                    found.add(int(a.group(2), 16))
+    return next(iter(found)) if len(found) == 1 else None
+
 
 def decl_addresses(lo, hi):
     """(scopes, name) -> {addr} from `decl; // 0x...` lines in include/ and src/."""

@@ -2,7 +2,6 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "AnimManager.h"
-#include "RdataConsts.h"
 #include "WanderView.h"
 #include "EventGroup.h"
 #include "tasks/TaskComplexClasses.h"

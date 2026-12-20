@@ -34,13 +34,13 @@ public:
     bool HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEntity* e);                                                                 // 0x607e90 (gta-reversed, by behaviour)
     bool IsPedRegisteredWithAnyEffect(CPed* ped);                                                                                              // 0x607fa0
     bool IsPedRegisteredWithEffect(CPed* ped, C2dEffectAttractor* fx, CEntity* e);                                                      // 0x608060
-    CPed* Func_608160(C2dEffectAttractor* fx, CEntity* e);                                                                // 0x608160 0x606ef0 on fx's list
-    CPedAttractor* Func_608260(CPed* ped, C2dEffectAttractor* fx, CEntity* e);                                            // 0x608260
+    CPed* GetPedUsingEffect(C2dEffectAttractor* fx, CEntity* e);                                                                // 0x608160 0x606ef0 on fx's list
+    CPedAttractor* GetRelevantAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e);                                            // 0x608260
     void Func_6092e0();                                                                                                       // 0x6092e0 rebuilds the lists from the attractor pool
     bool Func_608d00(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x608d00
-    bool Func_608fa0(CPed* ped, CPedAttractor* a);                                                                            // 0x608fa0
+    bool BroadcastDeparture(CPed* ped, CPedAttractor* a);                                                                            // 0x608fa0
     bool Func_609b40(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x609b40
-    bool Func_60a630(CPed* ped, CPedAttractor* a);                                                                            // 0x60a630
+    bool DeRegisterPed(CPed* ped, CPedAttractor* a);                                                                            // 0x60a630
     bool BroadcastArrivalInList(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x60b4f0
     CPedAttractor* RegisterPed(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list); // 0x60b760
     CPedAttractor* RegisterPedWithAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int moveState);                              // 0x60ba50 registers the ped (Entity/Ped/PedObstacleRouting.cpp) (gta-reversed, by behaviour)

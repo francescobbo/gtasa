@@ -8,6 +8,8 @@
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "ModelAnimEntry.h"
+#include "GangWars.h"
+#include "TheScripts.h"
 CModelAnimEntry gScriptAttachedAnimGroups[8]; // 0xabc1c0 name: Android CTheScripts::ScriptAttachedAnimGroups
 // 0x479eb0
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
@@ -22,7 +24,7 @@ int CTaskSimpleSetCharIgnoreWeaponRangeFlag::GetTaskType() { return 1033; }
 bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x479fb0
-int Func_479fb0(unsigned short a0) {
+int CTheScripts::InitialiseSpecialAnimGroup(unsigned short a0) {
     gScriptAttachedAnimGroups[a0].model = -1;
     gScriptAttachedAnimGroups[a0].name[0] = 0;
     return a0 + a0 * 4 + (a0 + a0 * 4) + (a0 + a0 * 4 + (a0 + a0 * 4));
@@ -96,4 +98,4 @@ int CCamera::VectorMoveRunning() {
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 extern float g_9e263c; // 0x9e263c
 // 0x479f80
-float Func_479f80() { return g_9e263c; }
+float CGangWars::GetTerritoryUnderControlPercentage() { return g_9e263c; }

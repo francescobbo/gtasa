@@ -62,7 +62,7 @@ CTask* CPedGroupIntelligence::GetTaskMain(CPed* p) {
 }
 
 // 0x614270
-CTask* CPedGroupIntelligence::Func_614270(CPed* p) { return FindTask_614(pairs_ac, p); }
+CTask* CPedGroupIntelligence::GetTaskSecondary(CPed* p) { return FindTask_614(pairs_ac, p); }
 
 // 0x6142b0
 int CPedGroupIntelligence::GetTaskSecondarySlot(CPed* p) {
@@ -98,7 +98,7 @@ CTask* CPedGroupIntelligence::GetDefaultTask(CPed* p) {
 // p's task of t's type deleted from the +0x14c pairs, else from +0xc, else from +0xac and the default
 // pairs (sic: then the +0xc result, false, is returned)
 // 0x614370
-bool CPedGroupIntelligence::Func_614370(CPed* p, CTask* t) {
+bool CPedGroupIntelligence::ReportFinishedTask(CPed* p, CTask* t) {
     bool r = Func_613190(p, t, pairs_14c);
     if (!r) {
         r = Func_613190(p, t, pairs_c);

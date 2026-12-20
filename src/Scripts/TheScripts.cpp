@@ -7,7 +7,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "ControllerCameraDrafts.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "AudioZones.h"
 #include "CarGenerator.h"
@@ -125,6 +124,8 @@
 #include "rw_api.h"
 #include "MouseState.h"
 #include "TagManager.h"
+#include "RoadBlocks.h"
+#include "TheScripts.h"
 char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align); // 0x59f3d0 (menu/MenuMgr.cpp: a menu)
 void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
@@ -1220,7 +1221,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             Func_61c5c0(&pos, radius, model, 5, name, 0, 0, &fx, &ent);
             gScriptParams[0].iParam = -1;
             if (fx) {
-                CPed* p = GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)fx, ent);
+                CPed* p = GetPedAttractorManager()->GetPedUsingEffect((C2dEffectAttractor*)fx, ent);
                 if (p) {
                     gScriptParams[0].iParam = gPedPool->GetRef(p);
                 }
@@ -1531,7 +1532,6 @@ extern CAudioEngine AudioEngine;                        // 0x93c998
 extern char gDrawOddJobTitleBeforeFade;                                            // 0xabb8f6
 int AddDiamond(float x, float y, float z, int a);                // 0x74d390
 void RemoveDiamond(int a);                                       // 0x74d450
-void Func_68a630();                                              // 0x68a630
 extern CText gText;                                            // 0x949960
 char IsHelpMessageActive();                                              // 0x594c10
 void GxtStrncpy(char* dst, const char* src, unsigned short n);   // 0x6cb690
@@ -1548,7 +1548,6 @@ void SwitchPoliceHelis(bool a0);        // 0x6f9120 (Heli.cpp)
 void Func_443e90();               // 0x443e90
 void SyncWater();               // 0x721d50
 void ResetStuffUponResurrection();               // 0x4457c0
-void Func_498980(int handle);     // 0x498980
 void Func_74eda0(int a, float b); // 0x74eda0
 extern float gHearingRangeOverride;            // 0x9158a4
 extern bool gNightVision;                                                                   // 0xcdb1e6
@@ -1735,7 +1734,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             if (!fx)
                 return 0;
             gFxManager.DestroyFxSystem(fx);
-            Func_498980(h);
+            CTheScripts::RemoveScriptEffectSystem(h);
             if (this->missionCleanup)
                 MissionCleanUp.Remove(h, 4);
             return 0;
@@ -2486,7 +2485,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
         case 0xa42:
             return 0;
         case 0xa43: // 0x68a630
-            Func_68a630();
+            CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute();
             return 0;
         case 0xa44: // flag 0xabbe27 = param != 0
             CollectParameters(1);
@@ -5785,7 +5784,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                     ped->SetCharCreatedBy(1);
                     CPedGroup* grp = FindPedGroupOf(ped);
                     if (grp && grp->membership.IsFollower(ped))
-                        grp->membership.Func_616d30(ped);
+                        grp->membership.RemoveMemberPed(ped);
                     gPedTypeCounts[0]--;
                     ped->m_nSecondPedFlags |= 8;
                     RemoveReferencesToDeletedObject((CEntity*)ped);
@@ -7090,7 +7089,7 @@ void CleanUpThisPed(CPed* ped_) {
     ped->m_nPedFlags &= 0xffdfffff;
     CPedGroup* g = FindPedGroupOf(ped_);
     if (g && g->membership.IsFollower(ped))
-        g->membership.Func_616d30(ped);
+        g->membership.RemoveMemberPed(ped);
     if (wander) {
         // the ((char*)ped)'s intelligence is re-read for each use (the original does not keep it in a register)
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
@@ -8739,8 +8738,6 @@ void CPhysical::SetBit28(unsigned char a0) { m_physicalFlagBit28 = a0; }
 void Func_490ed0(int block) { ClearModelFlag4(block + 25575); }
 
 void RequestCollision(float* pos, int area);                                                     // 0x41b9c0
-void Func_4657f0(CVector a, CVector b, unsigned char flag); // 0x4657f0
-void Func_4658a0();                                                                              // 0x4658a0
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -8882,12 +8879,12 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         }
         case 0x4c0: { // 0x4657f0 (point a, point b, flag)
             CollectParameters(7);
-            Func_4657f0(CVector(gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam),
+            CRoadBlocks::RegisterScriptRoadBlock(CVector(gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam),
                 CVector(gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam), gScriptParams[6].iParam != 0);
             return 0;
         }
         case 0x4c1:
-            Func_4658a0();
+            CRoadBlocks::ClearScriptRoadBlocks();
             return 0;
         case 0x4c4: { // ped-relative offset (ped, x, y, z) -> world position
             CollectParameters(4);

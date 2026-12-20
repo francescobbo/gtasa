@@ -22,13 +22,13 @@ int CTaskComplexEnterCar::ComputeTargetDoorOppositeToFlag() {
 
 // 0x65e430
 void CTaskComplexEnterCar::SetVehicleFlags(CPed* ped) {
-    unsigned char f = (unsigned char)Func_674d30(m_Car, m_TargetDoor, true);
+    unsigned char f = (unsigned char)CCarEnterExit::ComputeDoorFlag(m_Car, m_TargetDoor, true);
     m_Car->SetGettingInFlags(f);
     m_DoorFlagsSet = f;
     field_28 = 1;
     m_Car->m_nNumGettingIn++;
     if (field_18) {
-        unsigned char g = (unsigned char)Func_674d30(m_Car, field_18, true);
+        unsigned char g = (unsigned char)CCarEnterExit::ComputeDoorFlag(m_Car, field_18, true);
         if (g != f) {
             m_Car->SetGettingInFlags(g);
             m_DoorFlagsSet |= g;
@@ -41,7 +41,7 @@ void CTaskComplexEnterCar::PrepareVehicleForPedEnter(CPed* ped) {
     unsigned char v = m_Car->m_autoPilot.m_nCruiseSpeed;
     if (v)
         m_CruiseSpeed = (float)v;
-    if (!ped->IsPlayer() || !Func_6754f0(m_Car, m_TargetDoor) || Func_675570(m_Car, m_TargetDoor, ped))
+    if (!ped->IsPlayer() || !CCarEnterExit::CarHasDoorToOpen(m_Car, m_TargetDoor) || CCarEnterExit::CarHasOpenableDoor(m_Car, m_TargetDoor, ped))
         m_Car->m_autoPilot.m_nCruiseSpeed = 0;
 }
 
@@ -57,7 +57,7 @@ void CTaskComplexEnterCar::PreparePedForVehicleEnter(CPed* ped) {
 void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed* ped) {
     CVector* p = ped->GetPosition();
     CVector door;
-    Func_674f20(&door, m_Car, m_TargetDoor);
+    CCarEnterExit::GetPositionToOpenCarDoor(&door, m_Car, m_TargetDoor);
     CVector d;
     d.x = door.x - p->x;
     d.y = door.y - p->y;

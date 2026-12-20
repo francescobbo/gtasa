@@ -5,7 +5,6 @@
 #include "Maths.h"
 #include <new>
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include <string.h>
 #include "Event.h"
 #include "Object.h"
@@ -33,6 +32,7 @@
 #include "World.h"
 #include "Task.h"
 #include "Shadows.h"
+#include "EntryExitManager.h"
 
 // This unit inlines the ctor (0x440cc0 is its out-of-line copy, in CEventLeaderEntryExit.cpp): it saw an inline definition.
 inline CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
@@ -266,7 +266,7 @@ void __stdcall Func_441d30(CPed* ped) {
 }
 
 // 0x442170
-CEntity* Func_442170(CEntryExit* ee, float radius) {
+CEntity* CEntryExitManager::FindNearestDoor(CEntryExit* ee, float radius) {
     float bestDist = radius;
     CVector center;
     center.x = (ee->m_entranceRect.right + ee->m_entranceRect.left) * 0.5;
@@ -406,7 +406,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
     if ((this->m_Flags & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
         g_9e2211 = (10.0f < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
-        CEntity* ent = Func_442170(this, 10.0f);
+        CEntity* ent = CEntryExitManager::FindNearestDoor(this, 10.0f);
         if (ent != 0) {
             CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);

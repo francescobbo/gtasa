@@ -812,7 +812,7 @@ void CObject::ProcessTrainCrossing() {
 // 20 / 21 / 200 / 202 make it static (200 / 202 also break it, 0xc41308); then the object data's effect
 // (+0x30, kind +0x20) at the hit point or at the offset +0x24
 // 0x5b7ee0
-void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by, int type) {
+void CObject::ObjectDamage(float damage, void* colPoint, void* normal, CEntity* by, int type) {
     if (!m_flagBits.bit0)
         return;
     if (type == 0x37 && by && by->m_type == 2)
@@ -977,7 +977,7 @@ void CObject::Explode() {
         up.x = 0.0f;
         up.y = 0.0f;
         up.z = 1.0f;
-        TakeDamage(10000.0f, &p, &up, this, 0x33);
+        ObjectDamage(10000.0f, &p, &up, this, 0x33);
     } else if (!(m_physicalFlags & 4)) {
         m_vecMoveSpeed.z += 0.5;
         m_vecMoveSpeed.x += ((rand() & 0xff) - 128) * 0.0002f;
@@ -1334,7 +1334,7 @@ void CObject::ProcessControl() {
         m_collisionEntity && ((unsigned short)m_collisionEntity->m_modelIndex == 0x196 || ((unsigned short)m_collisionEntity->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
         !Func_56c090(this)) {
         if (m_damageEffect && m_collisionImpulse > 5.0f)
-            TakeDamage(m_collisionImpulse, &m_vecLastCollisionPosn.x, &m_vecLastCollisionImpactVelocity.x, m_collisionEntity, 0x31);
+            ObjectDamage(m_collisionImpulse, &m_vecLastCollisionPosn.x, &m_vecLastCollisionImpactVelocity.x, m_collisionEntity, 0x31);
         if (m_vecLastCollisionImpactVelocity.z > 0.3f) {
             CPhysical* e = (CPhysical*)m_collisionEntity;
             m_restFrames = 0;

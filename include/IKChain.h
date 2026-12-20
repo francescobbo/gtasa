@@ -14,7 +14,7 @@ public:
     IKChain_c(); // 0x6355d0 (empty here: the list link's constructor is inline); the implicit destructor is 0x6355e0 (the list link's, 0x4b02d0)
     __declspec(noinline) void Func_636250(float t);                 // 0x636250 Update (not inlined into 0x636460)
     void Func_6355f0();                                              // 0x6355f0 Exit: frees the bones (back to the bone pool)
-    void Func_635990(float f);                                       // 0x635990 SetBlend
+    void SetBlend(float f);                                       // 0x635990 SetBlend
     void SetOffsetBoneTag(int a0);                                        // 0x6359a0 sets the target bone (m_OffsetBone) (gta-reversed, by behaviour)
     void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (m_offsetPos; the original stores the bits; no callers)
     void UpdateEntity(CEntity* entity);                                    // 0x635b80 the target entity (gta-reversed, by behaviour)
@@ -29,7 +29,7 @@ public:
     void SetBoneSpeed(int boneId, float weight);                      // 0x636410 sets the bone's weight (CIKBone::Func_634980) (gta-reversed, by behaviour)
     bool Func_635bd0();                                              // 0x635bd0 the effector points at the target and the blend is near 1 (called from 0x6360e0)
     void Func_635a20(int boneId, CVector v, int endId, CAnimBlendFrameData* skin);  // 0x635a20 SetupBones: boneId up to endId
-    void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits
+    void ClampLimits(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits
     bool Func_636130(const char* name, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2, float f,
                      int a10); // 0x636130 Init
 

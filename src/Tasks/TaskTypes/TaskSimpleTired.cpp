@@ -6,8 +6,8 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
 #include "Timer.h"
+#include "Clothes.h"
 
-int Func_5bc0b0();               // 0x5bc0b0
 
 // 0x652fe0
 int CTaskSimpleTired::GetTaskType() { return 219; }
@@ -29,11 +29,9 @@ bool CTaskSimpleTired::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
 void CTaskSimpleTired::StartAnim(CPed* ped) {
     ped->SetMoveState(1);
     ped->SetMoveAnim();
-    m_Timer.length = m_TiredDurationMs;
-    m_Timer.start = gTimeMs;
-    m_Timer.set = 1;
+    m_Timer.Set(gTimeMs, m_TiredDurationMs);
     if ((void*)ped == FindPlayerPed(-1)) {
-        if (Func_5bc0b0() == 0x37) {
+        if (CClothes::GetDefaultPlayerMotionGroup() == 0x37) {
             m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x4c, 10, 4.0f);
             return;
         }

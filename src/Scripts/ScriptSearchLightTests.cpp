@@ -12,7 +12,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"

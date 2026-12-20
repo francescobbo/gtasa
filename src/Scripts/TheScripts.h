@@ -5,6 +5,10 @@ class CTheScripts {
 public:
     static float fCameraHeadingWhenPlayerIsAttached; // 0xabbe1c
     static float fCameraHeadingStepWhenPlayerIsAttached; // 0xabbe18
+public:
+    static bool IsPlayerOnAMission(); // 0x469de0 (ScriptManager.cpp)
+    static int InitialiseSpecialAnimGroup(unsigned short a0); // 0x479fb0
+    static void RemoveScriptEffectSystem(int handle); // 0x498980
 };
 
 // Declarations of TheScripts.cpp's free functions that other units call.

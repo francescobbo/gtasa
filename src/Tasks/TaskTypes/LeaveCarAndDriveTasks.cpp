@@ -24,6 +24,7 @@
 #include "Camera.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "TheScripts.h"
 
 // This unit inlines the dtor (0x65f3f0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): the deleting dtor 0x666690 inlines it.
 inline CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
@@ -51,7 +52,6 @@ extern const CVector g_8b9c18_667 = CVector(0.0f, 0.0f, 1.0f);                  
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
-void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 
 // 0x666e40
 void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(CPed* ped) {
@@ -60,14 +60,14 @@ void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(CPed* ped) {
     int group = gVehicleAnimGroups[animGroup].GetDoorAnimIndex(0x182);
     CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
     m_pAnimCloseDoorRolling = a;
-    a->SetFinishCallback(Func_660030, this);
+    a->SetFinishCallback(CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB, this);
 }
 
 // the period of the idle anims: taken from another occupant's drive task, else a new one of
 // 60..120 per minute
 
 // 0x666ea0
-void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
+void CTaskSimpleCarDrive::StartBopping(CPed* ped) {
     int start = -1;
     int period;
     CPed* d = ped->m_pVehicle->m_driver;
@@ -118,7 +118,7 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
                 float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
                 if ((int)(r * 1000.0) > 995) {
                     if (m_nBoppingStartTime == -1) {
-                        Func_666ea0(ped);
+                        StartBopping(ped);
                         field_34 = m_nBoppingStartTime;
                     } else
                         field_34 = gTimeMs;
@@ -232,7 +232,7 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         }
         CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
         if (m_nBoppingStartTime == -1) {
-            Func_666ea0(ped);
+            StartBopping(ped);
             field_5c |= 2;
             field_48 = m_nBoppingStartTime;
         } else {
@@ -264,12 +264,11 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
 
 // 0x6675d0
 void CTaskSimpleCarDrive::ProcessBopping(CPed* ped, bool a) {
-    CPed* player = (CPed*)FindPlayerPed(0);
-    if (ped->m_pVehicle->m_driver == player)
+    if (ped->m_pVehicle->m_driver == (CPed*)FindPlayerPed(0))
         return;
     if (ped->m_pedType == 6)
         return;
-    if ((&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x338))
+    if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x338))
         return;
     CVehicle* v = ped->m_pVehicle;
     if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
@@ -354,7 +353,6 @@ bool CTaskComplexDriveToPoint::FindEntityNearTarget(CPed* p, CEntity** list, int
 // 0x6679d0
 CTask* CTaskComplexCarDriveWander::CreateSubTaskCannotGetInCar(CPed* ped) { return GetWanderTaskByPedType(ped); }
 
-bool Func_469de0(); // 0x469de0
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskComplexLeaveBoat's ctor, so its vtable and deleting dtor for 0x666690 exist here
@@ -400,11 +398,25 @@ CTask* CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed* p) {
     return next;
 }
 
+// CreateSubTask (0x65f6d0) is inlined here in the original, with two EH states per expansion:
+// the 0x2c0 call uses state 0, the 0xc8 call state 2 + 1 = 3.
+static inline CTask* CreateSubTask_666870(CTaskComplexLeaveCarAndWander* t, int type) {
+    switch (type) {
+        case 0x2c0:
+            return new CTaskComplexLeaveCar(t->field_c, t->m_door, t->m_leaveDelayMs, t->m_bSensibleLeaveCar, 0);
+        case 0xc8:
+            return new CTaskSimpleNone();
+        case 0x516:
+            return 0;
+    }
+    return 0;
+}
+
 // 0x666870
 CTask* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(CPed* p) {
     if (p->m_nPedFlags & 0x100)
-        return new CTaskComplexLeaveCar(field_c, m_door, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
-    return new CTaskSimpleNone();
+        return CreateSubTask_666870(this, 0x2c0);
+    return CreateSubTask_666870(this, 0xc8);
 }
 
 // out of a boat (+0x590 5): first a go-to-point (6) to beside it (its up row times -2 bounding radii)
@@ -473,7 +485,7 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2c2: {
             CVehicle* veh;
-            if (Func_469de0() || (rand() & 0x3ff) > 0x200) {
+            if (CTheScripts::IsPlayerOnAMission() || (rand() & 0x3ff) > 0x200) {
                 veh = field_c;
                 CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
                 return new CTaskComplexLeaveCarAndFlee(veh, pos, 0, 0, false);

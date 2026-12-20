@@ -30,14 +30,14 @@ int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 
 // 0x6871a0
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* group, CPed* leader, unsigned char groupIndex, CVector offset, float radius) {
-    field_38 = radius;
-    bit2 = 1;
-    bit4 = 1;
     field_c = group;
+    field_10 = leader;
     group_index = groupIndex;
     offset_copy = offset;
     field_20 = offset;
-    field_10 = leader;
+    field_38 = radius;
+    bit2 = 1;
+    bit4 = 1;
     if (field_10) {
         field_10->RegisterReference((CEntity**)&field_10);
         CEntity* e = (CEntity*)field_10;
@@ -45,7 +45,10 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* group, CPed* leade
     }
     bit0 = 0;
     bit1 = 0;
-    bit3 = field_10 == (CPed*)FindPlayerPed(0);
+    if (field_10 == (CPed*)FindPlayerPed(0))
+        bit3 = 1;
+    else
+        bit3 = 0;
 }
 
 // 0x687290
@@ -189,7 +192,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
             v.z = 0.0f;
             CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, mat, 0);
             if (fx) {
-                fx->Func_4b1a50(ped, 5);
+                fx->AttachToBone(ped, 5);
                 fx->PlayAndKill();
             }
             m_exhaleTimer.set = false;
@@ -197,7 +200,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
     }
     if (!((CEntity*)ped)->IsVisibleOnScreen())
         return m_pSubTask;
-    if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 0x5f) {
+    if (!gIkMgr.IsLooking(ped) && RandomRange(0, 100) > 0x5f) {
         float t = (float)RandomRange(3000, 5000);
         float fi = (float)RandomRange(0, 8);
         CPedGroup* group = field_c;
@@ -216,7 +219,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
         CAnimBlendAssociation* a3 = GetAssociation(ped->m_rwObject, 0x12d);
         CAnimBlendAssociation* a4 = GetAssociation(ped->m_rwObject, 0x12e);
         if (a1 || a2 || a3 || a4) {
-            if (gIkMgr.Func_635f30(ped))
+            if (gIkMgr.IsLooking(ped))
                 gIkMgr.AbortLookAt(ped, 250);
             ped->m_nThirdPedFlags |= 0x400000;
         }

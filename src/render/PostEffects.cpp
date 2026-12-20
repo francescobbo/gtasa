@@ -340,8 +340,7 @@ int gRadVOff_94d24c_741 = 2; // 0x94d24c
 char gRadUseScreen_94d235_741 = 1; // 0x94d235
 char gRadFilterAdd_94d234_741 = 1; // 0x94d234
 char gRadOpaque_cdb1f7_741; // 0xcdb1f7
-CSpeedFxStep gSpeedFxTable_94d2b8_7423[7] = {{0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
-                                             {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3}}; // 0x94d2b8 (by rising speed)
+CSpeedFxStep gSpeedFxTable_94d2b8_7423[7] = {{0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3}}; // 0x94d2b8 (by rising speed)
 unsigned char gSpeedFxAlpha_94d230_7423 = 36; // 0x94d230
 short gQuadIndices_94d29c[6] = {0, 1, 2, 0, 2, 3}; // 0x94d29c
 float gInfraredBlur_94d1e8 = 0.003f; // 0x94d1e8

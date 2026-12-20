@@ -17,6 +17,29 @@
 #include "events/EventClasses.h"
 #include "World.h"
 
+// This unit inlines the interface base ctor (0x65da60 is its out-of-line copy, in another unit):
+// it saw an inline definition.
+inline CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
+    flag_10_0 = a;
+    flag_10_1 = b;
+    flag_10_2 = c;
+    flag_10_3 = d;
+    m_TargetDoor = 0;
+    field_18 = 0;
+    field_1c = 0;
+    field_20 = 0;
+    m_MoveState = 6;
+    field_28 = 0;
+    camera_steer_mode = 0;
+    line_up = 0;
+    m_bAborting = 0;
+    field_40 = (CPed*)(intptr_t)0;
+    m_DoorFlagsSet = 0;
+    m_CruiseSpeed = -1.0f;
+    if (m_Car)
+        m_Car->RegisterReference((CEntity**)&m_Car);
+}
+
 // 0x664260
 CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar(CPed* ped, int a) : CTaskComplexEnterCar(0, false, false, true, false) {
     dragged_ped = ped;
@@ -54,13 +77,11 @@ extern "C" int __cdecl printf(const char*, ...);
 // 0x32e jump-out on events 0x21 / 0x42 blends anim 0x7d (8 or 16) instead of aborting
 
 // 0x6652b0
-bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
-    CPed* ped = pp;
+bool CTaskComplexLeaveCar::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
     if (!m_pTargetVehicle)
         return true;
-    CTask* sub = m_pSubTask;
     if (prio == 2) {
-        sub->MakeAbortable(ped, 2, ev);
+        m_pSubTask->MakeAbortable(ped, 2, ev);
         if (ped->m_nPedFlags & 0x100) {
             if (!m_nTargetDoor)
                 m_nTargetDoor = ComputeTargetDoorToExit(m_pTargetVehicle, ped);
@@ -76,66 +97,62 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
         m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
         m_nNumGettingInSet = 0;
         return true;
-    }
-    if (prio != 1)
-        return false;
-    CEvent* e = ev;
-    bool abort;
-    if (sub->GetTaskType() == 0xd4) {
-        if (sub->GetTaskType() == 0x2cf)
-            return false;
-        abort = true;
-    } else
-        abort = (sub->GetTaskType() == 0x329 && e && e->GetEventType() == 9 && ((CEventDamage*)e)->Func_4b33e0()) || (sub->GetTaskType() == 0xce && e && e->GetEventType() == 9 && ((CEventDamage*)e)->Func_4b33e0());
-    if (abort) {
-        bool r = sub->MakeAbortable(ped, 1, e);
-        if (r) {
-            m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsSet);
-            m_nDoorFlagsSet = 0;
-            m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
-            m_nNumGettingInSet = 0;
+    } else if (prio == 1) {
+        // The three cases share cleanup in the binary. Separate branches preserve the subtask reloads.
+        // HasKilledPed returns an int, but these callers test only AL.
+        CEvent* e = ev;
+        if (m_pSubTask->GetTaskType() == 0xd4) {
+            if (m_pSubTask->GetTaskType() == 0x2cf)
+                return false;
+            bool r = m_pSubTask->MakeAbortable(ped, 1, e);
+            if (r) {
+                m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsSet);
+                m_nDoorFlagsSet = 0;
+                m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
+                m_nNumGettingInSet = 0;
+            }
+            return r;
+        } else if (m_pSubTask->GetTaskType() == 0x329 && e && e->GetEventType() == 9 && (char)((CEventDamage*)e)->HasKilledPed()) {
+            bool r = m_pSubTask->MakeAbortable(ped, 1, e);
+            if (r) {
+                m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsSet);
+                m_nDoorFlagsSet = 0;
+                m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
+                m_nNumGettingInSet = 0;
+            }
+            return r;
+        } else if (m_pSubTask->GetTaskType() == 0xce && e && e->GetEventType() == 9 && (char)((CEventDamage*)e)->HasKilledPed()) {
+            bool r = m_pSubTask->MakeAbortable(ped, 1, e);
+            if (r) {
+                m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsSet);
+                m_nDoorFlagsSet = 0;
+                m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
+                m_nNumGettingInSet = 0;
+            }
+            return r;
         }
-        return r;
-    }
-    if (sub->GetTaskType() == 0x32e) {
-        if (!e)
-            return false;
-        if (e->GetEventType() == 0x21 || e->GetEventType() == 0x42) {
+        if (m_pSubTask->GetTaskType() == 0x32e && e && (e->GetEventType() == 0x21 || e->GetEventType() == 0x42)) {
             if (e->GetEventType() == 0x21)
                 field_30 = 1;
-            if (!sub->MakeAbortable(ped, 1, e))
-                return false;
-            float delta;
-            CWeapon* slot = &ped->m_weapons[ped->m_currentWeaponSlot];
-            if (slot->type == 0x2e && e->GetEventType() == 0x21) {
-                if (m_pTargetVehicle->GetNumContactWheels())
-                    goto other;
-                CVehicle* veh = m_pTargetVehicle;
-                if (!(veh->m_nVehicleSubType == 4 && veh->m_vecMoveSpeed.Magnitude() > 0.2f)) {
-                    if (!ped->IsPlayer())
-                        return false;
-                    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            bool aborted = m_pSubTask->MakeAbortable(ped, 1, e);
+            float delta = 0.0f;
+            if (aborted) {
+                if (ped->GetActiveWeapon().type == 0x2e && e->GetEventType() == 0x21 && !m_pTargetVehicle->GetNumContactWheels()) {
                     CColPoint cp;
                     CEntity* hit;
-                    if (ProcessVerticalLine(pos, -10.0f, &cp, &hit, true, false, false, false, true, false, 0))
-                        return false;
-                }
-                delta = 8.0f;
-            } else {
-            other:
-                if (e->GetEventType() != 0x42 || !(-0.3f > ped->m_vecMoveSpeed.z))
-                    return false;
-                delta = 16.0f;
+                    if (m_pTargetVehicle->m_nVehicleSubType == 4 && m_pTargetVehicle->m_vecMoveSpeed.Magnitude() > 0.2f)
+                        delta = 8.0f;
+                    else if (ped->IsPlayer() && !ProcessVerticalLine(PLACEABLE_POS(ped), -10.0f, &cp, &hit, true, false, false, false, true, false, 0))
+                        delta = 8.0f;
+                } else if (e->GetEventType() == 0x42 && ped->m_vecMoveSpeed.z < -0.3f)
+                    delta = 16.0f;
+                if (delta > 0.0f)
+                    CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7d, delta);
             }
-            CAnimManager::BlendAnimation(ped->m_rwObject,0, 0x7d, delta);
-            return false;
-        }
+        } else if (e && m_pSubTask->GetTaskType() == 0x2cf)
+            return m_pSubTask->MakeAbortable(ped, 1, e);
     }
-    if (!e)
-        return false;
-    if (sub->GetTaskType() != 0x2cf)
-        return false;
-    return sub->MakeAbortable(ped, 1, e);
+    return false;
 }
 
 // 0x665650
@@ -229,7 +246,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
             }
             this->ComputeTargetDoor(ped);
             char a = 0, b = 0;
-            Func_66bd80(m_pTargetVehicle, m_nTargetDoor, &a, &b);
+            CTaskSimpleCarWaitForDoorNotToBeInUse::CheckDoorsFreeOfPeds(m_pTargetVehicle, m_nTargetDoor, &a, &b);
             if (!m_bForceGetOut) {
                 if (b) {
                     return CreateSubTask(0x32a, ped);
@@ -250,7 +267,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                 ped->SetPedState(0);
                 return CreateSubTask(0x32e, ped);
             }
-            if (!Func_676ba0(m_pTargetVehicle, m_nTargetDoor, 0)) {
+            if (!CCarEnterExit::IsRoomForPedToLeaveCar(m_pTargetVehicle, m_nTargetDoor, 0)) {
                 int door = 0;
                 veh = m_pTargetVehicle;
                 switch (m_nTargetDoor) {
@@ -275,7 +292,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                         door = 9;
                         break;
                 }
-                if (!Func_676ba0(m_pTargetVehicle, door, 0))
+                if (!CCarEnterExit::IsRoomForPedToLeaveCar(m_pTargetVehicle, door, 0))
                     goto force;
                 veh = m_pTargetVehicle;
                 if ((veh->m_pHandling->m_nModelFlags & 0x8000) && veh->m_nVehicleType == 0 && ((CAutomobile*)veh)->m_aCarNodes[door] == 0) {

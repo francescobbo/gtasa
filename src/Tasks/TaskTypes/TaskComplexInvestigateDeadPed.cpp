@@ -2,7 +2,6 @@
 // (InvestigateDeadPed, ReactToGunAimedAt, WaitForBackup, ExtinguishFires; RTTI names) share the address run 0x6c5ce0-0x6c7ba2;
 // named after the first class of the run. Slot names are placeholders (see the base headers).
 #include "Task.h"
-#include "RdataConsts.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "IkMgr.h"
@@ -77,24 +76,21 @@ int RandomRange(int lo, int hi);                                                
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 unsigned char GetNodeHeadingFromVector(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
-CFire* __stdcall Func_6c6530(CPed* ped);                                          // 0x6c6530
+CFire* __stdcall GetNearestFire(CPed* ped);                                          // 0x6c6530
 
 static inline CVector* Pos_6c5ce0(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // 0x6c5ce0
-CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed(CPed* ped) {
-    m_deadPed = ped;
-    field_10.start = 0;
-    field_10.length = 0;
-    field_10.set = false;
-    field_10.reset = false;
-    m_targetPos.x = 0.0f;
-    m_targetPos.y = 0.0f;
-    m_targetPos.z = 0.0f;
+CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed(CPed* ped)
+    : m_deadPed(ped) {
+    CTaskTimerData& timer = field_10;
+    timer.start = 0;
+    timer.length = 0;
+    timer.set = false;
+    timer.reset = false;
+    m_targetPos.Set(0.0f, 0.0f, 0.0f);
     m_targetHeading = 0.0f;
-    m_pedInitalPos.x = 0.0f;
-    m_pedInitalPos.y = 0.0f;
-    m_pedInitalPos.z = 0.0f;
+    m_pedInitalPos.Set(0.0f, 0.0f, 0.0f);
     m_lookDurMs = 0;
     if (m_deadPed)
         m_deadPed->RegisterReference((CEntity**)&m_deadPed);
@@ -148,14 +144,13 @@ CTaskComplexReactToGunAimedAt::CTaskComplexReactToGunAimedAt(CPed* ped) : m_aime
 }
 
 // 0x6c61c0
-CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CEntity* a, CPed* b, float r) {
-    m_waitDistance = r;
-    m_aggressor = a;
-    m_backup = b;
-    m_timer.start = 0;
-    m_timer.length = 0;
-    m_timer.set = false;
-    m_timer.reset = false;
+CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CEntity* a, CPed* b, float r)
+    : m_waitDistance(r), m_aggressor(a), m_backup(b) {
+    CTaskTimerData& timer = m_timer;
+    timer.start = 0;
+    timer.length = 0;
+    timer.set = false;
+    timer.reset = false;
     if (m_aggressor)
         m_aggressor->RegisterReference(&m_aggressor);
     if (m_backup)
@@ -188,8 +183,8 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x6c6530
-CFire* __stdcall Func_6c6530(CPed* ped) {
-    CFire* fire = gFireManager.Func_548eb0(Pos_6c5ce0(ped), false, false);
+CFire* __stdcall GetNearestFire(CPed* ped) {
+    CFire* fire = gFireManager.FindNearestFire(Pos_6c5ce0(ped), false, false);
     if (fire) {
         CVector* p = Pos_6c5ce0(ped);
         float dx = p->x - fire->pos.x;
@@ -363,7 +358,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type != 203) {
         if (type == 903) {
-            CFire* fire = Func_6c6530(ped);
+            CFire* fire = GetNearestFire(ped);
             if (m_fireToExt == fire) {
                 CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
                 if (w && w->type == 42) // the extinguisher
@@ -375,7 +370,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
         if (type != 1020)
             return 0;
     }
-    CFire* fire = Func_6c6530(ped);
+    CFire* fire = GetNearestFire(ped);
     if (fire == m_fireToExt) {
         fire->Extinguish();
         m_fireToExt = nullptr;
@@ -385,7 +380,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
 
 // 0x6c7710
 CTask* CTaskComplexExtinguishFires::CreateFirstSubTask(CPed* p) {
-    CFire* fire = Func_6c6530(p);
+    CFire* fire = GetNearestFire(p);
     if (!fire) {
         m_fireToExt = nullptr;
         return 0;
@@ -399,7 +394,7 @@ CTask* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (m_pSubTask->GetTaskType() != 1020) {
         if (m_pSubTask->GetTaskType() == 903) {
-            CFire* fire = Func_6c6530(ped);
+            CFire* fire = GetNearestFire(ped);
             if (!fire)
                 return 0;
             if (m_fireToExt != fire) {
@@ -409,7 +404,7 @@ CTask* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
         }
         return m_pSubTask;
     }
-    if (Func_6c6530(ped) != m_fireToExt && m_pSubTask->MakeAbortable(ped, 1, 0))
+    if (GetNearestFire(ped) != m_fireToExt && m_pSubTask->MakeAbortable(ped, 1, 0))
         return CreateFirstSubTask(ped);
     return m_pSubTask;
 }
@@ -455,13 +450,7 @@ CTask* CTaskComplexReactToGunAimedAt::ControlSubTask(CPed* p) {
     if (!m_aimedBy)
         return 0;
     CTask* sub = m_pSubTask;
-    if (sub->GetTaskType() == 912 && field_10.set) {
-        if (field_10.reset) {
-            field_10.start = gTimeMs;
-            field_10.reset = false;
-        }
-        if (field_10.length + field_10.start <= gTimeMs && m_pSubTask->MakeAbortable(p, 1, 0))
-            sub = 0;
-    }
+    if (sub->GetTaskType() == 912 && field_10.IsOutOfTime() && m_pSubTask->MakeAbortable(p, 1, 0))
+        sub = 0;
     return sub;
 }

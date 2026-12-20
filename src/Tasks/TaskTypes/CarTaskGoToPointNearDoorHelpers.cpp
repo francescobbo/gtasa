@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66bd80
-void Func_66bd80(CVehicle* p0, int a1, char* p2, char* p3) {
+void CTaskSimpleCarWaitForDoorNotToBeInUse::CheckDoorsFreeOfPeds(CVehicle* p0, int a1, char* p2, char* p3) {
     switch (a1) {
         case 10:
             if ((p0->m_nGettingInFlags & 1)) {

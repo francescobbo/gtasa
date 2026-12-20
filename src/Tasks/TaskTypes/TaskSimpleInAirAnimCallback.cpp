@@ -7,7 +7,7 @@
 // 0x6a45d0
 // Delete callback of the anim CTaskSimpleInAir plays (registered with the task as data): clears the task's anim
 // pointer (+0x1c) when it is this anim. (Called as callbackFn(anim, data) by CAnimBlendAssociation.)
-void Func_6a45d0(CAnimBlendAssociation* anim, void* data) {
+void CTaskSimpleInAir::DeleteInAirAnimCB(CAnimBlendAssociation* anim, void* data) {
     CTaskSimpleInAir* task = (CTaskSimpleInAir*)data;
     if (task) {
         if (anim) {

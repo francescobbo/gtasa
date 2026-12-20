@@ -34,7 +34,6 @@ CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
-bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
 bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // 0x622570
@@ -162,9 +161,9 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         return;
     CPedIntelligence* intel = ped->m_intelligence;
     CTask* t = (&intel->m_TaskMgr)->GetSimplestActiveTask();
-    if (!t || !Func_6399d0(t) || ped->m_intelligence->GetMoveStateFromGoToTask() == 1)
+    if (!t || !CTask::IsGoToTask(t) || ped->m_intelligence->GetMoveStateFromGoToTask() == 1)
         return;
-    CVector* target = &((CTaskSimpleGoTo*)t)->m_vecTargetPoint; // Func_6399d0: task type 900 or 926 (go-to family)
+    CVector* target = &((CTaskSimpleGoTo*)t)->m_vecTargetPoint; // CTask::IsGoToTask: task type 900 or 926 (go-to family)
     float best = 6.25f;
     CPed* closest = 0;
     for (int i = 0; i < 16; i++) {
@@ -172,7 +171,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         if (!o || !o->IsAlive() || !(o->m_flags & 1))
             continue;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-        CVector* mp = ped->Func_4701d0();
+        CVector* mp = ped->GetPositionCopy();
         CVector d;
         d.x = op->x - mp->x;
         d.y = op->y - mp->y;
@@ -182,7 +181,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         CColSphere sp;
         sp.Set(0.7f, *(o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement), 0, 0, (char)0xff);
         CVector i1, i2;
-        if (sp.IntersectLine(ped->Func_4701d0(), target, &i1, &i2)) {
+        if (sp.IntersectLine(ped->GetPositionCopy(), target, &i1, &i2)) {
             float d2 = d.MagnitudeSqr();
             if (d2 < best) {
                 best = d2;
@@ -193,7 +192,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
     if (!closest)
         return;
     CTask* ot = (&closest->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
-    if (ot && Func_6399d0(ot)) {
+    if (ot && CTask::IsGoToTask(ot)) {
         float dot = DotProduct(ped->m_matrix->up, closest->m_matrix->up);
         if (!(dot < 0.923f)) {
             CVector va, vb;
@@ -237,11 +236,11 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
     tm_->set = 1;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* t = tm->GetSimplestActiveTask();
-    int move = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->move_state : 1;
+    int move = (t && CTask::IsGoToTask(t)) ? ((CTaskSimpleGoTo*)t)->move_state : 1;
     if (ped->IsPlayer() || move == 1)
         return;
     t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
-    if (!t || !Func_6399d0(t))
+    if (!t || !CTask::IsGoToTask(t))
         return;
     CObjectScanner scanner;
     scanner.ScanForObjectsInRange(ped);

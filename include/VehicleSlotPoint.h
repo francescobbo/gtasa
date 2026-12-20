@@ -6,7 +6,7 @@ class CEntity;
 struct CVector;
 class CVehicleSlotPoint {
 public:
-    void Func_6c4140(CPed* ped, CEntity* veh, CVector* out); // 0x6c4140
+    void ComputeEntitySeekPos(CPed* ped, CEntity* veh, CVector* out); // 0x6c4140
     char pad_0[4];
     int field_4; // +0x4
 };

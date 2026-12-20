@@ -5,7 +5,7 @@
 struct CGangFollowerOffsets {
     CGangFollowerOffsets();
     ~CGangFollowerOffsets() {}        // the atexit dtor 0x89de10 is a plain ret
-    float* Func_62f9b0(int x, int y); // 0x62f9b0 the pair for a (-1..1, -1..1) grid cell
+    float* GetOffsetForCell(int x, int y); // 0x62f9b0 the pair for a (-1..1, -1..1) grid cell
     float xy[32];                     // +0x0
     float spacing;                    // +0x80
 };

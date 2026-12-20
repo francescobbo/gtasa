@@ -337,7 +337,7 @@ addr	size	score	function	source	android
 0x4f4ec0	1452	19.0%	CAERadioTrackManager::StopRadio	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:654
 0x6391f0	1449	40.6%	Func_6391f0	src/Entity/Ped/PedSlots.cpp	
 0x570260	1444	42.1%	GetStatModifier	src/Core/Stats.cpp	
-0x5b7ee0	1442	41.5%	CObject::TakeDamage	src/Entity/Object/Object.cpp	
+0x5b7ee0	1442	41.5%	CObject::ObjectDamage	src/Entity/Object/Object.cpp	
 0x62bc00	1440	18.8%	CPed::SwitchTarget	src/Entity/Ped/PlayerPedControl.cpp	
 0x619130	1433	24.3%	CPlacer_6196d0::Func_619130	src/Entity/Ped/PedIK.cpp	
 0x4f72e0	1428	30.0%	CAERadioTrackManager::Service	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:250

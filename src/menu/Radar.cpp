@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "FrontendRect.h"
 #include "Maths.h"
 #include "Pad.h"
 #include "MouseState.h"
@@ -7,7 +8,6 @@
 #include "Pickups.h"
 #include "TheScriptsData.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Vector.h"
 #include "RadarPoint.h"
 #include "RadarTrace.h"
@@ -47,6 +47,7 @@
 #include "MarkerQueue.h"
 #include "MenuMgr.h"
 #include "GameLogic.h"
+#include "TheScripts.h"
 tRadarTrace gRadarTraces[175]; // 0xc36858 name: Android CRadar::ms_RadarTrace
 int gRadarTxds[12*12]; // 0xc365f8
 
@@ -441,7 +442,6 @@ void Func_5a2e50() {
     gMenu.m_vMapOriginY = (float)(gMenu.m_fMapZoom * r[1] + 224.0);
 }
 
-bool Func_469de0();                   // 0x469de0
 void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 static CVector* EntPos_5a2(CEntity* e) {
@@ -515,7 +515,7 @@ void DrawBlipMarkers() {
                 break;
             }
             case 5: {
-                if (Func_469de0() || !shown || !FindPlayerPed(-1))
+                if (CTheScripts::IsPlayerOnAMission() || !shown || !FindPlayerPed(-1))
                     continue;
                 bool inside = FindPlayerPed(-1)->m_areaCode != 0;
                 if (b->m_entryExit ? inside : !inside)
@@ -1327,119 +1327,113 @@ unsigned gRadarLegendPhaseTime; // 0xc384bc
 
 // 0x59f980
 void DrawRadarLegendEntry(int x, int y, int sprite) {
-    static const char* const keys[] = {
-        "LG_56",
-        "LG_55",
-        "LG_54",
-        "LG_50",
-        "LG_49",
-        0,
-        0,
-        0,
-        "LG_01",
-        0,
-        "LG_02",
-        "LG_03",
-        "LG_04",
-        "LG_05",
-        "LG_06",
-        "LG_07",
-        "LG_66",
-        "LG_09",
-        "LG_10",
-        "LG_11",
-        "LG_12",
-        "LG_13",
-        "LG_67",
-        "LG_15",
-        "LG_16",
-        "LG_17",
-        "LG_18",
-        "LG_19",
-        "LG_20",
-        "LG_21",
-        "LG_22",
-        "LG_23",
-        "LG_24",
-        "LG_25",
-        "LG_26",
-        "LG_27",
-        "LG_28",
-        "LG_29",
-        "LG_30",
-        "LG_31",
-        "LG_32",
-        "LG_33",
-        "LG_63",
-        "LG_35",
-        "LG_36",
-        "LG_37",
-        "LG_64",
-        "LG_39",
-        "LG_40",
-        "LG_41",
-        "LG_42",
-        "LG_43",
-        "LG_44",
-        "LG_45",
-        "LG_46",
-        "LG_47",
-        "LG_48",
-        "LG_51",
-        "LG_52",
-        "LG_53",
-        "LG_57",
-        0,
-        "LG_65",
-        "LG_58",
-        "LG_59",
-        "LG_60",
-        "LG_61",
-        "LG_62",
-        "LG_34",
-    };
-    if (sprite < -5 || sprite >= 64 || !keys[sprite + 5])
-        return;
-
-    const double sx = gScreenW / 640.0;
-    const double sy = gScreenH / 448.0;
-    PrintString((float)(x + sx * 20.0), (float)(y + sy * 3.0), gText.Get(keys[sprite + 5]));
+    // Steam looks up the legend text before drawing the icon. Only listed sprites have a label.
+    const char* label; // sic: no default in Steam, an unlisted sprite leaves this uninitialized
+    switch (sprite) {
+    case 3: label = gText.Get("LG_01"); break;
+    case 5: label = gText.Get("LG_02"); break;
+    case 6: label = gText.Get("LG_03"); break;
+    case 7: label = gText.Get("LG_04"); break;
+    case 8: label = gText.Get("LG_05"); break;
+    case 9: label = gText.Get("LG_06"); break;
+    case 10: label = gText.Get("LG_07"); break;
+    case 12: label = gText.Get("LG_09"); break;
+    case 13: label = gText.Get("LG_10"); break;
+    case 14: label = gText.Get("LG_11"); break;
+    case 15: label = gText.Get("LG_12"); break;
+    case 16: label = gText.Get("LG_13"); break;
+    case 18: label = gText.Get("LG_15"); break;
+    case 19: label = gText.Get("LG_16"); break;
+    case 20: label = gText.Get("LG_17"); break;
+    case 21: label = gText.Get("LG_18"); break;
+    case 22: label = gText.Get("LG_19"); break;
+    case 23: label = gText.Get("LG_20"); break;
+    case 24: label = gText.Get("LG_21"); break;
+    case 25: label = gText.Get("LG_22"); break;
+    case 26: label = gText.Get("LG_23"); break;
+    case 27: label = gText.Get("LG_24"); break;
+    case 28: label = gText.Get("LG_25"); break;
+    case 29: label = gText.Get("LG_26"); break;
+    case 30: label = gText.Get("LG_27"); break;
+    case 31: label = gText.Get("LG_28"); break;
+    case 32: label = gText.Get("LG_29"); break;
+    case 33: label = gText.Get("LG_30"); break;
+    case 34: label = gText.Get("LG_31"); break;
+    case 35: label = gText.Get("LG_32"); break;
+    case 36: label = gText.Get("LG_33"); break;
+    case 63: label = gText.Get("LG_34"); break;
+    case 38: label = gText.Get("LG_35"); break;
+    case 39: label = gText.Get("LG_36"); break;
+    case 40: label = gText.Get("LG_37"); break;
+    case 42: label = gText.Get("LG_39"); break;
+    case 43: label = gText.Get("LG_40"); break;
+    case 44: label = gText.Get("LG_41"); break;
+    case 45: label = gText.Get("LG_42"); break;
+    case 46: label = gText.Get("LG_43"); break;
+    case 47: label = gText.Get("LG_44"); break;
+    case 48: label = gText.Get("LG_45"); break;
+    case 49: label = gText.Get("LG_46"); break;
+    case 50: label = gText.Get("LG_47"); break;
+    case 51: label = gText.Get("LG_48"); break;
+    case 52: label = gText.Get("LG_51"); break;
+    case 53: label = gText.Get("LG_52"); break;
+    case 54: label = gText.Get("LG_53"); break;
+    case 55: label = gText.Get("LG_57"); break;
+    case 58: label = gText.Get("LG_58"); break;
+    case 59: label = gText.Get("LG_59"); break;
+    case 60: label = gText.Get("LG_60"); break;
+    case 61: label = gText.Get("LG_61"); break;
+    case 62: label = gText.Get("LG_62"); break;
+    case 37: label = gText.Get("LG_63"); break;
+    case 41: label = gText.Get("LG_64"); break;
+    case 11: label = gText.Get("LG_66"); break;
+    case 17: label = gText.Get("LG_67"); break;
+    case 57: label = gText.Get("LG_65"); break;
+    case -1: label = gText.Get("LG_49"); break;
+    case -2: label = gText.Get("LG_50"); break;
+    case -3: label = gText.Get("LG_54"); break;
+    case -4: label = gText.Get("LG_55"); break;
+    case -5: label = gText.Get("LG_56"); break;
+    }
+    PrintString((float)x + gScreenW / 640.0 * 20.0, (float)y + gScreenH / 448.0 * 3.0, label);
     if (sprite >= 0) {
-        const float size = (float)(sx * 16.0);
-        const CRect icon = {(float)x, y + size, x + size, (float)y};
-        gRadarSprites[sprite].DrawTexturedRect(icon, CRGBA(255, 255, 255, 255));
-        return;
-    }
-
-    const unsigned now = gTime2;
-    if (now - gRadarLegendPhaseTime > 600) {
-        gRadarLegendPhaseTime = now;
-        gRadarLegendPhase = gRadarLegendPhase == 2 ? 0 : gRadarLegendPhase + 1;
-    }
-    const float cx = (float)(int)(x + sx * 8.0);
-    const float cy = (float)(int)(y + sy * 8.0);
-    CRGBA color(0, 0, 0, 0);
-    memcpy(&color, &gBlipLegendColours[-sprite], sizeof(color));
-    const CRGBA black(0, 0, 0, 255);
-    if (gRadarLegendPhase == 2) {
-        const CRect outer = {(float)(cx - sx * 5.0), (float)(cy + sy * 5.0),
-                             (float)(cx + sx * 5.0), (float)(cy - sy * 5.0)};
-        const CRect inner = {(float)(cx - sx * 4.0), (float)(cy + sy * 4.0),
-                             (float)(cx + sx * 4.0), (float)(cy - sy * 4.0)};
-        DrawRect(outer, black);
-        DrawRect(inner, color);
+        gRadarSprites[sprite].DrawTexturedRect(
+            FrontendRect(x, y, (float)x + gScreenW / 640.0 * 16.0, (float)y + gScreenW / 640.0 * 16.0), CRGBA(255, 255, 255, 255));
     } else {
-        const float outerX = (float)(sx * 7.0);
-        const float innerX = (float)(sx * 5.0);
-        const float innerY = (float)(sy * 5.0);
-        if (gRadarLegendPhase == 0) {
-            const float base = (float)(cy + sy * 6.0), tip = (float)(cy - sy * 7.0);
-            DrawQuad_758150(cx + outerX, base, cx - outerX, base, cx, tip, cx, tip, black);
-            DrawQuad_758150(cx + innerX, cy + innerY, cx - innerX, cy + innerY, cx, cy - innerY, cx, cy - innerY, color);
-        } else {
-            const float base = (float)(cy - sy * 6.0), tip = (float)(cy + sy * 7.0);
-            DrawQuad_758150(cx, tip, cx, tip, cx + outerX, base, cx - outerX, base, black);
-            DrawQuad_758150(cx, cy + innerY, cx, cy + innerY, cx + innerX, cy - innerY, cx - innerX, cy - innerY, color);
+        // Android CRadar::DrawLegend cycles between two arrows and a square.
+        CRGBA color = gBlipLegendColours[-sprite];
+        if (gTime2 - gRadarLegendPhaseTime > 600) {
+            gRadarLegendPhaseTime = gTime2;
+            if (gRadarLegendPhase == 2)
+                gRadarLegendPhase = 0;
+            else
+                ++gRadarLegendPhase;
+        }
+        x += (gScreenW / 640.0 * 8.0);
+        y += (gScreenH / 448.0 * 8.0);
+        switch (gRadarLegendPhase) {
+        case 0:
+            DrawQuad_758150((float)x + (gScreenW / 640.0 * 7.0), (float)y + (gScreenH / 448.0 * 6.0),
+                            (float)x - (gScreenW / 640.0 * 7.0), (float)y + (gScreenH / 448.0 * 6.0),
+                            x, (float)y - (gScreenH / 448.0 * 7.0), x, (float)y - (gScreenH / 448.0 * 7.0), CRGBA(0, 0, 0, 255));
+            DrawQuad_758150((float)x + (gScreenW / 640.0 * 5.0), (float)y + (gScreenH / 448.0 * 5.0),
+                            (float)x - (gScreenW / 640.0 * 5.0), (float)y + (gScreenH / 448.0 * 5.0),
+                            x, (float)y - (gScreenH / 448.0 * 5.0), x, (float)y - (gScreenH / 448.0 * 5.0), color);
+            break;
+        case 1:
+            DrawQuad_758150(x, (float)y + (gScreenH / 448.0 * 7.0), x, (float)y + (gScreenH / 448.0 * 7.0),
+                            (float)x + (gScreenW / 640.0 * 7.0), (float)y - (gScreenH / 448.0 * 6.0),
+                            (float)x - (gScreenW / 640.0 * 7.0), (float)y - (gScreenH / 448.0 * 6.0), CRGBA(0, 0, 0, 255));
+            DrawQuad_758150(x, (float)y + (gScreenH / 448.0 * 5.0), x, (float)y + (gScreenH / 448.0 * 5.0),
+                            (float)x + (gScreenW / 640.0 * 5.0), (float)y - (gScreenH / 448.0 * 5.0),
+                            (float)x - (gScreenW / 640.0 * 5.0), (float)y - (gScreenH / 448.0 * 5.0), color);
+            break;
+        case 2:
+            DrawRect(FrontendRect((float)x - gScreenW / 640.0 * 5.0, (float)y - gScreenH / 448.0 * 5.0,
+                                (float)x + gScreenW / 640.0 * 5.0, (float)y + gScreenH / 448.0 * 5.0), CRGBA(0, 0, 0, 255));
+            DrawRect(FrontendRect((float)x - gScreenW / 640.0 * 4.0, (float)y - gScreenH / 448.0 * 4.0,
+                                (float)x + gScreenW / 640.0 * 4.0, (float)y + gScreenH / 448.0 * 4.0), color);
+            break;
         }
     }
 }
@@ -1505,7 +1499,7 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
 // 0x5a4220
 void Func_5a4220(int index, char pass) {
     tRadarTrace* blip = &gRadarTraces[index];
-    if ((blip->m_type & 0x3c) == 0x14 && Func_469de0())
+    if ((blip->m_type & 0x3c) == 0x14 && CTheScripts::IsPlayerOnAMission())
         return;
     unsigned flags = (unsigned char)blip->m_flags;
     unsigned color = (flags >> 6) ? gHudColours.GetIntColour((flags >> 6) == 1 ? 13 : 0)

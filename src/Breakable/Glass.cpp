@@ -35,6 +35,7 @@
 #include "Sector.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
+#include "Glass.h"
 
 // Unit 0x738350-0x73b280 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): lights.
 float gCentersWithTriangle[10]; // 0xcd20c8 name: Android glass.cpp CentersWithTriangle
@@ -719,7 +720,7 @@ bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CC
 // a sphere (radius r) at (x, y, z): every glass object (model kinds 4/5, collision on) whose triangles it
 // touches is hit: the first time marked with a sound, else broken into falling pieces; at most every 1000 ms
 // 0x73aa80
-void Func_73aa80(float x, float y, float z, float r) {
+void CGlass::BreakGlassPhysically(float x, float y, float z, float r) {
     ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     if (gTimeMs < gLastGlassHit_cd3528 + 1000 && gTimeMs >= gLastGlassHit_cd3528)

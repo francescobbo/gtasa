@@ -33,7 +33,6 @@ CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
-bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
@@ -75,13 +74,10 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_pPed(ped), m_TaskMgr(ped), m_e
 // event handler and task manager destroyed
 
 // 0x6238f0
-// Four of the original's five trailing calls are the member destructors (ped scanner, vehicle scanner,
-// event group, event handler) that the compiler emits in reverse declaration order. The fifth, the task
-// manager's Func_6ad880 at +0x4, is written here because CTaskManager has no declared destructor; the
-// original calls it last (a member dtor), ours first. Header need: ~CTaskManager() = 0x6ad880.
+// The trailing calls are the member destructors (ped scanner, vehicle scanner, event group, event handler,
+// task manager 0x6ad880) that the compiler emits in reverse declaration order.
 CPedIntelligence::~CPedIntelligence() {
     GetPedSlots()->Remove(m_pPed);
-    GetTaskManager()->Func_6ad880();
 }
 
 // the receiver is the decisions array: this + i * 0x3c = &decisions[i]

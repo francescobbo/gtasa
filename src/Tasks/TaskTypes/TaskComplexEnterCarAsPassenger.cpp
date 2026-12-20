@@ -4,7 +4,6 @@
 #include "tasks/TaskComplexClasses.h"
 
 extern char gCheatActive[0x5c]; // 0x9e0c58
-void Func_4680f0(CPointRoute*);                     // 0x4680f0
 
 
 // 0x664170

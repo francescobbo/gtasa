@@ -11,7 +11,6 @@
 #include "Event.h"
 #include <new>
 #include "Timer.h"
-#include "RdataConsts.h"
 void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
@@ -20,10 +19,6 @@ inline CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2
     m_nFallAnimId = a0;
     m_nFallAnimGroup = a1;
     m_nFallDownTime = a2;
-}
-inline CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) {
-    field_c = a0;
-    field_10 = a1;
 }
 inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
     m_bUsingJumpGlide = a0;
@@ -60,36 +55,38 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
         ped->m_nFourthPedFlags &= 0xfffffff7;
         return true;
     }
-    if (b != 1) return false;
-    bool bVar3 = false; // the get-up anim is due to be cut
-    bool bVar4 = false; // the event says the ped is already down
-    if (c) {
-        if (c->GetEventType() == 9) {
-            CEventDamage* ed = (CEventDamage*)c; // event type 9 = EVENT_DAMAGE (gta-reversed, by use)
-            if (ed->response.field_8 && ed->m_bAddToEventGroup) {
-                bVar4 = true;
+    if (b != 1) goto ret_false;
+    {
+        bool bVar3 = false; // the get-up anim is due to be cut
+        // volatile keeps this flag in memory (not a globreg): the original's register allocation needs it
+        volatile bool bVar4 = false; // the event says the ped is already down
+        if (c) {
+            if (c->GetEventType() == 9) {
+                CEventDamage* ed = (CEventDamage*)c; // event type 9 = EVENT_DAMAGE (gta-reversed, by use)
+                if (ed->response.field_8 && ed->m_bAddToEventGroup) {
+                    bVar4 = true;
+                } else {
+                    double t1 = (float)(gTimeMs - ed->m_nStartTime);
+                    if ((float)GetTimeElapsedInMilliseconds() * 3.0 < t1)
+                        bVar3 = true;
+                }
             } else {
-                int d = (int)(gTimeMs - ed->m_nStartTime);
-                double t1 = d < 0 ? (double)d + 4294967300.0f : (double)d;
-                int r = GetTimeElapsedInMilliseconds();
-                double t2 = r < 0 ? (double)r + 4294967300.0f : (double)r;
-                if (t2 * 3.0 < t1) bVar3 = true;
+                if (c->GetEventPriority() < 0x3d) goto ret_false;
             }
-        } else {
-            int s = c->GetEventPriority();
-            if (s < 0x3d) return false;
         }
+        if (field_c == 0 || bVar3) {
+            if (anim_dropped == 0 && !const_cast<bool&>(bVar4)) goto ret_false;
+        } else {
+            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+            field_c = 0;
+            anim_dropped = 1;
+            anim_finished = 1;
+        }
+        ped->m_nFourthPedFlags &= 0xfffffff7;
+        return true;
     }
-    if (field_c == 0 || bVar3) {
-        if (anim_dropped == 0 && !bVar4) return false;
-    } else {
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
-        field_c = 0;
-        anim_dropped = 1;
-        anim_finished = 1;
-    }
-    ped->m_nFourthPedFlags &= 0xfffffff7;
-    return true;
+ret_false:
+    return false;
 }
 
 // the get-up anim's finish callback: faded out and dropped, both flags set
@@ -108,32 +105,49 @@ CTaskComplexGetUpAndStandStill::CTaskComplexGetUpAndStandStill() {}
 // 0x6a37c0
 int CTaskComplexGetUpAndStandStill::GetTaskType() { return 206; }
 
-// task factory by type id (stdcall, one arg). 0xcb: a stand-still; 0xcd: a get-up.
+// the sub task by type id: 0xcb a stand-still, 0xcd a get-up (this is not read)
 // The original wraps the body in an SEH frame (local cleanup on throw); not reproduced yet.
 // 0x6a37e0
-void* __stdcall Func_6a37e0(int type) {
-    if (type == 0xcb) {
-        return new CTaskSimpleStandStill(0, false, false, 8.0f);
+CTask* CTaskComplexGetUpAndStandStill::CreateSubTask(int type) {
+    CTask* pSubTask = 0;
+    switch (type) {
+        case 0xcd:
+            pSubTask = new CTaskSimpleGetUp();
+            break;
+        case 0xcb:
+            pSubTask = new CTaskSimpleStandStill(0, false, false, 8.0f);
+            break;
+        case 0x516:
+            pSubTask = 0;
+            break;
     }
-    if (type == 0xcd) {
-        return new CTaskSimpleGetUp();
-    }
+    return pSubTask;
+}
+
+static inline CTask* CreateSubTaskNew(int type) {
+    if (type == 0xcb)
+        return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
     return 0;
 }
 
 // after a finished get-up (its +0x8): a stand-still
 // 0x6a38b0
 CTask* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
+    CTask* next = 0;
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
-            return 0;
-        case 0xcd:
-            if (((CTaskSimpleGetUp*)m_pSubTask)->anim_dropped) {
-                return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
-            }
-            return 0;
+            next = CreateSubTaskNew(0);
+            break;
+        case 0xcd: {
+            CTaskSimpleGetUp* sub = (CTaskSimpleGetUp*)m_pSubTask;
+            if (sub->anim_dropped)
+                next = CreateSubTaskNew(0xcb);
+            else
+                next = CreateSubTaskNew(0);
+            break;
+        }
     }
-    return 0;
+    return next;
 }
 
 // 0x6a3960
@@ -170,21 +184,20 @@ bool CTaskComplexJump::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 1 && c) {
         CEvent* ev = c;
         if (ev->GetEventType() == 9) {
-            if (!(((CEventDamage*)c)->m_weaponType == 0x36 && ((CEventDamage*)c)->response.field_8 && ((CEventDamage*)c)->m_bAddToEventGroup)) goto dflt;
-        } else {
-            if (ev->GetEventType() != 10) goto dflt;
+            if (((CEventDamage*)c)->m_weaponType == 0x36 && ((CEventDamage*)c)->response.field_8 && ((CEventDamage*)c)->m_bAddToEventGroup) {
+                a->m_nPedFlags &= 0xfffff9ff;
+                return true;
+            }
+        } else if (ev->GetEventType() == 10) {
+            a->m_nPedFlags &= 0xfffff9ff;
+            return true;
         }
-        goto ok;
     }
-dflt:
-    {
-        bool r = m_pSubTask->MakeAbortable(a, b, c);
-        if (r == 1) goto ok;
-        return r;
+    bool r = m_pSubTask->MakeAbortable(a, b, c);
+    if (r == 1) {
+        a->m_nPedFlags &= 0xfffff9ff;
     }
-ok:
-    a->m_nPedFlags &= 0xfffff9ff;
-    return true;
+    return r;
 }
 
 // 0x6a58f0
@@ -218,9 +231,6 @@ CTask* CTaskComplexGetUpAndStandStill::Clone() { return new CTaskComplexGetUpAnd
 
 // 0x6a7de0
 CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
-
-// 0x6a7e50
-CTask* CTaskComplexFallAndStayDown::Clone() { return new CTaskComplexFallAndStayDown(field_c, field_10); }
 
 // 0x6a7ec0
 CTask* CTaskComplexInAirAndLand::Clone() { return new CTaskComplexInAirAndLand(m_bUsingJumpGlide != 0, m_bUsingFallGlide != 0); }

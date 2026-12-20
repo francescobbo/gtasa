@@ -1,0 +1,8 @@
+# Referenced game-code stubs that no live code reaches. One line per stub: 0xADDR  # proof.
+# A stub listed here that is no longer referenced is reported as stale.
+0x609720  # catch(...) funclet of std::vector<CPedTaskPair>::reserve 0x609650; the only reference is the original's HandlerType table in data.obj (0x8f8ae4). 0x609650 is ours (PedAttractor.cpp) with its own __catch/__ehhandler, so that table is a dead copy
+0x60980e  # same for std::vector<CVector>::reserve 0x609740 (ours, PedAttractor.cpp): HandlerType table at 0x8f8b3c is a dead copy
+0x643b70  # ??_G CTaskSimpleFight: slot 0 of the original vtable 0x8b848c in data.obj. Every original reference to 0x8b848c is in a function we define (0x63bcc0, 0x63bd70), which use our own ??_7 (TaskSimpleFightCombo.obj); our ??_G is linked from there too
+0x65b150  # ??_G CTaskComplexSunbathe: slot 0 of original vtable 0x8b8fe8; its referrers 0x6542a0 and 0x654360 are ours, which use our ??_7
+0x65c770  # ??_G CTaskSimpleTriggerLookAt: slot 0 of original vtable 0x8b935c; referrers 0x656900 and 0x6569b0 are ours (the third is this stub itself)
+0x667f30  # ??_G CTaskComplexShuffleSeats: slot 0 of original vtable 0x8b9a5c; referrers 0x660a30, 0x660aa0, 0x661c10 are ours (the fourth is this stub itself)

@@ -22,14 +22,11 @@ static inline CVector* EntityPos(void* e) {
 
 
 // 0x63f260
-CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity* target, CVector pos) : CTaskSimple() {
-    *(short*)&m_bIsFinished = 0;
-    m_bButtonReleased = 0;
-    m_Anim = 0;
-    m_TargetPos = pos;
-    m_TargetEntity = target;
-    if (target)
-        target->RegisterReference(&m_TargetEntity);
+CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity* target, CVector pos)
+    : CTaskSimple(), m_bIsFinished(false), field_9(false), m_bButtonReleased(false), m_Anim(0), m_TargetEntity(target),
+      m_TargetPos(pos) {
+    if (m_TargetEntity)
+        m_TargetEntity->RegisterReference(&m_TargetEntity);
     m_ButtonCounter = gTimeMs;
 }
 
@@ -88,9 +85,9 @@ void ThrowAnimFinishCB(CAnimBlendAssociation* a0, void* data) {
     }
 }
 
-// 0x63f430 target: ?Func_63f430@CTaskSimpleThrowProjectile@@QAEXDPAVCEntity@@PAUCVector@@@Z
+// 0x63f430 target: ?ControlThrow@CTaskSimpleThrowProjectile@@QAEXDPAVCEntity@@PAUCVector@@@Z
 // Original returns bool in al (header says void). Layout from asm: +0x8 done, +0xa set-once, +0x10 ref slot, +0x14 vec, +0x20 time.
-void CTaskSimpleThrowProjectile::Func_63f430(char a, CEntity* b, CVector* c) {
+void CTaskSimpleThrowProjectile::ControlThrow(char a, CEntity* b, CVector* c) {
     if (m_bIsFinished) {
         return;
     }

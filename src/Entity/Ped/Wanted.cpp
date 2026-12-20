@@ -297,10 +297,10 @@ void CWanted::RegisterCrime(int type, CVector* pos, CPed* victim, bool policeVic
 // 0x57b690
 void CWanted::SetWantedLevelNoDrop(int a0) {
     if (m_WantedLevel < m_WantedLevelBeforeParole) {
-        Func_57b580(m_WantedLevelBeforeParole);
+        SetWantedLevel(m_WantedLevelBeforeParole);
     }
     if (a0 > m_WantedLevel) {
-        Func_57b580(a0);
+        SetWantedLevel(a0);
     }
 }
 
@@ -309,7 +309,7 @@ void CWanted::CheatWantedLevel(int a0) {
     if (a0 > gMaximumWantedLevel) {
         SetMaxWantedLevel(a0);
     }
-    Func_57b580(a0);
+    SetWantedLevel(a0);
     UpdateWantedLevel();
 }
 
@@ -630,7 +630,7 @@ bool CWanted::SetPursuitCop(CPlaceable* ped) {
 
 
 // 0x57b580
-void CWanted::Func_57b580(int param_2) {
+void CWanted::SetWantedLevel(int param_2) {
     CCrimeBeingQd* puVar1;
     int iVar2;
 
@@ -769,7 +769,7 @@ clamp:
 
 // 0x57b540
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CWanted::Func_57b540(int param_2, CVector* param_3, CPed* param_4, unsigned int param_5) {
+void CWanted::RegisterCrime_Immediately(int param_2, CVector* param_3, CPed* param_4, unsigned int param_5) {
     unsigned int uVar1;
 
     uVar1 = AddCrimeToQ(param_2, param_4, param_3, '\x01', ((unsigned char)param_5));

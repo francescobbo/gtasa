@@ -2,7 +2,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Common.h"
 #include "Pad.h"
-#include "RdataConsts.h"
 #include "Task.h"
 #include "IkMgr.h"
 #include <math.h>
@@ -12,9 +11,6 @@
 #include "Vector.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vehicle.h"
-#include "VehicleAnimGroup.h"
-#include "Timer.h"
-#include "DataGlobalsC.h"
 // the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 extern float g_PedIkDiffDot;                                // 0xca649c
@@ -53,7 +49,7 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
 // 0x691170
 void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
-    if (!((CEntity*)ped)->IsOnScreen() || (m_GoToFlags & 0x10) || gIkMgr.Func_635f70(ped))
+    if (!((CEntity*)ped)->IsOnScreen() || (m_GoToFlags & 0x10) || gIkMgr.GetLookAtEntity(ped))
         return;
     if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(5))
         return;
@@ -86,7 +82,7 @@ void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
 
 // 0x691350
 void CTaskSimpleGoTo::AbortLook(CPed* ped) {
-    if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
+    if ((m_GoToFlags & 0x10) && gIkMgr.IsLooking(ped))
         gIkMgr.AbortLookAt(ped, 0xfa);
 }
 

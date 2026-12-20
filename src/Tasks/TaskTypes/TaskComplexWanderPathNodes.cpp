@@ -37,8 +37,8 @@ void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
 // ecx is the task itself, so this is a member of the only class that has the timer there and whose type
 // (GetWanderType 4) the one caller tests (TaskComplexGangLeader.cpp)
 bool CTaskComplexWanderGang::HasWanderTimerExpired() {
-    // the four fields are a CTaskTimer; its inline IsOutOfTime gives the original's setbe/test
-    if (((CTaskTimer*)&timer_start)->IsOutOfTime())
+    // the CTaskTimer member's inline IsOutOfTime gives the original's setbe/test
+    if (m_timer.IsOutOfTime())
         return true;
     return false;
 }

@@ -1111,7 +1111,7 @@ void CCamera::Init() {
     this->m_bUseTransitionBeta = 0;
     this->m_bUseScriptZoomValuePed = 0;
     this->m_bUseScriptZoomValueCar = 0;
-    m_cameraMatrix.Func_5b1320(1.0f);
+    m_cameraMatrix.SetScaleUniform(1.0f);
     this->m_bTargetJustBeenOnTrain = 0;
     this->m_bInitialNoNodeStaticsSet = 0;
     this->m_nLongestTimeInMill = 0x1388;

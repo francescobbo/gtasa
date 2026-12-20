@@ -20,10 +20,10 @@ public:
     char m_isTheDriver;          // +0x7c0 driver/passenger role
     char pad_7c1[3];
 
-    void Func_6b8790(char a0); // 0x6b8790 sets the driver role
+    void SetIAmDriver(char a0); // 0x6b8790 sets the driver role
     char GetDriverRole(); // 0x6b87a0 returns +0x7c0 (name inferred)
     CCopPed* GetPartner(); // 0x6b87b0 returns +0x7a8 (name inferred)
-    CPed* Func_6b87c0(int a0); // 0x6b87c0 reads a criminal reference
+    CPed* GetCriminalToKill(int a0); // 0x6b87c0 reads a criminal reference
 };
 
 typedef char CCopPed_size_check[sizeof(CCopPed) == 0x7c4 || sizeof(void*) != 4 ? 1 : -1];

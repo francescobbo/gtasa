@@ -2,7 +2,6 @@
 #include "PedIntelligence.h"
 #include <new>
 #include "Task.h"
-#include "RdataConsts.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
@@ -37,7 +36,7 @@ CTask* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
 // Here self is an explicit first argument, so this does not match yet.
 
 // Entity position: the matrix at +0x14 (+0x30 into it) when present, else the object at +0x4.
-static CVector* Func_64cf70_pos(CPlaceable* o) {
+static CVector* GetPlaceablePosition(CPlaceable* o) {
     return o->m_matrix ? &o->m_matrix->pos : o->m_placement.GetPos();
 }
 
@@ -57,8 +56,8 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
         else
             this->field_44 = gTimeMs;
     } else if (inRange) {
-        CVector* pp = Func_64cf70_pos(p);
-        CVector* pa = Func_64cf70_pos(m_PedToKill);
+        CVector* pp = GetPlaceablePosition(p);
+        CVector* pa = GetPlaceablePosition(m_PedToKill);
         CVector v = CVector(pa->x - pp->x, pa->y - pp->y, pa->z - pp->z);
         v.Normalise();
         CMatrix* m = p->m_matrix;
@@ -68,7 +67,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     }
     if (reset) {
         this->field_44 = -1;
-        this->target_pos = *Func_64cf70_pos(m_PedToKill);
+        this->target_pos = *GetPlaceablePosition(m_PedToKill);
     }
 
     if (this->field_44 != -1) {

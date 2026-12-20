@@ -39,13 +39,13 @@ bool CTaskSimpleSitIdle::MakeAbortable(CPed* ped, int prio, CEvent* e) {
             t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             t->m_anim = (CAnimBlendAssociation*)(intptr_t)0;
         }
-        if (gIkMgr.Func_635f30(ped))
+        if (gIkMgr.IsLooking(ped))
             gIkMgr.AbortLookAt(ped, 0x2ee);
         return true;
     }
     t->m_durationMs = -1;
-    t->m_Timer.length = -1;
     t->m_Timer.start = gTimeMs;
+    t->m_Timer.length = -1;
     t->m_Timer.set = 1;
     return false;
 }
@@ -61,7 +61,7 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (!this->m_anim)
         this->StartIdleAnim(ped);
-    if (!gIkMgr.Func_635f30(ped)) {
+    if (!gIkMgr.IsLooking(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
             CEntity* other = ped->m_intelligence->m_pedScanner.GetClosestPedInRange();
@@ -107,7 +107,7 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
             this->m_Timer.reset = 0;
         }
         if ((unsigned)(this->m_Timer.length + this->m_Timer.start) <= gTimeMs) {
-            if (gIkMgr.Func_635f30(ped))
+            if (gIkMgr.IsLooking(ped))
                 gIkMgr.AbortLookAt(ped, 0x2ee);
             return true;
         }

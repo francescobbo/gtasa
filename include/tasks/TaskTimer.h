@@ -37,8 +37,13 @@ struct CTaskTimer {
         }
         return false;
     }
-    unsigned start;  // +0x0
-    unsigned length; // +0x4
+    int GetTimeLeft() const { // inline copy used by CTaskComplexTrackEntity::Clone
+        if (set)
+            return length - gTimeMs + start;
+        return 0;
+    }
+    int start;  // +0x0
+    int length; // +0x4
     bool set;        // +0x8
     bool reset;      // +0x9 restart from now on the next check
 };

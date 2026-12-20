@@ -231,9 +231,9 @@ void EndPedToPlayerConversation() {
     ReleasePlayerConversation();
     if (gConversationPartner)
         ((CPed*)gConversationPartner)->EnableSpeech();
-    if (gIkMgr.Func_635f30(player))
+    if (gIkMgr.IsLooking(player))
         gIkMgr.AbortLookAt(player, 0xfa);
-    if (gConversationPartner && gIkMgr.Func_635f30((CPed*)gConversationPartner))
+    if (gConversationPartner && gIkMgr.IsLooking((CPed*)gConversationPartner))
         gIkMgr.AbortLookAt((CPed*)gConversationPartner, 0xfa);
 }
 
@@ -614,7 +614,7 @@ void UpdatePedToPlayerConversations() {
             if (!gConversationPartner) {
                 gPedToPlayerConversationState = 0;
                 ReleasePlayerConversation();
-                if (gIkMgr.Func_635f30(player))
+                if (gIkMgr.IsLooking(player))
                     gIkMgr.AbortLookAt(player, 0xfa);
                 return;
             }
@@ -622,9 +622,9 @@ void UpdatePedToPlayerConversations() {
                 gPedToPlayerConversationState = 0;
                 ReleasePlayerConversation();
                 ((CPed*)gConversationPartner)->EnableSpeech();
-                if (gIkMgr.Func_635f30(player))
+                if (gIkMgr.IsLooking(player))
                     gIkMgr.AbortLookAt(player, 0xfa);
-                if (!gIkMgr.Func_635f30((CPed*)gConversationPartner))
+                if (!gIkMgr.IsLooking((CPed*)gConversationPartner))
                     return;
                 gIkMgr.AbortLookAt((CPed*)gConversationPartner, 0xfa);
                 if (gPedToPlayerPositiveOpening)
@@ -731,7 +731,7 @@ void UpdatePedToPlayerConversations() {
             if (!gConversationPartner) {
                 gPedToPlayerConversationState = 0;
                 ReleasePlayerConversation();
-                if (gIkMgr.Func_635f30(player))
+                if (gIkMgr.IsLooking(player))
                     gIkMgr.AbortLookAt(player, 0xfa);
                 return;
             }

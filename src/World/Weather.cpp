@@ -18,7 +18,6 @@
 #include "PlayerPed.h"
 #include "PedIntelligence.h"
 #include "RwRaster.h"
-#include "RdataConsts.h"
 #include "Fx.h"
 #include "Task.h"
 #include "TaskManager.h"

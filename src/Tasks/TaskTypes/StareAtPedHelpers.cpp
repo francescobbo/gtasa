@@ -8,6 +8,7 @@
 #include "PedGroup.h"
 #include "Vehicle.h"
 #include <stdlib.h>
+#include "tasks/TaskComplexClasses.h"
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0 player infos (the ped at +0)
 int IsVeryBusy();                  // 0x4078a0
@@ -39,24 +40,34 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
     if (held) {
         if (held->m_modelIndex == gModelId_93ffb0) {
             if (rand() < 0x3fff) {
-                switch (ped->m_modelIndex) {
+                int anim;
+                switch ((short)ped->m_modelIndex) {
                     case 0x67:
                     case 0x69:
-                        return 0x12d;
+                        anim = 0x12d;
+                        break;
+                    default:
+                        anim = 0x12b;
+                        break;
                 }
-                return 0x12b;
+                return anim;
             }
             float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             return 0x117 - (int)(r * -4.0);
         }
         if (held->m_modelIndex == gModelId) {
             if (rand() < 0x3fff) {
-                switch (ped->m_modelIndex) {
+                int anim;
+                switch ((short)ped->m_modelIndex) {
                     case 0x67:
                     case 0x69:
-                        return 0x12e;
+                        anim = 0x12e;
+                        break;
+                    default:
+                        anim = 0x12c;
+                        break;
                 }
-                return 0x12c;
+                return anim;
             }
             return RandomRange(0, 8) + 279;
         }
@@ -70,13 +81,8 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
 bool IsGangAnimBlockWanted() {
     CPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* veh = ped->m_pVehicle;
-    if ((ped->m_nPedFlags & 0x100) && veh) {
-        float sx = veh->m_vecMoveSpeed.x, sy = veh->m_vecMoveSpeed.y, sz = veh->m_vecMoveSpeed.z;
-        float s2 = sy * sy + sx * sx + sz * sz;
-        if (s2 > 0.040000003f)
-            return false;
-    }
-    if (IsVeryBusy())
+    if (((ped->m_nPedFlags & 0x100) && veh && veh->m_vecMoveSpeed.MagnitudeSqr() > 0.040000003f) ||
+        (char)IsVeryBusy())
         return false;
     return true;
 }
@@ -92,14 +98,16 @@ void StareAtPedSpeech_688(CPed* ped, CPed* target) {
         ped->Say(1, 0, 1.0f, 0, 0, 0);
     } else if (target->m_pedType == 8 || target->IsPlayer()) {
         ped->Say(4, 0, 1.0f, 0, 0, 0);
-    } else {
-        switch (target->m_pedType) {
-            case 10: ped->Say(7, 0, 1.0f, 0, 0, 0); break;
-            case 11: ped->Say(8, 0, 1.0f, 0, 0, 0); break;
-            case 12: ped->Say(6, 0, 1.0f, 0, 0, 0); break;
-            case 13: ped->Say(5, 0, 1.0f, 0, 0, 0); break;
-            case 14: ped->Say(3, 0, 1.0f, 0, 0, 0); break;
-        }
+    } else if (target->m_pedType == 10) {
+        ped->Say(7, 0, 1.0f, 0, 0, 0);
+    } else if (target->m_pedType == 11) {
+        ped->Say(8, 0, 1.0f, 0, 0, 0);
+    } else if (target->m_pedType == 12) {
+        ped->Say(6, 0, 1.0f, 0, 0, 0);
+    } else if (target->m_pedType == 13) {
+        ped->Say(5, 0, 1.0f, 0, 0, 0);
+    } else if (target->m_pedType == 14) {
+        ped->Say(3, 0, 1.0f, 0, 0, 0);
     }
 }
 
@@ -114,13 +122,13 @@ CPed* FindGroupChatPartner(CPed* ped, CPedGroup* g) {
 }
 
 // 0x687090
-void Func_687090(CPed* param_1, CPed* param_2) {
+void CTaskComplexGangLeader::DoGangAttackSpeech(CPed* param_1, CPed* param_2) {
     int iVar1;
     CPlayerPed* pvVar2;
 
-    if ((((param_1 != 0) && (param_2 != 0)) && (6 < param_1->m_pedType)) &&
-        (param_1->m_pedType < 0x11 &&
-          ((6 < param_2->m_pedType && (param_2->m_pedType < 0x11)) ||
+    if ((((param_1 != 0) && (param_2 != 0)) && (7 <= param_1->m_pedType)) &&
+        (param_1->m_pedType <= 0x10 &&
+          ((7 <= param_2->m_pedType && (param_2->m_pedType <= 0x10)) ||
             (pvVar2 = FindPlayerPed(0),param_2 == pvVar2)))) {
         iVar1 = param_2->m_pedType;
         if (iVar1 == 7) {

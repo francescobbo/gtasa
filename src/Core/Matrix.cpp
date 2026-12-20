@@ -3,7 +3,6 @@
 #include "Vector.h"
 #include "rw_min.h"
 #include "Maths.h"
-#include "RdataConsts.h"
 #include "Quaternion.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -27,38 +26,18 @@ void Func_5fba50(CAnimBlendAssociation* assoc, void* data); // 0x5fba50
 void DefaultAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x4db9e0
 void FinishRunAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x639f60
 void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63f4b0
-void Func_63f930(CAnimBlendAssociation* assoc, void* data); // 0x63f930
-void Func_63fb70(CAnimBlendAssociation* assoc, void* data); // 0x63fb70
-void Func_6406c0(CAnimBlendAssociation* assoc, void* data); // 0x6406c0
 void FinishAnimGetUpCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3770
 void FinishFallAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3de0
 void FinishAnimLaunchCB(CAnimBlendAssociation* assoc, void* data); // 0x6a5740
 void DieAnimFinishCallback(CAnimBlendAssociation* assoc, void* data); // 0x651e20
-void Func_6531f0(CAnimBlendAssociation* assoc, void* data); // 0x6531f0
-void Func_6534c0(CAnimBlendAssociation* assoc, void* data); // 0x6534c0
-void Func_653fe0(CAnimBlendAssociation* assoc, void* data); // 0x653fe0
-void Func_660030(CAnimBlendAssociation* assoc, void* data); // 0x660030
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66adc0
 void OpenLockedDoorAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b190
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b2f0
 void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* data); // 0x66b4a0
-void Func_66b690(CAnimBlendAssociation* assoc, void* data); // 0x66b690
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b830
 void ShuffleAnimFinished(CAnimBlendAssociation* assoc, void* data); // 0x66b9d0
-void Func_66c530(CAnimBlendAssociation* assoc, void* data); // 0x66c530
-void Func_66c7e0(CAnimBlendAssociation* assoc, void* data); // 0x66c7e0
 void SlowDragAnimFinished_66d250(CAnimBlendAssociation* assoc, void* data); // 0x66d250
-void Func_66d470(CAnimBlendAssociation* assoc, void* data); // 0x66d470
-void Func_66def0(CAnimBlendAssociation* assoc, void* data); // 0x66def0
-void Func_679620(CAnimBlendAssociation* assoc, void* data); // 0x679620
-void Func_679770(CAnimBlendAssociation* assoc, void* data); // 0x679770
-void Func_679c20(CAnimBlendAssociation* assoc, void* data); // 0x679c20
-void Func_67fbd0(CAnimBlendAssociation* assoc, void* data); // 0x67fbd0
-void Func_6b89c0(CAnimBlendAssociation* assoc, void* data); // 0x6b89c0
-void Func_6bee00(CAnimBlendAssociation* assoc, void* data); // 0x6bee00
-void Func_6a45d0(CAnimBlendAssociation* assoc, void* data); // 0x6a45d0
 void FinishAnimLandCB(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
-void Func_6bf930(CAnimBlendAssociation* assoc, void* data); // 0x6bf930
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
 extern AnimBlendCallback gAnimBlendCallbacks[45];
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
@@ -300,7 +279,7 @@ void CMatrix::ResetOrientation() {
 }
 
 // 0x5b1320
-void CMatrix::Func_5b1320(float a0) {
+void CMatrix::SetScaleUniform(float a0) {
     right.x = a0;
     right.y = 0.0f;
     right.z = 0.0f;

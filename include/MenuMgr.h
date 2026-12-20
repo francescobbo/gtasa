@@ -49,7 +49,7 @@ public:
     void LoadBackground(char second);                                   // 0x586cb0: background set (frontend2 / frontend3)
     void Func_5870c0(signed char dir);                               // 0x5870c0
     void Func_58f230(char a, char b, char c, char d, char e);        // 0x58f230
-    float ScaleY(float y);                                      // y scaled from 448 lines to the screen height
+    float ScaleY(float y);                                      // 0x587080 y scaled from 448 lines to the screen height
     unsigned char Func_587ad0();                                     // entries on the page
     bool Func_5874d0();                                     // up pressed
     bool Func_587540();                                     // down pressed
@@ -60,9 +60,9 @@ public:
     void DrawFrontEnd();                                     // 0x5900c0: draw the front end
     void Func_5876e0();                                     // 0x5876e0
     void DrawBackgroundAndPage();                                     // 0x58f510: draw the background and the page
-    float ScaleX(float x);                             // x scaled from 640 to the screen width
+    float ScaleX(float x);                             // 0x587040 x scaled from 640 to the screen width
     void PrintMap();                                     // 0x588dc0: map page
-    void DrawControllerBound(unsigned short top, bool measureOnly);
+    void DrawControllerBound(unsigned short top, bool measureOnly); // 0x592790
     void DrawControllerSetupScreen();                                                                            // 0x5933b0
     void Func_5916e0();                                                                            // 0x5916e0
     void DrawStandardMenus(bool a);                                                                      // 0x58d120: standard pages
@@ -141,7 +141,7 @@ public:
     int m_SystemLanguage; // +0x88 (Func_586e80 tests it against 1 and 2; the ctor zeroes it); name: Android CMenuManager::m_SystemLanguage (InitialiseChangedLanguageSettings)
     char LoadedLanguage; // +0x8c name: Android CMenuManager::LoadedLanguage (set by the settings load; by position)
     char pad_8d[0x3]; // +0x8d
-    int m_controlsSelectedRow;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
+    int m_controlsSelectedRow;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 28 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
     char pad_94[4];    // +0x94
     char* m_pJpegSource; // +0x98 the JPEG compress plugin's memory source (Plugins/JPegCompressPlugin/JPegFrontEnd.cpp; name by behaviour)
     char pad_9c[0xc];  // +0x9c

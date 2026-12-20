@@ -6,7 +6,6 @@
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "GroupMembers.h"
 #include "Membership.h"
@@ -522,8 +521,8 @@ tSpriteNameMask gFrontendSpritesPc_940998[2] = {
     {"mouse", "mousea"},
     {"crosshair", "crosshaira"},
 };
-// 0x940948 (FRONTEN2.TXD) name: these rows are part of Android CMenuManager FrontEndFilenames
-tSpriteNameMask gFrontendSprites2[8] = {
+// (FRONTEN2.TXD) name: these rows are part of Android CMenuManager FrontEndFilenames
+tSpriteNameMask gFrontendSprites2[8] = { // 0x940948
     {"back2", ""},
     {"back3", ""},
     {"back4", ""},
@@ -714,27 +713,12 @@ unsigned gBindingPromptTime_c35490; // 0xc35490
 bool gBindingPromptVisible_c3548d; // 0xc3548d
 unsigned gHelpTextFadeTime_c35494; // 0xc35494
 void FontPrintStringFromBottom(float x, float y, const char* s); // 0x738290
+// 0x8b0318: binding labels on foot
 extern const int gFootBindingLabels_8b0318[28] = {0,  2,  3,  12, 13, 11, 10, 4,  5,  6,  7,  14, 15, 16,
                                                   22, 23, 24, 26, 27, 28, 29, 34, 36, 37, 38, 39, 42, 1};
+// 0x8b0388: binding labels in a vehicle
 extern const int gVehicleBindingLabels_8b0388[25] = {0,  1,  4,  5,  6,  7,  8,  9,  16, 10, 17, 18, 19,
                                                      20, 21, 22, 25, 34, 35, 36, 37, 30, 31, 32, 33};
-unsigned gControlsBlinkTime_c3549c; // 0xc3549c
-bool gControlsBlink_c35498; // 0xc35498
-static int BindingActionForRow(int label, bool vehicle, bool pad) {
-    static const signed char footActions[] = {
-        0, 1, 2, 3, 4, 5, 6, 7, -1, -1, 0x2f, 0x30, 0x31, 0x32,
-        8, 9, 10, -1, -1, -1, -1, -1, 0xb, 0xc, 0xd, -1,
-        0x2d, 0xf, 0x10, 0x11, -1, -1, -1, -1, 0xe, -1,
-        0x20, 0x21, 0x33, 0x34, -1, -1, 0x2c};
-    static const signed char vehicleActions[] = {
-        0x12, 0x13, -1, -1, 0x18, 0x19, 0x14, 0x15, 0x16, 0x17, 0x2f,
-        -1, -1, -1, -1, -1, 10, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0xb,
-        -1, -1, 0x1f, -1, -1, -1, -1, 0x26, 0x27, 0x29, 0x28,
-        0x24, 0x25, 0x22, 0x23, -1, -1, -1, -1, -1};
-    if (!vehicle && !pad && (label == 0x24 || label == 0x25))
-        return -1;
-    return vehicle ? vehicleActions[label] : footActions[label];
-}
 unsigned gBindingRepeatTime_c354a0; // 0xc354a0
 void RemoveTxdSlot(int slot);                    // 0x766310
 extern int gZoneState;     // 0xc35a58
@@ -1010,9 +994,8 @@ static inline void CountMenuRows(CMenuPanel* m) {
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (gDeadCode_bc5dc1) is 128 * 4 + 1
 static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA FadedHudColour(int i, unsigned char fade) {
-    unsigned* colours = gHudColours.m_colours;
-    unsigned char* c = (unsigned char*)&colours[i];
-    return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
+    const CRGBA& c = gHudColours.m_colours[i];
+    return CRGBA(c.r - fade, c.g - fade, c.b - fade, 0xff);
 }
 static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
     if (align == 0)
@@ -2265,10 +2248,6 @@ msg:
     Func_58a600(0x15, "FET_SG", a || b ? "FES_CMP" : "FES_NIM");
     g_c3547a = 0;
 }
-
-// static initializer of the HUD colours (red, green, dark blue, light blue, light grey, black, gold,
-// purple, dark grey, dark red, dark green, cream, nightvision green, blue, yellow; 0xAABBGGRR)
-// shortcut: the atexit registration of the trivial dtor 0x89d850 is left out, upgrade if exit cleanup is written
 
 // name: Android CMenuManager::DrawStandardMenus(bool)
 // 0x58d120
@@ -3861,87 +3840,6 @@ bool CMenuMgr::RedefineControl() {
     }
     return this->field_e8 || this->m_pKeyPressedCode;
 }
-
-// 0x8b0318: row -> binding label, on foot (28 entries: loop bound 28 in the row code)
-// 0x8b0388: row -> binding label, in a vehicle (25 entries: the vehicle row count 25; the gap to 0x8b03ec is 25 * 4)
-
-// The menu's row labels use a separate order from the binding manager's actions.
-
-// Draws the bindings, selection highlight and rebind prompt for the current control page.
-
-// name: Android CMenuManager::DrawControllerBound(69, bool): the same two calls
-// 0x592790
-void CMenuMgr::DrawControllerBound(unsigned short top, bool measureOnly) {
-    bool vehicle = this->m_RedefiningControls == 1;
-    bool pad = this->m_ControlMethod != 0;
-    int rows = vehicle ? 25 : pad ? 16
-                                  : 22;
-    int spacing = vehicle ? 13 : pad ? 11
-                                     : 15;
-    const int* labels = vehicle ? gVehicleBindingLabels_8b0388 : gFootBindingLabels_8b0318;
-    for (int row = 0; row < rows; ++row) {
-        int action = BindingActionForRow(labels[row], vehicle, pad);
-        bool selected = this->m_controlsSelectedRow == row;
-        float y = (float)(int)ScaleY((float)(top + row * spacing));
-        int x = (int)ScaleX(270.0f);
-        FontSetColor(CRGBA(255, 255, 255, 255));
-        if (selected && !measureOnly) {
-            float highlightTop = ScaleY((float)(top + row * spacing + 1));
-            float bottom = ScaleY((float)(top + row * spacing + 11));
-            CRect highlight = {ScaleX(260.0f), bottom, gScreenW - ScaleX(20.0f), highlightTop};
-            DrawRect(highlight, CRGBA(0xac, 0xcb, 0xf1, 255));
-        }
-        FontSetOrientation(1);
-        FontSetScale(ScaleX(0.3f), ScaleY(0.6f));
-        FontSetFontStyle(1);
-        FontSetWrapx(gScreenW + ScaleX(100.0f));
-
-        if (action < 0) {
-            if (selected)
-                Func_5920a0("FET_EIG");
-            continue;
-        }
-        int count = 0;
-        if (!selected || !this->field_1b07) {
-            for (int rank = 1; rank <= 4; ++rank) {
-                const char* label = gControls.BindingLabel(action, rank);
-                if (label) {
-                    if (!measureOnly)
-                        PrintString((float)x, y, label);
-                    x = (int)(x + ScaleX(75.0f));
-                    ++count;
-                }
-            }
-        }
-        if (!count) {
-            this->field_1ae5 = 0;
-            if ((!selected || !this->field_1b05) && !measureOnly) {
-                FontSetColor(CRGBA(200, 50, 50, 255));
-                PrintString((float)x, y, gText.Get("FEC_UNB"));
-            }
-        }
-        if (!selected)
-            continue;
-        this->field_1b08 = action;
-        if (!this->field_1b05) {
-            Func_5920a0("FET_CIG");
-            this->m_controlsWaitingForKey = 0;
-            this->field_1b06 = 0;
-            continue;
-        }
-        if (gTime2 - gControlsBlinkTime_c3549c > 150) {
-            gControlsBlink_c35498 = !gControlsBlink_c35498;
-            gControlsBlinkTime_c3549c = gTime2;
-        }
-        if (gControlsBlink_c35498 && !measureOnly) {
-            FontSetColor(CRGBA(0, 0, 0, 255));
-            PrintString((float)x, y, gText.Get("FEC_QUE"));
-        }
-        Func_5920a0(this->field_1b06 ? "FET_CIG" : "FET_RIG");
-        this->m_controlsWaitingForKey = 1;
-    }
-}
-
 
 // 0x592ff0
 void CMenuMgr::Func_592ff0(char* enter, char* back) {

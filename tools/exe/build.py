@@ -498,6 +498,8 @@ def pin_data(objs, info, address_of, orig):
             if s["cls"] != 2 or s["sec"] <= 0 or s["func"] or flags[s["sec"] - 1] & 0x1000:
                 continue
             a, _ = address_of(s["name"])
+            if a is None:  # a function-local static: its `// 0x` comment in this file
+                a = relocs.local_static_address(s["name"], src, orig.sections[".text"][0], orig.sections[".reloc"][0])
             if a is not None and not is_code(a) and any(l <= a < h for l, h in blob):
                 hits.append(i)
         if not hits:
@@ -936,6 +938,7 @@ def main():
         return None, None
 
     stub_addrs = set()
+    stub_refs = []  # (stub address, kind, referrer) -> build/exe/stub-refs.tsv (tools/exe/stubcheck.py)
     crt_name = {a: k for k, v in libcmt_hits.items() for a in v if len(v) == 1 and (k in libs["libcmt"] or k in libs.get("libcpmt", ()))}
     for l in ORIG_LIBS:  # one global name at an address, defined by that library
         hp = os.path.join(ROOT, "build", l + "_hits.txt")
@@ -999,7 +1002,7 @@ def main():
                 nrel["lib rel32 -> other library"] += 1
                 continue
             elif is_code(t) or CRT[0] <= t < CRT[1]:
-                sym = f"Func_{t:x}"; stub_addrs.add(t)
+                sym = f"Func_{t:x}"; stub_addrs.add(t); stub_refs.append((t, "library-code", field))
             else:
                 continue  # not a plausible target: a mis-decoded data byte
             struct.pack_into("<I", buf, field - s, 0)
@@ -1030,7 +1033,7 @@ def main():
             elif tgt in crt_name:
                 sym = crt_name[tgt]; nrel["code -> libcmt"] += 1
             else:
-                sym = f"Func_{tgt:x}"; stub_addrs.add(tgt); nrel["code -> stub"] += 1
+                sym = f"Func_{tgt:x}"; stub_addrs.add(tgt); nrel["code -> stub"] += 1; stub_refs.append((tgt, "data", site))
             struct.pack_into("<I", buf, off, 0)
             co.reloc(n, off, sym, DIR32)
         elif tgt in our_data:
@@ -1081,7 +1084,19 @@ def main():
     for a in SHIMS:
         if a in ours and a not in FORCED_SHIMS:
             warn(f"SHIM {a:#x} is also defined in src ({ours[a]}): the src definition wins")
+    for a, names in code_alias.items():  # names our objects use for an address nobody defines
+        for nm in names:
+            stub_refs.append((a, "our-code", nm + " <- " + ",".join(sorted(os.path.basename(o) for o in undefined.get(nm, ())))))
     all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours and not in_lib(a) and not in_orig_lib(a)} | stub_addrs | set(code_alias)
+    with open(os.path.join(B, "stub-refs.tsv"), "w") as f:  # one row per reference; a stub nobody references has none
+        f.write("# addr\tsize\tkind\treferrer\n")
+        refd = collections.defaultdict(list)
+        for a, kind, who in stub_refs:
+            refd[a].append((kind, who))
+        for a in sorted(all_stub):
+            rows = refd.get(a) or [("none", "")]
+            for kind, who in rows:
+                f.write(f"{a:x}\t{funcs.get(a, 0)}\t{kind}\t{who if isinstance(who, str) else format(who, 'x')}\n")
     so = Coff()
     text, recs = bytearray(), bytearray()
     tsec = so.section(".text", b"", 0x60500020)

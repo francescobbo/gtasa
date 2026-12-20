@@ -50,6 +50,7 @@
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
 #include "GameLogic.h"
+#include "TheScripts.h"
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
 int Func_56f630();                                            // 0x56f630
@@ -662,7 +663,6 @@ char g_9400d8 = 1; // 0x9400d8
 char g_9400d9 = 1; // 0x9400d9
 CVector gLastPos_c0188c; // 0xc0188c
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-bool Func_469de0();                                    // 0x469de0
 unsigned char NoPolice();                           // 0x760870
 bool PoliceAbandonCars();                                    // 0x760880
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
@@ -1123,7 +1123,7 @@ enterExitDone:
     }
 
     CWanted* pd = ((CPed*)m_ped)->m_playerData ? ((CPed*)m_ped)->m_playerData->m_pWanted : 0;
-    if (!pd->m_WantedLevel || Func_469de0())
+    if (!pd->m_WantedLevel || CTheScripts::IsPlayerOnAMission())
         m_fCurrentChaseValue = 0.0f;
     else {
         float target = 0.0f;

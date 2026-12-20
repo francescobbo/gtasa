@@ -1,5 +1,19 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Steam controller input and menus
+
+- At 0x77bf30 both triggers set their bits when the byte divided by 255.0
+  exceeds 0.75. The x87 comparisons have opposite operand orders and use
+  different status tests. The event at 0x77c192 runs after bit 0x800 is
+  written and before the four directional bits are added.
+- DrawControllerBound uses 22 on-foot rows for control method 0 and 28
+  otherwise (0x5927f9 adds either 0 or 6 to 0x16). The vehicle page uses
+  25. The two action switches at 0x5928ad and 0x5929a3 index jump tables
+  with the row labels from 0x8b0388 and 0x8b0318 respectively.
+- The HUD palette at 0xc3633c contains 15 colours. The initializer at
+  0x89b1a0 constructs the array before storing the packed colours and
+  registers the matching destructor loop at 0x89d850.
+
 ## Follow-path steering
 
 The destination check at 0x437c6f reloads the vehicle matrix after the

@@ -10,7 +10,6 @@
 #include "World.h"
 #include "StaticObjects.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "PathNode.h"
 #include "NodeAddress.h"

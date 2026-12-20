@@ -1,6 +1,5 @@
 // Boundary: proven by the class: CQuadTreeNode and CQuadTreePool functions and their ObjectPool instances (0x567fe0-0x5688b0)
 #include "Vector.h"
-#include "RdataConsts.h"
 #include "PtrList.h"
 #include "QuadTreeNode.h"
 #include "QuadTreePool.h"

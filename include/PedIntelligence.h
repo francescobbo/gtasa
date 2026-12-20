@@ -27,7 +27,7 @@ public:
     void Func_6513a0(char a0, char a1, char a2); // 0x6513a0
     void IncrementAngerAtPlayer(char a);                    // 0x422240 the +0x174 block's 0x4221e0 (gta-reversed, by behaviour)
     void FlushIntelligence();                     // 0x61e1a0 tasks, events and scanners reset at once
-    CTask* Func_468400(int type);                // 0x468400
+    CTask* FindTaskPrimaryByType(int type);                // 0x468400
     void Func_6355b0(CTask* t);                  // 0x6355b0 the task manager's (+4) secondary slot 5
     void Func_624c90(CTask* t);                   // 0x624c90 the task manager's (+4) HasTaskSecondary of the argument
     void Func_624ca0(CEvent* e);                     // 0x624ca0 the event group's (+0x68) HasEvent of the argument
@@ -60,9 +60,9 @@ public:
     CTask* GetTaskUseGun();               // 0x61d310 primary slot 0 if type 0x3f9
     CTask* GetTaskHold(char a);         // 0x61d390
     CTask* GetTaskThrow();               // 0x61d350
-    void Func_4c1560(class CEvent* e);  // 0x4c1560 slot 5 on every primary task (the task manager's StopTimers)
-    void Func_4c15f0(class CEvent* e);  // 0x4c15f0 the event group's Remove
-    void Func_4c1610(bool onlyScript);  // 0x4c1610 the event group's RemoveInvalidEvents
+    void StopTimers(class CEvent* e);  // 0x4c1560 slot 5 on every primary task (the task manager's StopTimers)
+    void RemoveEvent(class CEvent* e);  // 0x4c15f0 the event group's Remove
+    void RemoveInvalidEvents(bool onlyScript);  // 0x4c1610 the event group's RemoveInvalidEvents
     void ClearTaskDuckSecondary();                 // 0x61d740
     void AddInterestingEntity(class CEntity* e); // 0x61e620
     bool RemoveInterestingEntity(class CEntity* e); // 0x61e690
@@ -90,7 +90,7 @@ public:
     bool FindRespectedFriendInInformRange();
     void ClearTasks(bool primary, bool secondary); // 0x61d810 clears the tasks (script)
     void FlushImmediately(bool setDefault);              // 0x61da30 flushes tasks and events at once
-    void Func_494030(unsigned int* param_2); // 0x494030 SetTaskSecondary(param_2, 2) on m_TaskMgr (+0x4); no caller in the exe
+    void AddTaskSecondarySay(unsigned int* param_2); // 0x494030 SetTaskSecondary(param_2, 2) on m_TaskMgr (+0x4); no caller in the exe
     void ProcessAfterPreRender();
     void ProcessEventHandler();         // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
     CPed* m_pPed;              // +0x0

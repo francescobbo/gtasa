@@ -3,7 +3,6 @@
 // address run 6bd391-6bed10; the CopInCar constructor and destructor and most of the police tasks are in PoliceTasks.cpp.
 #include "Common.h"
 #include <stddef.h>
-#include "RdataConsts.h"
 #include <math.h>
 #include "Task.h"
 #include "EventGroup.h"
@@ -25,14 +24,14 @@
 
 
 // 0x6becd0
-void CTaskDataSetters::Func_6becd0(int a0, int a1, int a2) {
+void CTaskDataSetters::DeadCode_6becd0(int a0, int a1, int a2) {
     field_40 = a0;
     field_44 = a1;
     field_48 = a2;
 }
 
 // 0x6bed00
-void CTaskDataSetters::Func_6bed00(float a0) { field_3c = a0; }
+void CTaskDataSetters::DeadCode_6bed00(float a0) { field_3c = a0; }
 
 // CTaskComplexPolicePursuit slots 9 and 10 (its ctor, dtor and ??_G 0x6be920 are in
 // Tasks/TaskTypes/PoliceTasks.cpp: this row looks like the end of that object)
@@ -59,7 +58,7 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
 // 0x6be9c0
 CTask* CTaskComplexPolicePursuit::CreateFirstSubTask(CPed* ped) {
     m_Pursuer = (CCopPed*)ped;
-    if (Func_6b8e00((CPlaceable*)ped)) {
+    if (SetPursuit((CPlaceable*)ped)) {
         return CreateSubTask_6be9c0(this, 0x44d, ped);
     } else {
         field_c &= ~4;
@@ -70,12 +69,27 @@ CTask* CTaskComplexPolicePursuit::CreateFirstSubTask(CPed* ped) {
 // the next choice: 0x44d (draw the weapon type 0x16 first when bit 0), then by the cop's car:
 // on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
 // of it 0x38b, else 0xcb; in a car 0x516; 200 keeps the subtask
+static __forceinline CTask* CreateSubTask_6bea40(CTaskComplexPolicePursuit* t, int type, CPed* ped) {
+    switch (type) {
+        case 0x44d:
+            if (!t->ped_to_arrest)
+                return 0;
+            return (CTask*)new CTaskComplexArrestPed((CPed*)(intptr_t)t->ped_to_arrest);
+        case 0x1a5:
+            return new CTaskSimpleScratchHead();
+        case 0x38b:
+            return (CTask*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(ped, 0xc350, 1000, 2.0f, 2.0f, 2.0f, true, true);
+        case 0xcb:
+            return new CTaskSimpleStandStill(0, false, false, 8.0f);
+    }
+    return 0;
+}
 // 0x6bea40
 CTask* CTaskComplexPolicePursuit::ControlSubTask(CPed* p) {
     CPed* ped = p;
     int type = 200;
     CWanted* wanted = FindPlayerWanted(-1);
-    if (!Func_6b8f70(ped)) {
+    if (!PersistPursuit(ped)) {
         CWeapon* w;
         if ((field_c & 1) && (!(ped->m_nPedFlags & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
             ped->SetCurrentWeapon(0x16);
@@ -94,12 +108,13 @@ CTask* CTaskComplexPolicePursuit::ControlSubTask(CPed* p) {
                         d.x = vp->x - pp->x;
                         d.y = vp->y - pp->y;
                         d.z = vp->z - pp->z;
-                        if (d.MagnitudeSqr() < 25.0) {
+                        if (d.MagnitudeSqr() < 25.0)
                             type = 0x38b;
-                            goto chosen;
-                        }
+                        else
+                            type = 0xcb;
+                    } else {
+                        type = 0xcb;
                     }
-                    type = 0xcb;
                 }
             } else {
                 type = 0x516;
@@ -108,30 +123,44 @@ CTask* CTaskComplexPolicePursuit::ControlSubTask(CPed* p) {
     }
 chosen:
     if (m_pSubTask->GetTaskType() == 0x44d || type == 0x44d)
-        Func_6b8cf0(ped);
+        SetWeapon(ped);
     CTask* sub = m_pSubTask;
     if (type == 200)
         return sub;
-    if (!m_pSubTask->MakeAbortable(ped, 1, 0))
-        return sub;
-    if (type == 0x2bd) {
-        CEventVehicleToSteal ev(ped->m_pVehicle);
-        ped->m_intelligence->GetEventGroup()->Add(&ev, false);
-        return new CTaskSimpleScratchHead();
+    if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
+        if (type == 0x2bd) {
+            CEventVehicleToSteal ev(ped->m_pVehicle);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, false);
+            return CreateSubTask_6bea40(this, 0x1a5, ped);
+        }
+        return CreateSubTask(type, ped);
     }
-    return CreateSubTask(type, ped);
+    return sub;
 }
 
+// Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the driver arm inlines
+// CreateSubTask(0x2c5, ped) from the same original unit, which is why its EH state is 8
+// (the helper's 8 allocations). Reproduce that with a local inlined copy.
+static __forceinline CTask* CreateSubTask_6bd450(CTaskComplexCopInCar* t, int type, CPed* ped) {
+    switch (type) {
+        case 0x2c5: return new CTaskSimpleCarDrive(t->field_c, 0, 0);
+        case 0x2c0: return new CTaskComplexLeaveCar(t->field_c, 0, 0, 1, 0);
+        case 0x44f: return new CTaskComplexPolicePursuit();
+        case 0x2bd: return new CTaskComplexEnterCarAsDriver(t->field_c);
+        case 0x2bc: return new CTaskComplexEnterCarAsPassenger(t->field_c, 0, false);
+        case 0xcb: return new CTaskSimpleStandStill(0x3e8, true, false, 8.0f);
+        case 0x2d4: return new CTaskComplexCarDriveMission(t->field_c, 0, 0, 0, 0.0f);
+        case 0x390: return new CTaskComplexWanderCop(4, 0);
+    }
+    return 0;
+}
 // 0x6bd450
-// Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state
-// it sets (8 or 0) on the frame, which is not reproduced here.
 CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
     ped->m_intelligence->SetPedDecisionMakerType(6);
     if (m_Cop == 0)
         m_IsDriver = 1;
-    if (m_IsDriver == 0) {
-        return new CTaskSimpleCarDrive(field_c, 0, 0);
-    }
+    if (m_IsDriver)
+        return CreateSubTask_6bd450(this, 0x2c5, ped);
     return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
 
@@ -391,10 +420,10 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         return 0;
     if ((t->m_PedToArrest->m_nThirdPedFlags & 0x40) != 0 && t->m_pSubTask->GetTaskType() != 0x44c) {
         if (t->m_pSubTask->GetTaskType() != 0x38b)
-            return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
+            return (CTask*)(intptr_t)t->CreateSubTask(0x38b, P);
         if (((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)
-            return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
-        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+            return (CTask*)(intptr_t)t->CreateSubTask(0x38b, P);
+        return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
     }
     int ev = t->m_pSubTask->GetTaskType();
     if (ev < 0x38c) {
@@ -404,7 +433,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
                 return (CTask*)(intptr_t)Tail_6be(t);
             if (Near_6be(t, t->m_PedToArrest, P)) {
                 a->SetDownTime(100000);
-                return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+                return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
             }
             return (CTask*)(intptr_t)Tail_6be(t);
         }
@@ -415,7 +444,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
                     return (CTask*)(intptr_t)Tail_6be(t);
                 if (Near_6be(t, t->m_PedToArrest, P)) {
                     a->SetDownTime(100000);
-                    return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+                    return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
                 }
                 return (CTask*)(intptr_t)Tail_6be(t);
             }
@@ -427,10 +456,10 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
                         t->field_20 = veh;
                 }
                 if (!t->m_PedToArrest->IsAlive())
-                    return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+                    return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
                 if ((t->m_PedToArrest->m_nPedFlags & 0x100) != 0 && ((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_1 == 0) {
                     if (FindTask_6be(t->m_PedToArrest, 0x2c0) == 0)
-                        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+                        return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
                     return (CTask*)(intptr_t)Tail_6be(t);
                 }
                 return (CTask*)(intptr_t)Tail_6be(t);
@@ -444,7 +473,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     if (ev != 1000)
         return 0;
     if (t->m_PedToArrest->m_fHealth <= 0.0f)
-        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+        return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
     CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
     if (a != 0 && a->IsFalling()) {
         CVector* pa = Pos_6bd391(P);
@@ -453,9 +482,9 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         if (gap < 0.0f)
             gap = -gap;
         if (gap > 2.0f || ((CVector*)t)->MagnitudeSqr() > 9.0f) // stand-in receiver, as in Near_6be
-            return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
+            return (CTask*)(intptr_t)t->CreateSubTask(0x38b, P);
         a->SetDownTime(100000);
-        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+        return (CTask*)(intptr_t)t->CreateSubTask(0x44c, P);
     }
     if (P->m_pedType != 6 && P->IsPlayer()) {
         CPlayerPedData* piVar3 = t->m_PedToArrest->m_playerData;
@@ -484,7 +513,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
         return new CTaskComplexKillPedOnFoot(ped, -1, 0, 0, 0, 1);
     CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
     if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
-        return t->Func_6ba090(0x2bf, P);
+        return t->CreateSubTask(0x2bf, P);
     if (X->m_nVehicleSubType == 5) {
         CPed* pc = p;
         CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
@@ -504,7 +533,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
     }
     if (!X->IsUpsideDown()) {
         if (!X->IsOnItsSide())
-            return t->Func_6ba090(0x2d2, P);
+            return t->CreateSubTask(0x2d2, P);
     }
     return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)ped->m_pVehicle, 0, 0, 0);
 }

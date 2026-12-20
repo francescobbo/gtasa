@@ -16,7 +16,7 @@ CIntTriple CWeaponInfoSetters::GetTripletAt24() { return field_24; }
 float CWeaponInfo::GetMoveSpeed_63b970() { return m_fMoveSpeed; }
 
 // 0x63b980
-float CWeaponInfo::Func_63b980(char duck) {
+float CWeaponInfo::GetAnimFireTime(char duck) {
     float v;
     if (duck) {
         v = m_fAnimLoop2Fire;

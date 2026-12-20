@@ -66,6 +66,8 @@
 
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+#include "RoadBlocks.h"
+#include "TheScripts.h"
 
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
@@ -157,7 +159,6 @@ void SwitchAmbientPlanes(bool on);                                  // 0x701af0
 void Func_585ee0(bool off);                                 // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                                         // 0x446f00
 void Func_44bb30(char a0);                                  // 0x44bb30
-void Func_4658a0();                                         // 0x4658a0
 void DisableCopBikes(char a0);                                  // 0x407fb0
 void Func_45e7a0();                                         // 0x45e7a0
 void ScriptResetForEffects();                                         // 0x740290
@@ -171,7 +172,6 @@ void CleanUpThisVehicle(CVehicle* veh);                      // 0x48bba0
 void CleanUpThisPed(CPed* ped);                             // 0x48b840
 void ReleaseMissionObject(CObject* o);                         // 0x48bbe0
 int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
-void Func_498980(int handle);                                   // 0x498980
 void RemoveDecisionMaker(int i);                            // 0x624030
 void RemoveGroup(int group);                                // 0x617430
 void RemoveScriptSearchLight(int h);                                    // 0x498b20

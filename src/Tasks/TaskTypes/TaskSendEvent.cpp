@@ -9,7 +9,7 @@
 #include "tasks/TaskPlaceholders.h"
 
 // 0x655c00
-bool CTask_655c00::Func_655c00(CPed* ped) {
+bool CTask_655c00::ProcessPed(CPed* ped) {
     ped->m_intelligence->GetEventGroup()->Add(field_8, false);
     return true;
 }

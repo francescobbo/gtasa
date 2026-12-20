@@ -122,11 +122,31 @@ void InitShadows() {
     gShadowTextures[10] = RwTextureRead(names[10], 0);
     gShadowTextures[11] = RwTextureRead(names[11], 0);
     PopCurrentTxd();
-    static const int idx[12] = {0x20000, 1, 0x20003, 0x40000, 3, 0x40005, 0x60000, 5, 0x60007, 0x80000, 7, 0x80009};
-    for (int i = 0; i < 12; i++) {
-        ShadowIndexList[2 * i] = (short)(idx[i] & 0xffff);
-        ShadowIndexList[2 * i + 1] = (short)(idx[i] >> 16);
-    }
+    // Triangle fan, as in Android CShadows::Init.
+    ShadowIndexList[0] = 0;
+    ShadowIndexList[1] = 2;
+    ShadowIndexList[2] = 1;
+    ShadowIndexList[3] = 0;
+    ShadowIndexList[4] = 3;
+    ShadowIndexList[5] = 2;
+    ShadowIndexList[6] = 0;
+    ShadowIndexList[7] = 4;
+    ShadowIndexList[8] = 3;
+    ShadowIndexList[9] = 0;
+    ShadowIndexList[10] = 5;
+    ShadowIndexList[11] = 4;
+    ShadowIndexList[12] = 0;
+    ShadowIndexList[13] = 6;
+    ShadowIndexList[14] = 5;
+    ShadowIndexList[15] = 0;
+    ShadowIndexList[16] = 7;
+    ShadowIndexList[17] = 6;
+    ShadowIndexList[18] = 0;
+    ShadowIndexList[19] = 8;
+    ShadowIndexList[20] = 7;
+    ShadowIndexList[21] = 0;
+    ShadowIndexList[22] = 9;
+    ShadowIndexList[23] = 8;
     for (int i = 0; i < 48; i++) { // 48 records of 0x40 (aStaticShadows spans 0xc00 bytes)
         aStaticShadows[i].id = 0;
         aStaticShadows[i].polys = 0;

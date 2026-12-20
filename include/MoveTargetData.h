@@ -1,14 +1,14 @@
 #pragma once
 class CMoveTargetData { // name inferred: int setters at +0x24 and +0x34 and a vector copy to +0x38 (no caller in the exe)
 public:
-    void Func_65d830(int a0);
-    int Func_65d8b0() const; // 0x65d8b0 returns +0x34
-    void Func_65d8c0(int a0);
-    void Func_65d8d0(CMoveTargetData* p0);
-    unsigned char Func_65d900() const; // 0x65d900 returns +0x49
-    void Func_65d910(); // 0x65d910 sets +0x48
-    void Func_65d920(); // 0x65d920 sets +0x12
-    unsigned char Func_65d930() const; // 0x65d930 returns +0x1c
+    void DeadCode_65d830(int a0);
+    int DeadCode_65d8b0() const; // 0x65d8b0 returns +0x34
+    void DeadCode_65d8c0(int a0);
+    void DeadCode_65d8d0(CMoveTargetData* p0);
+    unsigned char DeadCode_65d900() const; // 0x65d900 returns +0x49
+    void DeadCode_65d910(); // 0x65d910 sets +0x48
+    void DeadCode_65d920(); // 0x65d920 sets +0x12
+    unsigned char DeadCode_65d930() const; // 0x65d930 returns +0x1c
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8

@@ -2,7 +2,6 @@
 #include "BufferOwner.h"
 #include "Entity.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>

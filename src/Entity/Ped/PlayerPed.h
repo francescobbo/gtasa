@@ -2,13 +2,15 @@
 // CPlayerPed (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Ped.h"
 
+class CPlayerInfo;
+
 class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
     ~CPlayerPed();                                 // 0x625f30 (deleting form 0x627750)
     void SetDisablePlayerSprint(char disable);     // 0x498620 player data m_bPlayerSprintDisabled = disable != 0 (name from the Android source: PlayerPed.h, where the argument is a bool8; char here: the code tests it against 0)
     void PickWeaponAllowedFor2Player();                            // 0x626390 the current weapon slot (player data +0x480 byte +0x20) emptied when 0x771290 is false on its weapon (gta-reversed, by behaviour)
-    class CPlayerInfo* GetPlayerInfoForThisPlayerPed();                        // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0 (gta-reversed, by behaviour)
+    CPlayerInfo* GetPlayerInfoForThisPlayerPed();                              // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0 (gta-reversed, by behaviour)
     virtual void ProcessControl();                 // 0x62c1a0 (ProcessControl-like; name unproven) (name from behaviour)
     virtual bool Save();                           // 0x5f1500 save
     virtual bool Load();                           // 0x5f03f0 load
@@ -42,7 +44,7 @@ public:
     void ClearAimedAtPed();                                                                                  // 0x626af0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void UpdateAimedAtPed(bool b);                                                                           // 0x6284a0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void Func_629d70();                                                                                      // 0x629d70  (from Entity/Ped/PlayerPedControl.cpp)
-    void Func_62aac0();                                                                                      // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
+    void PlayerHasJustAttackedSomeone();                                                                                      // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
 
     CEntity* m_p3rdPersonMouseTarget; // +0x79c registered mouse-aim target
     int m_nMouseTargetExpiryTime; // +0x7a0 inferred: game-ms expiry of the mouse target

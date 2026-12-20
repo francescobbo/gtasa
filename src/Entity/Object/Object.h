@@ -22,7 +22,7 @@ struct CObjectFlags {
 // fields from 0x5b6740 (the ctors' common init) and ~CObject (0x5b6510); pool slots are 0x19c (larger subclasses)
 class CObject : public CPhysical { // vtable 0x8b1ddc
 public:
-    void TakeDamage(float f, void* colPoint, void* normal, CEntity* by, int type);                                                                                            // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0) (name from behaviour)
+    void ObjectDamage(float f, void* colPoint, void* normal, CEntity* by, int type); // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0) (name: Android CObject::ObjectDamage)
     CObject();                                                                                                                                                                // 0x5b8ee0
     CObject(int model, bool b);                                                                                                                                               // 0x5b8f40 (b: SetModelIndex, else SetModelIndexNoCreate)
     CObject(CDummyObject* d);                                                                                                                                                 // 0x5b8fb0 from a dummy: its model, matrix or rw object

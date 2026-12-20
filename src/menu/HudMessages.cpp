@@ -218,21 +218,6 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
 static bool IsSliderAction(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
-static int BindingActionForRow(int label, bool vehicle, bool pad) {
-    static const signed char footActions[] = {
-        0, 1, 2, 3, 4, 5, 6, 7, -1, -1, 0x2f, 0x30, 0x31, 0x32,
-        8, 9, 10, -1, -1, -1, -1, -1, 0xb, 0xc, 0xd, -1,
-        0x2d, 0xf, 0x10, 0x11, -1, -1, -1, -1, 0xe, -1,
-        0x20, 0x21, 0x33, 0x34, -1, -1, 0x2c};
-    static const signed char vehicleActions[] = {
-        0x12, 0x13, -1, -1, 0x18, 0x19, 0x14, 0x15, 0x16, 0x17, 0x2f,
-        -1, -1, -1, -1, -1, 10, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0xb,
-        -1, -1, 0x1f, -1, -1, -1, -1, 0x26, 0x27, 0x29, 0x28,
-        0x24, 0x25, 0x22, 0x23, -1, -1, -1, -1, -1};
-    if (!vehicle && !pad && (label == 0x24 || label == 0x25))
-        return -1;
-    return vehicle ? vehicleActions[label] : footActions[label];
-}
 void RemoveTxdSlot(int slot);                    // 0x766310
 extern char gCutsceneRunning;                                                                             // 0xbd6f3d
 void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
@@ -384,9 +369,8 @@ static inline void CountMenuRows(CMenuPanel* m) {
 }
 static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA FadedHudColour(int i, unsigned char fade) {
-    unsigned* colours = gHudColours.m_colours;
-    unsigned char* c = (unsigned char*)&colours[i];
-    return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
+    const CRGBA& c = gHudColours.m_colours[i];
+    return CRGBA(c.r - fade, c.g - fade, c.b - fade, 0xff);
 }
 static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
     if (align == 0)

@@ -41,12 +41,12 @@ public:
     void SetTrackingEntity(char v);       // 0x696680 bit3 (FixedPos instance, Tasks/TaskTypes/TaskComplexWander.cpp; XYOffset copy 0x68a680; Standard 0x470160; RadiusAngleOffset 0x499350)
     void SetMoveState(int v);             // 0x6966a0 (FixedPos instance; XYOffset copy 0x68a6a0; Standard 0x470180)
     void SetGoToPointDistance(float v);   // 0x6966b0 radius3 (FixedPos instance; XYOffset copy 0x68a6b0; Standard 0x470190)
-    void Func_499120(int v);        // 0x499120 (RadiusAngleOffset instance: stores moveState like SetMoveState 0x499370; owner of the twin not known)
-    CEntitySeekPosCalculatorRadiusAngleOffset* Func_49be00(CEntitySeekPosCalculatorRadiusAngleOffset* p); // 0x49be00 (RadiusAngleOffset instance: copies radius and angle into calc)
+    void SetMaximumMoveState(int v);        // 0x499120 (RadiusAngleOffset instance: stores moveState like SetMoveState 0x499370; owner of the twin not known)
+    CEntitySeekPosCalculatorRadiusAngleOffset* SetEntitySeekPosCalculator(CEntitySeekPosCalculatorRadiusAngleOffset* p); // 0x49be00 (RadiusAngleOffset instance: copies radius and angle into calc)
     void Func_4c5720(float r);      // 0x4c5720 (Standard only, defined in Events/CEventHandler.cpp: the same body as 0x6c3d10, a second copy)
     CEntity* Func_4c5710();         // 0x4c5710 (Standard only: returns entity)
     float Func_4c5760();            // 0x4c5760 (Standard only: returns radius2)
-    void Func_6c3d10(float r);      // 0x6c3d10 (Standard only, defined in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp: retarget on a new radius)
+    void SetTargetRadius(float r);      // 0x6c3d10 (Standard only, defined in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp: retarget on a new radius)
     CVector GetSeekPos(CPed* ped) { // 0x4701a0
         CVector p;
         calc.Compute(ped, entity, &p);

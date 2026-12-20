@@ -8,32 +8,28 @@
 #include "VehicleAnimGroup.h"
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "CarEnterExit.h"
+#include "PedPlacement.h"
 
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
     return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
+}
+static inline int AnimGroupIndex_66e(CVehicle* veh) {
+    return veh->m_pHandlingData[0xde];
 }
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void Func_675e30(CPed* p);                      // 0x675e30
-bool Func_624a40(CVector* pos);                 // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 // the open-door anim for the door (8..11) and its group
 
 
 // 0x66ade0
-CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, CLineUp* a, bool b) {
-    this->m_doorOpenAngleRatio = 0.0f;
-    this->m_door = door;
-    this->m_finished = 0;
-    this->m_anim = 0;
-    this->m_veh = veh;
-    this->m_disallowPlayerDriverToExitCar = b;
-    this->m_hasSetPlayerCanExitCarFlag = 0;
-    this->m_lineUpTask = a;
+CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, CLineUp* a, bool b)
+    : m_finished(0), m_anim(0), m_veh(veh), m_door(door), m_lineUpTask(a),
+      m_disallowPlayerDriverToExitCar(b), m_hasSetPlayerCanExitCarFlag(0), m_doorOpenAngleRatio(0.0f) {
     if (veh)
         veh->RegisterReference((CEntity**)&m_veh);
 }
@@ -72,10 +68,9 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (m_finished)
         return true;
-    CVehicle* veh = m_veh;
-    if (!veh)
+    if (!m_veh)
         return true;
-    unsigned char fl = ~(gVehicleAnimGroups[veh->m_pHandlingData[0xde]].flags >> 6);
+    unsigned char fl = ~(gVehicleAnimGroups[m_veh->m_pHandlingData[0xde]].flags >> 6);
     if (!(fl & 1)) {
         int group, anim;
         GetAnimIds_66af20(&group, &anim);
@@ -83,30 +78,29 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
         return true;
     }
     if (!m_anim) {
-        m_doorOpenAngleRatio = veh->GetDooorAngleOpenRatioU32(m_door);
+        m_doorOpenAngleRatio = m_veh->GetDooorAngleOpenRatioU32(m_door);
         StartAnim_6704b0(ped);
         if (m_veh && m_veh->m_driver && m_veh->m_driver->IsPlayer() && m_disallowPlayerDriverToExitCar && ped && ped->m_pedType == 6) {
             m_veh->m_driver->m_nThirdPedFlags &= ~0x4000000u;
             m_hasSetPlayerCanExitCarFlag = 1;
         }
     }
-    CAnimBlendAssociation* a = m_anim;
-    veh = m_veh;
-    float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].m_processDoorStartTimes[0];
-    float cur = a->currentTime;
-    if (limit > cur && !veh->m_nVehicleType) {
+    int g = AnimGroupIndex_66e(m_veh);
+    float limit = gVehicleAnimGroups[g].m_processDoorStartTimes[0];
+    float cur = m_anim->currentTime;
+    if (cur < limit && !m_veh->m_nVehicleType) {
         int arg;
         switch (m_door) {
-            case 8: arg = 3; break;
-            case 9: arg = 5; break;
             case 10: arg = 2; break;
             case 11: arg = 4; break;
+            case 8: arg = 3; break;
+            case 9: arg = 5; break;
             default: arg = *(int*)&cur; break; // sic: the original passes an uninitialised slot (cur's bits)
         }
-        veh->OpenDoor(ped, m_door, arg, (1.0f - cur / limit) * m_doorOpenAngleRatio, 0);
+        m_veh->OpenDoor(ped, m_door, arg, (1.0f - cur / limit) * m_doorOpenAngleRatio, 0);
         return false;
     }
-    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].GetDoorAnimIndex(a->animId);
-    m_veh->ProcessOpenDoor(ped, m_door, group, a->animId, a->currentTime);
+    int group = gVehicleAnimGroups[AnimGroupIndex_66e(m_veh)].GetDoorAnimIndex(m_anim->animId);
+    m_veh->ProcessOpenDoor(ped, m_door, group, m_anim->animId, m_anim->currentTime);
     return false;
 }

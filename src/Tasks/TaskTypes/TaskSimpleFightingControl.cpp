@@ -64,28 +64,57 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
             return false;
         if (c->GetEventType() == 4)
             return false;
-        if (c->GetEventType() != 1 && c->GetEventType() != 5 && c->GetEventType() != 6)
-            goto tail;
-        CEntity* target = m_target;
-        if (!target)
-            return true;
-        CVector d;
-        float* t = PosPtr_63d7e0(target);
-        float* s = PosPtr_63d7e0((CEntity*)a);
-        d.x = t[0] - s[0];
-        d.y = t[1] - s[1];
-        d.z = t[2] - s[2];
-        d.Normalise();
-        float dot = DotProduct(((CEventVehicleCollision*)c)->m_impactNormal, d) /* the vehicle, object and building collision events (types 1, 5, 6) all keep the normal at +0x18 */;
-        if (-dot < 0.707f)
-            return false;
+        // Keep separate collision cases so MSVC can merge their common tails.
+        if (c->GetEventType() == 1) {
+            CEntity* target = m_target;
+            if (!target)
+                return true;
+            const CVector& normal = ((CEventVehicleCollision*)c)->m_impactNormal;
+            CVector d;
+            float* s = PosPtr_63d7e0((CEntity*)a);
+            float* t = PosPtr_63d7e0(target);
+            d.x = t[0] - s[0];
+            d.y = t[1] - s[1];
+            d.z = t[2] - s[2];
+            d.Normalise();
+            float dot = DotProduct(normal, d);
+            if (-dot < 0.707f)
+                return false;
+        } else if (c->GetEventType() == 5) {
+            CEntity* target = m_target;
+            if (!target)
+                return true;
+            const CVector& normal = ((CEventObjectCollision*)c)->m_impactNormal;
+            CVector d;
+            float* s = PosPtr_63d7e0((CEntity*)a);
+            float* t = PosPtr_63d7e0(target);
+            d.x = t[0] - s[0];
+            d.y = t[1] - s[1];
+            d.z = t[2] - s[2];
+            d.Normalise();
+            float dot = DotProduct(normal, d);
+            if (-dot < 0.707f)
+                return false;
+        } else if (c->GetEventType() == 6) {
+            CEntity* target = m_target;
+            if (!target)
+                return true;
+            const CVector& normal = *(const CVector*)((CEventBuildingCollision*)c)->m_impactNormal;
+            CVector d;
+            float* s = PosPtr_63d7e0((CEntity*)a);
+            float* t = PosPtr_63d7e0(target);
+            d.x = t[0] - s[0];
+            d.y = t[1] - s[1];
+            d.z = t[2] - s[2];
+            d.Normalise();
+            float dot = DotProduct(normal, d);
+            if (-dot < 0.707f)
+                return false;
+        }
     }
-tail:
-    CPedIntelligence* intel = a->m_intelligence;
-    if (!intel->GetTaskFighting())
-        return true;
-    CTask* task = (&intel->m_TaskMgr)->GetTaskSecondary(0);
-    return task->MakeAbortable(a, b, c);
+    if (a->GetIntelligence()->GetTaskFighting())
+        return a->GetIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(a, b, c);
+    return true;
 }
 
 // 0x64b320

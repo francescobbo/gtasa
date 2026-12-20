@@ -4,7 +4,6 @@
 #include "Scripted2dEffects.h"
 #include "WaterLevel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Camera.h"
 #include "Vehicle.h"
 #include "Ped.h"

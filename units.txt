@@ -43,7 +43,7 @@
 0045d980 0045d9e0      1  wip   Entity/Ped/PedDeadPickupCoors.cpp  CPed::CreateDeadPedPickupCoors (18.8%, was not matching before); boundary unproven: called by 0x45d9e0 CreateDeadPedWeaponPickups, separate object from Pickups.cpp (inlining trial)
 0045f3e0 00464ef0     75  wip   World/Replay.cpp  replay recorder and playback (address range, theme name, Boundary unproven; script functions at 0x464bd0-0x464d40 moved to Scripts/). InitReplay matches (63/83 annotations)
 00464ef0 00465600     10  wip   World/Restart.cpp  start: high objmap boundary; trace: 2 hit, not ours; matrix translation wrapper 0x4655c0 matches. InitRestart matches (9/11 annotations)
-00465600 00466292     12  wip   Tasks/TaskTypes/TaskComplexWanderCop.cpp  (4 annotated) CTaskComplexWanderCop
+00465600 00466292     12  wip   Tasks/TaskTypes/TaskComplexWanderCop.cpp  CTaskComplexWanderCop Clone 0x4656c0 MATCH with both timers
 00466360 00467d80      2  wip   Path/RoadBlocks.cpp  CreateRoadBlockBetween, GenerateRoadBlocks (address range, Boundary unproven); 0 of 2 match
 00467d80 00468400     34  wip   Path/Routes.cpp  CPointRoute/CPatrolRoute/CNodeRoute pools, camera/vector/script one-liners by address (theme, Boundary unproven); formerly 33 of 34 match; CVector::Set header-defined, emitted copy 0x4681d0 pending (accepted MATCH loss)
 00468400 00468620     15  wip   Tasks/TaskTypes/CTaskSimpleNone.cpp  CTaskSimpleNone and CTaskSimpleFinishBrain (FinishBrain lives here now, not in Routes.cpp); Boundary unproven
@@ -58,7 +58,7 @@
 00479dd0 00479eb0     12  wip   Entity/PhysicalAccessors.cpp  physical mass accessors match; CCamera / CCameraFieldAccessors one-line accessors (boundary unproven)
 00479eb0 0047a1b1     12  wip   Tasks/TaskTypes/TaskSimpleSetCharIgnoreWeaponRangeFlag.cpp  (10 annotated) CTaskSimpleSetCharIgnoreWeaponRangeFlag
 0047a1b1 004936b0    105  wip   Scripts/TheScripts.cpp  104 annotated plus Scripts/unit_48bfc0.cpp (debug box call survives in command 750 despite empty body); ProcessCommands 300-799, 1000-1399, 2500-2699 and UpdateCompareFlag match
-004936b0 00493a30     14  wip   Tasks/TaskTypes/TaskSimpleIdle.cpp  CTaskSimpleCower,CTaskSimpleScratchHead,CTaskSimpleUseAtm,CTaskSimpleLookAbout,CTaskSimpleRunTimedAnim (theme name; boundary unproven; holds the ??_G of ScratchHead 0x494210 and LookAbout 0x494390)
+004936b0 00493a30     14  wip   Tasks/TaskTypes/TaskSimpleIdle.cpp  CTaskSimpleCower,CTaskSimpleScratchHead,CTaskSimpleUseAtm,CTaskSimpleLookAbout,CTaskSimpleRunTimedAnim (theme name; boundary unproven; holds the ??_G of Cower 0x4941e0, ScratchHead 0x494210, UseAtm 0x494240 and LookAbout 0x494390)
 00493a30 00493c40     10  wip   Events/CEventLeaderEnteredCarAsDriverAccessors.cpp  CEventLeaderEnteredCarAsDriver ctor/dtor/accessors (the class file Events/CEventLeaderEnteredCarAsDriver.cpp is another owner's range)
 00493c40 00493dd0      7  wip   Tasks/TaskTypes/TaskSimpleSay.cpp  CTaskSimpleSay (boundary unproven). Ghidra missed the destructor at 493c70 immediately after the ctor.
 00493dd0 00494050      9  wip   Tasks/TaskTypes/TaskComplexWanderStandard.cpp  CTaskComplexWanderStandard, CTaskComplexWanderCriminal (same address run; boundary unproven)
@@ -68,13 +68,13 @@
 00496710 00498620      1  done  Scripts/RunningScriptCommands1500.cpp  CRunningScript::ProcessCommands1500To1599 (one function; boundary unproven)
 00498620 004986a0      4  wip   Entity/PedFieldSetters.cpp  CPlayerPed::SetDisablePlayerSprint, CPedIntelligence::SetFollowNodeThresholdDistance (names: Android inlines), CPedFieldSetters::Func_498690 (a smart-flee SetMoveState, class not decided), tUserList::AddPedType (boundary unproven)
 004986a0 004987d0      9  wip   Tasks/TaskTypes/TaskSimpleTogglePedThreatScanner.cpp  CTaskSimpleTogglePedThreatScanner (+ its ProcessPed at 0x655bd0, a stray in the old unit; CShortArrayHolder 0x4987b0 fragment)
-004987d0 00498940      6  wip   Tasks/TaskTypes/TaskComplexDiveFromAttachedEntityAndGetUp.cpp  CTaskComplexDiveFromAttachedEntityAndGetUp (boundary unproven)
+004987d0 00498940      6  done  Tasks/TaskTypes/TaskComplexDiveFromAttachedEntityAndGetUp.cpp  CTaskComplexDiveFromAttachedEntityAndGetUp (boundary unproven)
 00498940 00499120     11  wip   Scripts/ScriptSearchLights.cpp  script search light and checkpoint functions (theme name; boundary unproven; defines gScrN, gScriptFx, ScriptSearchLightArray)
 00499120 004993c0     10  wip   Tasks/TaskTypes/TaskComplexSeekEntityRadiusAngleOffset.cpp  CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> members (typedef CSeekRadiusAngle_4986)
 004993c0 00499ad0      4  wip   Scripts/ScriptSearchLightTests.cpp  script search lights: point / ped / entity tests, per-frame update; own object: 0x4993c0 / 0x499420 call 0x498c60 (248 b; ours inlined it into 0x499420 in one unit), and every call from 0x4993c0 on into 0x4986a0-0x4993c0 stays a call (0x499ad0 calls the 40-63 b 0x498640/0x498940/0x498980 and the 42 b ctor 0x4986a0); start: after the template members 0x499120-0x4993b0; end uncertain (up to 0x49ccaf)
 00499ad0 0049ccaf      8  wip   Scripts/RunningScriptCommands1600.cpp  script commands 1600-1699 dispatcher (0x499ad0); the seek-entity template members 0x49b9b0-0x49c560 are in Tasks/TaskTypes/TaskComplexSeekEntityRadiusAngleOffsetTasks.cpp
 0049ccaf 0049f280     19  ?     unit_49ccaf
-0049f280 0049f47b      5  wip   Tasks/TaskTypes/TaskComplexBeCop.cpp  CTaskComplexBeCop (ctor/Clone partial: the original inlines the wander-cop ctor; 0x49f2e0 is this object's copy of ~CTaskComplexWanderCop)
+0049f280 0049f47b      5  done  Tasks/TaskTypes/TaskComplexBeCop.cpp  CTaskComplexBeCop (the original inlines the wander-cop ctor; 0x49f2e0 is this object's copy of ~CTaskComplexWanderCop)
 0049f47b 004a81e0    148  wip   Fx/CFx.cpp  (ResolveNameToKey moved to Fx/NameToKey.cpp)  dominant class CFx; one address run, boundary unproven; shop data, traffic lights, stunt jumps, the FX front end 0xb125e0 (sparks at 0x4a5630, 0x49f9e0 cases stubbed)
 004a09d0 004a0a30      1  wip   Fx/NameToKey.cpp  ResolveNameToKey: name to key by type code (hash, weapon type, model id); inside the CFx row's range; moved out of CFx.cpp by the unit-boundary pass
 004a81e0 004a9590     10  wip   Fx/FxEmitter_c.cpp  FxEmitter_c, FxEmitterBP_c ctor/heat haze (include/Fx.h); boundary unproven
@@ -239,14 +239,15 @@
 0057c160 0057c1b0      1 done  Entity/Ped/PursuitCopJoin.cpp  MakeRoomForPursuitCop (MATCH; tail recursion, returns bool); unproven boundary: 0x57c1b0 calls it, our build inlined it (inlining trial)
 0057c2e0 00585a10     81  wip   World/World.cpp  world add/remove; start: low objmap boundary; ShutdownWorld (0x57d250), WorldRemove and line-of-sight sector helpers 0x57c4b0/0x57d780/0x584640 match; ceiling queries and additional sector helpers match
 00585a10 00586ad0     26  wip   World/TheZones.cpp  zones (14/25 annotated matches, including GetLevelFromPosition at 0x585c80). MenuMgr.cpp emits the inline CRenderer::SetLodDistanceScale at 0x586ab0. Start boundary unproven, low objmap confidence (behaviour agrees). Trace found 6 hits outside our code during slice3 bring-up (mostly behavioural).
-00586ad0 00594860     74  wip   src/menu/MenuMgr.cpp  CMenuMgr (frontend pages, drawing, settings, controls) with the CPad mouse helpers 0x590230-0x590320. 40/75 annotated matches including the LOD setter at 0x586ab0. ScaleX/ScaleY stay here (a move out cost 0x5883c0 55 points because the original inlines them there).
+00586ad0 00594860     73  wip   src/menu/MenuMgr.cpp  CMenuMgr (frontend pages, drawing, settings, controls) with the CPad mouse helpers 0x590230-0x590320. 40/74 annotated matches including the LOD setter at 0x586ab0. ScaleX/ScaleY stay here (a move out cost 0x5883c0 55 points because the original inlines them there).
 00590230 00590250      1  wip   src/platform/PadWheel.cpp  CPad::GetMouseWheelForwardJustDown (mouse wheel up pressed this frame); moved out of MenuMgr.cpp by the unit-boundary pass
+00592790 00592ff0      1  done  src/menu/Frontend_PC.cpp  CMenuMgr::DrawControllerBound calls ScaleX and ScaleY out of line. Android Frontend_PC.cpp supports the split from MenuMgr.cpp. Neighbouring boundaries provisional.
 00594860 005966f0     20  wip   src/menu/HudMessages.cpp  unproven: help and big-message text, sprite release, ped and HUD helpers (HudMessages.h declares SetHelpMessage and SetBigMessage). ReInitialiseHud and DrawVitalStats 0x595890 match (18/20 annotations)
 005966f0 0059c690     18  wip   src/menu/MenuPages.cpp  unproven: large frontend and HUD draw routines (no class name in the code); 6/18 match; DrawRadar 0x5966f0 and DrawCrossHairs 0x59a7f0 match
-0059c690 0059c820      5  wip   src/menu/HudColours.cpp  CHudColours (HudColours.h): colour getters and the 0x89b1a0 static initialiser; 4/5 match
+0059c690 0059c820      6  done  src/menu/HudColours.cpp  CHudColours getters, setter, static initializer 0x89b1a0 and exit cleanup 0x89d850
 0059c820 0059eca0     29  wip   src/menu/LoadingScreen.cpp  unproven: loading screen functions (DrawLoadingScreen, LoadLoadingScreens, LoadingScreenStep) and sprites; 16/29 match
 0059eca0 0059f8b0     20  wip   src/menu/MenuRows.cpp  unproven: menu table helpers (gScriptMenuPanels) and CVector2D::operator/=; 13/20 match
-0059f8b0 005a6240     65  wip   menu/Radar.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; 5a16b0 moved out (row below). InitRadar matches
+0059f8b0 005a6240     65  wip   menu/Radar.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; 5a16b0 moved out (row below). InitRadar and DrawRadarLegendEntry 0x59f980 match
 005a16b0 005a19e0      1  done  menu/RadarBlipMarker.cpp  ShowRadarMarker draws four camera-aligned debug lines. Separate unit inferred from calls at 5a4220 and 5a44b0.
 005a6240 005a67e0     26  wip   src/Interior/FurnitureClasses.cpp  furniture classes FurnitureGroup_c, FurnitureItem, FurnitureSubGroup_c, Furniture_c, FurnitureManager_c; 23/26 match
 005a67e0 005a6b10      6  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): placement and goto points, plus Furnish dispatch 0x5a6a20 recovered from its effect-type branches; 0x5a6b10-0x5a6c70 is InteriorTiles.cpp
@@ -286,7 +287,7 @@
 005d4700 005d4b30      5  done  Audio/AudioInitialise.cpp  audio startup (continued): InitialisePedSpeechState, vehicle audio, frontend, mission and collision initialisers. all five match
 005d4b30 005d4b60      1  wip   Audio/PoliceScannerState.cpp  InitialisePoliceScannerState (MATCH); combining with startup removes native call at 5d4d1d; original object ownership unresolved
 005d4b60 005d4d60      1  wip   Audio/AudioInitialise.cpp  CAudioEngine::Initialise (continued from the row above; provisional end). 92.4%, differences confined to the inlined AllocateChannels(1) scan and its failure paths
-005d4d60 005d7270     11  wip   Fx/FxProjectLoading.cpp  FX project/text curve loading extracted from the audio aggregate; provisional boundary
+005d4d60 005d7270     11  wip   Fx/FxProjectLoading.cpp  FX project/text curve loading extracted from the audio aggregate; provisional boundary; CFxInfoList::Load 0x5d5350 matches
 005d7270 005d7360      2  done  Models/VehicleAnimGroup.cpp  CVehicleAnimGroup::CopyAnimGroup, InitAnimGroup. Boundary proved: operator= (0x5dab00) calls CopyAnimGroup and reloads `this`
 005d7360 005dd340     59  done  GameStartup [src/platform/GameStartup.cpp]  59/59 MATCH plus four static initializers/cleanup routines. Android Init_overlay.cpp groups these loaders. Includes CCredits::Init (0x5d7480), GameInit (0x5dca50), CAnimManager::Initialise (0x5dced0), all missing from functions.tsv.
 005dd340 005de8c0     14  wip   FurnitureMgr [src/Interior/FurnitureMgr.cpp]  FurnitureManager_c, FurnitureSubGroup_c, FurnitureGroup_c and InteriorManager_c::Init, one address run (header include/FurnitureMgr.h)
@@ -360,11 +361,11 @@
 00639d37 00639d60      0  ?     unit_639d37
 00639d60 00639da0      1  wip   Tasks/TaskTypes/TaskAnimations.cpp  animation tasks, including hand signal streaming, selection, and playback (CTaskSimpleAnim ctor 0x639d60)
 00639da0 00639e50      1  wip   Tasks/TaskTypes/TaskSimpleAnim.cpp  CTaskSimpleAnim::~CTaskSimpleAnim (0x639da0, detaches the anim); boundary unproven (inlining trial: the original calls it from 0x63a5a0, the hand-signal anim dtor); own object
-00639e50 0063b910     50  wip   Tasks/TaskTypes/TaskAnimations.cpp  animation tasks, including hand signal streaming, selection, and playback
+00639e50 0063b910     50  wip   Tasks/TaskTypes/TaskAnimations.cpp  animation tasks, including hand signal streaming, selection, and playback, MakeAbortable 0x639e50 MATCH
 0063b950 0063bb00     10  wip   Weapon/WeaponInfoSetters.cpp  (was WeaponInfoSetters.cpp; CWeaponInfoSetters families; unproven, kept whole)
 0063bb20 0063ca30     17  wip   Tasks/TaskTypes/TaskSimpleFightCombo.cpp  (was Tasks/TaskTypes/TaskSimpleFightCombo.cpp; CEventVehicleDamageWeapon and the front of CTaskSimpleFight; rest of CTaskSimpleFight in src/Tasks/TaskTypes/TaskSimpleFight.cpp; unproven)
 0063cd1e 0063d6f0      5  ?     TaskSimpleFight
-0063d6f0 0063d997      4  wip   Tasks/TaskTypes/TaskSimpleFightingControl.cpp  (1 annotated) CTaskSimpleFightingControl
+0063d6f0 0063d997      4  done  Tasks/TaskTypes/TaskSimpleFightingControl.cpp  (4/4 in this range) CTaskSimpleFightingControl
 0063d997 0063eff0     15  wip   Tasks/TaskTypes/TaskSimpleUseGun.cpp  CTaskSimpleUseGun, 0x63d9d8 initializes four flags at +8
 0063eff0 00645660      6  wip   Tasks/TaskTypes/TaskSimpleGunControl.cpp  (1 annotated; fragment Tasks/TaskTypes/TaskSimpleGunControl.cpp merged in) CTaskSimpleGunControl  0x63f120 writes the secondary UseGun command and fired flag.
 0063f260 0064c2b0      8  wip   Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp  CTaskSimpleThrowProjectile, 5/8 MATCH. ProcessPed loads bone 6 at 0x64c408.
@@ -378,7 +379,7 @@
 00640540 006452b8    119  wip   Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp  (17 annotated) CTaskComplexDestroyCar,CTaskComplexDestroyCarArmed,CTaskComplexDestroyCarMelee,CTaskComplexKillAllThreats,CTaskComplexKillPedFromBoat,CTaskComplexKillPedGroupOnFoot,CTaskComplexKillPedOnFoot,CTaskComplexKillPedOnFootArmed,CTaskComplexKillPedOnFootMelee,CTaskComplexReactToAttack,CTaskComplexRoadRage,CTaskComplexSeekCoverUntilTargetDead,CTaskSimpleBeHit,CTaskSimpleGangDriveBy,CTaskSimpleStealthKill,CTaskSimpleUseGun
 006452b8 0064cec0     56  wip   Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp  drive-by readiness 0x648750 MATCH; 0x648900 bone slot corrected from retail
 0064cec0 0064d340      3  class CTaskComplexKillPedOnFootStealth  CTaskComplexKillPedOnFootStealth
-0064d340 00650e50     23  wip   Tasks/TaskTypes/TaskComplexDestroyCarSubTasks.cpp  0x64e600 compares duck chance unsigned at 0x64e6ff and 0x64e734.
+0064d340 00650e50     23  wip   Tasks/TaskTypes/TaskComplexDestroyCarSubTasks.cpp  0x64e600 compares duck chance unsigned at 0x64e6ff and 0x64e734. GangDriveBy::MakeAbortable 0x64eb80 MATCH.
 00650e50 00650ec5      2  class CTaskSimpleHitFromBack  CTaskSimpleHitFromBack
 00650ec5 00650f10      0  ?     unit_650ec5
 00650f10 00650f85      2  class CTaskSimpleHitFromLeft  CTaskSimpleHitFromLeft
@@ -419,7 +420,7 @@
 00654056 00654060      0  ?     unit_654056
 00654060 00654296      6  wip   Tasks/TaskTypes/TaskComplexHitByGunResponse.cpp  (2 annotated) CTaskComplexHitByGunResponse
 00654296 00654510      6  ?     unit_654296
-00654510 00654917      7  wip   Tasks/TaskTypes/TaskComplexUseEffect.cpp  (1 annotated) CTaskComplexUseEffect
+00654510 00654917      7  done  Tasks/TaskTypes/TaskComplexUseEffect.cpp  (7/7 in this range) CTaskComplexUseEffect
 00654917 00654920      0  ?     unit_654917
 00654920 00654a16      5  wip   Tasks/TaskTypes/TaskComplexWaitAtAttractor.cpp  (3 annotated) CTaskComplexWaitAtAttractor
 00654a16 00654a20      0  ?     unit_654a16
@@ -450,14 +451,16 @@
 00655e00 00656900     21  wip   Tasks/TaskTypes/TaskSimpleIKChain.cpp  (10 annotated; the 0x65682d point-arm SetTarget merged in) CTaskSimpleIKChain,CTaskSimpleIKLookAt,CTaskSimpleIKPointArm
 00656900 00656b1f      6  wip   Tasks/TaskTypes/TaskSimpleTriggerLookAt.cpp  (2 annotated) CTaskSimpleTriggerLookAt
 00656b1f 00656b20      0  ?     unit_656b1f
-00656b20 0065d753    211  wip   Tasks/TaskTypes/TaskSimpleDrownInCar.cpp,Tasks/TaskTypes/TaskComplexWaitForDryWeather.cpp,Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp  (50 annotated; bulk: 152 written, compiles; InWater::CreateNextSubTask 0x657610 MATCH; OnFire::CreateNextSubTask 0x65c320 MATCH) CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch; DieInCar::CreateFirstSubTask 0x65a070 MATCH, SimpleDieInCar::Clone 0x6584c0 MATCH in TaskSimpleDie.cpp with its ctor
+00656b20 0065d753    211  wip   Tasks/TaskTypes/TaskSimpleDrownInCar.cpp,Tasks/TaskTypes/TaskComplexWaitForDryWeather.cpp,Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp  (50 annotated; bulk: 152 written, compiles; InWater::CreateNextSubTask 0x657610 MATCH; OnFire::CreateNextSubTask 0x65c320 MATCH; UseMobilePhone::RemovePhoneModel 0x656da0 and MakeAbortable 0x656df0 MATCH; SimpleDie and ComplexDie Clone 0x658320 and 0x658610 MATCH) CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch; DieInCar::CreateFirstSubTask 0x65a070 MATCH, SimpleDieInCar::Clone 0x6584c0 MATCH in TaskSimpleDie.cpp with its ctor
 0065d753 0065d940      7  ?     Tasks/MoveTargetData.cpp
 0065d940 0065da26      7  class CEventLeaderQuitEnteringCarAsDriver  CEventLeaderQuitEnteringCarAsDriver
 0065da26 0065da60      1  ?     Core/CIntField14Setter.cpp
-0065da60 0065e40c      7  wip   Tasks/TaskTypes/TaskComplexEnterCar.cpp  CTaskComplexEnterCar ctor MATCH including camera mode at +0x29
+0065da60 0065e40c      7  done  Tasks/TaskTypes/TaskComplexEnterCar.cpp  CTaskComplexEnterCar ctor MATCH including camera mode at +0x29; delete in ~CTaskComplexEnterCar (0x661d60) emits ??_GCDriveTarget at 0x65db20
 0065e40c 0065e5f0      5  wip   Tasks/TaskTypes/TaskComplexEnterCarHelpers.cpp  CTaskComplexEnterCar helpers (door in use, +0x3d0, drive target); bring-up
-0065e5f0 00661d07    125  wip   Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp  (28 annotated) CTaskComplexCarDrive,CTaskComplexCarDriveMission,CTaskComplexCarDriveWander,CTaskComplexDriveToPoint,CTaskComplexEnterAnyCarAsDriver,CTaskComplexEnterBoatAsDriver,CTaskComplexEnterCarAsDriverTimed,CTaskComplexEnterCarAsPassengerTimed,CTaskComplexEnterCarAsPassengerWait,CTaskComplexLeaveBoat,CTaskComplexLeaveCarAndFlee,CTaskComplexLeaveCarAndWander,CTaskComplexLeaveCarAsPassengerWait,CTaskComplexScreamInCarThenLeave,CTaskComplexShuffleSeats,CTaskComplexStealCar,CTaskSimpleCarDrive,CTaskSimpleCarSetTempAction
-00661d07 00664120      5  wip   Tasks/TaskTypes/EnterCarSubtaskFactory.cpp  CTaskComplexEnterCar CreateSubTask 0x661df0, CreateNextSubTask 0x662780 (0x663770 pending); bring-up (behavioural)
+0065e5f0 00660870     87  wip   Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp  CTaskComplexCarDrive,CTaskComplexCarDriveMission,CTaskComplexCarDriveWander,CTaskComplexDriveToPoint,CTaskComplexEnterAnyCarAsDriver,CTaskComplexEnterBoatAsDriver,CTaskComplexEnterCarAsDriverTimed,CTaskComplexEnterCarAsPassengerTimed,CTaskComplexEnterCarAsPassengerWait,CTaskComplexLeaveBoat,CTaskComplexLeaveCarAndFlee,CTaskComplexLeaveCarAndWander,CTaskComplexLeaveCarAsPassengerWait,CTaskComplexScreamInCarThenLeave,CTaskComplexShuffleSeats,CTaskComplexStealCar,CTaskSimpleCarDrive,CTaskSimpleCarSetTempAction (0x65fb50 matches with bool driveAnyCar as in Android TaskCar.cpp)
+00660870 006609d0      4  wip   Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp  CTaskComplexDrivePointRoute subtask methods and ??_GCPointRoute from its destructor (0x667cd0)
+006609d0 00661d07     34  wip   Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp  CTaskComplexEnterAnyCarAsDriver and remaining car tasks
+00661d07 00664120      5  wip   Tasks/TaskTypes/EnterCarSubtaskFactory.cpp  0x661d60 in TaskComplexEnterCar.cpp. 3/4 MATCH including CTaskComplexEnterCar::CreateSubTask 0x661df0 and CreateNextSubTask_AfterSimpleCarAlign 0x663770. CreateNextSubTask 0x662780 pending.
 00664120 00664156      2  class CTaskComplexEnterCarAsDriver  CTaskComplexEnterCarAsDriver
 00664156 00664170      0  ?     unit_664156
 00664170 006641bb      3  class CTaskComplexEnterCarAsPassenger  CTaskComplexEnterCarAsPassenger
@@ -468,9 +471,9 @@
 00664246 00664260      0  ?     unit_664246
 00664260 006643e8      4  wip   Tasks/TaskTypes/DragPedFromCarTasks.cpp  CTaskComplexDragPedFromCar (unit 0x664260 restored as one file)
 006643e8 00665280     14  wip   Tasks/TaskTypes/CarTaskDeletingDtorDrafts.cpp  bulk reconstruction drafts
-00665280 0066668a      6  class CTaskComplexLeaveCar  CTaskComplexLeaveCar; CreateSubTask 0x665650, CreateFirstSubTask 0x666370 and ControlSubTask 0x666580 MATCH in DragPedFromCarTasks.cpp
+00665280 0066668a      6  wip   Tasks/TaskTypes/DragPedFromCarTasks.cpp  CTaskComplexLeaveCar MakeAbortable 0x6652b0, CreateSubTask 0x665650, CreateFirstSubTask 0x666370 and ControlSubTask 0x666580 MATCH. CreateNextSubTask 0x665b20 pending.
 0066668a 00667c00     25  wip   Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp  includes CTaskSimpleCarDrive::StartAnimDoorCloseRolling (0x666e40)
-00667c00 0066a24c     39  wip   Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp,Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp  (2 annotated) CTaskComplexDrivePointRoute. CTaskComplexCarDrive::CreateFirstSubTask 0x669f60 at 99.4%, two exception state bytes differ.
+00667c00 0066a24c     39  wip   Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp  0x668350 in TaskComplexEnterCar.cpp. CTaskComplexDrivePointRoute. CTaskComplexCarDrive::CreateFirstSubTask 0x669f60 at 99.4%, two exception state bytes differ.
 0066a24c 0066a6a0     11  ?     Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp  vector-return helper 0x66a500 now MATCH with real CVector constructors. Drive 0x66a300 modes 1/2 corrected from the jump table at 0x66a498.
 0066a6a0 0066a7b8      3  wip   Tasks/TaskTypes/TaskComplexGoToCarDoorAndStandStill.cpp  (1 annotated) CTaskComplexGoToCarDoorAndStandStill
 0066a7b8 0066aab0      2  ?     unit_66a7b8
@@ -484,7 +487,7 @@
 0066b2ed 0066b310      1  ?     Tasks/TaskTypes/CarTaskPickUpBikeCallback.cpp
 0066b310 0066b41d      4  wip   Tasks/TaskTypes/TaskSimpleCarCloseDoorFromInside.cpp  (1 annotated) CTaskSimpleCarCloseDoorFromInside
 0066b41d 0066b500      2  ?     Tasks/TaskTypes/CarTaskCloseDoorInsideCallbacks.cpp
-0066b500 0066b60d      4  wip   Tasks/TaskTypes/TaskSimpleCarCloseDoorFromOutside.cpp  (1 annotated) CTaskSimpleCarCloseDoorFromOutside
+0066b500 0066b60d      4  done  Tasks/TaskTypes/TaskSimpleCarCloseDoorFromOutside.cpp  CTaskSimpleCarCloseDoorFromOutside. Enter and leave tasks call 0x66b500, Clone 0x66ee00 inlines it.
 0066b60d 0066b6b0      2  ?     Tasks/TaskTypes/CarTaskCloseDoorOutsideCallback.cpp
 0066b6b0 0066b7ed      5  wip   Tasks/TaskTypes/TaskSimpleCarGetIn.cpp  (1 annotated) CTaskSimpleCarGetIn
 0066b7ed 0066b860      2  ?     Tasks/TaskTypes/CarTaskGetInCallbacks.cpp
@@ -494,25 +497,25 @@
 0066bbf6 0066bc00      0  ?     unit_66bbf6
 0066bc00 0066bd7c      7  wip   Tasks/TaskTypes/TaskSimpleCarWaitForDoorNotToBeInUse.cpp  (2 annotated) CTaskSimpleCarWaitForDoorNotToBeInUse
 0066bd7c 0066bef0      2  ?     Tasks/TaskTypes/CarTaskGoToPointNearDoorHelpers.cpp
-0066bef0 0066bff5      4  wip   Tasks/TaskTypes/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp  (2 annotated) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse
+0066bef0 0066bff5      4  done  Tasks/TaskTypes/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp  (4/4 in this range) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse
 0066bff5 0066c0b0      1  wip   Tasks/TaskTypes/CarTaskGoToPointNearDoorCompute.cpp  bulk reconstruction drafts
 0066c0b0 006749a5    215  wip   Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp  (32 annotated) CTaskComplexCarSlowBeDraggedOut,CTaskComplexCarSlowBeDraggedOutAndStandUp,CTaskComplexGetOnBoatSeat,CTaskComplexGoToBoatSteeringWheel,CTaskSimpleBikeJacked,CTaskSimpleCarFallOut,CTaskSimpleCarForcePedOut,CTaskSimpleCarGetOut,CTaskSimpleCarJumpOut,CTaskSimpleCarSetPedInAsDriver,CTaskSimpleCarSetPedInAsPassenger,CTaskSimpleCarSetPedOut,CTaskSimpleCarSetPedSlowDraggedOut,CTaskSimpleCarSlowBeDraggedOut,CTaskSimpleCarSlowDragPedOut,CTaskSimpleCreateCarAndGetIn,CTaskSimpleSetPedAsAutoDriver,CTaskSimpleWaitUntilPedIsInCar,CTaskSimpleWaitUntilPedIsOutCar
 006749a5 006793c0     48  wip   Entity/Vehicle/CarEnterExit.cpp  car door positions (0x674f20), door usable (0x676ba0), door a ped would use (0x678d90); bring-up (behavioural); setter 0x674cf0 now maps to header-defined CVector::Set (different spill shape, already nonmatching)
 006793c0 00679435      2  class CTaskSimpleHitFromBehind  CTaskSimpleHitFromBehind
 00679435 00679480      0  ?     unit_679435
-00679480 0067f891    148  wip   Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp  (148 annotated across task sources) CTaskComplexEvasiveCower,CTaskComplexEvasiveDiveAndGetUp,CTaskComplexEvasiveStep,CTaskComplexHitPedWithCar,CTaskComplexMoveBackAndJump,CTaskComplexWalkRoundBuildingAttempt,CTaskComplexWalkRoundCar,CTaskComplexWalkRoundFire,CTaskComplexWalkRoundObject,CTaskSimpleEvasiveDive,CTaskSimpleEvasiveStep,CTaskSimpleHitHead,CTaskSimpleHitWall,CTaskSimpleHurtPedWithCar,CTaskSimpleKillPedWithCar; building detour route search, fallback and subtask factory reconstructed
+00679480 0067f891    148  wip   Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp  (148 annotated across task sources; WalkRoundCar Clone 0x67c3a0 MATCH) CTaskComplexEvasiveCower,CTaskComplexEvasiveDiveAndGetUp,CTaskComplexEvasiveStep,CTaskComplexHitPedWithCar,CTaskComplexMoveBackAndJump,CTaskComplexWalkRoundBuildingAttempt,CTaskComplexWalkRoundCar,CTaskComplexWalkRoundFire,CTaskComplexWalkRoundObject,CTaskSimpleEvasiveDive,CTaskSimpleEvasiveStep,CTaskSimpleHitHead,CTaskSimpleHitWall,CTaskSimpleHurtPedWithCar,CTaskSimpleKillPedWithCar; building detour route search, fallback and subtask factory reconstructed
 0067f891 0067f8f0      1  ?     Tasks/TaskTypes/Vec3CopyHelper.cpp  0x67f8a0 = CTaskComplexDriveToPoint::SetTarget (out-of-line inline, name: Android TaskCar.h); likely the start of the TaskEmergencyServices unit below, boundary unproven
 0067f8f0 0067faa0      8  wip   Tasks/TaskTypes/TaskEmergencyServices.cpp  (split: the CPR ctor 0x67faa0 is kept here: its move lost MATCH at 0x680cb0, where the original inlines it) CTaskComplexDriveFireTruck,CTaskComplexExtinguishFireOnFoot,CTaskComplexMedicTreatInjuredPed,CTaskComplexPresentIDToCop,CTaskComplexTreatAccident,CTaskComplexUseSwatRope,CTaskComplexUseWaterCannon,CTaskComplexWanderMedic,CTaskSimpleAbseil,CTaskSimpleGiveCPR
 0067fad0 00682ea0     88  wip   Tasks/TaskTypes/TaskEmergencyServices.cpp  (split from the row above; the rest of the emergency-services unit)
 00682ea0 00682ed0      2  done  Core/TimedRecord.cpp  CTimedRecord (2 functions)
 00683a00 00683a40      1  wip   Tasks/TaskTypes/TaskComplexSmartFleePoint.cpp  CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir (56b MATCH); boundary unproven: called by 0x683a90 CreateSubTask, separate object from TaskComplexFlee.cpp (inlining trial)
 006843c0 00684570      1  wip   Tasks/TaskTypes/TaskComplexSmartFleeEntity.cpp  CTaskComplexSmartFleeEntity::CreateSubTask (23.6%, was not matching before); boundary unproven: called by 0x684570 CreateFirstSubTask (inlining trial); RandomUpTo_682 shared via FleeRandom.h
-00682ed0 00685fca     65  wip   Tasks/TaskTypes/TaskComplexFlee.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexFleeAnyMeans,CTaskComplexFleeEntity,CTaskComplexFleePoint,CTaskComplexFleeShooting,CTaskComplexSmartFleeEntity,CTaskComplexSmartFleePoint,CTaskComplexWanderFlee
+00682ed0 00685fca     65  wip   Tasks/TaskTypes/TaskComplexFlee.cpp  (FleeEntity Clone 0x684d70 MATCH; named by content, boundary unproven) CTaskComplexFleeAnyMeans,CTaskComplexFleeEntity,CTaskComplexFleePoint,CTaskComplexFleeShooting,CTaskComplexSmartFleeEntity,CTaskComplexSmartFleePoint,CTaskComplexWanderFlee
 00685fca 00686050      1  wip   Entity/PhysicalApplyTurnForce.cpp  CPhysical::ApplyTurnForceAtPoint (ApplyTurnForce wrapper)
 00686050 00686446     16  class Events/LeanAndPassObjectEvents.cpp  CEventLeanOnVehicle,CEventPassObject
 00686446 00686480      0  ?     unit_686446
-00686480 006864a3      1  class CEntitySeekPosCalculatorXYOffset  CEntitySeekPosCalculatorXYOffset
-006864a3 006864f0      3  wip   Tasks/SeekPosData.cpp  CSeekPosData methods + CEntitySeekPosCalculator dtor copy (named by content)
+00686480 006864c0      2  done  Tasks/TaskTypes/TaskSocialInteractions.cpp  inline XYOffset ctor and dtor used by gang followers (0x68f230, 0x68f5e0); original boundary unproven
+006864c0 006864f0      2  done  Tasks/SeekPosData.cpp  CSeekPosData methods
 006864f0 00686d86      7  wip   Tasks/TaskTypes/TaskComplexGangLeader.cpp  (1 annotated) CTaskComplexGangLeader
 00686d86 006871a0      7  wip   Tasks/TaskTypes/StareAtPedHelpers.cpp  stare-at-ped helpers (named by content)
 006871a0 00687414      5  wip   Tasks/TaskTypes/TaskComplexGangFollower.cpp  (6/7 MATCH across the file) CTaskComplexGangFollower, including ControlSubTask 0x68b4e0 in the 0x688710 range
@@ -521,27 +524,28 @@
 00687f22 006882d0      3  wip   Tasks/TaskTypes/TaskComplexTrackEntityOffset.cpp  CTaskComplexTrackEntity SetOffsetPos/smoothing (named by content)
 006882d0 0068861a      5  wip   Tasks/TaskTypes/TaskGangHassleVehicle.cpp  (all 5 written; also slot 9 0x68dea0 and ??_G 0x68c340 from Tasks/TaskTypes/TaskSocialInteractions.cpp's range, emitted with the vtable here; slot 10 0x68c370 too, 22.5%) CTaskGangHassleVehicle
 0068861a 00688710      1  wip   Tasks/TaskTypes/TaskGangHassleVehicleHeading.cpp  CTaskGangHassleVehicle::GetTargetHeading (named by content)
-00688710 00690941    113  wip   Tasks/TaskTypes/TaskSocialInteractions.cpp  (11 annotated; named by content, boundary unproven) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntity,CTaskComplexGangJoinRespond,CTaskComplexPassObject,CTaskComplexProstituteSolicit,CTaskComplexSignalAtPed,CTaskComplexStareAtPed,CTaskGangHasslePed,CTaskGoToVehicleAndLean,CTaskLeanOnVehicle,CTaskSimpleDoHandSignal,CTaskSimpleGoToPointFine  0x68f7d0 and 0x68fc60 pass the client vehicle to LeaveCar.
+00688710 00690941    113  wip   Tasks/TaskTypes/TaskSocialInteractions.cpp  (83/105 MATCH including XYOffset ctor 0x68a6c0; named by content, boundary unproven) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntity,CTaskComplexGangJoinRespond,CTaskComplexPassObject,CTaskComplexProstituteSolicit,CTaskComplexSignalAtPed,CTaskComplexStareAtPed,CTaskGangHasslePed,CTaskGoToVehicleAndLean,CTaskLeanOnVehicle,CTaskSimpleDoHandSignal,CTaskSimpleGoToPointFine  0x68f7d0 and 0x68fc60 pass the client vehicle to LeaveCar.
 00690941 00690ff0     22  wip   Path/PatrolRoute.cpp  CPatrolRoute/CPointRoute/CNodeRoute methods; CPed heading-change-rate getter 0x6909f0 reconstructed (named by content, boundary unproven)
 00690ff0 00691013      1  class CEntitySeekPosCalculatorFixedPos  CEntitySeekPosCalculatorFixedPos
 00691013 00691060      1  wip   Tasks/EntitySeekPosCalculatorDtor.cpp  out-of-line CEntitySeekPosCalculator dtor copy (named by content)
 00691060 0069140b      8  class CTaskSimpleGoTo  CTaskSimpleGoTo
 0069140b 006914d0      1  ?     unit_69140b
 006914d0 00692737     26  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexGoToPointAiming,CTaskComplexGoToPointShooting,CTaskSimpleAchieveHeading; GoToPointAiming dtor header-defined; derived deleting dtor 697be0 now MATCH. 0x691820 clears bits 3 and 4 at +0x24.
-00692737 00693530     14  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (fragment 0x692737 merged in: 0x692740, 0x692d60, 0x692d80)
+00692737 00692780      1  done  Tasks/TaskTypes/TaskGoToPoint.cpp  0x692740 ControlSubTask
+00692780 00693530     13  wip   Tasks/TaskTypes/TaskComplexWander.cpp  FollowPointRoute and FollowNodeRoute methods, including ??_GCNodeRoute emitted by ~CTaskComplexFollowNodeRoute (0x698af0)
 00693530 00693738      5  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (same file as the 0x6939c0 row: one original object; 0x69d210 inlines ~CTaskComplexWander)
 00693738 006939c0      4  wip   Tasks/TaskTypes/TaskComplexWanderPathNodes.cpp  CTaskComplexWander path-node helpers (named by content)
-006939c0 0069fea9    214  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (also rows 0x693530; 134/230 MATCH across the file, including LookForChatPartners 0x699d60) ::::VCEntitySeekPosCalculatorFixedPos::?$CTaskComplexSeekEntity,CTaskComplexAvoidEntity,CTaskComplexAvoidOtherPedWhileWandering,CTaskComplexFollowNodeRoute,CTaskComplexFollowPatrolRoute,CTaskComplexFollowPointRoute,CTaskComplexGoToAttractor,CTaskComplexGoToPointAndStandStill,CTaskComplexGoToPointAndStandStillAndAchieveHeading,CTaskComplexGoToPointAndStandStillTimed,CTaskComplexGoToPointAnyMeans,CTaskComplexGotoDoorAndOpen,CTaskComplexInvestigateDisturbance,CTaskComplexTurnToFaceEntityOrCoord,CTaskComplexWanderGang,CTaskComplexWanderProstitute,CTaskSimpleGoToPoint,CTaskSimpleSlideToCoord  0x69db60 sends firing commands to the secondary UseGun task (EBX).
+006939c0 0069fea9    214  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (also rows 0x693530; 178/232 MATCH across the file, including Clone 0x696a80 and LookForChatPartners 0x699d60) ::::VCEntitySeekPosCalculatorFixedPos::?$CTaskComplexSeekEntity,CTaskComplexAvoidEntity,CTaskComplexAvoidOtherPedWhileWandering,CTaskComplexFollowNodeRoute,CTaskComplexFollowPatrolRoute,CTaskComplexFollowPointRoute,CTaskComplexGoToAttractor,CTaskComplexGoToPointAndStandStill,CTaskComplexGoToPointAndStandStillAndAchieveHeading,CTaskComplexGoToPointAndStandStillTimed,CTaskComplexGoToPointAnyMeans,CTaskComplexGotoDoorAndOpen,CTaskComplexInvestigateDisturbance,CTaskComplexTurnToFaceEntityOrCoord,CTaskComplexWanderGang,CTaskComplexWanderProstitute,CTaskSimpleGoToPoint,CTaskSimpleSlideToCoord  0x69db60 sends firing commands to the secondary UseGun task (EBX).
 0069fea9 006a01d0      2  wip   Tasks/TaskTypes/TaskComplexWanderSubTask.cpp  ControlSubTask of CTaskComplexWander and CTaskComplexWanderCop (named by content)
 006a01d0 006a02f6      8  class CEventInteriorUseInfo  CEventInteriorUseInfo
 006a02f6 006a0300      0  ?     unit_6a02f6
-006a0300 006a347c     70  wip   Tasks/TaskTypes/TaskInterior.cpp  (10 annotated; named by content, boundary unproven) CTaskInteriorBeInHouse,CTaskInteriorBeInOffice,CTaskInteriorBeInShop,CTaskInteriorGoToInfo,CTaskInteriorLieInBed,CTaskInteriorShopKeeper,CTaskInteriorSitAtDesk,CTaskInteriorSitInChair,CTaskInteriorUseInfo
+006a0300 006a347c     70  wip   Tasks/TaskTypes/TaskInterior.cpp  (63/70 MATCH including BeInShop ctor 0x6a0730; named by content, boundary unproven) CTaskInteriorBeInHouse,CTaskInteriorBeInOffice,CTaskInteriorBeInShop,CTaskInteriorGoToInfo,CTaskInteriorLieInBed,CTaskInteriorShopKeeper,CTaskInteriorSitAtDesk,CTaskInteriorSitInChair,CTaskInteriorUseInfo
 006a347c 006a35d0     16  wip   Core/ValueHolder.cpp  14/15 annotated MATCH; 0x6a35a0 dword reset remains unmatched; 0x6a35b0 clear at +0x270 remains unwritten/owner unknown; 16 entry points proven by disassembly, Ghidra undercounts (name inferred)
 006a35d0 006a39d6     11  wip   Tasks/TaskTypes/TaskGetUp.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexGetUpAndStandStill,CTaskSimpleGetUp
 006a39d6 006a39e0      0  ?     unit_6a39d6
-006a39e0 006a43e5     22  wip   Tasks/TaskTypes/TaskFall.cpp  (5 annotated; named by content, boundary unproven) CTaskComplexFallAndGetUp,CTaskComplexFallAndStayDown,CTaskSimpleFall
+006a39e0 006a43e5     22  wip   Tasks/TaskTypes/TaskFall.cpp  (MakeAbortable 0x6a3a90 MATCH; named by content, boundary unproven) CTaskComplexFallAndGetUp,CTaskComplexFallAndStayDown,CTaskSimpleFall
 006a43e5 006a4440      2  ?     TaskComplexInAirAndLand
-006a4440 006a45cf      4  wip   Tasks/TaskTypes/TaskSimpleInAir.cpp  CTaskSimpleInAir (event-driven abort at 0x6a4530)
+006a4440 006a45cf      4  done  Tasks/TaskTypes/TaskSimpleInAir.cpp  CTaskSimpleInAir (event-driven abort at 0x6a4530)
 006a45cf 006a4600      2  wip   Tasks/TaskTypes/TaskSimpleInAirAnimCallback.cpp  anim delete callback + CTaskSimpleInAir empty method (named by content)
 006a4600 006a4714      4  wip   Tasks/TaskTypes/TaskSimpleLand.cpp  (1 annotated) CTaskSimpleLand
 006a4714 006a47e0      3  wip   Tasks/TaskTypes/TaskSimpleLandAnim.cpp  CTaskSimpleLand queries and an anim callback (named by content)
@@ -551,20 +555,20 @@
 006ac4b8 006ae120     26  wip   unit_6ac4b8  task manager and nearby helpers; FindTaskByType, both simplest-task queries and both task setters match
 006ae120 006b2336     82  wip   Tasks/TaskTypes/TaskComplexPartner.cpp  (74 annotated; PartnerDeal lifecycle reconstructed; BeInCouple now a real class: ctor 0x6afbb0, slot 8, ??_G) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
 006b2336 006b23a0      1  ?     WeaponInfo
-006b23a0 006b260a      3  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
+006b23a0 006b260a      3  done  Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  (3/3 in this range) CTaskSimplePlayerOnFoot
 006b260a 006b5690      7  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  7 annotated; boundary unproven; fight controller 0x6b4150 behavior repaired, still unmatched; 0x6b2610 MATCH (heavy weapon check after the button chain; CPed::m_nWeaponAccuracy unsigned)
 006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  CTaskSimpleSwim: 15/19 MATCH including ProcessControlInput 0x6b57f0, ProcessSwimAnims 0x6b6900, ProcessSwimmingResistance 0x6b7190 and ProcessPed 0x6b8390. ApplyRollAndPitch loads bone 1 at 0x6b7969.
 006b876a 006bd391     48  wip   Tasks/TaskTypes/PoliceTasks.cpp  (unproven, theme: police and criminal tasks; 0x6b8790/0x6b87c0 CPed accessors merged in from Tasks/TaskTypes/PoliceTasks.cpp; 6 annotated; 0x6badf0, 0x6bb6b0 drafts: compile, unmatched ~16%) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
 006b8f40 006b8f70      1  wip   Tasks/TaskTypes/PursuitCopRemoval.cpp  remove a cop from the player's pursuit (0x6b8f40); called from 0x6b8f70 in PoliceTasks.cpp; split out by the inlining trial (unproven boundary)
 006bd391 006bed10     11  wip   Tasks/TaskTypes/TaskComplexCopInCar.cpp  (unproven: cop-in-car and pursuit functions, CTaskDataSetters; CTaskComplexPolicePursuit slots 9-10 (??_G 0x6be920 is in PoliceTasks.cpp))
 006bed10 006c2d2b     94  wip   Tasks/TaskTypes/TaskSimpleHoldEntity.cpp  (84/97 MATCH including DropEntity, ChoosePutDownHeight, PickUpEntity::Clone and GoPickUpEntity ctor, Clone and all three subtask methods) CTaskComplexFacial,CTaskComplexGoPickUpEntity,CTaskSimpleAffectSecondaryBehaviour,CTaskSimpleDuck,CTaskSimpleDuckWhileShotsWhizzing,CTaskSimpleFacial,CTaskSimpleHoldEntity,CTaskSimplePickUpEntity,CTaskSimplePutDownEntity,CTaskSimpleShakeFist
-006c2d2b 006c5cdd     57  wip   Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp  (4 annotated; 0x6c2d40-0x6c2f10 seek-position calculators merged in from Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp; 0x6c2f30 and 0x6c30d0 moved out, the two rows below)
+006c2d2b 006c5cdd     57  wip   Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp  (51/56 MATCH including SeekEntityAnyMeans ctor 0x6c3d50 and Clone 0x6c4990; 0x6c2d40-0x6c2f10 seek-position calculators merged in from Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp; 0x6c2f30 and 0x6c30d0 moved out, the two rows below)
 006c2f30 006c30cd      1 wip   Tasks/TaskTypes/GangFollowerOffsets.cpp  CGangFollowerOffsets ctor (0x6c2f30); unproven boundary: the static initializer 0x89c2f0 calls it, our build inlined it (inlining trial)
 ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntityAnyMeans,CTaskComplexFollowLeaderAnyMeans,CTaskComplexFollowLeaderInFormation,CTaskComplexFollowPedFootsteps,CTaskComplexSeekEntityAiming
 006c5cdd 006c5ce0      0  ?     unit_6c5cdd
 006c5ce0 006c7ba2     36  wip   Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp  (5 annotated) CTaskComplexExtinguishFires,CTaskComplexInvestigateDeadPed,CTaskComplexReactToGunAimedAt,CTaskComplexWaitForBackup
 006c7ba2 006c9550     26  wip   Entity/Ped/Formation.cpp  (unproven: CFormation with CPedList / CPointList; header FormationHelpers.h); CPedList::FillUpHoles (0x6c7da0) moved out (row below)
-006c9550 006cb669     41  class CTaskAllocatorKillThreatsDriveby  [src/Tasks/TaskAllocator.cpp] CTaskAllocator,CTaskAllocatorAttack,CTaskAllocatorKillOnFoot,CTaskAllocatorKillThreatsBasic,CTaskAllocatorKillThreatsDriveby,CTaskAllocatorPlayerCommandAttack; drive-by allocation path through pool and timer, task assignment pending; KillOnFoot::AllocateTasks 0x6c96c0 MATCH
+006c9550 006cb669     41  done  Tasks/TaskAllocator.cpp  CTaskAllocator family and allocator pool. All 41 functions match, including all six AllocateTasks implementations.
 006cb669 006cdfd0     58  wip   menu/Text.cpp  CText and messages. Both GXT loaders match with ReadChunkHeader inlined and CKeyArray::Load and CData::Load visible in this unit (offset reload at 0x6cd439). LoadMissionText and some string and message helpers remain. Tail from 0x6cdb40 includes CRecordTable, CHandlingMgr, CDamageManager and CParamBlock.
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     Entity/Vehicle/AutomobileHydraulics.cpp  (unproven: objmap floats; model-info getters, model nodes, hydraulics, moving collision; 0x6ce1a0 HydraulicControl MATCH (Android shape), 0x6cef60 open)
@@ -596,7 +600,7 @@
 0071fe90 007296c0     55  wip   World/WaterLevel.cpp  (29 annotated) water level; start: medium objmap boundary; trace: 27 hit, not ours; AddWaveToResult matches (867 bytes, two-unit grid, separate normal path)
 007296c0 0072a1f0     28  wip   Fx/ScriptEffects.cpp  scripted effect pairs, ColPlugin helpers, script 2d effects (boundary unproven; 22/28 match)
 0072a1f0 0072b600      8  wip   Fx/Birds.cpp  birds: CreateBirds, UpdateBirds, RenderBirds, AddQuad_72b4a0 (boundary unproven; 3/8 match)
-0072b600 0072f340     16  wip   render/Clouds.cpp  clouds, sky, fog balls, low fog (boundary unproven; AddQuad_72b4a0 and CamPos helpers shared with Birds/Corona)
+0072b600 0072f340     16  wip   render/Clouds.cpp  clouds, sky, fog balls, low fog (boundary unproven; AddQuad_72b4a0 and CamPos helpers shared with Birds/Corona); InitCloudGeometry 0x72b600 matches
 0072f340 007321d0     22  wip   Fx/Corona.cpp  coronas, sun reflection, light registration (boundary unproven; RenderCoronaReflections 0x730110 matches)
 007321d0 00732f00     18  wip   Entity/Vehicle/LicensePlates.cpp  licence plate textures and clump plates (boundary unproven; 12/18 match including ShutdownCarPlateMgr)
 00732f00 00734230     12  wip   render/RoadSigns.cpp  road sign materials, glyphs, textures and atomics (7/12 match)
@@ -612,7 +616,7 @@
 0073fcc0 00740290    13  wip   PostFxHelpers.cpp  post-effect helpers: RandPos, blur and wobble primitives (11/13 match; boundary unproven)
 00740290 00744ae0    46  wip   render/PostEffects.cpp  screen post effects: infrared, night vision, heat haze, radiosity, speed fx (25/46 match)
 00744ae0 00746420    56  wip   render/RealTimeShadow.cpp  CShadowCamera, CRealTimeShadow and its manager; globals 0x89cbd0.. and 0x89e040 (37/56 match)
-00746420 0074c880    33  wip   render/StaticShadows.cpp  static and real-time shadow storage, casting and rendering (RenderStaticShadows 0x747b60 matches); CastRtShadowOnEntity 0x749840 and AddRtShadowTriangle 0x749500 moved to render/RtShadowOnEntity.cpp
+00746420 0074c880    33  wip   render/StaticShadows.cpp  static and real-time shadow storage, casting and rendering (InitShadows 0x746420 and RenderStaticShadows 0x747b60 match); CastRtShadowOnEntity 0x749840 and AddRtShadowTriangle 0x749500 moved to render/RtShadowOnEntity.cpp
 00749500 00749c10     2  wip   render/RtShadowOnEntity.cpp  CastRtShadowOnEntity 0x749840 (real-time shadow onto one entity's collision triangles) and its helper AddRtShadowTriangle 0x749500; inside the StaticShadows row's range; moved out of StaticShadows.cpp by the unit-boundary pass
 0074c880 0074d320     10  wip   Fx/Skidmarks.cpp  skid marks, wheel skid registration, cos/sin helpers (boundary unproven: objmap medium, class CSkidmark in Skidmark.h)
 0074d320 0074ebb0     26  wip   render/C3dMarker.cpp  C3dMarker object (ctor, dtor, Init, Render, Z), diamonds, direction arrows, screen effects, motion blur, ShutdownMarkers3d (0x74eb10 MATCH, inlines DeleteMarkerObject; boundary unproven)
@@ -652,7 +656,7 @@
 007789b0 00778f60     14  wip   platform/MemoryMgr.cpp  (split from the row above) memory free helpers, realloc, stack and pad helpers
 00778f60 0077aab0     50  wip   platform/Win32Platform.cpp  (48/57 annotated functions match) Windows API wrappers; start: at or before 0x778f60 (inlined into 0x778fa0; objmap: low 0x778fa0, floating from 0x778d30; WinMain object starts here or earlier); trace: 0 hit, not ours; original video mode dialog, allocation and saved-index behavior restored
 0077aab0 0077ab10      1  wip   platform/SingleInstance.cpp  (IsAlreadyRunning MATCH; window title and class-name globals; boundary unproven)
-0077ab10 0077c230     21  wip   platform/PlatformHelpers.cpp  (11/21 match: platform helpers: pad and key, gamma ramp, system info, movie player 0x77b5d0); boundary unproven
+0077ab10 0077c230     21  wip   platform/PlatformHelpers.cpp  (12/21 match: platform helpers: pad and key, gamma ramp, system info, movie player 0x77b5d0); boundary unproven; ProcessXInputState 0x77bf30 matches
 0077c230 0077d704      5  wip   platform/WinMain.cpp  (4/5: pad read 0x77c950, pad init 0x77cd20, RegisterClass 0x77ce10, WinMain 0x77ce70 MATCH; WndProc 0x77c230 83.4% msg/vol registers swapped)
 0077d704 00799830      -  lib   renderware  (RenderWare 3.6: rpanisot.c, then the world library in .rdata id order: baclump, bageomet, bamateri, bamatlst, wrldpipe, baworld, baworobj, balight, d3d9vertexdeclaration 0x786ad7-, D3D9lights, D3D9pipe 0x78b2ee, nodeD3D9AtomicAllInOne, d3d9usage, bamesh, bameshop, bapipew, nodeD3D9WorldSectorAllInOne, d3d9vertexshader 0x793e08-, basector, babinwor, native, d3d9vertexshaderutils; ends 0x799830 where d3dx9.lib starts; copied)
 00799830 007f8dd8      -  lib   d3dx9  (d3dx9.lib of the DirectX 9.0 SDK, Dec 2002 (msvc-dx9sdk/Lib): 388,477 of 395,048 bytes located by libscan, 60 objects, build/d3dx9_hits.txt; LINKED by tools/exe/build.py ORIG_LIBS, not copied. Last part 0x7ef140-0x7f8dd8 = SSE/3DNow! maths: d3dxplane, d3dxvec4, d3dxvec2, d3dxvec3, d3dxfloat16, amdmath (MASM 6.14) and x3d_*, d3dxtrigsse* (C++ with inline asm))

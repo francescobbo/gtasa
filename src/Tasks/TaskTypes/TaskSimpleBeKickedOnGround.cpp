@@ -4,9 +4,9 @@
 #include "AnimManager.h"
 #include "Ped.h"
 #include "AnimBlendClumpData.h"
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "rw_api.h"
+#include "GameFlags.h"
 
 // 0x63f830
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
@@ -28,7 +28,7 @@ CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
 }
 
 // 0x63f930
-void Func_63f930(CAnimBlendAssociation* a0, void* p1) {
+void CTaskSimpleBeKickedOnGround::FinishAnimBeKickedOnGroundCB(CAnimBlendAssociation* a0, void* p1) {
     CTaskSimpleBeKickedOnGround* self = (CTaskSimpleBeKickedOnGround*)p1;
     self->m_Anim = 0;
     self->field_8 = 1;
@@ -40,17 +40,16 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(CPed* p0) {
         return true;
     }
     if (!m_Anim) {
-        Func_63f950(p0);
+        StartAnim(p0);
     }
     return false;
 }
 
-bool Func_54d790();                                                                       // 0x54d790
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags);                       // 0x4e09a0
 void* GetAnimHierarchyFromSkinClump(void* clump);                                        // 0x761890
 
 // 0x63f950
-void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
+void CTaskSimpleBeKickedOnGround::StartAnim(CPed* param_2_) {
     CPed* param_2 = param_2_;
     CTaskSimpleBeKickedOnGround* param_1 = this;
     unsigned short* puVar1;
@@ -62,7 +61,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
     RwMatrix* pMatrix;
     RwV3d local_pt;
 
-    bVar2 = Func_54d790();
+    bVar2 = CLocalisation::KickingWhenDown();
     if (bVar2 == 0) {
         this->field_8 = 1;
         return;
@@ -73,7 +72,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
     this->m_Anim->SetCurrentTime((float)0.0);
     this->m_Anim->flags = this->m_Anim->flags | 1;
     this->m_Anim->flags = this->m_Anim->flags & 0xfff7;
-    bVar2 = Func_54d790();
+    bVar2 = CLocalisation::KickingWhenDown();
     if (bVar2 != 0) {
         local_pt.x = 0.0f;
         local_pt.y = 0.0f;
@@ -83,7 +82,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         pMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)uVar5);
         RwV3dTransformPoints(&local_pt, &local_pt, 1, pMatrix + iVar6);
     }
-    this->m_Anim->SetFinishCallback(Func_63f930, (CTaskSimple*)param_1);
+    this->m_Anim->SetFinishCallback(CTaskSimpleBeKickedOnGround::FinishAnimBeKickedOnGroundCB, (CTaskSimple*)param_1);
     return;
 }
 

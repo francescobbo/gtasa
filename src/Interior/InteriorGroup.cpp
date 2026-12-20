@@ -2,7 +2,6 @@
 
 #include "Common.h"
 #include "Vector.h"
-#include "RdataConsts.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"

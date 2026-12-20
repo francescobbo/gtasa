@@ -18,7 +18,7 @@ CTask* CTaskSimpleCower::Clone() { return new CTaskSimpleCower(); }
 
 // Retail returns false in these task slots; they are not CEntity::TestCollision, despite the matching signatures.
 // 0x493720
-bool CTaskSimpleCower::Func_493720(int arg0) {
+bool CTaskSimpleCower::IsInterruptable(int arg0) {
     (void)arg0;
     return false;
 }
@@ -27,7 +27,7 @@ bool CTaskSimpleCower::Func_493720(int arg0) {
 CTask* CTaskSimpleScratchHead::Clone() { return new CTaskSimpleScratchHead(); }
 
 // 0x4937e0
-bool CTaskSimpleScratchHead::Func_4937e0(int arg0) {
+bool CTaskSimpleScratchHead::IsInterruptable(int arg0) {
     (void)arg0;
     return false;
 }
@@ -38,7 +38,7 @@ CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 // The typed constructor stays inline because the original Clone inlines it.
 // Script dispatch also calls this out-of-line entry.
 // 0x4938a0
-bool CTaskSimpleUseAtm::Func_4938a0(int arg0) {
+bool CTaskSimpleUseAtm::IsInterruptable(int arg0) {
     (void)arg0;
     return false;
 }
@@ -66,6 +66,10 @@ bool CPointRoute::Add_4939e0(const CVector* p) {
     return false;
 }
 
+// 0x4941e0 target: ??_GCTaskSimpleCower@@UAEPAXI@Z
+
 // 0x494210 target: ??_GCTaskSimpleScratchHead@@UAEPAXI@Z
+
+// 0x494240 target: ??_GCTaskSimpleUseAtm@@UAEPAXI@Z
 
 // 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z

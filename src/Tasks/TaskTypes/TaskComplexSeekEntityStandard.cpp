@@ -9,9 +9,9 @@
 #include "Common.h"
 #include "Vehicle.h"
 #include "Timer.h"
+#include "PedPlacement.h"
 
 bool PedsInSameGroup(CPed* a, CPed* b);                                       // 0x613ac0
-bool Func_624a40(CVector* pos);                                                   // 0x624a40
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
@@ -179,7 +179,7 @@ CTask* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                 off.y = vp->y - off.y;
                 off.z = vp->z - off.z;
                 CVector ground = off;
-                if (Func_624a40(&ground))
+                if (CPedPlacement::FindZCoorForPed(&ground))
                     off = ground;
                 vp = EntityPos_475(veh);
                 off.x -= vp->x;

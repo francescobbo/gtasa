@@ -2,7 +2,6 @@
 #include "Maths.h"
 #include "StuckCarCheck.h"
 #include <new>
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "RunningScript.h"
 #include "DecisionMakers.h"
@@ -344,7 +343,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindTaskByTypeInSlot(3, 0x640);
                 if (t && t->GetTaskType() == 0x640)
-                    ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(ped);
+                    ((CTaskComplexUseMobilePhone*)t)->Stop(ped);
             }
             return 0;
         }

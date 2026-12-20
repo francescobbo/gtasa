@@ -8,6 +8,8 @@
 
 #pragma inline_depth(0)
 #include "VehicleAnimGroup.h"
+#include "CarEnterExit.h"
+#include "PedPlacement.h"
 // emits the out-of-line copy of CTaskSimplePickUpBike's inline ctor for 0x66b1b0
 CTask* Emit_CTaskSimplePickUpBike_ctor(CVehicle* a, int b, CLineUp* c) { return new CTaskSimplePickUpBike(a, b, c); }
 #pragma inline_depth()
@@ -20,9 +22,6 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);                       // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675820
-void Func_675e30(CPed* p);                                  // 0x675e30
-bool Func_624a40(CVector* pos);                             // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
 
 // 0x66b1b0 target: ??0CTaskSimplePickUpBike@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z

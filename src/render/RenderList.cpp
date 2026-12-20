@@ -4,7 +4,6 @@
 #include "Maths.h"
 #include "ColModel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Vector.h"
 #include "VecMag.h"

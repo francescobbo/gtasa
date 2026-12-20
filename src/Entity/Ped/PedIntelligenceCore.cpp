@@ -8,7 +8,6 @@
 #include "ColPoint.h"
 #include "Maths.h"
 #include "PedGroup.h"
-#include "RdataConsts.h"
 #include "Clothes.h"
 #include "Common.h"
 #include <new>
@@ -57,7 +56,6 @@
 #include "events/EventGlobalGroup.h"
 // Prototypes and externs used by this unit.
 extern float gStealthKillRange; // 0x94575c max distance of a stealth kill (2.5), defined in PedScanners.cpp
-bool Func_6399d0(class CTask* t); // 0x6399d0 type 900 or 926
 int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit
 void ProcessScriptedTaskRecords(); // 0x624f50
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
@@ -397,7 +395,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
         sec3 = t->Clone();
     GetEventGroup()->Flush(true);
     GetEventHandler()->FlushImmediately();
-    tm->Func_6ada60();
+    tm->FlushImmediately();
     ProcessScriptedTaskRecords();
     CPed* ped = m_pPed;
     if (group) {
@@ -547,7 +545,7 @@ int AreFriends(CPed* a, CPed* b) {
 // 0x61e170
 int CPedIntelligence::GetMoveStateFromGoToTask() {
     CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
-    if (t && Func_6399d0(t))
+    if (t && CTask::IsGoToTask(t))
         return ((CTaskSimpleGoTo*)t)->move_state;
     return 1;
 }
@@ -589,7 +587,7 @@ void CPedIntelligence::LookAtInterestingEntities() {
             goto busy;
     return;
 busy:
-    if (gIkMgr.Func_635f30(m_pPed))
+    if (gIkMgr.IsLooking(m_pPed))
         return;
     if (!((CEntity*)m_pPed)->IsOnScreen())
         return;

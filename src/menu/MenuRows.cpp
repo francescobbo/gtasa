@@ -5,7 +5,6 @@
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "GroupMembers.h"
 #include "Membership.h"
@@ -422,21 +421,6 @@ extern const int gFootBindingLabels_8b0318[28];
 extern const int gVehicleBindingLabels_8b0388[25];
 extern unsigned gControlsBlinkTime_c3549c;
 extern bool gControlsBlink_c35498;
-static int BindingActionForRow(int label, bool vehicle, bool pad) {
-    static const signed char footActions[] = {
-        0, 1, 2, 3, 4, 5, 6, 7, -1, -1, 0x2f, 0x30, 0x31, 0x32,
-        8, 9, 10, -1, -1, -1, -1, -1, 0xb, 0xc, 0xd, -1,
-        0x2d, 0xf, 0x10, 0x11, -1, -1, -1, -1, 0xe, -1,
-        0x20, 0x21, 0x33, 0x34, -1, -1, 0x2c};
-    static const signed char vehicleActions[] = {
-        0x12, 0x13, -1, -1, 0x18, 0x19, 0x14, 0x15, 0x16, 0x17, 0x2f,
-        -1, -1, -1, -1, -1, 10, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0xb,
-        -1, -1, 0x1f, -1, -1, -1, -1, 0x26, 0x27, 0x29, 0x28,
-        0x24, 0x25, 0x22, 0x23, -1, -1, -1, -1, -1};
-    if (!vehicle && !pad && (label == 0x24 || label == 0x25))
-        return -1;
-    return vehicle ? vehicleActions[label] : footActions[label];
-}
 extern unsigned gBindingRepeatTime_c354a0;
 void RemoveTxdSlot(int slot);                    // 0x766310
 extern int gZoneState;     // 0xc35a58
@@ -712,9 +696,8 @@ static inline void CountMenuRows(CMenuPanel* m) {
 unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (gDeadCode_bc5dc1) is 128 * 4 + 1
 static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA FadedHudColour(int i, unsigned char fade) {
-    unsigned* colours = gHudColours.m_colours;
-    unsigned char* c = (unsigned char*)&colours[i];
-    return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
+    const CRGBA& c = gHudColours.m_colours[i];
+    return CRGBA(c.r - fade, c.g - fade, c.b - fade, 0xff);
 }
 static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
     if (align == 0)

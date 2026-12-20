@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"
@@ -49,9 +48,19 @@ extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in Scr
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
-// 0x499120 target: ?Func_499120@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXH@Z
+// 0x499120 target: ?SetMaximumMoveState@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXH@Z
 template <>
-void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Func_499120(int a0) { moveState = a0; }
+void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMaximumMoveState(int a0) { moveState = a0; }
+
+// The Android source's calculator default constructor zeroes radius and angle. Our shared header's
+// empty default constructor only stores the vtable; this local derived type restores the zeroing
+// in the member-initialisation phase (the same schedule as the original).
+struct ZeroSeekCalc_4986 : CEntitySeekPosCalculatorRadiusAngleOffset {
+    ZeroSeekCalc_4986() {
+        radius = 0.0f;
+        angle = 0.0f;
+    }
+};
 
 // 0x499130 target: ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAE@PAVCEntity@@HHMMM_N1@Z
 // the template's ctor with the calculator's radius and angle zeroed (the original stores them
@@ -59,9 +68,8 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Func_499
 template <>
 CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexSeekEntity(
     CEntity* e, int t, int rt, float r, float r2, float c, bool b0, bool b1)
-    : entity(e), time(t), retargetTime(rt), radius(r), radius2(r2), radius3(0.0f), field_24(c) {
-    calc.radius = 0.0f;
-    calc.angle = 0.0f;
+    : entity(e), time(t), retargetTime(rt), radius(r), radius2(r2), radius3(0.0f), field_24(c),
+      calc(ZeroSeekCalc_4986()) {
     bit2 = 0;
     bit3 = 0;
     bit1 = b1;
@@ -121,7 +129,6 @@ float GetStatValue(unsigned short a0);                 // 0x56f540
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
-void Func_498980(int handle);        // 0x498980
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----

@@ -8,7 +8,6 @@
 #include "ColSphere.h"
 #include "ColTriangle.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PlayerPed.h"
 #include "Pad.h"
 #include "rw_min.h"
@@ -67,8 +66,8 @@ static __forceinline float HydMax(float a, float b) { return a > b ? a : b; }
 void CAutomobile::HydraulicControl() {
     // named constants: only to match (they give MSVC separate x87 constant symbols, so 0 and 1 are loaded
     // where the original loads them)
-    static const float fOne = 1.0f;
-    static const float fZero = 0.0f;
+    static const float fOne = 1.0f;   // no original storage: the original loads these with fld1 / fldz (no 4-byte 1.0f / 0.0f is read)
+    static const float fZero = 0.0f;  // no original storage (see fOne)
 
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     float fWheelRad = pModelInfo->GetWheelSize(true) * 0.5;

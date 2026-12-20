@@ -5,7 +5,6 @@
 #include <math.h>
 #include "DataGlobals.h"
 #include "ColSphere.h"
-#include "RdataConsts.h"
 #include "DecisionMakers.h"
 #include "EventHandler.h"
 #include "EventGroup.h"
@@ -44,21 +43,21 @@
 #include "AnimBlendAggregate.h"
 #include "PedObstacleRouting.h"
 #include "PedPopulation.h"
+#include "CarEnterExit.h"
+#include "TheScripts.h"
+#include "Weather.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float g_c97e7c; // 0xc97e7c (a facing threshold)
-double g_9158ac = 4.890937649986092e-31; // 0x9158ac
+float g_9158ac = 2.0f; // 0x9158ac the original reads it as a float (fld dword at 0x4bcef4); it was a double made of these 4 bytes and the next 4
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-int Func_4b36b0();                         // 0x4b36b0
-bool Func_6399d0(CTask* t);                                     // 0x6399d0
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float gRain;     // 0xd0d074
-int Func_4c5610(CEvent*); // 0x4c5610
 void FlushInformFriendsEvents();        // 0x4b3a70
 void FlushInformGroupEvents();        // 0x4b3c00
 
@@ -136,9 +135,7 @@ bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out)
 
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
 
-bool Func_469de0();  // 0x469de0
 
-void Func_675dc0(CPed* ped); // 0x675dc0
 
 float RandomFloat(float lo, float hi); // 0x41cc40
 
@@ -213,11 +210,11 @@ bool CEvent::TakesPriorityOver(CEvent* p0) {
     return GetEventPriority() >= r0;
 }
 
-// The body returns int (mov eax,1) while its callers test al: CEvent::Func_4b33e0 (Event.h, bool) is the same address
+// The body returns int (mov eax,1) while its callers test al: CEvent::HasKilledPed (Event.h, bool) is the same address
 // and CEventDamage::TakesPriorityOver calls that one; this int view only exists so that both keep matching.
 // 0x40 is the response's field_8, 0xc the editable response's flag.
 // 0x4b33e0
-int CEventDamage::Func_4b33e0() {
+int CEventDamage::HasKilledPed() {
     if (response.field_8 && m_bAddToEventGroup) {
         return 1;
     }
@@ -228,7 +225,7 @@ int CEventDamage::Func_4b33e0() {
 float CEventDamage::Func_4b3420() { return DamageResponse(this)->field_4 + DamageResponse(this)->field_0; }
 
 // 0x4b36b0
-int Func_4b36b0() {
+int CWeather::IsRaining() {
     if (0.20000000298023224 <= gRain) {
         return 1;
     }
@@ -553,7 +550,7 @@ CEventPedCollisionWithPed::~CEventPedCollisionWithPed() {
 
 // 0x4b4300
 bool CEventPedCollisionWithPed::TakesPriorityOver(CEvent* p0) {
-    if ((char)Func_4c5610(p0)) {
+    if ((char)CEventHandler::IsTemporaryEvent(p0)) {
         return true;
     }
     int r0 = p0->GetEventPriority();
@@ -867,7 +864,7 @@ bool CEventDamage::TakesPriorityOver(CEvent* other) {
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer() && other->GetEventType() == 9) {
         if (other->GetSourceEntity() != m_pSourceEntity)
             return true;
-        if (Func_4b33e0())
+        if (HasKilledPed())
             return true;
         return CEvent::TakesPriorityOver(other);
     }
@@ -1156,7 +1153,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     CTaskComplexEnterCar* enter = (CTaskComplexEnterCar*)ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(701);
     CTask* simple = ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
-    if (ped->IsPlayer() && !enter && !Func_6399d0(simple))
+    if (ped->IsPlayer() && !enter && !CTask::IsGoToTask(simple))
         return false;
     if (!ped->IsAlive())
         return false;
@@ -1282,14 +1279,14 @@ bool CEventPotentialWalkIntoPed::AffectsPed(void* ped) {
     if (t && ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill == m_ped)
         return false;
     t = TASKMGR(ped)->GetSimplestActiveTask();
-    if (t && Func_6399d0(t))
+    if (t && CTask::IsGoToTask(t))
         return true;
     return false;
 }
 
 // 0x4b61a0
 bool CEventPotentialWalkIntoPed::TakesPriorityOver(CEvent* p0) {
-    if ((char)Func_4c5610(p0)) {
+    if ((char)CEventHandler::IsTemporaryEvent(p0)) {
         return true;
     }
     int r0 = p0->GetEventPriority();
@@ -1440,7 +1437,7 @@ CEventSexyPed::~CEventSexyPed() {
 bool CEventSexyPed::AffectsPed(void* ped) {
     if (!((CPed*)ped)->IsAlive() || !m_SexyPed || !m_SexyPed->IsAlive())
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && gIkMgr.Func_635f70((CPed*)ped) == m_SexyPed)
+    if (gIkMgr.IsLooking((CPed*)ped) && gIkMgr.GetLookAtEntity((CPed*)ped) == m_SexyPed)
         return false;
     CTask* pedTask = FindMatchingPedTask_4b67(ped);
     if (!pedTask)
@@ -1589,7 +1586,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
     CTask* t = in->m_TaskMgr.GetActiveTask();
     if (t && !m_bAvoidLookingAtAttractor && t->GetTaskType() == 0xe9)
         return false;
-    if (m_2dEffect->u.t3.b34 == 4 && !(char)Func_4b36b0()) // (char): the original tests al only
+    if (m_2dEffect->u.t3.b34 == 4 && !(char)CWeather::IsRaining()) // (char): the original tests al only
         return false;
     if (m_bAvoidLookingAtAttractor)
         return true;
@@ -1597,7 +1594,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
         return false;
     if (RandomRange(0, 100) >= (unsigned char)m_2dEffect->u.t3.b36)
         return true;
-    if (!gIkMgr.Func_635f30((CPed*)ped)) {
+    if (!gIkMgr.IsLooking((CPed*)ped)) {
         int time = RandomRange(2000, 4000);
         CVector pos;
         MultiplyMatrixWithVector(&pos, ((CPlaceable*)m_entity)->GetMatrix(), &m_2dEffect->pos);
@@ -1638,7 +1635,7 @@ bool CEventVehicleToSteal::AffectsPed(void* p) {
     if (t && t->m_Car)
         return false;
     if ((intptr_t)m_vehicle == ((intptr_t)((CPed*)FindPlayerPed(-1))->m_pVehicle)) {
-        if (Func_469de0())
+        if (CTheScripts::IsPlayerOnAMission())
             return false;
         if (CPad::GetPad(0)->DisablePlayerControls & 0x20)
             return false;
@@ -1846,7 +1843,7 @@ void CEventKnockOffBike::SetPedOutCar(CPed* ped) {
     task.field_13 = 1;
     task.field_10 = 0;
     task.ProcessPed(ped);
-    Func_675dc0(ped);
+    CCarEnterExit::RemoveCarSitAnim(ped);
 }
 
 // 0x4b7910
@@ -2790,7 +2787,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
     if (-DotProduct(m_impactNormal, ped->m_matrix->up) < 0.35f)
         return false;
     CTask* simple = ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
-    if (simple && Func_6399d0(simple)) {
+    if (simple && CTask::IsGoToTask(simple)) {
         CVector* target = &((CTaskSimpleGoToPoint*)simple)->m_vecTargetPoint;
         if (ComputeEntityHitSideOfPed(ped, m_vehicle) == FindObjectOutlineSide(target, m_vehicle)) {
             CVehicle* veh = m_vehicle;
@@ -3424,7 +3421,7 @@ bool CEventDeadPed::AffectsPed(void* ped) {
         return false;
     if (!((CPed*)ped)->IsAlive())
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && gIkMgr.Func_635f70((CPed*)ped) == dead)
+    if (gIkMgr.IsLooking((CPed*)ped) && gIkMgr.GetLookAtEntity((CPed*)ped) == dead)
         return false;
     if (dead->m_physicalFlags & 0x100)
         return false;
@@ -3954,7 +3951,7 @@ bool CEventPotentialWalkIntoFire::AffectsPed(void* p) {
     if (m_moveState == 1)
         return false;
     CTask* t = ((CPed*)p)->GetIntelligence()->m_TaskMgr.GetSimplestActiveTask();
-    if (!t || !Func_6399d0(t))
+    if (!t || !CTask::IsGoToTask(t))
         return false;
     CColSphere sphere;
     sphere.Set(m_radius, *(const CVector*)&m_firePos, 0, 0, 0xff);

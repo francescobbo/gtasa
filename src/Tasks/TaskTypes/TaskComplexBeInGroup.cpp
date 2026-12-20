@@ -29,12 +29,12 @@ bool CTaskComplexBeInGroup::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
         CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
         if (m_MainTask) {
             if (IsInTaskPool(m_MainTask))
-                intel->Func_614370(ped, m_MainTask);
+                intel->ReportFinishedTask(ped, m_MainTask);
             m_MainTask = nullptr;
         }
         if (m_SecondaryTask) {
             if (IsInTaskPool(m_SecondaryTask))
-                intel->Func_614370(ped, m_SecondaryTask);
+                intel->ReportFinishedTask(ped, m_SecondaryTask);
             m_SecondaryTask = nullptr;
         }
     }
@@ -46,7 +46,7 @@ bool CTaskComplexBeInGroup::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
 CTask* CTaskComplexBeInGroup::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
-    intel->Func_614370(ped, m_pSubTask);
+    intel->ReportFinishedTask(ped, m_pSubTask);
     CTask* t = intel->GetTaskMain(ped);
     if (t) {
         m_MainTask = t;
@@ -82,12 +82,12 @@ CTask* CTaskComplexBeInGroup::CreateFirstSubTask(CPed* p) {
 void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed* p) {
     CPed* ped = p;
     CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
-    CTask* t = intel->Func_614270(ped);
+    CTask* t = intel->GetTaskSecondary(ped);
     int slot = intel->GetTaskSecondarySlot(ped);
     CTask* cur = (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(slot);
     if (m_SecondaryTask) {
         if (t == m_SecondaryTask && !cur) {
-            intel->Func_614370(ped, m_SecondaryTask);
+            intel->ReportFinishedTask(ped, m_SecondaryTask);
             m_SecondaryTask = nullptr;
             m_nSecondaryTaskSlot = -1;
             return;

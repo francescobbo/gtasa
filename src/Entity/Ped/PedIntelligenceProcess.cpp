@@ -7,7 +7,6 @@
 #include "Common.h"
 #include <new>
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "EventHandler.h"
 #include "events/EventClasses.h"
 #include <stdio.h>
@@ -38,6 +37,7 @@
 #include "Fire.h"
 #include "CollisionTests.h"
 #include "World.h"
+#include "PedPlacement.h"
 CDecisionMakers* gDecisionMakers; // 0xc97e78
 extern CAcquaintance* gPedTypes; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
@@ -222,7 +222,7 @@ void RemoveDecisionMaker(int i) { GetDecisionMakers_623cd0()->Remove(i); }
 // (by type, or any when -1), then raises the first one in sight through 0x623b80
 
 // 0x6240a0
-void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n, CPed** found, int* idx) {
+void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed* ped, int type, void* list, int n, CPed** found, int* idx) {
     CPed* hits[16];
     int count = 0;
     *found = 0;
@@ -329,7 +329,7 @@ void CPedAcquaintanceScanner::Func_624470(CPed* ped, void* list, int n) {
         if (Func_61ff50(ped)) {
             CPed* found = 0;
             int idx = -1;
-            Func_6240a0(ped, -1, list, n, &found, &idx);
+            FindClosestAcquaintance(ped, -1, list, n, &found, &idx);
         }
     }
 }
@@ -445,7 +445,7 @@ void Func_624a00(CVector* pos) { TestSphereAgainstWorld(*pos, 0.25f, nullptr, fa
 
 
 // 0x624a40
-bool Func_624a40(CVector* pos) {
+bool CPedPlacement::FindZCoorForPed(CVector* pos) {
     float z1 = -1e+02f;
     float z2 = -1e+02f;
     CColPoint cp;

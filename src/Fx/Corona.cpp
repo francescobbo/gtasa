@@ -6,7 +6,6 @@
 #include "ColourSet_577.h"
 #include "ColPoint.h"
 #include "Entity.h"
-#include "RdataConsts.h"
 #include "Object.h"
 #include "Cam.h"
 #include "Camera.h"

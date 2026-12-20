@@ -623,12 +623,12 @@ char CCam::GetWeaponFirstPersonOn() {
 // cut, camera +0x2a): position +0x124, target +0x130, up +0x13c, fov +0x74, heading +0x44, elev +0x40
 // 0x516380
 void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
-    static CVector prevPos = *pos;
-    static CVector prevTarget = *target;
-    static CVector prevUp = *up;
-    static float prevHeading = *heading;
-    static float prevElev = *elev;
-    static float prevFov = *fov;
+    static CVector prevPos = *pos; // 0xbfd2f8 (guard flag 0xbfd304 bit 0)
+    static CVector prevTarget = *target; // 0xbfd2ec (guard flag 0xbfd304 bit 1)
+    static CVector prevUp = *up; // 0xbfd2e0 (guard flag 0xbfd304 bit 2)
+    static float prevHeading = *heading; // 0xbfd2dc (guard flag 0xbfd304 bit 3)
+    static float prevElev = *elev; // 0xbfd2d8 (guard flag 0xbfd304 bit 4)
+    static float prevFov = *fov; // 0xbfd2d4 (guard flag 0xbfd304 bit 5)
     if (gCamera.m_bJust_Switched) {
         prevPos = *pos;
         prevTarget = *target;

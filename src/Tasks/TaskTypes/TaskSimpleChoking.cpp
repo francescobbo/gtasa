@@ -11,7 +11,6 @@ extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
-void Func_640180(CAnimBlendAssociation* a0, void* p1);
 
 static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -65,7 +64,7 @@ bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
 }
 
 // 0x640180
-void Func_640180(CAnimBlendAssociation* a0, void* p1) {
+void CTaskSimpleChoking::DeleteAnimChokeCB(CAnimBlendAssociation* a0, void* p1) {
     CTaskSimpleChoking* t = (CTaskSimpleChoking*)p1;
     t->field_c = 0;
     t->finished = 1;
@@ -95,14 +94,14 @@ bool CTaskSimpleChoking::ProcessPed(CPed* p) {
         m_TimeRemaining = 0;
     if (!field_c) {
         field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
-        field_c->SetFinishCallback(Func_640180, this);
+        field_c->SetFinishCallback(CTaskSimpleChoking::DeleteAnimChokeCB, this);
         float r = rand() / 32767.0;
         field_c->speed = r * 0.25 + 0.75;
     } else if (m_TimeRemaining == 0) {
         if (field_c->animId == 0x15) {
             field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 10, 4.0f);
-            field_c->SetFinishCallback(Func_640180, this);
+            field_c->SetFinishCallback(CTaskSimpleChoking::DeleteAnimChokeCB, this);
             unsigned t = gTimeMs - m_TimeStarted;
             m_TimeRemaining = t;
             if (t < (unsigned)RandomRange(8000, 12000))
@@ -139,7 +138,7 @@ void CTaskSimpleChoking::SetAttacker(CPed* ped, CPed* attacker, unsigned char b)
     }
     field_c->SetFinishCallback((AnimCallback)DefaultAnimCB, 0);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
-    field_c->SetFinishCallback(Func_640180, this);
+    field_c->SetFinishCallback(CTaskSimpleChoking::DeleteAnimChokeCB, this);
     float r = rand() / 32767.0;
     field_c->speed = r * 0.30000001192092896 + 0.800000011920929;
     m_TimeStarted = gTimeMs - m_TimeRemaining;

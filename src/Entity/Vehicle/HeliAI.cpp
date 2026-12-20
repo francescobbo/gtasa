@@ -9,7 +9,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "SteeringFootprint.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Heli.h"
 #include "PathNode.h"

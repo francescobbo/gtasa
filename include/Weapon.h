@@ -20,8 +20,8 @@ struct CWeaponInfo {
     unsigned flags;                              // +0x18
     int animGroup;                               // +0x1c
     int GetStealthAnimGroup() const { return animGroup; } // Android TaskPlayer
-    float Func_625970(bool duck);                // 0x625970 duck ? +0x4c : +0x40
-    float Func_6259a0(bool duck);                // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp calls it on a weapon info)
+    float GetAnimLoopStart(bool duck);                // 0x625970 duck ? +0x4c : +0x40
+    float GetAnimLoopEnd(bool duck);                // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp calls it on a weapon info)
     int GetCrouchReloadAnimationID();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0 (gta-reversed, by behaviour)
     unsigned int Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from WeaponProjectiles.cpp)
     unsigned int Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from WeaponProjectiles.cpp)
@@ -36,7 +36,7 @@ struct CWeaponInfo {
     float Func_76ce00(); // 0x76ce00 returns +0x68
     CWeaponInfo* Func_76ce10(); // 0x76ce10 returns this
     float GetMoveSpeed_63b970(); // 0x63b970 returns +0x3c
-    float Func_63b980(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
+    float GetAnimFireTime(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
     int GetAnimGroup_63b940(); // 0x63b940 returns +0x1c
     float Func_63b9b0(); // 0x63b9b0 returns +0x54
     short clipSize;                              // +0x20

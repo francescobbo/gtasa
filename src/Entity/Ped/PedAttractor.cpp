@@ -4,7 +4,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "tasks/TaskSimpleClasses.h"
 #include "Maths.h"
-#include "RdataConsts.h"
 #include "PedAttractor.h"
 #include "PedAttractorClasses.h"
 #include "PedShelterAttractor.h"
@@ -26,6 +25,7 @@
 #include "MaskedByteArray.h"
 #include "VectorOutOfLineCalls.h"
 #include "World.h"
+#include "PedPlacement.h"
 ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
 CPedAttractorManager* gPedAttractorManager; // 0xc96714
 
@@ -346,7 +346,6 @@ bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
 
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
-bool Func_624a40(CVector* pos);                                                   // 0x624a40
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 // 0x607180
@@ -378,7 +377,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     v = use;
     v *= f;
     CVector pos = wpos + v;
-    Func_624a40(&pos);
+    CPedPlacement::FindZCoorForPed(&pos);
     // the two components the original reads through the dead argument slots before its branch (asm
     // 0x6072db: fld pos.y / fst [ebp+0xc], fld pos.z / fst [ebp+0x8])
     float py = pos.y;
@@ -614,7 +613,7 @@ bool CPedAttractorManager::IsPedRegisteredWithEffect(CPed* ped, C2dEffectAttract
 }
 
 // 0x608160
-CPed* CPedAttractorManager::Func_608160(C2dEffectAttractor* fx, CEntity* e) {
+CPed* CPedAttractorManager::GetPedUsingEffect(C2dEffectAttractor* fx, CEntity* e) {
     switch (fx->type) {
         case 0: return GetHeadOfAttractorQueue(fx, e, &list_10);
         case 1: return GetHeadOfAttractorQueue(fx, e, &list_00);
@@ -632,7 +631,7 @@ CPed* CPedAttractorManager::Func_608160(C2dEffectAttractor* fx, CEntity* e) {
 
 // the attractor for (fx, e) that has ped (lists 1, 0, 2..9)
 // 0x608260
-CPedAttractor* CPedAttractorManager::Func_608260(CPed* ped, C2dEffectAttractor* fx, CEntity* e) {
+CPedAttractor* CPedAttractorManager::GetRelevantAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e) {
     CPedAttractor* a;
     if ((a = Func_606f50(ped, fx, e, &list_10)) != 0) return a;
     if ((a = Func_606f50(ped, fx, e, &list_00)) != 0) return a;
@@ -812,7 +811,7 @@ matched:
 
 // the ped is done with a: 0x608d00 on a's list (by its type)
 // 0x608fa0
-bool CPedAttractorManager::Func_608fa0(CPed* ped, CPedAttractor* a) {
+bool CPedAttractorManager::BroadcastDeparture(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
     if (!IsPedRegisteredWithAnyEffect(ped))
@@ -946,7 +945,7 @@ CPedAttractor::CPedAttractor(C2dEffectAttractor* fx, CEntity* e, int a3, int max
         }
         m = *ent->m_matrix;
     } else
-        m.Func_5b1320(1.0f);
+        m.SetScaleUniform(1.0f);
     m_Pos.FromMultiply(&m, (CVector*)fx);
     CVector v, tmp;
     v = fx->m_vecQueueDir;
@@ -1108,7 +1107,7 @@ int CPedStepAttractor::GetType() { return 9; }
 
 // the ped leaves a: 0x609b40 on a's list (by its type)
 // 0x60a630
-bool CPedAttractorManager::Func_60a630(CPed* ped, CPedAttractor* a) {
+bool CPedAttractorManager::DeRegisterPed(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
     if (!IsPedRegisteredWithAnyEffect(ped))

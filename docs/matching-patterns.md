@@ -4,6 +4,21 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Paired flags and drawing temporaries
+
+- At `0x77bf30`, two consecutive ternary masks make MSVC combine the masks
+  before ORing them into the button state. Assigning the second mask to
+  an `unsigned short` with an explicit `if/else` keeps both ORs on EDI.
+  An `unsigned int` temporary still changes the scratch register rotation.
+- At `0x59f980`, replacing an early return with an explicit `else` around
+  the arrow drawing lets two earlier float arguments share the later
+  colour's stack slot. `slots --explain-target` identified that conflict.
+  `x87round --why-unpaired` confirmed all 28 rounding points already paired.
+- At `0x72b600`, the centre and half-size locals keep the x87 subtraction
+  and addition that literal coordinates lose. Declaring the centre first
+  selects the original `faddp st(2),st`. Keeping the two byte arrays in the
+  same object preserves a single loop clearing both flags per index.
+
 ## Register order at the end of a loop
 
 At `0x46a790`, incrementing the node index in both failure branches
@@ -58,7 +73,32 @@ it after the switch. Call that factory with constant task types. Check both the
 factory and its callers. At `0x65a070` the compiler expands three calls to the
 four-state factory at `0x651fd0` and keeps the fourth call out of line.
 
+## Scratch registers in an inlined vector copy
+
+At `0x696a80`, the target vector copy starts in EAX, but a whole-vector
+initializer starts it in ECX. `c2.py 696a80 realize why-scratch` shows EAX
+busy at the first load. The IL trace shows why. A temporary LEA holds
+the source address in EAX during register allocation, then folds into
+the loads. Separate four-byte copies of x, y and z avoid the temporary
+and preserve the float bit patterns. Check the inlined caller as well
+as the out-of-line constructor when changing a copy like this.
+
+## Sharing a boolean result across branches
+
+At `0x6b2430`, MSVC keeps `canAbort` in BL when the priority branches assign
+one flag, the flag guards targeting cleanup, and the function returns it once.
+Explicit jumps to a success label duplicated a `mov bl,1`. The spelling
+`canAbort == true` matters here too. A plain truth test emits `test bl,bl`
+where Steam compares BL with 1.
+
 ## Reusing parameter slots after a branch
+
+When only the store of a `new` result differs, check parameter types and
+the order of parameter slots in `c2.py <addr> slots`. At `0x65fb50`, changing
+the third argument from `int` to `bool` (as in Android's `TaskCar.cpp`) kept
+the same byte load but moved that argument ahead of the vehicle pointer
+in the packer's order. The allocation temporary then reused `[ebp+0x10]`
+instead of `[ebp+8]`.
 
 At `0x60f140`, `c2.py 60f140 slots` showed that the address-taken ground-query
 flag conflicted with the earlier length calculation. Putting the flag and query
@@ -585,9 +625,19 @@ shows the volatile vehicle-type read makes both live together. See also
   `static void operator delete(void* p) { pool->Delete((Slot*)p); }` with `Slot` the slot size
   (`include/Pool.h`; events `0x4c0bb0`, 0x44 slots). If `??_G` instead does `push esi; call X; add esp,4`,
   operator delete is out of line (tasks, `0x639c10`).
-- **`??_G` only exists where the vtable is emitted**, i.e. in a TU that defines a ctor (or a dtor that
+- **For virtual destructors, look for `??_G` where the vtable is emitted**, i.e. in a TU that defines a ctor (or a dtor that
   keeps the vtable store). A dtor-only file gets no `??_G`, and an inline dtor's copy is not emitted
   without it either. `??_G` may sit outside the row of its ctors (events: `0x4bd420+`).
+- **Non-virtual scalar deleting destructors** (`??_GX@@QAEPAXI@Z`) can come from an ordinary
+  `delete p` on an `X*` even when MSVC inlines every delete. A class-specific pool deallocator
+  alone produced no copy for a trivially destructible record. With an empty inline destructor,
+  the deleting task's unit emitted the copy (CPointRoute 0x660870, CNodeRoute 0x692d60).
+  An out-of-line destructor leaves a call in the copy (CDriveTarget 0x65db20).
+- **A virtual `??_GX` placed in a unit that has no inlined ctor of X** (no vtable store outside the
+  `??_G`): the unit still compiled a ctor body. Either a function there inlines it (move that function,
+  e.g. `Clone`, into the unit with an `inline` ctor definition), or it saw an `inline` ctor definition
+  and called it anyway (Clone `call`s the copy). Both emit the vtable and the `??_G` (CTaskComplexFallAndStayDown
+  0x6a8880, CTaskComplexFallToDeath 0x6a9230).
 - **Implicit vs user-declared inline dtor:** with an out-of-line base dtor, `??_GX` of a class with an
   *implicit* dtor skips the `mov [esi],<X vtable>`; the original's store means `~X() {}` was declared
   (tasks, `0x65a560`). An out-of-line `X::~X() {}` would be called from `??_G` instead of inlined.
@@ -839,12 +889,12 @@ Counts are functions/commits where the change was shown to matter.
   externs (`0x67ed50`, `0x4d3c7e`). Single rounding: `(float)fabs((double)x)`; the float `fabs` overload rounds twice (`0x67d290`).
 - **Branch-local temps and per-branch recomputation** (n=4): compute the value in each arm (`top = origin->z + height` in the three
   roof-height cases), re-read `vehicle->m_matrix->right` at each use, instead of hoisting; the frame size (0xc4) tells which.
-- **Case order = source order** (n=3): `TakeDamage` 15 -> 39% by moving `case 200/202` first; `Process2dEffects` cases laid out 3, 1, 7, 6, 10, 0.
+- **Case order = source order** (n=3): `ObjectDamage` 15 -> 39% by moving `case 200/202` first; `Process2dEffects` cases laid out 3, 1, 7, 6, 10, 0.
   A `switch` the original compiles to a down-counting `do { switch (--pass) {..} } while (pass)` is that source (`0x55de60`).
 - **Clamp spelling** (n=2): `cx = x <= 0 ? 0 : x; cx = cx < 0x77 ? cx : 0x77;` for two `if`s.
 - **Inline helper returns a pointer, not a reference** (`PosOf(e)` = `m ? &m->pos : (CVector*)&placement`; `0x5b8ae0` MATCH, 9f311a4):
   a reference form re-materialises the null test per use.
-- **`bool` return type on callers' `test al,al`** (n=1, many callers): `IsStaticOrWaitingForCollision` 0x468240 `int` -> `bool` fixed the tests in `TakeDamage` (4f91f65).
+- **`bool` return type on callers' `test al,al`** (n=1, many callers): `IsStaticOrWaitingForCollision` 0x468240 `int` -> `bool` fixed the tests in `ObjectDamage` (4f91f65).
   Same for member widths: a byte field (`+0x144`) read/stored as a word merges two stores (58f0524), `unsigned char value` in a list entry (`0x4a3090`).
 - **Real ctor/dtor instead of a hand-written call** (n=4): `~CMatrix`, `CMatrix(const CMatrix&)`, `CEventDamage` with a `bool` last argument (`movzx`),
   zero `CVector` temporaries in scope (5b5447a, f6fe743, 8d80d0a).

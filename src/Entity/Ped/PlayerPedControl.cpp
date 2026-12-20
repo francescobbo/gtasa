@@ -12,7 +12,6 @@
 #include "AnimManager.h"
 #include "ControllerCameraDrafts.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Fire.h"
 #include <windows.h>
 #include "PlayerData.h"
@@ -45,6 +44,8 @@
 #include "Wanted.h"
 #include "World.h"
 #include "GameLogic.h"
+#include "Clothes.h"
+#include "WeaponEffects.h"
 
 // This unit inlines the ctor and the dtor (0x6119b0 and 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
 inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
@@ -66,7 +67,6 @@ extern float gTimeScale;                                                        
 float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
 void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                                                                                                                 // 0x5fba50 anim delete callback (ResetTurnSpeed)
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
-int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
 CAnimBlendAssociation* BlendAnimation_b_627(RwObject* clump, int group, int id, float delta); // 0x4de870 (second name: the original keeps two calls, MSVC merges them)
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 static void DeleteAssociation_627(CAnimBlendAssociation* association) {
@@ -269,7 +269,7 @@ void CPlayerPed::SetRealMoveAnim() {
                     if (!a10) {
                         // the original has the two calls, one per branch (the id, not an argument)
                         CAnimBlendAssociation* a;
-                        if (Func_5bc0b0() == 0x37)
+                        if (CClothes::GetDefaultPlayerMotionGroup() == 0x37)
                             a = CAnimManager::BlendAnimation(clump, 0x4c, 10, 4.0f);
                         else
                             a = BlendAnimation_b_627(clump, 0, 10, 4.0f);
@@ -313,7 +313,6 @@ tail:
     }
 }
 
-void Func_775fa0(int pedType);                                  // 0x775fa0
 // the change to a new weapon type: the old one put away, the clip refilled up to its size, aiming
 // dropped for a weapon that cannot aim
 // name: Android CPlayerPed::MakeChangesForNewWeapon(int)
@@ -337,7 +336,7 @@ void CPlayerPed::MakeChangesForNewWeapon(int type) {
             m_pTargetedObject->CleanUpOldReference(&m_pTargetedObject);
         m_pTargetedObject = 0;
         gCamera.ClearPlayerWeaponMode();
-        Func_775fa0(m_pedType);
+        CWeaponEffects::ClearCrossHair(m_pedType);
     }
     if (!((info->flags >> 3) & 1))
         m_playerData->m_nPlayerFlags &= ~8;
@@ -880,7 +879,7 @@ if (pad->GetGroupControlBack()) {
 // CPlayerPed ctor: player data, model 0, initial state; a non-group player gets its own ped group
 // (led by it); health from the stats
 // 0x62aac0
-void CPlayerPed::Func_62aac0() { Func_629d70(); }
+void CPlayerPed::PlayerHasJustAttackedSomeone() { Func_629d70(); }
 
 // 0x62aad0
 CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
@@ -1470,7 +1469,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     }
     CPedGroup* oldGroup = FindPedGroupOf(ped);
     if (oldGroup)
-        oldGroup->membership.Func_616d30(ped);
+        oldGroup->membership.RemoveMemberPed(ped);
     CEventScriptCommand command(3, new CTaskComplexBeInGroup(((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup, 0), false);
     ped->GetIntelligence()->GetEventGroup()->Add(&command, false);
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.AddFollower(ped);

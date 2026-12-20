@@ -9,7 +9,6 @@
 #include "CarEnterExit.h"
 #include "events/EventClasses.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "TaskAllocator.h"
@@ -25,6 +24,7 @@
 #include <new>
 #include "GangFollowerOffsets.h"
 #include "TaskAllocatorIntSlot.h"
+#include "PedGroups.h"
 static inline CVector Vec_611(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -877,7 +877,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
 }
 
 // 0x6139a0
-void Func_6139a0() {
+void CPedGroups::RegisterKillByPlayer() {
     if (g_c96770) {
         g_c96774++;
     }

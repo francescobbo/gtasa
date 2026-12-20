@@ -17,7 +17,7 @@ public:
     void Update();                                                                    // 0x54ac90 per-frame update (partly written, see Pad.cpp)
     bool Extinguish(CVector p, float r, float a);                                          // 0x549300 (from WeaponProjectiles.cpp)
     void ExtinguishPoint(float x, float y, float z, float r);                                // 0x549280 puts out the records within r
-    CFire* Func_548eb0(CVector* pos, bool skip8, bool skip2);                              // 0x548eb0 nearest active record in 2d (not on a ped)
+    CFire* FindNearestFire(CVector* pos, bool skip8, bool skip2);                              // 0x548eb0 nearest active record in 2d (not on a ped)
     void ClearAllScriptFireFlags();                                                                    // 0x5495e0  (from PlacedSlotParams.cpp)
     CFire* StartFire(CPhysical* e, CEntity* creator, float size, int a, int time, int b);          // 0x549da0 (from WeaponProjectiles.cpp); a fire on an entity (0 when it cannot burn or no record is free)
     void Shutdown();                                                                       // 0x549b00 name from gta-reversed: clears the script flag and extinguishes every active fire

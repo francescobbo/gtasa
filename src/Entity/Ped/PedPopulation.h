@@ -1,4 +1,5 @@
 #pragma once
+#include "TheScripts.h"
 // Declarations of PedPopulation.cpp's free functions that other units call.
 class CPed;
 struct CVector;
@@ -26,7 +27,6 @@ extern int gAllRandomPedsThisType; // 0x945cb4 (PlacedSlotParams.cpp)
 void LoadPedGroups(); // 0x5da5e0 (GameStartup.cpp)
 void LoadCarGroups(); // 0x5da7b0 (GameStartup.cpp)
 int GangWarFightingGoingOn(); // 0x446950 (GangWars.cpp)
-bool Func_469de0(); // 0x469de0 (ScriptManager.cpp)
 class CTask;
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0 (TaskComplexWander.cpp)
 class CEntity;

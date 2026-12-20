@@ -5,7 +5,6 @@
 #include "DataGlobals.h"
 #include "PedStats.h"
 #include "PlayerInfo.h"
-#include "RdataConsts.h"
 #include <math.h>
 #include "PedIntelligence.h"
 #include "PedScriptedTaskRecord.h"
@@ -40,22 +39,20 @@
 #include "Camera.h"
 #include "PedAttractorManager.h"
 #include "Darkel.h"
+#include "PedGroups.h"
 
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 extern const int g_8ba7a8; // 0x8ba7a8 (.rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
-bool Func_6399d0(CTask* task); // 0x6399d0
 
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
-void Func_6139a0();                                // 0x6139a0
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 extern float g_9484d4;           // 0x9484d4
 extern const int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
-bool Func_6399d0(CTask* task); // 0x6399d0
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
@@ -75,8 +72,6 @@ float LimitAngle(float a);                                                      
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
-void Func_4c23f0(CPed* victim, CEntity* by, int c, int d);
-int Func_4c5610(CEvent* e);
 bool Func_4c5680(CPed* p, CEntity* other, CEvent* e);
 float g_9484d4 = 1.0f; // 0x9484d4
 static CVector* Pos_4c1(CPlaceable* p) {
@@ -192,7 +187,7 @@ done:
 
 // 0x4c2350
 void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask* simplest) {
-    if (!simplest || !Func_6399d0(simplest))
+    if (!simplest || !CTask::IsGoToTask(simplest))
         return;
     CEventObjectCollision* collision = (CEventObjectCollision*)event;
     int mode = collision->m_moveState;
@@ -206,7 +201,7 @@ void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask*
 
 
 // 0x4c23f0
-void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
+void CEventHandler::RegisterKill(CPed* victim, CEntity* by, int c, int d) {
     if (!victim)
         return;
     if (by) {
@@ -214,7 +209,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             gPlayerInfos[gPlayerIndex].m_nHavocCaused += 10;
             gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue = (float)(gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue + 5.0);
             CDarkel::RegisterKillByPlayer(victim, c, d, ((CPed*)by)->m_pedType);
-            Func_6139a0();
+            CPedGroups::RegisterKillByPlayer();
             return;
         }
         if ((by->m_typeStatus & 7) == 2 && by == FindPlayerVehicle(-1, false)) {
@@ -252,7 +247,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
             return;
         if (ped->m_intelligence->GetTaskFighting())
             return;
-        if (gIkMgr.Func_635f30(ped))
+        if (gIkMgr.IsLooking(ped))
             return;
         CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         unsigned short mode = cam->m_nMode;
@@ -288,7 +283,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
 // 0x4c2790
 void CEventHandler::ComputeVehiclePotentialPassiveCollisionResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEntity* veh = ((CEventPotentialWalkIntoVehicle*)ev)->m_vehicle;
-    if (!veh || (ped->m_nPedFlags & 0x100) || !simplest || !Func_6399d0(simplest))
+    if (!veh || (ped->m_nPedFlags & 0x100) || !simplest || !CTask::IsGoToTask(simplest))
         return;
     int moveState = ((CEventPotentialWalkIntoVehicle*)ev)->m_moveState;
     if (moveState == 1)
@@ -991,7 +986,7 @@ void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent* event, CTask*,
         return;
 
     int moveState = collision->moveState;
-    if (moveState == 1 || !simplest || !Func_6399d0(simplest))
+    if (moveState == 1 || !simplest || !CTask::IsGoToTask(simplest))
         return;
 
     m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
@@ -1015,7 +1010,7 @@ void CEventHandler::ComputePotentialWalkIntoFireResponse(CEvent* ev, CTask* acti
     CEvent* e = ev;
     float r = ((CEventPotentialWalkIntoFire*)ev)->m_radius;
     CVector* pos = &((CEventPotentialWalkIntoFire*)e)->m_firePos;
-    if (!simplest || !Func_6399d0(simplest))
+    if (!simplest || !CTask::IsGoToTask(simplest))
         return;
     int a = ((CEventPotentialWalkIntoFire*)ev)->m_moveState;
     CTask* t;
@@ -1059,7 +1054,7 @@ void CEventHandler::ComputeShotFiredWhizzedByResponse(CEvent* ev, CTask* active,
             }
             duck = ped->m_intelligence->GetTaskDuck(1);
         }
-        ((CTaskSimpleDuck*)duck)->Func_6c0680(ped);
+        ((CTaskSimpleDuck*)duck)->RestartTask(ped);
     }
     m_EventResponseTask = 0;
 }
@@ -1168,7 +1163,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
 
 // event types after which a temporary event (0x4c5770) is stored separately
 // 0x4c5610
-int Func_4c5610(CEvent* e) {
+int CEventHandler::IsTemporaryEvent(CEvent* e) {
     int t = e->GetEventType();
     if (t == 1 || t == 2 || t == 3 || t == 4 || t == 5 || t == 6 || t == 0x21 || t == 0x38 || t == 0x3c || t == 0x2c || t == 0xd || t == 0x2e || t == 0x43 || t == 0x5d || t == 0xc || t == 0x4a || t == 0x3b)
         return 1;
@@ -1195,7 +1190,7 @@ bool Func_4c5680(CPed* p, CEntity* other, CEvent* e) {
 
 
 // 0x4c5720 target: ?Func_4c5720@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXM@Z
-// the same body as Func_6c3d10 (Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp), a second copy in this unit
+// the same body as SetTargetRadius (Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp), a second copy in this unit
 template <>
 void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5720(float a0) {
     if (a0 != radius) {
@@ -1222,7 +1217,7 @@ float CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5760() { 
 void CEventHistory::RecordResponse(CPed* unused, CEvent* e) {
     if (e->GetEventType() == 0x20)
         return;
-    if (!(char)Func_4c5610(e)) {
+    if (!(char)CEventHandler::IsTemporaryEvent(e)) {
         delete current;
         current = e->Clone();
         delete stored;
@@ -1259,7 +1254,7 @@ bool CEventHistory::IsPriorityOverRecorded(CEvent* e) {
         return e->TakesPriorityOver(current);
     if (!temp)
         return true;
-    if ((char)Func_4c5610(e))
+    if ((char)CEventHandler::IsTemporaryEvent(e))
         return e->TakesPriorityOver(temp);
     if (!e->TakesPriorityOver(temp))
         return false;
@@ -1277,7 +1272,7 @@ void CEventHandler::StartResponse(CEvent* ev) {
     if (m_PhysicalResponseTask)
         intel->AddTaskPhysResponse(m_PhysicalResponseTask, 1);
     if (m_EventResponseTask) {
-        if ((char)Func_4c5610(e))
+        if ((char)CEventHandler::IsTemporaryEvent(e))
             intel->AddTaskEventResponseTemp(m_EventResponseTask, 0);
         else {
             intel->AddTaskEventResponseTemp(0, 0);

@@ -7,9 +7,10 @@
 #include "Vehicle.h"
 #include "Matrix.h"
 #include "AnimBlendAssoc.h"
-#include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
+#include "CarEnterExit.h" // 0x674f20 CCarEnterExit::GetPositionToOpenCarDoor: the door's world position
 
 #include "VehicleAnimGroup.h"
+#include "PedPlacement.h"
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
     return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
 }
@@ -18,9 +19,6 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void Func_675e30(CPed* p);                      // 0x675e30
-bool Func_624a40(CVector* pos);                 // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
@@ -68,7 +66,7 @@ bool CTaskSimpleCarAlign::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     CVector doorPos;
-    Func_674f20(&doorPos, m_veh, this->m_door);
+    CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, m_veh, this->m_door);
     this->m_lineUpTask->ProcessPed((CPed*)p, m_veh, this->m_anim);
     return true;
 }

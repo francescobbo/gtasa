@@ -17,6 +17,6 @@ class CEvent;
 class CPed;
 class CTask_655c00 : public CTaskSimple {
 public:
-    bool Func_655c00(CPed* ped); // 0x655c00
+    bool ProcessPed(CPed* ped); // 0x655c00
     CEvent* field_8;             // +0x8 the event (unsure: the asm reads it only here)
 };

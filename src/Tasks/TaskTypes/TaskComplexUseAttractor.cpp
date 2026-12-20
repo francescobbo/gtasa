@@ -31,7 +31,7 @@ CTask* CTaskComplexUseAttractor::CreateNextSubTask(CPed* p) {
         else
             ped->m_nMoneyCount = 0;
     }
-    GetPedAttractorManager()->Func_608fa0(ped, m_attractor);
+    GetPedAttractorManager()->BroadcastDeparture(ped, m_attractor);
     return 0;
 }
 

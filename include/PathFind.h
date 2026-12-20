@@ -32,7 +32,7 @@ public:
     int ColumnFromCoordinate(float x);                                                                                                    // 0x4511f0  (from PathFind.cpp)
     int RowFromCoordinate(float y);                                                                                                       // 0x451220  (from PathFind.cpp)
     void Init();                                                                                                                          // 0x4509d0  (from GameStartup.cpp)
-    static bool __stdcall Func_450b10(unsigned nodeA, CNodeAddress nodeB);                                                                           // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
+    static bool __stdcall These2NodesAreAdjacent(unsigned nodeA, CNodeAddress nodeB);                                                                           // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
     // (ComputeRoute 0x4564e0: declared below)                                                    // 0x4564e0 a node route  (from unit_6939c0.cpp)
     bool IsWaterNodeNearby(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool) (gta-reversed, by behaviour)
     float ColumnMin(int column);                                                                                                          // 0x451250  (from Entity/Vehicle/CarRoadLinks.cpp)

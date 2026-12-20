@@ -4,7 +4,6 @@
 #include <math.h>
 #include "AnimManager.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "PathNode.h"
 #include "DamageMgr.h"
@@ -1244,13 +1243,6 @@ int PickGangCar(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
 extern char gPlayerNearBigRoad;                                                        // 0xc9d00d (the player is near a big road)
-unsigned g_9e0c30_425; // 0x9e0c30 init guard of the statics below
-CNodeAddress g_9e0c2c_425; // 0x9e0c2c
-CNodeAddress g_9e0c28_425; // 0x9e0c28
-CNodeAddress g_9e0c24_425; // 0x9e0c24
-CNodeAddress g_9e0c20_425; // 0x9e0c20
-CVector g_9e0c14_425; // 0x9e0c14 where they were found
-unsigned g_9e0c10_425; // 0x9e0c10 refresh time
 extern char gStatNameBuf[356];                                                      // 0xbfe9b0
 static inline CPathNode* Node_425(CNodeAddress a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
 static inline bool Same_425(CNodeAddress a, CNodeAddress b) { return a.m_wAreaId == b.m_wAreaId && a.m_wNodeId == b.m_wNodeId; }
@@ -1264,32 +1256,20 @@ static inline float Coord_425(short v) { return (float)(v * 0.125); }
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
                            CVector* out, CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest) {
     float total = 0.0f;
-    if (!(g_9e0c30_425 & 1)) {
-        g_9e0c30_425 |= 1;
-        g_9e0c2c_425.m_wAreaId = 0xffff;
-    }
-    if (!(g_9e0c30_425 & 2)) {
-        g_9e0c30_425 |= 2;
-        g_9e0c28_425.m_wAreaId = 0xffff;
-    }
-    if (!(g_9e0c30_425 & 4)) {
-        g_9e0c30_425 |= 4;
-        g_9e0c24_425.m_wAreaId = 0xffff;
-    }
-    if (!(g_9e0c30_425 & 8)) {
-        g_9e0c30_425 |= 8;
-        g_9e0c20_425.m_wAreaId = 0xffff;
-    }
-    if (!(g_9e0c30_425 & 0x10))
-        g_9e0c30_425 |= 0x10;
-    float ex = pos.x - g_9e0c14_425.x, ey = pos.y - g_9e0c14_425.y;
-    if (sqrt(ex * ex + ey * ey) > 10.0f || gTimeMs > g_9e0c10_425) {
-        gPaths.FindNodePairClosestToCoors(pos, &g_9e0c2c_425, &g_9e0c28_425, 1);
-        gPaths.FindNodePairClosestToCoors(pos, &g_9e0c24_425, &g_9e0c20_425, 0);
-        g_9e0c14_425 = pos;
-        g_9e0c10_425 = gTimeMs + 5000;
-        if (g_9e0c2c_425.m_wAreaId != 0xffff && gPaths.m_pPathNodes[g_9e0c2c_425.m_wAreaId]) {
-            CPathNode* n = Node_425(g_9e0c2c_425);
+    static CNodeAddress nodeCarA; // 0x9e0c2c (guard flag 0x9e0c30 bit 1)
+    static CNodeAddress nodeCarB; // 0x9e0c28
+    static CNodeAddress nodePedA; // 0x9e0c24
+    static CNodeAddress nodePedB; // 0x9e0c20
+    static CVector lastPos; // 0x9e0c14 where they were found
+    static unsigned lastTime; // 0x9e0c10 refresh time
+    float ex = pos.x - lastPos.x, ey = pos.y - lastPos.y;
+    if (sqrt(ex * ex + ey * ey) > 10.0f || gTimeMs > lastTime) {
+        gPaths.FindNodePairClosestToCoors(pos, &nodeCarA, &nodeCarB, 1);
+        gPaths.FindNodePairClosestToCoors(pos, &nodePedA, &nodePedB, 0);
+        lastPos = pos;
+        lastTime = gTimeMs + 5000;
+        if (nodeCarA.m_wAreaId != 0xffff && gPaths.m_pPathNodes[nodeCarA.m_wAreaId]) {
+            CPathNode* n = Node_425(nodeCarA);
             unsigned short nl = gPaths.m_pNaviLinks[(unsigned short)n->field_12][n->field_10];
             if (gPaths.m_pPathNodes[nl >> 10]) {
                 CCarPathLink* navi = gPaths.m_pNaviNodes[nl >> 10] + (nl & 0x3ff);
@@ -1308,9 +1288,9 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         cur = gPaths.FindNodeClosestToCoors(pos, 0, 50.0f, 0, 0, 0, 1, 1);
         dist = (float)(dist * 1.5);
     } else if (rand() & 3)
-        cur = cars ? g_9e0c2c_425 : g_9e0c24_425;
+        cur = cars ? nodeCarA : nodePedA;
     else
-        cur = cars ? g_9e0c28_425 : g_9e0c20_425;
+        cur = cars ? nodeCarB : nodePedB;
     if (cur.m_wAreaId == 0xffff || !gPaths.m_pPathNodes[cur.m_wAreaId])
         return 0;
     CNodeAddress visited[30];

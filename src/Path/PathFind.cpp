@@ -6,7 +6,6 @@
 #include "World.h"
 #include "StaticObjects.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "PathNode.h"
 #include "NodeAddress.h"
@@ -369,7 +368,7 @@ void CPathFind::AddNodeToList(CPathNode* param_2, unsigned short param_3) {
 }
 
 // 0x450b10
-bool __stdcall CPathFind::Func_450b10(unsigned int param_1, CNodeAddress param_2) {
+bool __stdcall CPathFind::These2NodesAreAdjacent(unsigned int param_1, CNodeAddress param_2) {
     unsigned short idx = (unsigned short)param_1;
     CPathNode* iVar1 = gPaths.m_pPathNodes[idx] + (param_1 >> 16);
     int iVar4 = 0;

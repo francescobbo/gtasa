@@ -23,15 +23,11 @@
 
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
-    m_nTime = 0;
-    timer_interval = 0;
-    timer_started = 0;
-    timer_reset = 0;
-    field_1c = r1;
-    m_fOffsetX = r2;
     m_Vehicle = veh;
     m_nHasslePosId = -1;
     field_18 = a;
+    field_1c = r1;
+    m_fOffsetX = r2;
     m_bRemoveAnim = 0;
     field_34 = 0;
     if (veh)
@@ -89,9 +85,9 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     field_34 = m_Vehicle->m_driver;
     if (field_34)
         field_34->RegisterReference((CEntity**)&field_34);
-    CColModel* col = gModelInfos[m_Vehicle->m_modelIndex]->m_pColModel;
-    CVector bmin = col->m_vecMin;
-    CVector bmax = col->m_vecMax;
+    CBaseModelInfo* mi = gModelInfos[m_Vehicle->m_modelIndex];
+    CVector bmin = mi->m_pColModel->m_vecMin;
+    CVector bmax = mi->m_pColModel->m_vecMax;
     if (bmax.x - bmin.x > 4.0)
         return 0;
     if (bmax.y - bmin.y > 8.0)
@@ -105,9 +101,7 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     ped->ReleaseHeldEntity(1);
     unsigned now = gTimeMs;
     int t = RandomRange(150000, 250000);
-    m_nTime = now;
-    timer_interval = t;
-    timer_started = 1;
+    m_timer.Set(now, t);
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
@@ -150,13 +144,8 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         m_bRemoveAnim = 0;
     }
-    if (timer_started) {
-        if (timer_reset) {
-            m_nTime = gTimeMs;
-            timer_reset = 0;
-        }
-        bool outOfTime = m_nTime + timer_interval <= gTimeMs;
-        if (outOfTime && field_18) {
+    if (m_timer.IsOutOfTime()) {
+        if (field_18) {
             if (m_pSubTask->GetTaskType() == 1000)
                 return m_pSubTask;
             return new CTaskComplexKillPedOnFoot(field_34, -1, 0, 0, 0, 1);
@@ -172,7 +161,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
     float distSq = 100.0f;
     if (m_pSubTask->GetTaskType() == 0x39d)
         distSq = ((CTaskComplexTrackEntity*)m_pSubTask)->dist_sq;
-    if (ped->IsVisibleOnScreen() && distSq < 4.0f && !gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 60) {
+    if (ped->IsVisibleOnScreen() && distSq < 4.0f && !gIkMgr.IsLooking(ped) && RandomRange(0, 100) > 60) {
         float time = RandomRange(1000, 3000);
         CPed* driver = m_Vehicle->m_driver;
         if (driver)
@@ -277,12 +266,12 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             CTaskSimpleFight fight(m_Vehicle, 0xb, 20000);
             CMatrix m(*ped->m_matrix);
             m.pos += ped->m_matrix->up;
-            fight.Func_63cf50(0.5f);
+            fight.FightSetUpCol(0.5f);
             fight.m_nComboSet = 4;
             fight.combo_move = 1;
             fight.m_nLastCommand = 0xb;
             if (ProcessColModels(&m, &gStrikeColModel, m_Vehicle->m_matrix, m_Vehicle->GetColModel(), gSharedTempColPoints, 0, 0, 0) > 0)
-                fight.Func_63ca30(ped, m_Vehicle, &gSharedTempColPoints[0].point, &gSharedTempColPoints[0].normal, gSharedTempColPoints[0].field_24[0], gSharedTempColPoints[0].surfaceB);
+                fight.FightHitCar(ped, m_Vehicle, &gSharedTempColPoints[0].point, &gSharedTempColPoints[0].normal, gSharedTempColPoints[0].field_24[0], gSharedTempColPoints[0].surfaceB);
             m_Vehicle->m_fHealth = health;
             m_Vehicle->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);
         }

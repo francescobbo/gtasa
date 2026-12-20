@@ -4,7 +4,6 @@
 #include "RpAtomic.h"
 #include "Vehicle.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Boat.h"
 #include "Darkel.h"
 #include "RwGlobals.h"

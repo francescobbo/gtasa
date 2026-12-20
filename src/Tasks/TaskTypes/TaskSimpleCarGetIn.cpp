@@ -8,6 +8,8 @@
 
 #pragma inline_depth(0)
 #include "VehicleAnimGroup.h"
+#include "CarEnterExit.h"
+#include "PedPlacement.h"
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0
 CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarGetIn(a0, a1, a2);
@@ -19,9 +21,6 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);                       // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675820
-void Func_675e30(CPed* p);                                  // 0x675e30
-bool Func_624a40(CVector* pos);                             // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
     return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);

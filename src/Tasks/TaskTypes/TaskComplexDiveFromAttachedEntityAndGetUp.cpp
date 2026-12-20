@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"
@@ -60,6 +59,7 @@
 #include "Wanted.h"
 #include "World.h"
 #include "events/EventGlobalGroup.h"
+#include "Checkpoints.h"
 extern tScriptCheckpoint gScrN[0x14];                                                            // 0xabba00 (defined in ScriptSearchLights.cpp)
 extern tScriptEffectSystem gScriptFx[0x20];                                                      // 0xabbaa0 (defined in ScriptSearchLights.cpp)
 extern tScriptSearchlight ScriptSearchLightArray[8];                                             // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
@@ -68,7 +68,6 @@ typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekR
 
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
-void Func_4680f0(CPointRoute*);                                                   // 0x4680f0
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.
@@ -79,13 +78,8 @@ CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAn
     : CTaskComplexEvasiveDiveAndGetUp(0, side, CVector(0.0f, 0.0f, 0.0f), true) {}
 
 // 0x498820
-// thiscall (ecx = owner): new CTaskComplexDiveFromAttachedEntityAndGetUp(0, owner->+0x10, zero, true);
-// the header ctor passes side 0, so the side is stored after it (the ctor only copies it)
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
-    CVector zero = CVector(0.0f, 0.0f, 0.0f);
-    CTaskComplexDiveFromAttachedEntityAndGetUp* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(&zero);
-    if (t) t->m_UnconsciousTime = m_UnconsciousTime;
-    return t;
+    return new CTaskComplexDiveFromAttachedEntityAndGetUp(m_UnconsciousTime);
 }
 
 // 0x498890
@@ -105,7 +99,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 
 // 0x498910 target: ??1CEntitySeekPosCalculator@@QAE@XZ
 
-CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot); // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                                // 0x488ad0
 
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries

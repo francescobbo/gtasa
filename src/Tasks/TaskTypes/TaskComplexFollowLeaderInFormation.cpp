@@ -2,7 +2,6 @@
 // Moved out by the inlining trial: CGangFollowerOffsets' constructor 0x6c2f30 (GangFollowerOffsets.cpp). The file also holds CTaskComplexFollowPedFootsteps, SeekEntityAiming,
 // the SeekEntityAnyMeans template, and CVehicleSlotPoint / CVec3Record helpers (RTTI names). Slot names are placeholders.
 #include "Task.h"
-#include "RdataConsts.h"
 #include "Entity.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -27,6 +26,7 @@
 #include "EntitySeekPosCalculator.h"
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
 float LimitAngle(float a);                                                                // 0x54ca40
+inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
 void ComputeClearTarget(CPed* ped, CVector* target, CVector* out);                               // 0x611320 target moved clear of nearby entities
 
@@ -54,10 +54,12 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::Compute(CPed* ped, CEntity* e, C
         dir.x = -sin(e->m_placement.heading);
         dir.y = cos(e->m_placement.heading);
     }
-    float a = LimitAngle(GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f));
-    a = LimitAngle(angle + a);
-    dir.x = -sin(a);
-    dir.y = cos(a);
+    float fEntityHeading = GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+    fEntityHeading = LimitAngle(fEntityHeading);
+    float fTargetHeading = fEntityHeading + angle;
+    fTargetHeading = LimitAngle(fTargetHeading);
+    dir.x = -sin(fTargetHeading);
+    dir.y = cos(fTargetHeading);
     float r = radius;
     dir.x = r * dir.x;
     dir.y = r * dir.y;
@@ -71,13 +73,13 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::Compute(CPed* ped, CEntity* e, C
 }
 
 // 0x6c2ec0
-void CEntitySeekPosCalculator::Func_6c2ec0(CPed* ped, CEntity* e, CVector* out) {
+void CEntitySeekPosCalculator::ComputeEntitySeekPos(CPed* ped, CEntity* e, CVector* out) {
     ComputeClearTarget(ped, e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement, out);
 }
 
 // free function, callee-clean (ret 0xc), no caller in the exe
 // 0x6c2ef0
-bool __stdcall Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) {
+bool __stdcall ComputeEntitySeekPos(CEntity* subject, CEntity* entity, CVector* closest) {
     return NearestObjectOutlinePointToPed(subject, entity, closest);
 }
 
@@ -88,7 +90,6 @@ void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* o
 // 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ
 CGangFollowerOffsets gGangFollowerOffsets; // 0xca6da0
 
-void Func_4680f0(CPointRoute*); // 0x4680f0
 
 
 // 0x6c30d0 target: ??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCPed@@ABUCVector@@M@Z
@@ -147,9 +148,9 @@ CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming() {
 // 0x6c3610
 int CTaskComplexFollowPedFootsteps::GetTaskType() { return 936; }
 
-// 0x6c3d10 target: ?Func_6c3d10@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXM@Z
+// 0x6c3d10 target: ?SetTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXM@Z
 template <>
-void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_6c3d10(float a0) {
+void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::SetTargetRadius(float a0) {
     if (a0 != radius) {
         radius = a0;
         retargetTimer.start = gTimeMs;
@@ -177,7 +178,7 @@ CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
         ((CEntity*)m_TargetPed)->CleanUpOldReference((CEntity**)&m_TargetPed);
     }
     if (m_PointRoute) {
-        Func_4680f0(m_PointRoute);
+        delete m_PointRoute;
         m_PointRoute = 0;
         return;
     }
@@ -186,17 +187,24 @@ CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
 // 0x6c4c00 target: ??_GCTaskComplexFollowPedFootsteps@@UAEPAXI@Z
 
 // 0x6c4c90
-void CVec3Record_6c30d0::Func_6c4c90(CVec3Record_6c30d0* p0) {
+void CVec3Record_6c30d0::DeadCode_6c4c90(CVec3Record_6c30d0* p0) {
     field_28 = p0->field_4;
     field_2c = p0->field_8;
     field_30 = p0->field_c;
 }
 
 
+// matching-only: copying through a CVector temporary makes MSVC load x/y/z before the stores
+static inline void CopyOffset_6c(CVector* dst, const CVector& src) {
+    CVector v = src;
+    *dst = v;
+}
+
 // a seek of the leader at the formation offset (sic: written even when the allocation failed)
 static __forceinline CTask* NewSeek_6c5(CTaskComplexFollowLeaderInFormation* t) {
     CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset(t->m_Leader, 50000, 1000, 1.0f, 2.0f, 2.0f, 0, 1);
-    s->calc.offset = t->m_Offset;
+    CVector* off = &s->calc.offset;
+    CopyOffset_6c(off, t->m_Offset);
     s->moveState = 7;
     return (CTask*)s;
 }
@@ -221,40 +229,91 @@ int RandomRange(int lo, int hi);                                                
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 
-// 0x6c4cb0 target: ?CreateSubTask@CTaskComplexFollowLeaderInFormation@@QAEPAVCTask@@HPAVCPed@@@Z
-__declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, CPed* p) {
+// The original inlines the factory into CreateFirstSubTask and CreateNextSubTask: one helper keeps the
+// switch order (and its EH state numbering) identical for every expansion. Case 704 sorts before 202.
+static __forceinline CTask* CreateSubTask_6c(CTaskComplexFollowLeaderInFormation* t, int type, CPed* p) {
     CPed* ped = p;
     switch (type) {
         case 907:
-            return NewSeek_6c5(this);
+            return NewSeek_6c5(t);
         case 203:
             return new CTaskSimpleStandStill(500, false, false, 8.0f);
         case 700:
-            return new CTaskComplexEnterCarAsPassenger(m_Leader->m_pVehicle, 0, false);
+            return new CTaskComplexEnterCarAsPassenger(t->m_Leader->m_pVehicle, 0, false);
         case 902: {
             // face a random other member (the leader when the pick is ped) one time in 50, else keep the heading
-            CPedGroupMembership* g = &m_Group->membership;
+            CPedGroupMembership* g = &t->m_Group->membership;
             CPed* m = g->GetMember(RandomRange(0, g->CountMembers()));
             if (m == ped)
-                m = m_Group->membership.GetLeader();
+                m = t->m_Group->membership.GetLeader();
             if (m && RandomRange(0, 50) == 20) {
-                CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
-                d.Normalise();
-                float h = GetRadianAngleBetweenPoints(d.x, d.y, 0.0f, 0.0f);
-                return new CTaskSimpleAchieveHeading(LimitAngle(h), 0.5f, 0.2f);
+                const CVector pos = *Pos_6c5(m);
+                CVector dir = pos - *Pos_6c5(ped);
+                dir.Normalise();
+                float heading = GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+                return new CTaskSimpleAchieveHeading(LimitAngle(heading), 0.5f, 0.2f);
             }
             return new CTaskSimpleAchieveHeading(ped->m_fCurrentRotation, 0.5f, 0.2f);
         }
-        case 202:
-            return new CTaskSimplePause(2000);
         case 704:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
+        case 202:
+            return new CTaskSimplePause(2000);
         case 709:
             return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
         case 1302:
             return 0;
     }
     return 0;
+}
+
+// 0x6c4cb0 target: ?CreateSubTask@CTaskComplexFollowLeaderInFormation@@QAEPAVCTask@@HPAVCPed@@@Z
+__declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, CPed* p) {
+    CPed* ped = p;
+    CTask* pSubTask = 0;
+    switch (type) {
+        case 907:
+            pSubTask = NewSeek_6c5(this);
+            break;
+        case 203:
+            pSubTask = new CTaskSimpleStandStill(500, false, false, 8.0f);
+            break;
+        case 700:
+            pSubTask = new CTaskComplexEnterCarAsPassenger(m_Leader->m_pVehicle, 0, false);
+            break;
+        case 902: {
+            // face a random other member (the leader when the pick is ped) one time in 50, else keep the heading
+            const int id = RandomRange(0, m_Group->membership.CountMembers());
+            CPedGroupMembership* gm = &m_Group->membership;
+            CPed* m = gm->GetMember(id);
+            if (m == ped)
+                m = m_Group->membership.GetLeader();
+            float heading;
+            if (m && RandomRange(0, 50) == 20) {
+                const CVector pos = *Pos_6c5(m);
+                CVector dir = pos - *Pos_6c5(ped);
+                dir.Normalise();
+                heading = GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+                pSubTask = new CTaskSimpleAchieveHeading(LimitAngle(heading), 0.5f, 0.2f);
+            } else {
+                pSubTask = new CTaskSimpleAchieveHeading(heading = ped->m_fCurrentRotation, 0.5f, 0.2f);
+            }
+            break;
+        }
+        case 704:
+            pSubTask = new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
+            break;
+        case 202:
+            pSubTask = new CTaskSimplePause(2000);
+            break;
+        case 709:
+            pSubTask = new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+            break;
+        case 1302:
+            pSubTask = 0;
+            break;
+    }
+    return pSubTask;
 }
 
 // 0x6c5250
@@ -264,21 +323,21 @@ CTask* CTaskComplexFollowLeaderInFormation::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 907:
             if (state == 1 || state == 0)
-                t = new CTaskSimpleStandStill(500, false, false, 8.0f);
+                t = CreateSubTask_6c(this, 203, p);
             else
                 t = CreateSubTask(907, p);
             break;
         case 203:
-            t = NewSeek_6c5(this);
+            t = CreateSubTask_6c(this, 907, p);
             break;
         case 704:
-            t = NewSeek_6c5(this);
+            t = CreateSubTask_6c(this, 907, p);
             break;
         case 202:
-            t = new CTaskSimplePause(2000);
+            t = CreateSubTask_6c(this, 202, p);
             break;
         case 709:
-            t = NewSeek_6c5(this);
+            t = CreateSubTask_6c(this, 907, p);
             break;
         case 700:
             t = CreateFirstSubTask(p);
@@ -293,10 +352,10 @@ CTask* CTaskComplexFollowLeaderInFormation::CreateFirstSubTask(CPed* p) {
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         CPed* leader = m_Leader;
         if ((leader->m_nPedFlags & 0x100) && ((intptr_t)leader->m_pVehicle) == ((intptr_t)ped->m_pVehicle))
-            return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
-        return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
+            return CreateSubTask_6c(this, 709, ped);
+        return CreateSubTask_6c(this, 704, ped);
     }
-    return NewSeek_6c5(this);
+    return CreateSubTask_6c(this, 907, ped);
 }
 
 // 0x6c55a0
@@ -309,7 +368,7 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if ((m_Leader->m_nPedFlags & 0x100) && m_Leader->m_pVehicle) {
         if (m_pSubTask->GetTaskType() == 907) {
-            ((CTaskComplexSeekEntityStandard*)m_pSubTask)->Func_6c3d10(VehicleRadius_6c5(m_Leader));
+            ((CTaskComplexSeekEntityStandard*)m_pSubTask)->SetTargetRadius(VehicleRadius_6c5(m_Leader));
             if (m_MaxDist > 0.0f) {
                 CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5(m_Leader));
                 if (d.MagnitudeSqr() > m_MaxDist * m_MaxDist && m_pSubTask->MakeAbortable(ped, 0, 0)) {
@@ -345,7 +404,6 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
 
 // ---- bulk: the remaining functions of the row ----
 extern const int g_8b764c;                                                                               // 0x8b764c
-bool Func_6399d0(CTask* t);                                                                              // 0x6399d0 type 900 or 926
 
 static inline CVector V3(float x, float y, float z) {
     CVector v;
@@ -380,18 +438,18 @@ CTask* CTaskComplexSeekEntityAiming::ControlSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 203) {
         if (sec && sec->GetTaskType() == 1017)
-            ((CTaskSimpleUseGun*)sec)->Func_63db60(ped, m_ToSeek, 1);
+            ((CTaskSimpleUseGun*)sec)->ControlGun(ped, m_ToSeek, 1);
         if (distSq >= m_SeekRadius * m_SeekRadius)
             m_pSubTask->MakeAbortable(ped, 0, 0);
     } else if (type == 907) {
         if (distSq >= m_AimRadius * m_AimRadius) {
             if (sec && sec->GetTaskType() == 1017)
-                ((CTaskSimpleUseGun*)sec)->Func_63db60(ped, m_ToSeek, 6);
+                ((CTaskSimpleUseGun*)sec)->ControlGun(ped, m_ToSeek, 6);
         } else if (!sec) {
             CTaskSimpleUseGun* g = new CTaskSimpleUseGun(m_ToSeek, V3(0.0f, 0.0f, 0.0f), 1, 1, 0);
             Tasks_6c3(ped)->SetTaskSecondary((CTask*)g, 0);
         } else if (sec->GetTaskType() == 1017) {
-            ((CTaskSimpleUseGun*)sec)->Func_63db60(ped, m_ToSeek, 1);
+            ((CTaskSimpleUseGun*)sec)->ControlGun(ped, m_ToSeek, 1);
         }
     }
     return m_pSubTask;
@@ -402,7 +460,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed* ped) {
     m_TargetPed = ped;
     m_SubTaskCreateCheckTimer = gTimeMs;
     m_MoveState = 4;
-    m_HasLineOfSight &= ~1;
+    *(unsigned short*)&m_HasLineOfSight &= 0xfffe; // matching-only: original clears bit 0 with a 16-bit AND
     m_LineOfSightCheckTimer = 0;
     m_PointRoute = 0;
     if (ped)
@@ -418,29 +476,28 @@ bool CTaskComplexFollowPedFootsteps::MakeAbortable(CPed* a, int b, CEvent* c) { 
 
 // 0x6c3630
 CTask* CTaskComplexFollowPedFootsteps::CreateNextSubTask(CPed* p) {
-    CPed* ped = p;
     if (!m_TargetPed)
-        return CreateSubTask(1302, ped);
-    int type = m_pSubTask->GetTaskType();
-    if (type < 501) {
-        if (type == 500)
-            return CreateSubTask(203, ped);
-        if (type == 200 || type != 203)
-            return CreateSubTask(1302, ped);
-    } else if (type != 900) {
-        if (type == 907) {
-            CVector* o = Pos_6c3(ped);
+        return CreateSubTask(1302, p);
+    switch (m_pSubTask->GetTaskType()) {
+        case 200:
+            return CreateSubTask(1302, p);
+        case 907: {
+            CVector* o = Pos_6c3(p);
             CVector* t = Pos_6c3((CEntity*)m_TargetPed);
             CVector d = V3(t->x - o->x, t->y - o->y, t->z - o->z);
-            if (1.4f < d.MagnitudeSqr())
-                return CreateSubTask(907, ped);
-            return CreateSubTask(203, ped);
+            if (d.MagnitudeSqr() > 1.4f)
+                return CreateSubTask(907, p);
+            return CreateSubTask(203, p);
         }
-        return CreateSubTask(1302, ped);
+        case 203:
+        case 900:
+            if (m_PointRoute && m_PointRoute->count)
+                return CreateSubTask(900, p);
+            return CreateSubTask(203, p);
+        case 500:
+            return CreateSubTask(203, p);
     }
-    if (m_PointRoute && m_PointRoute->count)
-        return CreateSubTask(900, ped);
-    return CreateSubTask(203, ped);
+    return CreateSubTask(1302, p);
 }
 
 // 0x6c3760
@@ -494,7 +551,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
                     route->count = 0;
                     route->Add_4939e0(Pos_6c3((CEntity*)m_TargetPed));
                     m_SubTaskCreateCheckTimer = gTimeMs - 332;
-                    if (Func_6399d0(Tasks_6c3(ped)->GetSimplestActiveTask()))
+                    if (CTask::IsGoToTask(Tasks_6c3(ped)->GetSimplestActiveTask()))
                         ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->SetTargetAndRadius(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
                 }
                 route = m_PointRoute;
@@ -552,7 +609,6 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
 template <class T>
 CTaskComplexSeekEntityAnyMeans<T>::CTaskComplexSeekEntityAnyMeans(CEntity* e, int t, float r)
     : entity(e), retargetTime(t), radius(r) {
-    calc.offset = V3(0.0f, 0.0f, 0.0f);
     if (entity)
         entity->RegisterReference((CEntity**)&entity);
 }
@@ -585,7 +641,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::Clone() { return new CTaskComplexFollow
 CTask* CTaskComplexSeekEntityAiming::Clone() { return new CTaskComplexSeekEntityAiming(m_ToSeek, m_SeekRadius, m_AimRadius); }
 
 // 0x6c4140
-void CVehicleSlotPoint::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
+void CVehicleSlotPoint::ComputeEntitySeekPos(CPed* ped, CEntity* veh, CVector* out) {
     CMatrixLink* m = veh->m_matrix;
     CVector pos = *(m ? &m->pos : (CVector*)&veh->m_placement);
     CVector fwd, right;
@@ -629,7 +685,7 @@ CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGro
     m_Group = group;
     m_Leader = leader;
     m_MoveState = 4;
-    float* xy = gGangFollowerOffsets.Func_62f9b0(slot, b);
+    float* xy = gGangFollowerOffsets.GetOffsetForCell(slot, b);
     m_Offset.x = xy[0];
     m_Offset.y = xy[1];
     m_Offset.z = 0.0f;
@@ -639,15 +695,16 @@ CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGro
 
 // 0x6c45a0
 CTask* CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed* p) {
+    CTask* pSubTask = 0;
     int type = m_pSubTask->GetTaskType();
-    if (type == 203) {
+    if (type == 907) {
         if (m_ToSeek)
-            return (CTask*)(new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, 2.0f, 2.0f, true, true));
-    } else if (type == 907) {
+            pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+    } else if (type == 203) {
         if (m_ToSeek)
-            return new CTaskSimpleStandStill(2000, false, false, 8.0f);
+            pSubTask = (CTask*)(new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, 2.0f, 2.0f, true, true));
     }
-    return 0;
+    return pSubTask;
 }
 
 // 0x6c46b0
@@ -661,22 +718,30 @@ CTask* CTaskComplexSeekEntityAiming::CreateFirstSubTask(CPed* p) {
 CTask* CTaskComplexFollowPedFootsteps::CreateSubTask(int type, CPed* p) {
     if (!m_TargetPed || !m_PointRoute)
         return 0;
-    CPointRoute* route = m_PointRoute;
-    if (type < 901) {
-        if (type == 900) {
-            CVector pt = route->points[0];
-            route->Remove(0);
-            return new CTaskSimpleGoToPoint(m_MoveState, &pt, 0.01f, false, false);
+    CTask* pSubTask = 0;
+    switch (type) {
+        case 203:
+            pSubTask = new CTaskSimpleStandStill(10000, false, false, 8.0f);
+            break;
+        case 907: {
+            float r = (m_TargetPed->m_nPedFlags & 0x100) ? 4.0 : 1.0f;
+            pSubTask = new CSeekStandard((CEntity*)m_TargetPed, 50000, 1000, r, 2.0f, 2.0f, true, true);
+            break;
         }
-        if (type == 203)
-            return new CTaskSimpleStandStill(10000, false, false, 8.0f);
-        if (type == 500)
-            return new CTaskSimpleHitHead();
-    } else if (type == 907) {
-        float r = (m_TargetPed->m_nPedFlags & 0x100) ? (float)4.0 : 1.0f;
-        return new CSeekStandard((CEntity*)m_TargetPed, 50000, 1000, r, 2.0f, 2.0f, true, true);
+        case 900: {
+            CVector pt = m_PointRoute->points[0];
+            m_PointRoute->Remove(0);
+            pSubTask = new CTaskSimpleGoToPoint(m_MoveState, &pt, 0.01f, false, false);
+            break;
+        }
+        case 500:
+            pSubTask = new CTaskSimpleHitHead();
+            break;
+        case 1302:
+            pSubTask = 0;
+            break;
     }
-    return 0;
+    return pSubTask;
 }
 
 // 0x6c4990 target: ?Clone@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@XZ
@@ -693,87 +758,87 @@ CTask* CTaskComplexSeekEntityAnyMeans<T>::CreateFirstSubTask(CPed* p) {
     CVector pos;
     calc.Compute(p, entity, &pos);
     float r = radius;
-    timer.start = gTimeMs;
-    timer.length = retargetTime;
-    timer.set = true;
+    timer.Set(gTimeMs, retargetTime);
     return new CTaskComplexDriveToPoint(0, &pos, 30.0f, 0, -1, r, 0);
 }
 
 // 0x6c4b00 target: ?ControlSubTask@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
 template <class T>
 CTask* CTaskComplexSeekEntityAnyMeans<T>::ControlSubTask(CPed* p) {
-    if (entity) {
-        if (timer.set) {
-            if (timer.reset) {
-                timer.start = gTimeMs;
-                timer.reset = false;
-            }
-            if (timer.length + timer.start <= gTimeMs) {
-                timer.start = gTimeMs;
-                timer.length = retargetTime;
-                timer.set = true;
-                CTaskComplexDriveToPoint* d = (CTaskComplexDriveToPoint*)m_pSubTask;
-                CVector pos;
-                calc.Compute(p, entity, &pos);
-                d->m_Point = pos;
-            }
-        }
-        return m_pSubTask;
+    if (!entity)
+        return new CTaskComplexLeaveAnyCar(0, true, false);
+    if (timer.IsOutOfTime()) {
+        timer.Set(gTimeMs, retargetTime);
+        CTaskComplexDriveToPoint* d = (CTaskComplexDriveToPoint*)m_pSubTask;
+        CVector pos;
+        calc.Compute(p, entity, &pos);
+        d->m_Point = pos;
     }
-    return new CTaskComplexLeaveAnyCar(0, true, false);
+    return m_pSubTask;
 }
 template class CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset>;
 
-// 0x6c50b0
-CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, CPed* p) {
-    CTask* t = 0;
-    if (type > 913) {
-        if (type == 922) {
-            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
-            s->calc.offset = m_pos;
+// The original inlines this 4-state factory into CreateNextSubTask and CreateFirstSubTask.
+// Case order (and EH state numbering): 922=0, 719=1, 203=2, 913=3.
+static __forceinline CTask* CreateSubTaskAny_6c(CTaskComplexFollowLeaderAnyMeans* t, CPed* p, int type) {
+    CTask* pSubTask = 0;
+    switch (type) {
+        case 922: {
+            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)t->m_ped, 1000, 8.0f);
+            CopyOffset_6c(&s->calc.offset, t->m_pos);
             ((CTaskComplexSeekEntityXYOffset*)s)->moveState = 7; // sic: the XYOffset task's move state (+0x50) written into this 0x34-byte AnyMeans task (0x6c5231). Harmless in the original: tasks live in 0x80-byte pool slots
-            t = s;
-        } else if (type == 1302) {
-            return 0;
+            pSubTask = s;
+            break;
         }
-        return t;
+        case 719:
+            pSubTask = new CTaskSimpleCarDriveTimed(p->m_pVehicle, 2000);
+            break;
+        case 203:
+            pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+            break;
+        case 913:
+            pSubTask = new CTaskComplexFollowLeaderInFormation(t->m_group, t->m_ped, t->m_pos, -1.0f);
+            break;
+        case 1302:
+            pSubTask = 0;
+            break;
     }
-    if (type == 913)
-        return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, -1.0f);
-    if (type == 203)
-        return new CTaskSimpleStandStill(2000, false, false, 8.0f);
-    if (type == 719)
-        return new CTaskSimpleCarDriveTimed(p->m_pVehicle, 2000);
-    return 0;
+    return pSubTask;
+}
+
+// 0x6c50b0 target: ?CreateSubTask@CTaskComplexFollowLeaderAnyMeans@@QAEPAVCTask@@HPAVCPed@@@Z
+__declspec(noinline) CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, CPed* p) {
+    return CreateSubTaskAny_6c(this, p, type);
 }
 
 // 0x6c59d0
 CTask* CTaskComplexFollowLeaderAnyMeans::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
-    int type = m_pSubTask->GetTaskType();
-    if (type < 914) {
-        if (type == 913)
-            return 0;
-        if (type != 203 && type != 719)
-            return 0;
-        if (m_ped->m_nPedFlags & 0x100) {
-            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
-            s->calc.offset = m_pos;
-            ((CTaskComplexSeekEntityXYOffset*)s)->moveState = 7; // sic: the XYOffset task's move state (+0x50) written into this 0x34-byte AnyMeans task (0x6c5a72). Harmless in the original: tasks live in 0x80-byte pool slots
-            return (CTask*)s;
-        }
-        return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, -1.0f);
+    CTask* pSubTask = 0;
+    switch (m_pSubTask->GetTaskType()) {
+        case 922:
+            if (ped->m_nPedFlags & 0x100)
+                pSubTask = CreateSubTaskAny_6c(this, ped, 719);
+            else
+                pSubTask = CreateSubTaskAny_6c(this, ped, 203);
+            break;
+        case 719:
+        case 203:
+            if (m_ped->m_nPedFlags & 0x100)
+                pSubTask = CreateSubTaskAny_6c(this, ped, 922);
+            else
+                pSubTask = CreateSubTaskAny_6c(this, ped, 913);
+            break;
+        case 913:
+            pSubTask = 0;
+            break;
     }
-    if (type != 922)
-        return 0;
-    if (!(ped->m_nPedFlags & 0x100))
-        return new CTaskSimpleStandStill(2000, false, false, 8.0f);
-    return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
+    return pSubTask;
 }
 
 // 0x6c5ba0
 CTask* CTaskComplexFollowLeaderAnyMeans::CreateFirstSubTask(CPed* p) {
-    return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, -1.0f);
+    return CreateSubTaskAny_6c(this, p, 913);
 }
 
 // 0x6c5c20
@@ -783,7 +848,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 913 && (m_ped->m_nPedFlags & 0x100)) {
         CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
-        s->calc.offset = m_pos;
+        CopyOffset_6c(&s->calc.offset, m_pos);
         ((CTaskComplexSeekEntityXYOffset*)s)->moveState = 7; // sic: the XYOffset task's move state (+0x50) written into this 0x34-byte AnyMeans task (0x6c5cc0). Harmless in the original: tasks live in 0x80-byte pool slots
         sub = s;
     }

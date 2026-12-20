@@ -306,7 +306,7 @@ struct CFxSystem : CFxListItem {
     void SetVelAdd(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
     int Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra);                                                                                        // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
     void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62
-    void Func_4b1a50(CPed* ped, int bone);                                                                                                              // 0x4b1a50  (from Scripts/StreamedScripts.cpp)
+    void AttachToBone(CPed* ped, int bone);                                                                                                              // 0x4b1a50  (from Scripts/StreamedScripts.cpp)
     CFxSystemBP* m_bp;                                                                                                                                  // +0x8
     RwMatrix_fx* m_parent;                                                                                                                              // +0xc
     RwMatrix_fx m_local;                                                                                                                                // +0x10

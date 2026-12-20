@@ -6,7 +6,6 @@
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "GroupMembers.h"
 #include "Membership.h"
@@ -78,7 +77,6 @@
 #include "Hash.h"
 
 
-CHudColours gHudColours; // 0xc3633c
 unsigned short gCounterFlashFrames[4]; // 0xc354bc name by behaviour: per-counter flash frame count (to 50)
 float gBigMessageInUse[7]; // 0xc3550c name: Android BigMessageInUse (hud.cpp)
 const char* gVehicleNameToPrint; // 0xc35574 name: Android CHud::m_pVehicleNameToPrint
@@ -895,7 +893,7 @@ done:
 
 // 0x598c10
 void DrawSuccessFailedMessage() {
-    static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 10.0;
+    static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 10.0; // 0xc36328 (guard bit 0 at 0xc3632c)
     if (!gBigMessage[0][0]) {
         gBigMessageInUse[0] = 0.0f;
         return;
@@ -952,7 +950,7 @@ void DrawSuccessFailedMessage() {
 // 0x599020
 void DrawBustedWastedMessage() {
     if (gBigMessage[2][0]) {
-        static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0;
+        static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0; // 0xc36330 (guard bit 0 at 0xc36334)
         if (gBigMessageInUse[2] == 0.0f) {
             gBigMessageInUse[2] = 1.0f;
             gBigMessageAlpha2 = 0.0f;

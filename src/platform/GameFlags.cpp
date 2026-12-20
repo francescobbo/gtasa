@@ -12,7 +12,6 @@
 #include "TheScriptsData.h"
 #include "Sprite2d.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "AudioZones.h"
 #include "RealTimeShadowManager.h"
 #include "App.h"
@@ -195,13 +194,13 @@ bool IsMetric() { return gMenu.m_PrefsLanguage ? true : false; }
 bool BloodOn() { return true; }
 
 // 0x54d790
-bool Func_54d790() { return true; }
+bool CLocalisation::KickingWhenDown() { return true; }
 
 // 0x54d7a0
 bool GetIsOnScreenComplex() { return gNastyGame ? true : false; }
 
 // 0x54d7b0
-bool Func_54d7b0() { return gNastyGame ? true : false; }
+bool CLocalisation::KnockDownPeds() { return gNastyGame ? true : false; }
 
 // 0x54d7c0
 char Func_54d7c0() { return (char)(gNastyGame ? true : false); }
@@ -213,7 +212,7 @@ bool Func_54d7d0() { return gNastyGame ? true : false; }
 bool Func_54d7e0() { return gNastyGame ? true : false; }
 
 // 0x54d7f0
-bool Func_54d7f0() { return gNastyGame ? true : false; }
+bool CLocalisation::PedsOnFire() { return gNastyGame ? true : false; }
 
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70

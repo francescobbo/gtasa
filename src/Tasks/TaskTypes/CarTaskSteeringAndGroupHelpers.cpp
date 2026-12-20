@@ -35,9 +35,9 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* p) {
             m_TempAct = 0;
             return false;
         }
-        if (m_pVehicle && !m_pVehicle->m_autoPilot.m_nTempAction)
-            return true;
     }
+    if (m_pVehicle && !m_pVehicle->m_autoPilot.m_nTempAction)
+        return true;
     return false;
 }
 
@@ -77,7 +77,7 @@ CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
 }
 
 // 0x66a4b0
-float* CVehicleAnimGroup::Func_66a4b0(int a0, float* p1, float* p2) {
+float* CVehicleAnimGroup::ComputeProcessDoorTimes(int a0, float* p1, float* p2) {
     *p1 = m_processDoorStartTimes[a0];
     *p2 = m_processDoorStopTimes[a0];
     return p2;
@@ -86,7 +86,7 @@ float* CVehicleAnimGroup::Func_66a4b0(int a0, float* p1, float* p2) {
 // the entry point of a vehicle anim group
 
 // 0x66a500
-CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].GetDoorEntryPoint(index); }
+CVector CVehicleAnimGroupData::ComputeAnimDoorOffsets(int group, int index) { return gVehicleAnimGroups[group].GetDoorEntryPoint(index); }
 
 // 0x66a530
 void GetVehicleAnimTimings(int group, int i, float* start, float* end) {
@@ -96,19 +96,19 @@ void GetVehicleAnimTimings(int group, int i, float* start, float* end) {
 }
 
 // 0x66a560
-int Func_66a560(int a0) { return ~gVehicleAnimGroups[a0].flags & 1; }
+int CVehicleAnimGroupData::DoCloseDoorAfterGettingOut(int a0) { return ~gVehicleAnimGroups[a0].flags & 1; }
 
 // 0x66a5a0
-int Func_66a5a0(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 6) & 1; }
+int CVehicleAnimGroupData::DoOpenDoorBeforeGettingIn(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 6) & 1; }
 
 // 0x66a580
-int Func_66a580(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 1) & 1; }
+int CVehicleAnimGroupData::DoCloseDoorAfterGettingIn(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 1) & 1; }
 
 // 0x66a5e0
-void CVehicleAnimGroup::Func_66a5e0(char a0) { ((char*)generalTiming)[8] = a0; } // sic: a byte of the float at +0x14
+void CVehicleAnimGroup::DeadCode_66a5e0(char a0) { ((char*)generalTiming)[8] = a0; } // sic: a byte of the float at +0x14
 
 // 0x66a5f0
-void CVehicleAnimGroup::Func_66a5f0(char a0) { ((char*)generalTiming)[9] = a0; } // sic: a byte of the float at +0x14
+void CVehicleAnimGroup::DeadCode_66a5f0(char a0) { ((char*)generalTiming)[9] = a0; } // sic: a byte of the float at +0x14
 
 // sets the point and radius when forced or changed
 

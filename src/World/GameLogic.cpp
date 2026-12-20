@@ -59,6 +59,8 @@
 #include "StreamedScripts.h"
 #include "WaitingForBrain.h"    // gWaitingEntities (0xabf020): entity, short brain index
 #include "GameLogic.h"
+#include "RoadBlocks.h"
+#include "TheScripts.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gNumAfterDeathStartPoints; // 0x9e230c restart count; name: Android CGameLogic::NumAfterDeathStartPoints
 int gAfterDeathStartPointOrientations[16]; // 0x9e2310 name: Android CGameLogic::AfterDeathStartPointOrientations (same Save/Load order)
@@ -98,7 +100,6 @@ void Func_572640(int a);                                                        
 void Func_572980();                                                                                   // 0x572980
 void UpdateSkip();                                                                                    // 0x445230 (defined below)
 void Func_775fc0_445();                                                                               // 0x775fc0
-bool Func_469de0();                                                                                   // 0x469de0
 int RandomRange(int lo, int hi);                                                                      // 0x407320
 void ClearPrints(bool keep);                                                                          // 0x6cb810
 void Func_4256c0();                                                                                   // 0x4256c0
@@ -164,7 +165,6 @@ extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 extern float gGangWarsProvocation;             // 0x9e25fc
 extern unsigned char gPlayerIndex; // 0xc100bc
 
-bool Func_469de0();    // 0x469de0
 extern float gGangWarsProvocation; // 0x9e25fc
 extern char gCanTriggerGangWarWhenOnAMission;  // 0x9e2633
 
@@ -325,7 +325,6 @@ void SwitchAmbientPlanes(bool on);                                     // 0x701a
 void Func_585ee0(bool off);                                    // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                     // 0x446f00
 void Func_44bb30(char a0);                                     // 0x44bb30
-void Func_4658a0();                                            // 0x4658a0
 void DisableCopBikes(char a0);                                     // 0x407fb0
 void Func_45e7a0();                                            // 0x45e7a0
 void ScriptResetForEffects();                                            // 0x740290
@@ -339,7 +338,6 @@ void CleanUpThisVehicle(CVehicle* veh);                        // 0x48bba0
 void CleanUpThisPed(CPed* ped);                                // 0x48b840
 void ReleaseMissionObject(CObject* o);                         // 0x48bbe0
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
-void Func_498980(int handle);                                  // 0x498980
 void RemoveDecisionMaker(int i);                               // 0x624030
 void RemoveGroup(int group);                                   // 0x617430
 void RemoveScriptSearchLight(int h);                           // 0x498b20
@@ -389,7 +387,6 @@ typedef char (CRunningScript::*CommandFn_46e)(int command);
 void RemoveKeptCar(CEntity* v); // 0x425690
 void Func_44d000();
 void Func_44d3c0();
-bool Func_469de0();
 extern CWeapon gSavedWeapons[13];
 extern int gEntryExitStackPosn;
 unsigned char CGameLogic::GameState; // 0x9e2307 name: Android CGameLogic::GameState (InitAtStartOfGame order)
@@ -1293,7 +1290,7 @@ void UpdateGameLogic() {
                 gCamera.SetFadeColour(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
-            if (!Func_469de0() && !pi->m_nBustedAudioStatus) {
+            if (!CTheScripts::IsPlayerOnAMission() && !pi->m_nBustedAudioStatus) {
                 if (RandomRange(0, 4) == 0) {
                     pi->m_nBustedAudioStatus = 1;
                     pi->m_nLastBustMessageNumber = pi->m_nLastBustMessageNumber % 28 + 1;

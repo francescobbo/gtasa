@@ -10,7 +10,6 @@
 #include "CollisionTests.h"
 #include "WeaponEffects.h"
 #include "Common.h"
-#define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store) in 0x76e1d0
 #include "ShadowLights.h"
 #include "Maths.h"
 #include "Ped.h"
@@ -81,6 +80,7 @@
 #include "ScriptEffects.h"
 #include "AnimBlendAggregate.h"
 #include "GameLogic.h"
+#include "GameFlags.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gTakePhoto; // 0xd16229 name: Android CWeapon::ms_bTakePhoto (InitialiseWeapons, TakePhotograph, PostEffects)
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
@@ -342,7 +342,7 @@ void UpdateBullets() {
                             int dt = info->gunBreakMode;
                             // one call site in the original: the value is picked first (151.0f or smash * 151.0)
                             if (dt == 1 || dt == 2)
-                                o->TakeDamage(dt == 1 ? 151.0f : (float)(info->smashMultiplier * 151.0), &cp.point,
+                                o->ObjectDamage(dt == 1 ? 151.0f : (float)(info->smashMultiplier * 151.0), &cp.point,
                                               &cp.normal, r->owner, r->weapon);
                         } else if (!(o->m_physicalFlags & 4) && !(99.9f <= info->colDamageMultiplier)) {
                             if (o->IsStaticOrWaitingForCollision() && !(info->uprootLimit > 0.0f)) {
@@ -357,7 +357,7 @@ void UpdateBullets() {
                                 o->ApplyMoveForce(f);
                             }
                         }
-                        o->TakeDamage(50.0f, &cp.point, &cp.normal, r->owner, r->weapon);
+                        o->ObjectDamage(50.0f, &cp.point, &cp.normal, r->owner, r->weapon);
                     } else if (t == 1 && own && (own->m_typeStatus & 7) == 3 && ((CPed*)own)->m_playerData)
                         ((CPed*)own)->m_playerData->m_nModelIndexOfLastBuildingShot = hit->m_modelIndex;
                 }
@@ -1872,11 +1872,11 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                     if (o->m_damageEffect >= 200) {
                         CObjectInfo* oi = o->m_objectData;
                         if (oi->gunBreakMode == 1) {
-                            o->TakeDamage(151.0f, cp, &cp->normal, owner, type);
+                            o->ObjectDamage(151.0f, cp, &cp->normal, owner, type);
                             break;
                         }
                         if (oi->gunBreakMode == 2) {
-                            o->TakeDamage((float)(oi->smashMultiplier * 151.0), cp, &cp->normal, owner, type);
+                            o->ObjectDamage((float)(oi->smashMultiplier * 151.0), cp, &cp->normal, owner, type);
                             break;
                         }
                     } else if (!(o->m_physicalFlags & 4) && !(99.9f <= o->m_objectData->colDamageMultiplier)) {
@@ -1903,7 +1903,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                             o->ApplyForce(force, at, true);
                         }
                     }
-                    o->TakeDamage(50.0f, cp, &cp->normal, owner, type);
+                    o->ObjectDamage(50.0f, cp, &cp->normal, owner, type);
                     break;
                 }
                 case 2: {
@@ -2770,7 +2770,6 @@ void CWeaponInfo::SetBit4At25(char v) {
     f ^= t;
 }
 
-bool Func_54d790();                                                          // 0x54d790
 
 // 0x76d6f0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir) {
@@ -2783,7 +2782,7 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
     CEventDamage evt(by, gTimeMs, weapon, piece, dir, 0, (ped->m_nPedFlags >> 8) & 1);
 
     // 0x76d76a..0x76d7c7: an animation for the ped when it is in task 0xda
-    if (!(ped->m_fHealth <= 0.0f) || !BloodOn() || !Func_54d790()) goto L832;
+    if (!(ped->m_fHealth <= 0.0f) || !BloodOn() || !CLocalisation::KickingWhenDown()) goto L832;
     if (!ped->m_intelligence->GetTaskManager()->GetSimplestActiveTask()) goto L832;
     if (ped->m_intelligence->GetTaskManager()->GetSimplestActiveTask()->GetTaskType() != 0xda) goto L832;
     {

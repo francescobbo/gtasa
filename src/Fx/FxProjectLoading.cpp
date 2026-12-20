@@ -121,46 +121,7 @@ bool FxEmitterBP_c::LoadTextures(char* textures, int version) {
     return true;
 }
 
-// keyword -> info type; the 0x2000+ ones read an extra "%s %d" line from version 0.7 on
-static const struct {
-    const char* name;
-    int type;
-} kFxInfoTypes_5d5[] = {
-    {"FX_INFO_EMRATE_DATA:", 0x1001},
-    {"FX_INFO_EMSIZE_DATA:", 0x1004},
-    {"FX_INFO_EMSPEED_DATA:", 0x1008},
-    {"FX_INFO_EMDIR_DATA:", 0x1010},
-    {"FX_INFO_EMANGLE_DATA:", 0x1020},
-    {"FX_INFO_EMLIFE_DATA:", 0x1040},
-    {"FX_INFO_EMPOS_DATA:", 0x1080},
-    {"FX_INFO_EMWEATHER_DATA:", 0x1100},
-    {"FX_INFO_EMROTATION_DATA:", 0x1200},
-    {"FX_INFO_NOISE_DATA:", 0x2001},
-    {"FX_INFO_FORCE_DATA:", 0x2002},
-    {"FX_INFO_FRICTION_DATA:", 0x2004},
-    {"FX_INFO_ATTRACTPT_DATA:", 0x2008},
-    {"FX_INFO_ATTRACTLINE_DATA:", 0x2010},
-    {"FX_INFO_GROUNDCOLLIDE_DATA:", 0x2020},
-    {"FX_INFO_WIND_DATA:", 0x2040},
-    {"FX_INFO_JITTER_DATA:", 0x2080},
-    {"FX_INFO_ROTSPEED_DATA:", 0x2100},
-    {"FX_INFO_FLOAT_DATA:", 0x2200},
-    {"FX_INFO_UNDERWATER_DATA:", 0x2400},
-    {"FX_INFO_COLOUR_DATA:", 0x4001},
-    {"FX_INFO_SIZE_DATA:", 0x4002},
-    {"FX_INFO_SPRITERECT_DATA:", 0x4004},
-    {"FX_INFO_HEATHAZE_DATA:", 0x4008},
-    {"FX_INFO_TRAIL_DATA:", 0x4010},
-    {"FX_INFO_FLAT_DATA:", 0x4020},
-    {"FX_INFO_DIR_DATA:", 0x4040},
-    {"FX_INFO_ANIMTEX_DATA:", 0x4080},
-    {"FX_INFO_COLOURRANGE_DATA:", 0x4100},
-    {"FX_INFO_SELFLIT_DATA:", 0x4200},
-    {"FX_INFO_COLOURBRIGHT_DATA:", 0x4400},
-    {"FX_INFO_SMOKE_DATA:", 0x8001},
-};
-
-// behavioural: the original is an unrolled strcmp chain over the same keywords in this order
+// Android FxInfoManager_c::Load. Steam compares the integer version with 0.7.
 // 0x5d5350
 void CFxInfoList::Load(FILE* f, int version) {
     char line[256];
@@ -168,24 +129,233 @@ void CFxInfoList::Load(FILE* f, int version) {
     Func_4b2950(f, line, 256);
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &m_num);
-    *(short*)&field_8 = -1;
+    field_8 = -1;
+    field_9 = -1;
     m_infos = (FxInfo_c**)gFxManager.m_pool.GetMem(m_num * sizeof(FxInfo_c*), sizeof(void*));
     for (int i = 0; i < m_num; i++) {
         int flag = 1;
         Func_4b2950(f, line, 256);
         sscanf(line, "%s", word);
-        for (int k = 0; k < sizeof(kFxInfoTypes_5d5) / sizeof(kFxInfoTypes_5d5[0]); k++) {
-            if (strcmp(word, kFxInfoTypes_5d5[k].name) != 0)
-                continue;
-            int type = kFxInfoTypes_5d5[k].type;
-            if (type >= 0x2001 && version >= 0.7) {
+        if (strcmp(word, "FX_INFO_EMRATE_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1001);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMSIZE_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1004);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMSPEED_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1008);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMDIR_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1010);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMANGLE_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1020);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMLIFE_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1040);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMPOS_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1080);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMWEATHER_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1100);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_EMROTATION_DATA:") == 0) {
+            m_infos[i] = CreateInfo(0x1200);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_NOISE_DATA:") == 0) {
+            if (version >= 0.7) {
                 Func_4b2950(f, line, 256);
                 sscanf(line, "%s %d", word, &flag);
             }
-            m_infos[i] = CreateInfo(type);
+            m_infos[i] = CreateInfo(0x2001);
             m_infos[i]->Load(f, version);
             Func_4b2950(f, line, 256);
-            break;
+        } else if (strcmp(word, "FX_INFO_FORCE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2002);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_FRICTION_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2004);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_ATTRACTPT_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2008);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_ATTRACTLINE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2010);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_GROUNDCOLLIDE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2020);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_WIND_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2040);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_JITTER_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2080);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_ROTSPEED_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2100);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_FLOAT_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2200);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_UNDERWATER_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x2400);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_COLOUR_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4001);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_SIZE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4002);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_SPRITERECT_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4004);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_HEATHAZE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4008);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_TRAIL_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4010);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_FLAT_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4020);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_DIR_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4040);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_ANIMTEX_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4080);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_COLOURRANGE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4100);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_SELFLIT_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4200);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_COLOURBRIGHT_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x4400);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
+        } else if (strcmp(word, "FX_INFO_SMOKE_DATA:") == 0) {
+            if (version >= 0.7) {
+                Func_4b2950(f, line, 256);
+                sscanf(line, "%s %d", word, &flag);
+            }
+            m_infos[i] = CreateInfo(0x8001);
+            m_infos[i]->Load(f, version);
+            Func_4b2950(f, line, 256);
         }
         m_infos[i]->m_flag = (unsigned char)flag; // sic: also when no keyword matched
         unsigned short t = m_infos[i]->m_type;

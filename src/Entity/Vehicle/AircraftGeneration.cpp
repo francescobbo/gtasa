@@ -1,7 +1,6 @@
 // Boundary: unproven: objmap low confidence (between CPlane and CQuadBike). Ambient plane / police helicopter
 // generation (PlaneGeneration at 0x702200). Placeholder names; globals and layouts by offset.
 #include <stdlib.h>
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
@@ -25,6 +24,7 @@
 #include "DataGlobalsC.h"
 #include "World.h"
 #include "Camera.h"
+#include "TheScripts.h"
 unsigned int CPlane::GenPlane_LastTimeGenerated; // 0xcb918c name: Android CPlane::GenPlane_LastTimeGenerated (data layout order)
 
 int CPlane::GenPlane_Status; // 0xcb9188 (1: a model is chosen, create when loaded) name: Android CPlane::GenPlane_Status (data layout order)
@@ -35,7 +35,6 @@ extern short gWeatherRegion;                       // 0xd0d064
 int CountAircraft();                        // 0x7018c0
 bool AreWeInNoPlaneZone();                                // 0x701910
 bool AreWeInNoBigPlaneZone();                                // 0x701a30
-bool Func_469de0();                                // 0x469de0
 bool IsPlayerInSpecialArea();                      // 0x4449a0
 void RequestModel(int id, int flags);       // 0x408b00
 
@@ -288,7 +287,7 @@ void PlaneGeneration() {
             return;
     }
     if (gZoneGangStrengthSum) {
-        if (!Func_469de0() && gTimeMs > CPlane::GenPlane_LastTimeGenerated + 350000) {
+        if (!CTheScripts::IsPlayerOnAMission() && gTimeMs > CPlane::GenPlane_LastTimeGenerated + 350000) {
             CPlane::GenPlane_Status = 1;
             CPlane::GenPlane_ModelIndex = 0x1f1;
             return;

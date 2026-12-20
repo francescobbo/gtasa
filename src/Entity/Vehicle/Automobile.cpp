@@ -5270,7 +5270,7 @@ void CAutomobile::ProcessHarvester() {
                                     if (right < 4.0f) {
                                         float up = fabs(DotProduct(diff, m->at));
                                         if (up < 4.0f) {
-                                            obj->TakeDamage(99999.0f, 0, 0, this, 0x32);
+                                            obj->ObjectDamage(99999.0f, 0, 0, this, 0x32);
                                         }
                                     }
                                 }

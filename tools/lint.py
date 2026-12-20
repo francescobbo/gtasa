@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Source lints for src/ and include/, with fixes that are proven not to change the object code.
 
-Usage: lint.py [--rule NAME]... [FILE...]          report; exit 1 if a rule has more violations than its baseline
+Usage: lint.py [--rule NAME]... [FILE|DIR...]      report; exit 1 if a rule has more violations than its baseline
        lint.py --update-baseline                   record the present counts in tools/lint-baseline.txt
        lint.py --fix [--rule NAME]... [FILE...]    fix them, then verify (see below)
        lint.py --list                              the rules
@@ -35,6 +35,13 @@ Rules:
   class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
                  a source file is private to its unit, so the next unit that needs the class writes a copy.
                  Counted: the definitions in .cpp files.
+  decls-top      in a source file, every declaration at file scope (globals, `extern`s, prototypes, typedefs,
+                 `using`, class/enum definitions) stands above the first function definition, under the
+                 includes. Explicit template instantiations (`template void X<T>::F();`) are exempt: they emit
+                 code, and their place can decide the object's function order. Counted: the declarations.
+  no-decl-in-source  a source file declares no `extern` variable (file or block scope) and no function
+                 prototype: the declaration lives in the owner's header, and the source includes it. `static`
+                 prototypes (the unit's own internal functions) are exempt. Counted: the declarations.
   no-raw-new     no allocation by a literal byte count: `operator new(0x70)`, `CTask::operator new(0x38)`,
                  `operator new[](n * 0x34)`, `malloc(0x1c)`. The size of an object is its type: write
                  `new CTaskX(...)` (or `new (place) CTaskX(...)`, `new T[n]`), or `sizeof(T)` where the raw call is
@@ -140,7 +147,8 @@ def tracked(paths=None):
     out = [f for f in out if os.path.exists(os.path.join(ROOT, f))]  # deleted, not committed yet
     if paths:
         want = {os.path.relpath(os.path.abspath(p), ROOT) for p in paths}
-        out = [f for f in out if f in want]
+        dirs = tuple(w.rstrip("/") + "/" for w in want if os.path.isdir(os.path.join(ROOT, w)))
+        out = [f for f in out if f in want or f.startswith(dirs)]  # a directory: every file under it
     return out
 
 
@@ -538,6 +546,135 @@ def check_class_in_header(path, lines):
     return [(i + 1, "`%s` is defined in a source file" % name) for name, i, body in class_bodies(lines)]
 
 
+# ---------------------------------------------------------------- rules: decls-top, no-decl-in-source
+
+TYPE_HEAD = re.compile(r"^(?:template\s*<.*>\s*)?(?:typedef\s+)?(?:class|struct|union|enum)\b")
+INSTANTIATION = re.compile(r"^(?:extern\s+)?template\s+(?!<)")  # `template void X<T>::F();`: it emits code
+TRANSPARENT = re.compile(r"^(?:namespace\b[\w\s:]*|extern\s*\"\"\s*)$")  # code_lines() empties strings: "C" -> ""
+
+
+def file_statements(lines):
+    """[(first line index, last line index, text, kind)] of the declarations and definitions at file scope (inside
+    namespaces and `extern "C" {` too). kind: 'func' (a function definition), 'type' (a class/struct/union/enum
+    definition or declaration), 'inst' (an explicit template instantiation), 'decl' (anything else that ends in `;`: a variable, a prototype, a typedef...).
+    Preprocessor lines are skipped; text is the code without comments, string contents and bodies."""
+    code, out = code_lines(lines), []
+    stack = []  # per open brace: 'ns' (transparent) or the kind of the statement that opened it
+    text, start, cont = "", None, False
+    for i, c in enumerate(code):
+        s = c.strip()
+        was_cont, cont = cont, False
+        if was_cont or s.startswith("#"):
+            cont = s.endswith("\\")
+            continue
+        for ch in c:
+            opaque = any(k != "ns" for k in stack)
+            if opaque:
+                if ch == "{":
+                    stack.append("inner")
+                elif ch == "}":
+                    k = stack.pop()
+                    if k == "func" and not any(x != "ns" for x in stack):
+                        out.append((start, i, text.strip(), "func"))
+                        text, start = "", None
+                continue
+            if ch == "{":
+                t = text.strip()
+                if TRANSPARENT.match(t):
+                    stack.append("ns")
+                    text, start = "", None
+                    continue
+                if TYPE_HEAD.match(t):
+                    kind = "type"
+                elif "(" in t and "=" not in t.split("(")[0]:
+                    kind = "func"
+                elif not t and out and out[-1][3] == "func" and out[-1][1] >= i - 1:
+                    kind = "func"  # the body after a constructor's `m{x}` initializer
+                    start = out[-1][0]
+                else:
+                    kind = "decl"  # an initializer: `T a[] = {...};`, `T g{1};`
+                stack.append(kind)
+                text += "{}"
+                if start is None:
+                    start = i
+                continue
+            if ch == "}":
+                if stack:
+                    stack.pop()  # closes a namespace
+                text, start = "", None
+                continue
+            if ch == ";":
+                t = text.strip()
+                if t:
+                    out.append((start, i, t, "type" if TYPE_HEAD.match(t) and "(" not in t else
+                                "inst" if INSTANTIATION.match(t) else "decl"))
+                text, start = "", None
+                continue
+            if start is None and not ch.isspace():
+                start = i
+            text += ch
+        if start is not None:
+            text += " "
+    return out
+
+
+def check_decls_top(path, lines):
+    """Every non-function at file scope of a source file stands above its first function definition."""
+    if not path.endswith((".cpp", ".c")):
+        return []
+    st = file_statements(lines)
+    first = next((a for a, b, t, k in st if k == "func"), None)
+    if first is None:
+        return []
+    return [(a + 1, "`%s` is below the first function (line %d)" % (re.sub(r"\s+", " ", t)[:80], first + 1))
+            for a, b, t, k in st if k not in ("func", "inst") and a > first]
+
+
+def _is_prototype(t):
+    """A file-scope declaration that declares a function, not a variable: the name is followed by a parameter list
+    (`int F(int);`, `void (*G())();`), not by constructor arguments (`CVector g(0.0f, 1.0f, 0.0f);`)."""
+    if re.match(r"^(?:typedef|using|friend|template\s+(?:class|struct)|static_assert)\b", t):
+        return False
+    head = t.split("=")[0]
+    m = re.search(r"\b(?:operator\s*\S+?|~?[A-Za-z_]\w*)\s*\(", head)
+    if not m or re.match(r"^\(\s*\*", head[m.end() - 1:]):  # `T (*fp)(int);`: a pointer variable
+        return False
+    depth, j = 1, m.end()
+    while j < len(head) and depth:
+        depth += {"(": 1, ")": -1}.get(head[j], 0)
+        j += 1
+    args = head[m.end():j - 1].strip()
+    if not args or args == "void":
+        return True
+    # constructor arguments: a literal, an address, an arithmetic or a string
+    return not any(re.match(r'^\s*(?:[-+]?[\d.]|&|""|\w+\s*[-+/]\s*\w|true\b|false\b|nullptr\b|NULL\b)', a)
+                   for a in args.split(","))
+
+
+def check_no_decl_in_source(path, lines):
+    """No `extern` variable and no function prototype in a source file: the declaration has a header home.
+    `static` prototypes (the unit's own functions) are not counted."""
+    if not path.endswith((".cpp", ".c")):
+        return []
+    out, st = [], file_statements(lines)
+    for a, b, t, k in st:
+        if k != "decl" or re.match(r"^(?:static|inline\s+static|static\s+inline)\b", t):
+            continue
+        if _is_prototype(t):
+            out.append((a + 1, "function declaration `%s` in a source file" % re.sub(r"\s+", " ", t)[:80]))
+        elif re.match(r"^extern\b", t) and "=" not in t:
+            out.append((a + 1, "extern variable `%s` in a source file" % re.sub(r"\s+", " ", t)[:80]))
+    # block scope: `extern T x;` inside a function body
+    code = code_lines(lines)
+    for a, b, t, k in st:
+        if k == "func":
+            for i in range(a, b + 1):
+                seg = code[i] if i > a else code[i][code[i].find("{") + 1:] if "{" in code[i] else ""
+                for m in re.finditer(r"(?:^|[{;}])\s*(extern\b(?!\s*\"\")[^(;{]*);", seg):
+                    out.append((i + 1, "extern variable `%s` in a function body" % m.group(1).strip()[:80]))
+    return sorted(out)
+
+
 # ---------------------------------------------------------------- rule: one-global-type (whole tree)
 
 GLOBAL_DECL = re.compile(r"^\s*(?:extern\s+)?(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*(?:=[^;]*)?;"
@@ -803,6 +940,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-ctor-names": (check_no_ctor_names, None),
          "no-address-class-names": (check_no_address_class_names, None),
          "class-in-header": (check_class_in_header, None),
+         "decls-top": (check_decls_top, None),
+         "no-decl-in-source": (check_no_decl_in_source, None),
          "no-global-view": (check_no_global_view, None),
          "no-pad-access": (check_no_pad_access, None),
          "no-raw-new": (check_no_raw_new, None),

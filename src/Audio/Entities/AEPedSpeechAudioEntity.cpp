@@ -534,7 +534,7 @@ void SetUpConversation() {
 // two peds with different voices, both able and not talking, both within 40 of the camera, start a
 // conversation
 // 0x4f00a0
-bool Func_4f00a0(CPed *a, CPed *b) {
+bool CAEPedSpeechAudioEntity::RequestPedConversation(CPed *a, CPed *b) {
     CVector difference;
     if (gAllSpeechDisabled)
         return false;

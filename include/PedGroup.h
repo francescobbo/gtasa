@@ -57,7 +57,7 @@ public:
     CPedGroupMembership* CopyFrom_616bb0(const CPedGroupMembership& o); // 0x616bb0 0x613b80
     void RemoveFollowers_616c90(bool keepMission);                      // 0x616c90 the followers removed (keepMission: not the mission peds)
     void RemoveFollowers_616ce0(int n);                                 // 0x616ce0 up to n followers (not mission peds) removed
-    __declspec(noinline) void Func_616d30(CPed* p);                     // 0x616d30 (removes a follower; kept out of line: 0x617570 calls it)
+    __declspec(noinline) void RemoveMemberPed(CPed* p);                     // 0x616d30 (removes a follower; kept out of line: 0x617570 calls it) (Android: RemoveMember(CPed*), an overload of RemoveMember(int); a distinct name for the build tools)
     CPedGroup* group;                                                   // +0x0
     CPed* members[7];                                                   // +0x4 followers
     CPed* leader;                                                       // +0x20
@@ -75,13 +75,13 @@ public:
     void SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pairs, int slot, bool force);   // 0x612fe0 a copy of t for p's pair (kept when force is clear and the type is the same)
     void Func_6132f0();                                                                  // 0x6132f0
     CTask* GetTaskMain(CPed* p);                                                         // 0x6141e0 p's task (+0x14c, else +0xc, else default pairs) (gta-reversed, by behaviour)
-    CTask* Func_614270(CPed* p);                                                         // 0x614270 p's task in the +0xac pairs
+    CTask* GetTaskSecondary(CPed* p);                                                         // 0x614270 p's task in the +0xac pairs
     int GetTaskSecondarySlot(CPed* p);                                                            // 0x6142b0 field_8 of p's +0xac pair (-1) (gta-reversed, by behaviour)
     void ProcessIgnorePlayerGroup();                                                                  // 0x6144b0 (gta-reversed, by behaviour)
     void SetScriptCommandTask(CPed* p, CTask* t);                                        // 0x6141a0 a copy of t for p's +0x14c pair (forced)
     CTask* GetTaskScriptCommand(CPed* p);                                                // 0x6142f0 p's +0x14c task (0)
     void ComputeDefaultTasks(CPed* p);                                                           // 0x6145e0 p's default tasks (all when 0) dropped, then reallocated (gta-reversed, by behaviour)
-    bool Func_614370(CPed* p, CTask* t);                                                 // 0x614370 p's task of t's type deleted (+0x14c, +0xc, else +0xac and default pairs)
+    bool ReportFinishedTask(CPed* p, CTask* t);                                                 // 0x614370 p's task of t's type deleted (+0x14c, +0xc, else +0xac and default pairs)
     bool Func_613190(CPed* p, CTask* t, CPedTaskPair* pairs);                            // 0x613190 p's pair's task of t's type deleted
     bool IsGroupResponding();                                                                  // 0x613240 any +0xc or +0xac pair with a ped and a task (gta-reversed, by behaviour)
     bool IsCurrentEventValid();                                                                  // 0x613280 (gta-reversed, by behaviour)

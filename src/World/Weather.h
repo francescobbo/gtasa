@@ -24,3 +24,8 @@ extern float gRain; // 0xd0d074
 extern float gWeatherA; // 0xd0d050
 extern float gWind; // 0xd0d040 wind strength (Entity.cpp)
 extern float gTrafficLightsBrightness; // 0xd0cffc (Weather.cpp)
+
+class CWeather {
+public:
+    static int IsRaining(); // 0x4b36b0
+};

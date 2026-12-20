@@ -12,7 +12,9 @@
 #include <math.h>
 #include "Timer.h"
 #include "PointRoute.h"
+#include "tasks/TaskTimer.h"
 #include "CarEnterExit.h"
+#include "PedPlacement.h"
 
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);
 void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);
@@ -23,34 +25,25 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void Func_675e30(CPed* p);                      // 0x675e30
-bool Func_624a40(CVector* pos);                 // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,
-                                                                           float a4, float a5, float a6, int a7) {
-    m_TargetRadius = a4;
-    m_Vehicle = veh;
-    m_SlowDownDist = a5;
-    m_MoveState = a1;
-    m_MaxSeekDist = a6;
-    m_bIsDriver = a2;
-    m_MaxSeekTime = a7;
-    this->timer_start = 0;
-    this->timer_interval = 0;
-    this->timer_on = 0;
-    this->field_31 = 0;
+                                                                           float a4, float a5, float a6, int a7)
+    : m_Vehicle(veh), m_MoveState(a1), m_bIsDriver(a2), m_TargetRadius(a4), m_SlowDownDist(a5), m_MaxSeekDist(a6),
+      m_MaxSeekTime(a7) {
+    CTaskTimer& timer = *(CTaskTimer*)&timer_start;
+    timer.start = 0;
+    timer.length = 0;
+    timer.set = false;
+    timer.reset = false;
     m_TargetDoor = 0;
-    m_TargetPt.x = 0.0f;
-    m_TargetPt.y = 0.0f;
-    m_TargetPt.z = 0.0f;
+    m_TargetPt.Set(0.0f, 0.0f, 0.0f);
     m_TargetSeat = a3;
-    this->field_48 = 0;
-    this->arrived = 0;
-    this->m_RouteToDoor = 0;
+    field_48 = 0;
+    arrived = 0;
+    m_RouteToDoor = 0;
     if (m_Vehicle)
         m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
 }
@@ -71,7 +64,6 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority
     return m_pSubTask->MakeAbortable(ped, priority, event);
 }
 
-void Func_4680f0(CPointRoute* route); // 0x4680f0 frees a route (pool 0xc018c8)
 // releases the vehicle reference and the +0x4c route
 
 // 0x66a7c0
@@ -129,7 +121,7 @@ CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
     if (m_Vehicle)
         m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
     if (this->m_RouteToDoor)
-        Func_4680f0(this->m_RouteToDoor);
+        delete this->m_RouteToDoor;
 }
 
 // emitted with the vtable (outside the row)
@@ -172,19 +164,19 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     if (type == 0x33c || type == 0xca || type == 0xcb || type == 0x32a) {
         if (m_TargetDoor) {
             CVector t;
-            Func_674f20(&t, m_Vehicle, m_TargetDoor);
+            CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
             m_TargetPt = t;
         }
         return m_pSubTask;
     }
     if (type == 0x389) {
         CVector t;
-        CVector door = *Func_674f20(&t, m_Vehicle, m_TargetDoor);
+        CVector door = *CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
         if (!IsNearVehicle(ped)) {
             m_TargetPt = door;
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         }
-        if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &door)) {
+        if (!CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(ped, (CEntity*)m_Vehicle, &door)) {
             m_TargetPt = door;
             return CreateSubTask(0x384, ped);
         }
@@ -201,7 +193,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     if (type != 0x384)
         return 0;
     CVector door;
-    Func_674f20(&door, m_Vehicle, m_TargetDoor);
+    CCarEnterExit::GetPositionToOpenCarDoor(&door, m_Vehicle, m_TargetDoor);
     CTask* st;
     if (!IsNearVehicle(ped)) {
         m_TargetPt = door;
@@ -209,7 +201,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     } else if (!m_TargetSeat) {
         int newDoor = 0;
         bool ok = m_bIsDriver ? GetNearestCarDoor(ped, m_Vehicle, &door, &newDoor)
-                           : (bool)Func_6771e0(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, true, true);
+                           : (bool)CCarEnterExit::GetNearestCarPassengerDoor(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, true, true);
         if (ok) {
             st = m_pSubTask;
             m_TargetPt = door;
@@ -219,7 +211,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
             m_TargetPt = door;
             st = new CTaskSimpleStandStill(1, false, false, 8.0f);
         } else {
-            bool ok2 = Func_6771e0(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, false, true);
+            bool ok2 = CCarEnterExit::GetNearestCarPassengerDoor(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, false, true);
             m_TargetPt.x = door.x;
             m_TargetPt.y = door.y;
             if (ok2) {
@@ -233,7 +225,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         }
     } else {
         CVector t;
-        Func_674f20(&t, m_Vehicle, m_TargetDoor);
+        CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
         m_TargetPt = t;
         ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, 0);
         st = m_pSubTask;
@@ -273,7 +265,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
             return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Vehicle, m_TargetDoor, 0);
         case 0x389: {
             CVector t;
-            Func_674f20(&t, m_Vehicle, m_TargetDoor);
+            CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
             m_TargetPt = t;
             ped->m_nThirdPedFlags |= 8;
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
@@ -308,7 +300,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
         if (m_TargetSeat) {
             m_TargetDoor = m_TargetSeat;
             CVector t;
-            Func_674f20(&t, veh, m_TargetSeat);
+            CCarEnterExit::GetPositionToOpenCarDoor(&t, veh, m_TargetSeat);
             m_TargetPt = t;
         } else if (GetNearestCarDoor(ped, veh, &m_TargetPt, &m_TargetDoor)) {
             this->timer_start = gTimeMs;
@@ -317,12 +309,12 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
         } else
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!m_TargetSeat) {
-        if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, true, true)) {
+        if (CCarEnterExit::GetNearestCarPassengerDoor(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, true, true)) {
             this->timer_start = gTimeMs;
             this->timer_interval = m_MaxSeekTime;
             timer_on = 1;
-        } else if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, false, true)) {
-            if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
+        } else if (CCarEnterExit::GetNearestCarPassengerDoor(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, false, true)) {
+            if (!CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(ped, (CEntity*)m_Vehicle, &m_TargetPt))
                 return CreateSubTask(0x33c, ped);
             ComputeRouteToDoor(ped);
             return CreateSubTask(0x389, ped);
@@ -335,13 +327,13 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         m_TargetDoor = m_TargetSeat;
         CVector t;
-        Func_674f20(&t, m_Vehicle, m_TargetSeat);
+        CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetSeat);
         m_TargetPt = t;
         this->timer_start = gTimeMs;
         this->timer_interval = m_MaxSeekTime;
         timer_on = 1;
     }
-    if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
+    if (!CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(ped, (CEntity*)m_Vehicle, &m_TargetPt))
         return CreateSubTask(0x384, ped);
     ComputeRouteToDoor(ped);
     return CreateSubTask(0x389, ped);

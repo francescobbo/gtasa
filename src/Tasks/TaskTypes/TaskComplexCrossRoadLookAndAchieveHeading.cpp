@@ -26,7 +26,7 @@ bool CTaskComplexCrossRoadLookAndAchieveHeading::MakeAbortable(CPed* a, int b, C
 
 
 // 0x653d20
-CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, CPed* ped) {
+CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::CreateSubTask(int type, CPed* ped) {
     if (type == 0x190) return new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0);
     if (type == 0x386) return new CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
     return 0;

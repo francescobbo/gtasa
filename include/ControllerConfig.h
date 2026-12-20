@@ -24,7 +24,7 @@ public:
     __declspec(noinline) void ResetSettingOrder(int action);
     char* Func_53d620(int action);
     char* Func_53d6f0(int action);
-    char* BindingLabel(int action, int rank);
+    char* BindingLabel(int action, int rank); // 0x541370
     char* Func_53e440(int action, int type);
     void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
     void SetControllerKeyAssociatedWithAction(int action, int key, int slot);

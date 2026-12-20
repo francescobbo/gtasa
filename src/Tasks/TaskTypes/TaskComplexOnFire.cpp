@@ -18,7 +18,7 @@ int CTaskComplexOnFire::GetTaskType() { return 250; }
 
 // 0x655800
 // out: the damage calculator's response (the asm passes it on as an int*)
-void Func_655800(CPed* ped, float* out) {
+void CTaskComplexOnFire::ComputeFireDamage(CPed* ped, float* out) {
     if (ped->m_physicalFlags & 0x80000) return;
     CEntity* by = nullptr;
     if (ped->m_pFire) by = ped->m_pFire->m_EntityStartedFire;

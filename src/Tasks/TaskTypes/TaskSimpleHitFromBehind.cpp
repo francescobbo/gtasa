@@ -9,7 +9,7 @@ CTask* CTaskSimpleHitFromBehind::Clone() { return new CTaskSimpleHitFromBehind()
 // 0x67c680 target: ??_GCTaskSimpleHitFromBehind@@UAEPAXI@Z
 
 // 0x679430
-bool CTaskSimpleHitFromBehind::Func_679430(int arg0) {
+bool CTaskSimpleHitFromBehind::IsInterruptable(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
     return false;
 }

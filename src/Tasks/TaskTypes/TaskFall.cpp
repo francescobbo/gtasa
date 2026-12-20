@@ -3,7 +3,6 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Event.h"
 #include "Task.h"
-#include "RdataConsts.h"
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -23,29 +22,29 @@ bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {
     CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, 0x7d);
     if (!anim) anim = GetAssociation(ped->m_rwObject, 0x7c);
     if (b == 2) {
-        CAnimBlendAssociation* other = GetAssociation(ped->m_rwObject, m_nAnimId);
+        // Naming the clump keeps the event calls in the original scratch registers.
+        RwObject* rw = ped->m_rwObject;
+        CAnimBlendAssociation* other = GetAssociation(rw, m_nAnimId);
         if (other) other->blendDelta = -1000.0f;
         if (anim) anim->blendDelta = -1000.0f;
         m_bIsFinished = 1;
         m_nCurrentDownTime = 0;
         return true;
     }
-    if (b != 1 || c == 0) return false;
-    CEvent* ev = c;
-    if ((ev->GetEventType() != 9 || 1.0f <= ped->m_fHealth) &&
-        ev->GetEventType() != 0x42 && ev->GetEventPriority() != 0x47 && ev->GetEventType() != 0x5d)
-        return false;
-    float v = -2.0f;
-    if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = -8.0f;
-    if (anim) anim->blendDelta = v;
-    if (m_pAnim) {
-        m_pAnim->blendDelta = v;
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+    if (b == 1 && c && ((c->GetEventType() == 9 && ped->m_fHealth < 1.0f) || c->GetEventType() == 0x42 || c->GetEventPriority() == 0x47 || c->GetEventType() == 0x5d)) {
+        float v = -2.0f;
+        if (c->GetEventType() == 0x42 || c->GetEventType() == 0x5d) v = -8.0f;
+        if (anim) anim->blendDelta = v;
+        if (m_pAnim) {
+            m_pAnim->blendDelta = v;
+            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+        }
+        m_pAnim = 0;
+        m_nCurrentDownTime = 0;
+        m_bIsFinished = 1;
+        return true;
     }
-    m_pAnim = 0;
-    m_nCurrentDownTime = 0;
-    m_bIsFinished = 1;
-    return true;
+    return false;
 }
 
 // 0x6a3c00
@@ -157,7 +156,7 @@ bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* a, int b, CEvent* c) {
 CTask* CTaskComplexFallAndGetUp::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
 
 // 0x6a4050
-CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
+CTask* CTaskComplexFallAndGetUp::CreateSubTask(int type) {
     switch (type) {
         case 0xcd:
             return new CTaskSimpleGetUp();
@@ -210,7 +209,7 @@ CTask* CTaskComplexFallAndStayDown::CreateFirstSubTask(CPed* p) { return new CTa
 CTask* CTaskComplexFallAndStayDown::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a4340
-CTaskSimpleFall* CTaskComplexFallAndStayDown::Func_6a4340(int taskType) {
+CTaskSimpleFall* CTaskComplexFallAndStayDown::CreateSubTask(int taskType) {
     CTaskSimpleFall* result = 0;
     if (taskType == 207) {
         result = new CTaskSimpleFall(field_c, field_10, 99999999);

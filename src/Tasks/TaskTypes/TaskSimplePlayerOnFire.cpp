@@ -9,8 +9,8 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "Timer.h"
-bool Func_54d7f0();                      // 0x54d7f0 (a global flag at 0xbffed8)
-void Func_655800(CPed* ped, float* out); // 0x655800 out: two floats and a flag (+0x8)
+#include "GameFlags.h"
+#include "tasks/TaskComplexClasses.h"
 
 // 0x6559e0
 int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
@@ -52,11 +52,11 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* p) {
     out[0] = 0.0f;
     out[1] = 0.0f;
     *(int*)&out[2] = r;
-    Func_655800(ped, out);
+    CTaskComplexOnFire::ComputeFireDamage(ped, out);
     if (*(char*)&out[2] != r) {
         if (field_14 != r)
             return true;
-        if (Func_54d7f0())
+        if (CLocalisation::PedsOnFire())
             ped->Say(0x15a, r, 0.1f, r, r, r);
         CEventDamage ev(0, gTimeMs, 0x25, 3, r, r, (ped->m_nPedFlags >> 8) & 1);
         ev.response = *(CDamageResponse*)out;
@@ -64,7 +64,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* p) {
         field_14 = 1;
         return r;
     }
-    if (Func_54d7f0())
+    if (CLocalisation::PedsOnFire())
         ped->Say(0x15a, r, 0.1f, r, r, r);
     return r;
 }

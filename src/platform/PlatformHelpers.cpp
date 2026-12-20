@@ -1,7 +1,6 @@
 // Boundary: unproven (no RTTI, no dynamic initialiser): platform helpers of 0x77ab10-0x77c230: pad and key helpers,
 // gamma ramp, system information, and the DirectShow movie player (0x77b5d0, in the middle of the run).
 #include <windows.h>
-#include "RdataConsts.h"
 #include "Text.h"
 #include <math.h>
 #include <stddef.h> // intptr_t
@@ -379,18 +378,18 @@ int Func_77b340() {
     return 1;
 }
 
-// 0x8bee9c: CLSID_FilterGraph (from the error text)
-extern const GUID gClsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-// 0x8d2f2c: IID_IGraphBuilder
-extern const GUID gIidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-// 0x8be78c: IID_IMediaControl
-extern const GUID gIidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-// 0x8be7ac: IID_IMediaEventEx
-extern const GUID gIidMediaEventEx = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-// 0x8d2ffc: IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
-extern const GUID gIidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
-// 0x8be7dc: IID_IVideoWindow
-extern const GUID gIidVideoWindow = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+// CLSID_FilterGraph (from the error text)
+extern const GUID gClsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8bee9c
+// IID_IGraphBuilder
+extern const GUID gIidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8d2f2c
+// IID_IMediaControl
+extern const GUID gIidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be78c
+// IID_IMediaEventEx
+extern const GUID gIidMediaEventEx = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7ac
+// IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
+extern const GUID gIidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}}; // 0x8d2ffc
+// IID_IVideoWindow
+extern const GUID gIidVideoWindow = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}}; // 0x8be7dc
 int SetVideoWindowPosition();               // 0x77a820
 
 // Plays a movie full-window as a child of the game window: builds the DirectShow graph, puts it
@@ -614,8 +613,11 @@ float gPadRY; // 0xd18b14
 float gPadLX; // 0xd18b18
 float gPadLY; // 0xd18b1c
 
-// Flag bit set by each mask in gXInputButtonMasks, in table order.
-static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x20, 0x1000, 0x4000, 0x8000, 0x2000, 0x200, 0x400};
+static inline bool XInputButtonDown(const XINPUT_STATE* st, int button) {
+    if (gXInputButtonMasks[button] & st->Gamepad.wButtons)
+        return true;
+    return false;
+}
 
 // XInput state to the pad flags (buttons, triggers over a threshold, shift keys) and the stick
 // values. Returns 1. The pad index is unused.
@@ -635,27 +637,52 @@ int ProcessXInputState(int, XINPUT_STATE* st) {
     gPadRX = (float)(st->Gamepad.sThumbRX * 0.000030517578125);
     gPadRY = (float)(st->Gamepad.sThumbRY * 0.000030517578125);
 
-    unsigned cur = 0;
-    for (int i = 0; i < 14; i++)
-        if (gXInputButtonMasks[i] & st->Gamepad.wButtons)
-            cur |= kPadFlag[i];
-    // triggers: the comparisons as the asm makes them (LT/K1 <= K2 sets 0x40, RT/K1 > K2 sets 0x80)
-    if (0.75 >= st->Gamepad.bLeftTrigger / 255.0)
-        cur |= 0x40;
-    if (st->Gamepad.bRightTrigger / 255.0 > 0.75)
-        cur |= 0x80;
-    gControls.m_NewXInputButtons = cur;
+    gControls.m_NewXInputButtons = 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 1) ? 0x1 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 0) ? 0x2 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 2) ? 0x4 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 3) ? 0x8 : 0;
+
+    // Read each pair before updating the state. The explicit 16-bit mask for the
+    // second button keeps MSVC from combining the two ORs before the store.
+    bool left = XInputButtonDown(st, 6);
+    bool right = XInputButtonDown(st, 7);
+    gControls.m_NewXInputButtons |= left ? 0x10 : 0;
+    unsigned short rightMask;
+    if (right)
+        rightMask = 0x20;
+    else
+        rightMask = 0;
+    gControls.m_NewXInputButtons |= rightMask;
+
+    bool leftTrigger = st->Gamepad.bLeftTrigger / 255.0 > 0.75;
+    bool rightTrigger = st->Gamepad.bRightTrigger / 255.0 > 0.75;
+    gControls.m_NewXInputButtons |= leftTrigger ? 0x40 : 0;
+    unsigned short rightTriggerMask;
+    if (rightTrigger)
+        rightTriggerMask = 0x80;
+    else
+        rightTriggerMask = 0;
+    gControls.m_NewXInputButtons |= rightTriggerMask;
+
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 5) ? 0x100 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 12) ? 0x200 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 13) ? 0x400 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 4) ? 0x800 : 0;
 
     // Shift keys: entry 4 (0x800) down sends 0x1c, up sends 0x1d, key code 1000.
     int key;
-    if (gXInputButtonMasks[4] & st->Gamepad.wButtons) {
-        if (!(gControls.m_OldXInputButtons & 0x800)) {
-            key = 1000;
-            SendKeyboardEvent(0x1c, &key);
-        }
-    } else if (gControls.m_OldXInputButtons & 0x800) {
+    if ((gXInputButtonMasks[4] & st->Gamepad.wButtons) && !(gControls.m_OldXInputButtons & 0x800)) {
+        key = 1000;
+        SendKeyboardEvent(0x1c, &key);
+    } else if ((gControls.m_OldXInputButtons & 0x800) && !(gXInputButtonMasks[4] & st->Gamepad.wButtons)) {
         key = 1000;
         SendKeyboardEvent(0x1d, &key);
     }
+
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 8) ? 0x1000 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 11) ? 0x2000 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 9) ? 0x4000 : 0;
+    gControls.m_NewXInputButtons |= XInputButtonDown(st, 10) ? 0x8000 : 0;
     return 1;
 }

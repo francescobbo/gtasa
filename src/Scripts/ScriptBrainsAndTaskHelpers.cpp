@@ -10,7 +10,6 @@
 #include "VehicleModelInfo.h"
 #include "PedScriptedTaskRecord.h"
 #include "WaitingForBrain.h"
-#include "RdataConsts.h"
 #include <math.h>
 #include "PlayerData.h"
 #include "PlayerInfo.h"
@@ -463,7 +462,7 @@ void CTaskComplexSeekEntity<T>::SetGoToPointDistance(float a0) { radius3 = a0; }
 // 0x4701a0 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE?AUCVector@@PAVCPed@@@Z
 
 // 0x4701d0
-CVector* CPlaceable::Func_4701d0() { return m_matrix ? &m_matrix->pos : (CVector*)&m_placement; }
+CVector* CPlaceable::GetPositionCopy() { return m_matrix ? &m_matrix->pos : (CVector*)&m_placement; }
 
 // 0x4701e0
 CParamRecord_46f3a0* CParamRecord_46f3a0::Func_4701e0(float a0, float a1, float a2, float a3) {

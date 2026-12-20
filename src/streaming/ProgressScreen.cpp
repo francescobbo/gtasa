@@ -8,7 +8,6 @@
 
 #include "Placeable.h"
 #include "AEAudioPlatform.h"
-#include "RdataConsts.h"
 #include "Text.h"
 #include "Vector.h"
 #include <windows.h>

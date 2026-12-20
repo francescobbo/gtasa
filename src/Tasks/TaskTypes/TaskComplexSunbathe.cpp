@@ -11,17 +11,20 @@
 #include "Object.h"
 #include "DataGlobalsC.h"
 
+static inline void InitSunbatheTimer(CTaskTimerData& t) {
+    t.start = 0;
+    t.length = 0;
+    t.set = false;
+    t.reset = false;
+}
+
 // 0x6542a0
-CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* t, unsigned char b) {
-    m_bStartStanding = b;
-    field_d = m_bBeachAnimsReferenced = m_bSunbatheAnimsReferenced = m_bAborted = 0;
-    sunbathe_time.start = 0;
-    sunbathe_time.length = 0;
-    sunbathe_time.set = false;
-    sunbathe_time.reset = false;
+CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* t, unsigned char b)
+    : m_bStartStanding(b), field_d(0), m_bBeachAnimsReferenced(0), m_bSunbatheAnimsReferenced(0), m_bAborted(0) {
+    InitSunbatheTimer(sunbathe_time);
     m_pTowel = t;
-    if (t) {
-        t->RegisterReference((CEntity**)&m_pTowel);
+    if (m_pTowel) {
+        m_pTowel->RegisterReference((CEntity**)&m_pTowel);
         m_pTowel->m_objectType = 5;
     }
     m_pBeachAnimBlock = CAnimManager::GetAnimationBlock("beach");
@@ -64,7 +67,7 @@ int IsSunbathingWeather() {
 
 // 0x6544a0
 // True unless the player is in a vehicle moving faster than the threshold (sum of squared move speed).
-bool CTaskComplexSunbathe::Func_6544a0() {
+bool CTaskComplexSunbathe::ShouldLoadSunbatheAnims() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* v = p->m_pVehicle;
     if (!(p->m_nPedFlags & 0x100) || !v) return true;

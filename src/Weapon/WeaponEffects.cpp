@@ -79,7 +79,7 @@ void ShutdownWeaponEffects() {
 // the crosshair's time to 400 ms from now. (The old view at 0xd16260 with stride 0x2c and time at +0x1c is gCrossHair[i]
 // at 0xd16278 + 0x2c*i with m_TimeWhenToDeactivate at +0x4: the same bytes.)
 // 0x775fa0
-void Func_775fa0(int i) { gCrossHair[i].m_TimeWhenToDeactivate = gTimeMs + 400; }
+void CWeaponEffects::ClearCrossHair(int i) { gCrossHair[i].m_TimeWhenToDeactivate = gTimeMs + 400; }
 
 extern int gScreenH;                                                                                // 0xca3db4
 float gCrosshairExtra_d162e0[2]; // 0xd162e0 per record ring growth

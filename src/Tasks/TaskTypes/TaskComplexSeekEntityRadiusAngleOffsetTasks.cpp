@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"
@@ -50,7 +49,7 @@ extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLig
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 // 0x49b9b0
-CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOffset::Func_49b9b0(CEntitySeekPosCalculatorRadiusAngleOffset* p0) {
+CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOffset::CopyRadiusAngle(CEntitySeekPosCalculatorRadiusAngleOffset* p0) {
     radius = p0->radius;
     angle = p0->angle;
     return this; // eax = this in the asm (0x49b9b3)
@@ -83,10 +82,10 @@ template CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr);
 
-// 0x49be00 target: ?Func_49be00@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCEntitySeekPosCalculatorRadiusAngleOffset@@PAV2@@Z
+// 0x49be00 target: ?SetEntitySeekPosCalculator@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCEntitySeekPosCalculatorRadiusAngleOffset@@PAV2@@Z
 // copies another calculator's radius and angle into this task's calculator
 template <>
-CEntitySeekPosCalculatorRadiusAngleOffset* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Func_49be00(
+CEntitySeekPosCalculatorRadiusAngleOffset* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetEntitySeekPosCalculator(
     CEntitySeekPosCalculatorRadiusAngleOffset* p0) {
     calc.radius = p0->radius;
     calc.angle = p0->angle;
@@ -264,7 +263,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 base[0] = pb[0] - (dir.x - lx);
                 base[1] = pb[1] - (dir.y - ly);
                 base[2] = pb[2] - (dir.z - lz);
-                if (Func_624a40((CVector*)base)) {
+                if (CPedPlacement::FindZCoorForPed((CVector*)base)) {
                     /* snapped onto the other object's line (the call's result is what the original reads) */
                 }
                 float* pe = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;

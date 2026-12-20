@@ -4,7 +4,6 @@
 #define CEVENT_EDITABLE_DTOR_OUT_OF_LINE // the CEventSoundQuiet dtor ends by calling the base dtor 0x4b3c80 (the original does)
 #include <stdlib.h>
 #include "Task.h"
-#include "RdataConsts.h"
 #include "Event.h"
 #include "EventGroup.h"
 #include "EventEditableResponse.h"
@@ -49,18 +48,21 @@ CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDam
 
 // 0x63bcc0
 CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
-    *(int*)&field_12 = 0;
-    m_nComboSet = -1;
-    combo_move = -1;
-    *(short*)&field_8 = 0x100;
+    field_8 = 0;
+    field_9 = 1;
     field_a = 0;
     anim_group = 0x21;
+    field_12 = 0;
+    field_14 = 0;
+    field_15 = 0;
     m_pTargetEntity = target;
     attack_anim = 0;
     stance_anim = 0;
+    m_nComboSet = -1;
+    combo_move = -1;
     field_26 = (char)a;
     m_nLastCommand = 0;
-    if (target) target->RegisterReference((CEntity**)&m_pTargetEntity);
+    if (m_pTargetEntity) m_pTargetEntity->RegisterReference(&m_pTargetEntity);
     m_nIdlePeriod = time > 60000 ? 60000 : time;
 }
 
@@ -183,7 +185,7 @@ LAB_0063c148:
 float GetStatModifier(int);         // 0x570260
 
 // 0x63bfa0
-long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
+long double CTaskSimpleFight::GetStrikeDamage(CPed* param_2) {
     unsigned char bVar1;
     int iVar2;
     bool bVar3;
@@ -238,7 +240,7 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
 
 // 0x63be90
 // thiscall (ecx = the fight task), four stack arguments (ret 0x10): the two peds and the opponent's combo / hit counter.
-unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char param_4, char param_5) {
+unsigned char CTaskSimpleFight::BeHitWhileBlocking(CPed* param_2, CPed* param_3, char param_4, char param_5) {
     CTaskSimpleFight* param_1 = this;
     if (param_1->m_nLastCommand != 2) return 0;
     CAnimBlendAssociation* obj = param_1->attack_anim;
@@ -272,7 +274,7 @@ unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char p
 }
 
 // 0x63c220
-void CTaskSimpleFight::Func_63c220(CPed* arg2) {
+void CTaskSimpleFight::SetPlayerMoveAnim(CPed* arg2) {
     CAnimBlendAssociation* iVar5 = GetAssociation(arg2->m_rwObject,0x29);
     CAnimBlendAssociation* iVar6 = GetAssociation(arg2->m_rwObject,0x2a);
     CAnimBlendAssociation* local_8 = GetAssociation(arg2->m_rwObject,0x2b);
@@ -327,8 +329,8 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
 }
 // 0x63c450
 // Partial draft. The SEH frame (ExceptionList, cleanup funclets) and the stack CEventSoundQuiet
-// object are not reconstructed; the calls that use them are kept. Args of Func_63be90 not reconciled.
-CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVector* arg5, int arg6) {
+// object are not reconstructed; the calls that use them are kept. Args of BeHitWhileBlocking not reconciled.
+CPed* CTaskSimpleFight::FightHitPed(CPed* arg2, CPed* arg3, CVector* arg4, CVector* arg5, int arg6) {
     CPed* param_2 = arg2;
     CPed* param_3 = arg3;
     short param_6 = (short)arg6;
@@ -342,7 +344,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         unsigned int uVar10 = (unsigned char)this->combo_move;
         unsigned int uVar5 = (unsigned char)this->m_nComboSet;
         CTask* fightTask = param_3->m_intelligence->GetTaskFighting();
-        if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
+        if (((CTaskSimpleFight*)fightTask)->BeHitWhileBlocking(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
             arg2->m_audio.AddAudioEvent(gMeleeCombos[idx].animB[this->combo_move], -9.0f, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
@@ -354,7 +356,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     }
     GetWeaponInfo((int)(unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type, 1);
     int iVar4 = this->m_nComboSet - 4;
-    unsigned int uVar6 = (int)Func_63bfa0(param_2); // the damage: the function returns it in st0
+    unsigned int uVar6 = (int)GetStrikeDamage(param_2); // the damage: the function returns it in st0
     this->field_14 = 0xff;
     CVector* iVar7 = (arg2->m_matrix == 0) ? (CVector*)&param_2->m_placement : &arg2->m_matrix->pos;
     unsigned int uVar8 = ComputePedShotSide(param_3, iVar7);
@@ -441,14 +443,14 @@ skip_final:
 }
 
 
-// Draft, not matched. Not reconstructed: the SEH frame, the float returned by Func_63bfa0 (used
+// Draft, not matched. Not reconstructed: the SEH frame, the float returned by GetStrikeDamage (used
 // as 1.0f here), the stack CEventVehicleDamageWeapon objects (their calls are kept), and the
 // exact argument packing of the vtable call. Kept as the Ghidra shape.
 // 0x63ca30
-void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
+void CTaskSimpleFight::FightHitCar(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     CVehicle* vehicle = (CVehicle*)veh; // proved: the vehicle's health is read here, its driver / passengers told below
     float before = vehicle->m_fHealth;
-    Func_63bfa0(ped);
+    GetStrikeDamage(ped);
     int slot = ped->m_weapons[ped->m_currentWeaponSlot].type;
     if (slot == 9) {
         RpHAnimHierarchy* ev = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);

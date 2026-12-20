@@ -90,7 +90,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
             player->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
         } else {
             CPed* player = FindPlayerPed(-1);
-            player->m_playerData->m_pWanted->Func_57b540(type, &pos, (CPed*)victim, policeVictim);
+            player->m_playerData->m_pWanted->RegisterCrime_Immediately(type, &pos, (CPed*)victim, policeVictim);
             FindPlayerPed(-1)->m_playerData->m_pWanted->SetWantedLevelNoDrop(1);
         }
     }

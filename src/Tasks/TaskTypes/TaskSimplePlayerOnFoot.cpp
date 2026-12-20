@@ -3,7 +3,6 @@
 #include "Crime.h"
 #include "Clock.h"
 #include "Task.h"
-#include "RdataConsts.h"
 #include "IkMgr.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
@@ -32,11 +31,13 @@
 #include "AEAudioGameState.h"
 #include "Vector2D.h"
 #include "GameLogic.h"
+#include "GameFlags.h"
+#include "WeaponEffects.h"
 
 // 0x6b23a0
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
-    field_14 = 0.0f;
     m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
+    field_14 = 0.0f;
     m_FrameCounter = CTimer::m_FrameCounter;
     field_10 = 0;
     m_LookingAtEntity = 0;
@@ -45,12 +46,10 @@ CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
 // 0x6b2410
 int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 
-void Func_775fa0(int pedType);                                                    // 0x775fa0
 extern CSurfaceInfos gSurfaceInfos;                                               // 0xc0c750
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
 bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);                                // 0x444bb0
-bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
 extern float gTimeStep;                                                           // 0xc0fd50 time step
 float g_94928c = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta
 int gLastIdleAnim = -1; // 0x949288 the last idle anim
@@ -61,71 +60,51 @@ void RequestModel(int id, int flags);                         // 0x408b00
 int RandomRange(int lo, int hi);                              // 0x407320 random int in [lo, hi)
 float GetStatValue(unsigned short a0);                      // 0x56f540
 
-static inline CTask* Secondary_6b2(CPed* ped) {
-    return (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
-}
-
 // 0x6b2430
-bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* p, int priority, CEvent* e) {
-    CPed* ped = p;
-    CEvent* ev = e;
-    bool r = false;
+bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* ped, int priority, CEvent* event) {
+    bool canAbort = false;
     if (priority == 2) {
         ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
-        r = true;
+        canAbort = true;
     } else if (priority == 1) {
-        if (!Secondary_6b2(ped)) {
-            r = true;
-        } else {
-            if (ev) {
-                if (ev->GetEventPriority() < 0x3d)
-                    return false;
-                if (ev->GetEventType() == 9) {
-                    if (Secondary_6b2(ped)->GetTaskType() == 0x3fa || ((CEventDamage*)ev)->m_bFallDown)
-                        Secondary_6b2(ped)->MakeAbortable(ped, 1, ev);
-                    r = true;
-                    goto tail;
-                }
-            }
-            if (!Secondary_6b2(ped)) {
-                r = true;
+        if (ped->GetIntelligence()->GetTaskSecondaryAttack()) {
+            if (event && event->GetEventPriority() < 0x3d) {
+                canAbort = false;
+            } else if (event && event->GetEventType() == 9) {
+                if (ped->GetIntelligence()->GetTaskSecondaryAttack()->GetTaskType() == 0x3fa || ((CEventDamage*)event)->m_bFallDown)
+                    ped->GetIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(ped, 1, event);
+                canAbort = true;
+            } else if (ped->GetIntelligence()->GetTaskSecondaryAttack()) {
+                canAbort = ped->GetIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(ped, 1, event);
             } else {
-                r = Secondary_6b2(ped)->MakeAbortable(ped, 1, ev);
-                if (r != true)
-                    return r;
+                canAbort = true;
             }
-        }
-    } else {
-        return false;
-    }
-tail:
-    if (!ped->m_pTargetedObject && !(ped->m_playerData->m_nPlayerFlags & 8) && !gCamera.Using1stPersonWeaponMode())
-        return r;
-    if (!ev || (ev->GetEventType() != 9 && ev->GetEventType() != 0x42))
-        return r;
-    if (ev->GetEventType() == 9 && !(((CEventDamage*)ev)->response.field_8 && ((CEventDamage*)ev)->m_bAddToEventGroup)) {
-        if (ped->m_attachedTo)
-            return r;
-        if (!((CEventDamage*)ev)->m_bFallDown) {
-            int w = ((CEventDamage*)ev)->m_weaponType;
-            if (w <= 0x2f || w == 0x34)
-                return r;
+        } else {
+            canAbort = true;
         }
     }
-    gCamera.ClearPlayerWeaponMode();
-    Func_775fa0(ped->m_pedType);
-    if (ped->m_pTargetedObject)
-        ped->m_pTargetedObject->CleanUpOldReference((CEntity**)&ped->m_pTargetedObject);
-    ped->m_pTargetedObject = 0;
-    return r;
+
+    // Damage and water events can clear weapon targeting after a successful abort.
+    if (canAbort == true &&
+        (ped->m_pTargetedObject || (ped->m_playerData->m_nPlayerFlags & 8) || gCamera.Using1stPersonWeaponMode()) &&
+        event && (event->GetEventType() == 9 || event->GetEventType() == 0x42)) {
+        CEventDamage* damage = (CEventDamage*)event;
+        if (event->GetEventType() != 9 || (damage->response.field_8 && damage->m_bAddToEventGroup) ||
+            (!ped->m_attachedTo && (damage->m_bFallDown || (damage->m_weaponType > 0x2f && damage->m_weaponType != 0x34)))) {
+            gCamera.ClearPlayerWeaponMode();
+            CWeaponEffects::ClearCrossHair(ped->m_pedType);
+            if (ped->m_pTargetedObject)
+                ped->m_pTargetedObject->CleanUpOldReference((CEntity**)&ped->m_pTargetedObject);
+            ped->m_pTargetedObject = 0;
+        }
+    }
+    return canAbort;
 }
 
 // ---- for 0x6b2610 (the player's weapon handling on foot)
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
-bool Func_63dd30(CPed* ped, CEntity* target);                        // 0x63dd30
-bool Func_6269c0(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
-bool Func_54d790();                                                  // 0x54d790
+bool PedCanBeTargettedVehicleWise(CEntity* e);                                        // 0x6269c0 (PlayerPed.cpp)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
 char g_949286 = 1; // 0x949286
 float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
@@ -161,11 +140,11 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
     if ((data->m_nPlayerFlags & 4) && !ped->m_pTargetedObject) {
         gCamera.ClearPlayerWeaponMode();
         int type = ped->m_pedType;
-        Func_775fa0(type);
+        CWeaponEffects::ClearCrossHair(type);
     }
     ped->m_nWeaponAccuracy = ((unsigned char)info->flags & 1) ? 95 : 100;
     if (pad->WeaponJustDown(ped) && (ped->m_pTargetedObject || (gUseMouse3rdPerson && ((CPlayerPed*)ped)->m_p3rdPersonMouseTarget)))
-        ((CPlayerPed*)ped)->Func_62aac0();
+        ((CPlayerPed*)ped)->PlayerHasJustAttackedSomeone();
     // Naming this test and the camera vector z below keeps the x87 operand order.
     bool canAim = !ped->m_pFire && WeaponFlag(info, 2);
     if (canAim) {
@@ -192,7 +171,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             int t = ped->GetActiveWeapon().type;
             if (t == 0x23 || t == 0x24 || t == 0x22 || t == 0x2b) {
                 if (ped->GetIntelligence()->GetTaskUseGun())
-                    ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->Func_63dbc0();
+                    ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->PlayerPassiveControlGun();
                 ped->m_playerData->m_nPlayerFlags &= ~4;
                 return;
             }
@@ -349,7 +328,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             case 1:
             case 3: {
                 char how = 2;
-                if (Func_63dd30(ped, target = ped->m_pTargetedObject)) {
+                if (CTaskSimpleUseGun::RequirePistolWhip(ped, target = ped->m_pTargetedObject)) {
                     how = 5;
                 } else if (ped->GetActiveWeapon().state == 2) {
                     if (!pad->GetTarget() && !ped->m_pTargetedObject && !((data = ped->m_playerData)->m_nPlayerFlags & 8))
@@ -363,7 +342,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 } else if (ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                     ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                 } else if (ped->GetIntelligence()->GetTaskUseGun()) {
-                    ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63db60(ped, target = ped->m_pTargetedObject, how);
+                    ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlGun(ped, target = ped->m_pTargetedObject, how);
                 }
                 if (!pad->GetTarget()) {
                     if (ped->GetActiveWeapon().type == 0x2a)
@@ -384,7 +363,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                     } else if (ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                         ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                     } else if (ped->GetIntelligence()->GetTaskUseGun()) {
-                        ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63db60(ped, target = ped->m_pTargetedObject, how);
+                        ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlGun(ped, target = ped->m_pTargetedObject, how);
                     }
                     break;
                 }
@@ -398,7 +377,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 }
                 if (ped->GetIntelligence()->GetTaskThrow()) {
                     CTask* t = ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0);
-                    ((CTaskSimpleThrowProjectile*)t)->Func_63f430(pad->WeaponJustDown(ped), 0, 0);
+                    ((CTaskSimpleThrowProjectile*)t)->ControlThrow(pad->WeaponJustDown(ped), 0, 0);
                 }
                 break;
             }
@@ -416,7 +395,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 break;
         }
     } else if (ped->GetIntelligence()->GetTaskThrow()) {
-        ((CTaskSimpleThrowProjectile*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63f430(1, 0, 0);
+        ((CTaskSimpleThrowProjectile*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlThrow(1, 0, 0);
     }
     goto tail;
 install:
@@ -426,7 +405,7 @@ tail:
     // the reload / crouch anim
     if (ped->GetActiveWeapon().state == 2 && WeaponFlag(info, 12)) {
         if (ped->GetIntelligence()->GetTaskUseGun()) {
-            ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63db60(ped, target = ped->m_pTargetedObject, 4);
+            ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlGun(ped, target = ped->m_pTargetedObject, 4);
         } else if (ped->m_nPedFlags & 0x4000000) {
             if (info->GetCrouchReloadAnimationID() && g_949286 && ped->GetIntelligence()->GetTaskDuck(1) && !(unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
                 int group = info->animGroup;
@@ -465,8 +444,8 @@ tail:
                     if (!target || gUseMouse3rdPerson == 1) {
                         drop = true;
                     } else if (ped->m_pTargetedObject && ped->m_pTargetedObject->m_type == 3 &&
-                               (!Func_6269c0(ped->m_pTargetedObject) ||
-                                (!Func_54d790() &&
+                               (!PedCanBeTargettedVehicleWise(ped->m_pTargetedObject) ||
+                                (!CLocalisation::KickingWhenDown() &&
                                  (((CPed*)ped->m_pTargetedObject)->m_pedState == 0x36 ||
                                   (tp = (CPed*)ped->m_pTargetedObject)->m_pedState == 0x37)))) {
                         drop = true;
@@ -571,7 +550,7 @@ tail:
         }
     aim_update:
         if (ped->GetIntelligence()->GetTaskUseGun())
-            ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63db60(ped, target = ped->m_pTargetedObject, 1);
+            ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlGun(ped, target = ped->m_pTargetedObject, 1);
         goto look;
     }
     if ((ped->m_pTargetedObject || (ped->m_playerData->m_nPlayerFlags & 8)) && ped->GetIntelligence()->GetTaskFighting()) {
@@ -587,9 +566,9 @@ tail:
                 moved = true;
         }
         if (moved)
-            ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->Func_63db60(ped, target = ped->m_pTargetedObject, 7);
+            ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->ControlGun(ped, target = ped->m_pTargetedObject, 7);
         else
-            ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->Func_63dbc0();
+            ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->PlayerPassiveControlGun();
         if (!WeaponFlag(info, 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 4) {
             ped->m_fAimingRotation = atan2(-gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x,
                                            gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y);
@@ -620,7 +599,7 @@ look:
                 CVector* fwd = ped->GetForward(&tmp);
                 float dot = fwd->y * d.y + d.x * fwd->x + fwd->z * d.z;
                 if (dot > 0.0f) {
-                    if (!gIkMgr.Func_635f30(ped) || gIkMgr.Func_635f70(ped) != t) {
+                    if (!gIkMgr.IsLooking(ped) || gIkMgr.GetLookAtEntity(ped) != t) {
                         int part = -1;
                         if (t->m_type == 3)
                             part = 5;
@@ -630,7 +609,7 @@ look:
                 }
             }
         }
-        if (m_LookingAtEntity && gIkMgr.Func_635f30(ped) && gIkMgr.Func_635f70(ped) == m_LookingAtEntity)
+        if (m_LookingAtEntity && gIkMgr.IsLooking(ped) && gIkMgr.GetLookAtEntity(ped) == m_LookingAtEntity)
             gIkMgr.AbortLookAt(ped, 250);
     done_looking:
         m_LookingAtEntity = t;
@@ -811,7 +790,7 @@ targetRun:
             goto fightMovement;
         pad->GetSprint();
         command = mag > 0.5f ? 16 : 15;
-        if (pad->DuckJustDown() && Func_6c0940(ped)) {
+        if (pad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(ped)) {
             ped->GetIntelligence()->SetTaskDuckSecondary(0);
             command = 18;
             goto submitCommand;
@@ -896,7 +875,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
         }
     }
     ((CTaskSimpleUseGun*)t)->ControlGunMove(&move); // 0x63dbe0, this = the task from 0x61d310 (gta-reversed, by behaviour)
-    if (pad->DuckJustDown() && Func_6c0940(ped))
+    if (pad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(ped))
         ped->GetIntelligence()->SetTaskDuckSecondary(0);
 }
 
@@ -919,7 +898,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     else if (speed > 1.0f)
         speed = 1.0f;
 
-    if (pad->DuckJustDown() || pad->GetSprint() || pad->JumpJustDown() || pad->ExitVehicleJustDown() || !Func_6c0940(ped)) {
+    if (pad->DuckJustDown() || pad->GetSprint() || pad->JumpJustDown() || pad->ExitVehicleJustDown() || !CTaskSimpleDuck::CanPedDuck(ped)) {
         ped->m_intelligence->ClearTaskDuckSecondary();
         CTask* gunTask = ped->m_intelligence->GetTaskUseGun();
         CTaskSimpleUseGun* gun = (CTaskSimpleUseGun*)gunTask;
@@ -1047,7 +1026,7 @@ weapon:
     ((CPlayerPed*)ped)->SetRealMoveAnim();
     GetAssociation(ped->m_rwObject, 0xb);
     GetAssociation(ped->m_rwObject, 0xc);
-    if (pad->DuckJustDown() && Func_6c0940(ped)) {
+    if (pad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(ped)) {
         if (noJump)
             goto idle;
         ped->GetIntelligence()->SetTaskDuckSecondary(0);
@@ -1071,27 +1050,25 @@ idle:
 // 0x6b5570
 bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
     CPed* ped = p;
-    if (!ped->GetPad()) {
-        m_FrameCounter = CTimer::m_FrameCounter;
-        return false;
-    }
+    if (ped->GetPad()) {
     bool b = ped->m_nMoveState >= 4;
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) {
-        CPedIntelligence* in = ped->GetIntelligence();
-        if (in->GetTaskFighting() && ((CTaskSimpleFight*)in->GetTaskFighting())->combo_move == 4)
+        if (ped->GetIntelligence()->GetTaskFighting() && ((CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting())->combo_move == 4)
             b = true;
     }
     ped->SetMoveState(1);
-    CPedIntelligence* in = ped->GetIntelligence();
     if (ped->m_nPedFlags & 0x4000000)
         PlayerControlDucked(ped);
-    else if (in->GetTaskFighting() && !b)
+    else if (ped->GetIntelligence()->GetTaskFighting() && !b)
         PlayerControlFighter(ped);
-    else if (in->GetTaskUseGun() && ((CTaskSimpleUseGun*)in->GetTaskUseGun())->weapon_info && !((((CTaskSimpleUseGun*)in->GetTaskUseGun())->weapon_info->flags >> 1) & 1))
+    else if (ped->GetIntelligence()->GetTaskUseGun() && ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->weapon_info && !WeaponFlag(((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->weapon_info, 1))
         PlayerControlZeldaWeapon(ped);
     else
         PlayerControlZelda(ped, 0);
     ProcessPlayerWeapon(ped);
+    m_FrameCounter = CTimer::m_FrameCounter;
+    return false;
+    }
     m_FrameCounter = CTimer::m_FrameCounter;
     return false;
 }

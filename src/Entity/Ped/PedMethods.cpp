@@ -9,7 +9,6 @@
 #include "ColourSet_577.h"
 #include "Maths.h"
 #include <math.h>
-#include "RdataConsts.h"
 #include "TaskManager.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"

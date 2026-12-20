@@ -2,7 +2,6 @@
 #include "ScriptParam.h"
 #include "Maths.h"
 #include "Object.h"
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include <new>
 #include "Matrix.h"
@@ -83,7 +82,7 @@ short gShuffleNext_abb9fc_lb; // 0xabb9fc
 extern const int gTime_8b9664_lb = 20000; // 0x8b9664
 int g_945740 = 6; // 0x945740
 int gOpenSequence = -1; // 0x946bb8
-extern const int g_8b9668 = 10000;    // 0x8b9668
+extern const int g_8b9668 = 20000;    // 0x8b9668 the original holds 0x4e20 here (it was 10000)
 extern const unsigned short g_8bbd8c = 20000; // 0x8bbd8c
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {

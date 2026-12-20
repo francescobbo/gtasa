@@ -312,7 +312,7 @@ void Func_5bc020() {
 
 // the body type when its record is usable, else 54
 // 0x5bc0b0
-int Func_5bc0b0() {
+int CClothes::GetDefaultPlayerMotionGroup() {
     int t = Func_5bbe40();
     CAnimBlock* r;
     if (t == 0x36 || !(r = gAnimAssocGroups[t].block) || !r->isLoaded)

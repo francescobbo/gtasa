@@ -11,7 +11,6 @@
 #include "Maths.h"
 #include "Vector.h"
 #include "Darkel.h"
-#include "RdataConsts.h"
 #include "events/EventClasses.h"
 #include "ColPoint.h"
 #include "Bike.h"

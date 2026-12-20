@@ -2,7 +2,6 @@
 #include "ScriptParam.h"
 #include "Maths.h"
 #include "RunningScript.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Pools.h"
 #include "PedGroup.h"
@@ -379,7 +378,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             CPedGroup* g = FindPedGroupOf(ped);
             if (g && !g->membership.IsLeader(ped)) {
-                g->membership.Func_616d30(ped);
+                g->membership.RemoveMemberPed(ped);
                 g->Process();
             }
             return 0;

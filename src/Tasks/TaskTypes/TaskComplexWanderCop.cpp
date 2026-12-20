@@ -1,7 +1,6 @@
 #include "Common.h"
 #include <stdio.h>
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include <string.h>
 #include "AEAudioPlatform.h"
@@ -37,10 +36,11 @@
 #include "PedRelations.h"
 #include <stdlib.h>
 #include "PathFind.h"
+#include "RoadBlocks.h"
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
-    : CTaskComplexWander(moveState, (char)dir, 1, 0.5f), m_pGoToPointAndStandStillTask(0), field_2c(), no_scan_before(0), field_3c(0), m_pLastCriminalPedLookedFor(0), field_44(0), field_48(0), field_4c(0), field_4d(0) {}
+    : CTaskComplexWander(moveState, (char)dir, 1, 0.5f), m_pGoToPointAndStandStillTask(0), field_2c(), no_scan_before(0), field_3c(0), m_pLastCriminalPedLookedFor(0), m_pursuitWaitTimer() {}
 
 // 0x465660 target: ??1CTaskComplexWanderCop@@UAE@XZ
 
@@ -64,7 +64,7 @@ extern int gNumRoadBlocks;               // 0xabaf20
 extern CNodeAddress gRoadBlockNodes[325];                 // 0xabaf30 (defined below)
 // every road block car record's first byte cleared
 // 0x4658a0
-void Func_4658a0() {
+void CRoadBlocks::ClearScriptRoadBlocks() {
     for (int i = 0; i < 16; i++)
         gScriptRoadBlocks[i].used = 0;
 }
@@ -155,22 +155,16 @@ CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBl
 
 // the first free queued road block gets the six words and the flags
 // 0x4657f0
-void Func_4657f0(CVector a, CVector b, unsigned char flag) {
-    int i;
-    for (i = 0; i < 16; i++)
-        if (!gScriptRoadBlocks[i].used)
-            break;
+void CRoadBlocks::RegisterScriptRoadBlock(CVector a, CVector b, unsigned char flag) {
+    int i = 0;
+    while (i < 16 && gScriptRoadBlocks[i].used)
+        i++;
     if (i < 16) {
-        CQueuedRoadBlock* q = &gScriptRoadBlocks[i];
-        q->a.x = a.x;
-        q->a.y = a.y;
-        q->a.z = a.z;
-        q->b.x = b.x;
-        q->b.y = b.y;
-        q->used = 1;
-        q->armed = 1;
-        q->b.z = b.z;
-        q->flag = flag;
+        gScriptRoadBlocks[i].used = 1;
+        gScriptRoadBlocks[i].armed = 1;
+        gScriptRoadBlocks[i].a = a;
+        gScriptRoadBlocks[i].b = b;
+        gScriptRoadBlocks[i].flag = flag;
     }
 }
 
@@ -323,7 +317,7 @@ LAB_00465da0:
                     obj = new CCivilianPed(param_3, local_24); // CPed::operator new (0x600990)
                     obj->SetCurrentWeapon(0x16);
                 }
-                Func_624a40(&pos);
+                CPedPlacement::FindZCoorForPed(&pos);
                 float py = pos.y;
                 float pz = pos.z;
                 if (obj->m_matrix != 0) {
@@ -403,4 +397,4 @@ LAB_00465da0:
 // Retail leaf entries return incoming ECX without accessing storage. The owning
 // types are unestablished; fastcall adapters preserve the observed x86 ABI.
 // 0x4657e0
-void* __fastcall Func_4657e0(void* self) { return self; }
+void* __fastcall DeadCode_4657e0(void* self) { return self; }

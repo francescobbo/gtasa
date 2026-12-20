@@ -153,13 +153,13 @@ float g_c98578 = g_945a58 * 10.0; // 0xc98578
 
 
 // 0x625970
-float CWeaponInfo::Func_625970(bool param_2) {
+float CWeaponInfo::GetAnimLoopStart(bool param_2) {
     return param_2 ? m_fAnimLoop2Start : m_fAnimLoopStart;
 }
 
 
 // 0x6259a0
-float CWeaponInfo::Func_6259a0(bool param_2) {
+float CWeaponInfo::GetAnimLoopEnd(bool param_2) {
     return param_2 ? m_fAnimLoop2End : m_fAnimLoopEnd;
 }
 

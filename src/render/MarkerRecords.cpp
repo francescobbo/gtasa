@@ -53,6 +53,7 @@
 #include "World.h"
 #include "SpriteDraw.h"
 #include "RwTexture.h"
+#include "Checkpoints.h"
 // Boundary: unproven: objmap low confidence (run 0x74c880-0x753ae0: skidmarks, 3d markers, checkpoints, mirrors).
 // Split by address run (units.txt). The data and prototypes of the other files are declared here.
 extern int gSavedRS_cdb1b0[10];
@@ -410,7 +411,7 @@ void FontSetFontStyle(unsigned char a);                           // 0x736d30
 // registers / refreshes the moving marker id (types 3 / 5 / 7 become 6 / 8 within 2 of the player): its own
 // slot, else a free one, else the farthest one farther than this; 0 when none
 // 0x74f0c0
-CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r,
+CCheckpoint* CCheckpoints::PlaceMarker(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r,
                                unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot) {
     CVector pp = *FindPlayerCentreOfWorld(0);
     float dx = pos->x - pp.x, dy = pos->y - pp.y, dz = pos->z - pp.z;
@@ -590,7 +591,7 @@ void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char
 // the player's melee weapon trail (weapon types 5, 2 and 8): two points of the weapon object's frame
 // 0x74f7e0
 void Func_74f7e0(int weaponType) {
-    static CMatrix m; // 0xced1a0 (guard bit at 0xced1f8; its guarded init clears +0x50 / +0x54, zero in .bss anyway)
+    static CMatrix m; // 0xced1b0 (guard bit 0 at 0xced1f8; its guarded init clears +0x40 / +0x44 = 0xced1f0 / 0xced1f4, zero in .bss anyway)
     if (!FindPlayerPed(-1) || !FindPlayerPed(-1)->m_pWeaponObject)
         return;
     RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;

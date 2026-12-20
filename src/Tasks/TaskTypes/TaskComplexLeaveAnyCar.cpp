@@ -21,7 +21,6 @@
 #include "Timer.h"
 #include "CarEnterExit.h"
 int RandomRange(int lo, int hi); // 0x407320
-void Func_4680f0(CPointRoute* route); // 0x4680f0 (CPointRoute pool delete)
 int ComputeTargetDoorToExit(CVehicle*, CPed*); // 0x675820
 class CPed;
 

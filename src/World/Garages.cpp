@@ -6,7 +6,6 @@
 #include "Maths.h"
 #include "PlayerPed.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
@@ -97,6 +96,8 @@
 #include "RunningScript.h"
 #include "Font.h"
 #include "GameLogic.h"
+#include "Garages.h"
+#include "TheScripts.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 // names (here and gNumGarages, gGarageLastTimeHelpMessage, gCamShouldBeOutside, gNoResprays below): Android
 // CGarages statics (same CGarages::Init/Save order; SET_FREE_RESPRAYS 0x335, SET_NO_RESPRAYS 0xa14)
@@ -140,7 +141,6 @@ void Func_572640(int a);                                                        
 void Func_572980();                                                                                   // 0x572980
 void UpdateSkip();                                                                                    // 0x445230 (defined below)
 void Func_775fc0_445();                                                                               // 0x775fc0
-bool Func_469de0();                                                                                   // 0x469de0
 int RandomRange(int lo, int hi);                                                                      // 0x407320
 void ClearPrints(bool keep);                                                                          // 0x6cb810
 void Func_4256c0();                                                                                   // 0x4256c0
@@ -206,7 +206,6 @@ extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 extern float gGangWarsProvocation;             // 0x9e25fc
 extern unsigned char gPlayerIndex; // 0xc100bc
 
-bool Func_469de0();    // 0x469de0
 extern float gGangWarsProvocation; // 0x9e25fc
 extern char gCanTriggerGangWarWhenOnAMission;  // 0x9e2633
 
@@ -1125,7 +1124,7 @@ bool IsPointInsideAnyGarage(const CVector* p) {
 }
 
 // 0x44b8f0
-bool Func_44b8f0(CVector* position) {
+bool CGarages::IsPointWithinAnyGarage(CVector* position) {
     for (int i = 0; i < 50; ++i) {
         CGarage* garage = &gGarages[i];
         if (!garage->m_nType || garage->m_vPosn.z > position->z || garage->m_fTopZ < position->z)

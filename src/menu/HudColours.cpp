@@ -5,7 +5,6 @@
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "GroupMembers.h"
 #include "Membership.h"
@@ -422,21 +421,6 @@ extern const int gFootBindingLabels_8b0318[28];
 extern const int gVehicleBindingLabels_8b0388[25];
 extern unsigned gControlsBlinkTime_c3549c;
 extern bool gControlsBlink_c35498;
-static int BindingActionForRow(int label, bool vehicle, bool pad) {
-    static const signed char footActions[] = {
-        0, 1, 2, 3, 4, 5, 6, 7, -1, -1, 0x2f, 0x30, 0x31, 0x32,
-        8, 9, 10, -1, -1, -1, -1, -1, 0xb, 0xc, 0xd, -1,
-        0x2d, 0xf, 0x10, 0x11, -1, -1, -1, -1, 0xe, -1,
-        0x20, 0x21, 0x33, 0x34, -1, -1, 0x2c};
-    static const signed char vehicleActions[] = {
-        0x12, 0x13, -1, -1, 0x18, 0x19, 0x14, 0x15, 0x16, 0x17, 0x2f,
-        -1, -1, -1, -1, -1, 10, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0xb,
-        -1, -1, 0x1f, -1, -1, -1, -1, 0x26, 0x27, 0x29, 0x28,
-        0x24, 0x25, 0x22, 0x23, -1, -1, -1, -1, -1};
-    if (!vehicle && !pad && (label == 0x24 || label == 0x25))
-        return -1;
-    return vehicle ? vehicleActions[label] : footActions[label];
-}
 extern unsigned gBindingRepeatTime_c354a0;
 void RemoveTxdSlot(int slot);                    // 0x766310
 extern int gZoneState;     // 0xc35a58
@@ -712,9 +696,8 @@ static inline void CountMenuRows(CMenuPanel* m) {
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (gDeadCode_bc5dc1) is 128 * 4 + 1
 static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA FadedHudColour(int i, unsigned char fade) {
-    unsigned* colours = gHudColours.m_colours;
-    unsigned char* c = (unsigned char*)&colours[i];
-    return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
+    const CRGBA& c = gHudColours.m_colours[i];
+    return CRGBA(c.r - fade, c.g - fade, c.b - fade, 0xff);
 }
 static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
     if (align == 0)
@@ -747,29 +730,28 @@ static inline void DrawStatBar(float x, short y, short barX, short barOff, float
 }
 extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 
-// 0x89b1a0
-void HudColoursInit_89b1a0() {
-    static const unsigned c[15] = {0xff1d19b4, 0xff2c6836, 0xff7f3c32, 0xfff1cbac, 0xffe1e1e1,
-                                   0xff000000, 0xff106290, 0xfffc6ea8, 0xff969696, 0xff110f68,
-                                   0xff1f4726, 0xff63c0e2, 0xff6b5a4a, 0xffc81914, 0xff00ffff};
-    for (int i = 0; i < 15; i++)
-        gHudColours.m_colours[i] = c[i];
+// 0x59c690
+CRGBA* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
+    CRGBA* e = &m_colours[a0];
+    e->r = a1;
+    e->g = a2;
+    e->b = a3;
+    e->a = a4;
+    return e;
 }
-
-// the standard page: title, header, then up to 12 entries with their values, the highlight and sliders
 
 // 0x59c6c0
 unsigned CHudColours::GetIntColour(unsigned char i) {
-    unsigned char* e = (unsigned char*)&m_colours[i];
-    return (e[1] << 16 | 0xff) + (e[2] << 8 | 0xff) + (e[0] << 24 | 0xff);
+    const CRGBA& e = m_colours[i];
+    return (e.g << 16 | 0xff) + (e.b << 8 | 0xff) + (e.r << 24 | 0xff);
 }
 
 // HUD colour table at 0xc3633c: 4-byte RGBA entries
 
 // 0x59c7a0
 CRGBA* CHudColours::GetRGBA(CRGBA* out, unsigned char i) {
-    unsigned char* e = (unsigned char*)&m_colours[i];
-    out->CRGBA::CRGBA(e[0], e[1], e[2], e[3]);
+    const CRGBA& e = m_colours[i];
+    out->CRGBA::CRGBA(e.r, e.g, e.b, e.a);
     return out;
 }
 
@@ -777,20 +759,34 @@ CRGBA* CHudColours::GetRGBA(CRGBA* out, unsigned char i) {
 
 // 0x59c7d0
 CRGBA* CHudColours::GetRGB(CRGBA* out, unsigned char i, unsigned char a) {
-    unsigned char* e = (unsigned char*)&m_colours[i];
-    out->CRGBA::CRGBA(e[0], e[1], e[2], a);
+    const CRGBA& e = m_colours[i];
+    out->CRGBA::CRGBA(e.r, e.g, e.b, a);
     return out;
 }
 
-// 0x59c690
-CRGBA* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
-    CRGBA* e = (CRGBA*)&m_colours[a0];
-    e->r = a1;
-    e->g = a2;
-    e->b = a3;
-    e->a = a4;
-    return e;
+// Android CHudColours::CHudColours, with the 15 Steam palette entries.
+// Force the constructor into the dynamic initializer to match the immediate stores.
+__forceinline CHudColours::CHudColours() {
+    Func_59c690(0, 0xb4, 0x19, 0x1d, 0xff);
+    Func_59c690(1, 0x36, 0x68, 0x2c, 0xff);
+    Func_59c690(2, 0x32, 0x3c, 0x7f, 0xff);
+    Func_59c690(3, 0xac, 0xcb, 0xf1, 0xff);
+    Func_59c690(4, 0xe1, 0xe1, 0xe1, 0xff);
+    Func_59c690(5, 0x00, 0x00, 0x00, 0xff);
+    Func_59c690(6, 0x90, 0x62, 0x10, 0xff);
+    Func_59c690(7, 0xa8, 0x6e, 0xfc, 0xff);
+    Func_59c690(8, 0x96, 0x96, 0x96, 0xff);
+    Func_59c690(9, 0x68, 0x0f, 0x11, 0xff);
+    Func_59c690(10, 0x26, 0x47, 0x1f, 0xff);
+    Func_59c690(11, 0xe2, 0xc0, 0x63, 0xff);
+    Func_59c690(12, 0x4a, 0x5a, 0x6b, 0xff);
+    Func_59c690(13, 0x14, 0x19, 0xc8, 0xff);
+    Func_59c690(14, 0xff, 0xff, 0x00, 0xff);
 }
+
+// 0x89b1a0 target: ??__EgHudColours@@YAXXZ
+// 0x89d850 target: ??__FgHudColours@@YAXXZ
+CHudColours gHudColours; // 0xc3633c
 
 // The current loading screen over the whole window (5 pixels of overscan). While fading: either a
 // cross-fade from the previous screen or a black rect whose alpha follows the fade.

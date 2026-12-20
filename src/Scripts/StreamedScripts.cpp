@@ -9,7 +9,6 @@
 #include "Darkel.h"
 #include "Object.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Plane.h"
@@ -992,7 +991,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CPed* p = gPedPool->GetAtRef(gScriptParams[1].iParam);
             int i = GetActualScriptThingIndex(h, 1);
             if (i >= 0 && gScriptFx[i].m_pFxSystem)
-                ((CFxSystem*)gScriptFx[i].m_pFxSystem)->Func_4b1a50(p, gScriptParams[2].iParam);
+                ((CFxSystem*)gScriptFx[i].m_pFxSystem)->AttachToBone(p, gScriptParams[2].iParam);
             return 0;
         }
         case 0x884: { // streamed script (id) registered by brainName for brain type 5

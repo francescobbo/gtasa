@@ -4,7 +4,6 @@
 #include "Pad.h"
 #include <string.h>
 #include "ColModel.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimStaticAssoc.h"

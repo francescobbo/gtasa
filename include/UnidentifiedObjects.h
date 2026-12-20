@@ -49,7 +49,7 @@ public:
 // (a CVector member set from a CVector at +4 of the argument: an object with a vtable or a matrix-less position; not identified)
 class CVec3Record_6c30d0 {
 public:
-    void Func_6c4c90(CVec3Record_6c30d0* p0);
+    void DeadCode_6c4c90(CVec3Record_6c30d0* p0);
     char pad_0[0x4];
     int field_4; // +0x4
     int field_8; // +0x8

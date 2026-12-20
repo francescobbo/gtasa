@@ -44,7 +44,7 @@ once frames run, so the first instruction that makes a NaN stops the game as `CR
 
 | Piece | From | Notes |
 |---|---|---|
-| our code | every `src/**/*.c*`, project flags, into `build/exe/obj/` | a unit that fails to compile is excluded (warning); its functions become stubs |
+| our code | every `src/**/*.c*`, project flags, into `build/exe/obj/` | a unit that fails to compile stops the build (`COMPILE FAILED`, nothing is linked) |
 | `runtime.obj` | `tools/exe/runtime.c` | stub handlers, crash filter, log; DirectInput GUIDs (`INITGUID`, SDK 7.1 has no dxguid.lib) |
 | `stubs.obj` | generated COFF | one stub per function in `build/functions.tsv` we don't define (CRT range excluded), plus every code address the data references |
 | `data.obj` | generated COFF | the original `.rdata`, `.data` (+ `.bss` as zero fill) (`_rwcseg` and `_rwdseg` come from `third_party/rw-asm`, `_TEXT_HA` from `third_party/hasp`, assembled by `./ml6`) with the `.reloc` entries turned into COFF relocations |
@@ -98,6 +98,15 @@ add it to `CRT_MANUAL`. Relocations:
 
 Known: RenderWare's D3D9 raster code calls game functions that Rockstar substituted (RW's
 `0x82a7a0` is a `jmp 0x4d3e60`), so game functions show up as callees of library code.
+
+### Stub audit
+
+`build.py` writes `build/exe/stub-refs.tsv`: one row per reference to a stub (`data` = a site in the
+original's bytes in `data.obj`, `library-code` = a call in carried-over library code, `our-code` = a name
+our objects use that nobody defines, `none` = emitted, nothing references it). `python3 -I
+tools/exe/stubcheck.py` exits 1 while a game-code stub (0x403d60-0x77d704) is referenced; `--all` lists
+the unreferenced ones too. Most stubs are not holes: the 4,450 `data` rows in the EH range are the
+original's unwind tables, and a `none` row is typically a `static` function we did define.
 
 ### Staged functions
 

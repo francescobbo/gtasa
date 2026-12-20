@@ -7,27 +7,24 @@
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "LineUp.h"
+#include "CarEnterExit.h"
+#include "PedPlacement.h"
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-
-#pragma inline_depth(0)
-// emits the out-of-line copy of CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside for 0x66b500
-CTask* Emit_CTaskSimpleCarCloseDoorFromOutside_ctor(CVehicle* a0, int a1, CLineUp* a2) {
-    return new CTaskSimpleCarCloseDoorFromOutside(a0, a1, a2);
-}
-#pragma inline_depth()
 
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void Func_675e30(CPed* p);                      // 0x675e30
-bool Func_624a40(CVector* pos);                 // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
 
-// 0x66b500 target: ??0CTaskSimpleCarCloseDoorFromOutside@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
+// 0x66b500
+CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside(CVehicle* vehicle, int door, CLineUp* lineUp)
+    : m_animHasFinished(0), m_anim(0), m_veh(vehicle), m_door(door), m_lineUpTask(lineUp) {
+    if (m_veh)
+        m_veh->RegisterReference((CEntity**)&m_veh);
+}
 
 // 0x66b570
 int CTaskSimpleCarCloseDoorFromOutside::GetTaskType() { return 806; }
@@ -55,13 +52,12 @@ bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) {
 // 0x66b610
 void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim) {
     switch (m_door) {
-        case 8: *anim = 0x17d; break;
-        case 9: *anim = 0x17f; break;
         case 10: *anim = 0x17c; break;
         case 11: *anim = 0x17e; break;
+        case 8: *anim = 0x17d; break;
+        case 9: *anim = 0x17f; break;
     }
-    tHandlingData* handling = m_veh->m_pHandling;
-    *group = gVehicleAnimGroups[handling->m_nAnimGroup].GetDoorAnimIndex(*anim);
+    *group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(*anim);
 }
 
 // 0x6740e0

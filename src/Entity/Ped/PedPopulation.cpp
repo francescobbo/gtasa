@@ -8,7 +8,6 @@
 #include "Darkel.h"
 #include "World.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
@@ -344,7 +343,7 @@ int GetCurrentMaxNumPeds() {
     int n = gPedCountTable[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType];
     float f = sqrtf(gRain);
     f = (float)(1.0 - f * 0.7999999970197678);
-    if (Func_469de0()) {
+    if (CTheScripts::IsPlayerOnAMission()) {
         CPed* p = (CPed*)FindPlayerPed(-1);
         if (p && (p->m_nPedFlags & 0x100) && p->m_pVehicle) {
             int m = p->m_pVehicle->m_modelIndex;
@@ -940,7 +939,7 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
 
 // the pair of a gang follower slot for a (-1..1, -1..1) grid cell (0,0 gives the first pair)
 // 0x62f9b0
-float* CGangFollowerOffsets::Func_62f9b0(int x, int y) {
+float* CGangFollowerOffsets::GetOffsetForCell(int x, int y) {
     int idx = 0;
     if (x == -1) {
         if (y == -1) idx = 5;

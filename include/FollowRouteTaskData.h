@@ -3,9 +3,9 @@
 // Defined in src/Tasks/TaskTypes/TaskComplexWander.cpp (its methods live there).
 class CFollowRouteTaskData {
 public:
-    CFollowRouteTaskData* Func_698ae0(CFollowRouteTaskData* p0);
-    void Func_69dd20(CFollowRouteTaskData* p0);
-    void Func_69db40(CPed* a0);
+    CFollowRouteTaskData* DeadCode_698ae0(CFollowRouteTaskData* p0);
+    void DeadCode_69dd20(CFollowRouteTaskData* p0);
+    void DeadCode_69db40(CPed* a0);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8

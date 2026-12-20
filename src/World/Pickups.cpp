@@ -7,7 +7,6 @@
 #include "VehicleRecording.h"
 #include "ColLine.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Weapon.h"
 #include "Ped.h"
@@ -56,6 +55,7 @@
 #include "WaterLevel.h"
 #include "WeaponProjectiles.h"
 #include "GameLogic.h"
+#include "TheScripts.h"
 unsigned short gModel_93fe54 = 65535; // 0x93fe54
 unsigned short gModel_93fe78 = 65535; // 0x93fe78
 tPickupMessage ms_Messages[16]; // 0x9f0098
@@ -138,7 +138,6 @@ bool CPickups::IsPickUpPickedUp(int v) {
 }
 
 extern char gCutsceneRunning;                           // 0xbd6f3d
-bool Func_469de0();                             // 0x469de0
 char Func_54d7c0();                             // 0x54d7c0
 bool GermanGame();                             // 0x54d720
 char Func_76dd30(int a);                        // 0x76dd30
@@ -182,7 +181,7 @@ void CPickup::GetRidOfObjects() {
 bool CPickup::PickUpShouldBeInvisible() {
     if (gCutsceneRunning)
         return true;
-    if (m_nModelIndex == gModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
+    if (m_nModelIndex == gModel_93fe5c && (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
         return true;
     if (m_nPickupType == 0x15 && FindPlayerPed(1))
         return true;
@@ -968,13 +967,13 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
             if (!wanted->m_WantedLevel)
                 goto done;
         }
-        if (((CEntity*)m_pObject)->m_modelIndex == gModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
+        if (((CEntity*)m_pObject)->m_modelIndex == gModel_93fe5c && (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
             goto done;
         if (((CEntity*)m_pObject)->m_modelIndex == 0x172 && pedp->m_intelligence->GetTaskJetPack())
             goto done;
         if (m_nPickupType == 0x10 && 10.0f > revenue)
             goto done;
-        if (m_nPickupType == 0x15 && Func_469de0())
+        if (m_nPickupType == 0x15 && CTheScripts::IsPlayerOnAMission())
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
         if (m != gModelId_93fe70 && m != gPickupModel && m_nPickupType != 0x15 && m != g_93fe24)
@@ -1069,7 +1068,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 if (!g_9f505c)
                     break;
                 a1 = 1, a2 = 0, a3 = 0;
-                if (Func_469de0())
+                if (CTheScripts::IsPlayerOnAMission())
                     key = "PROP_2";
                 else {
                     int& money = gPlayerInfos[gPlayerIndex].m_nMoney;

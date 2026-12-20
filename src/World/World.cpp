@@ -4,7 +4,6 @@
 #include "Pickups.h"
 #include "ModelIndices.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedModelInfo.h"
 #include "GroupMembers.h"
 #include "PedIntelligence.h"
@@ -1111,7 +1110,7 @@ void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, flo
                 if ((e->m_flags & 4) != 0 || (e->m_flags & 0x40000) != 0) {
                     float scale = ((radius - dist) * 2.0f) / radius;
                     if (scale >= 1.0f) scale = 1.0f;
-                    ((CObject*)e)->TakeDamage(scale * 300.0, 0, 0, creator, 0x33);
+                    ((CObject*)e)->ObjectDamage(scale * 300.0, 0, 0, creator, 0x33);
                 }
             } else if ((e->m_flags & 1) != 0) {
                 e->SetIsStatic(0);
@@ -1319,7 +1318,7 @@ void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, flo
                 turnPt.z = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius * 0.5;
                 ((CPhysical*)e)->ApplyTurnForce(turnF, turnPt);
             }
-            ((CObject*)e)->TakeDamage(scale * 300.0, 0, 0, creator, 0x33);
+            ((CObject*)e)->ObjectDamage(scale * 300.0, 0, 0, creator, 0x33);
         }
     }
 }

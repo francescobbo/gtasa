@@ -5,7 +5,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Maths.h"
 #include "AnimManager.h"
-#include "RdataConsts.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "Pad.h"
@@ -36,6 +35,7 @@
 #include "ColData.h"
 #include "World.h"
 #include "Camera.h"
+#include "PedPlacement.h"
 int GetPedTypeBit(int pedType);                   // 0x6251d0
 
 // 0x674a40
@@ -64,11 +64,10 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
 }
 
 extern float g_947f40; // 0x947f40
-bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
 // 0x674b00
 CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
     if (p0->IsPlayer() && m_Vehicle != 0) {
-        if (Func_675960(p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
+        if (CCarEnterExit::IsPlayerToQuitCarEnter(p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
             return new CTaskSimpleStandStill(-1, false, false, 8.0f);
         }
     }
@@ -103,7 +102,7 @@ static inline bool UsesTandemSeating(const CVehicle* v) { return (v->m_pHandling
 // the anim flag for a door (8-11, 18) of the vehicle: the second set (5 / 10) when b and the vehicle
 // is a bike (+0x590 == 9) or its handling (+0x384) has +0xcc bit 9, else 4 / 8 / 1 / 2 / 1; 0 otherwise
 // 0x674d30
-int Func_674d30(CVehicle* veh, int door, bool b) {
+int CCarEnterExit::ComputeDoorFlag(CVehicle* veh, int door, bool b) {
     if (b && (veh->m_nVehicleType == 9 || (veh->m_pHandling->m_nModelFlags >> 9 & 1))) {
         switch (door) {
             case 8:
@@ -142,9 +141,8 @@ float Func_674ca0(int group, int anim) {
 // anim-group entry point): the seat position (model info +0x5c, +0x30 for non-type-5 infos, the rear
 // one at +0x3c) moved out by the handling's +0xd4 and back by the anim group's entry point offset;
 // bikes (and handling flag 0x200) through 0x6ede90 or a full transform
-__declspec(noinline) CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door);
 // 0x674f20
-CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door) {
+CVector* CCarEnterExit::GetPositionToOpenCarDoor(CVector* result, CVehicle* vehicle, int door) {
     CBike* veh = (CBike*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     tHandlingData* handling = veh->m_pHandling;
@@ -264,7 +262,7 @@ static inline unsigned char DoorMask_6753(int door) {
 }
 // either door (0: none) is marked in use in +0x486 or +0x487
 // 0x6753b0
-bool Func_6753b0(CVehicle* veh, int doorA, int doorB) {
+bool CCarEnterExit::IsCarDoorInUse(CVehicle* veh, int doorA, int doorB) {
     CVehicle* v = veh;
     bool a = false;
     if (doorA) {
@@ -281,11 +279,11 @@ bool Func_6753b0(CVehicle* veh, int doorA, int doorB) {
 
 // vehicle slot 31 or 33 says yes for the door
 // 0x6754b0
-bool Func_6754b0(CVehicle* veh, int door) { return veh->IsDoorReadyU32(door) || veh->IsDoorFullyOpenU32(door); }
+bool CCarEnterExit::IsCarDoorReady(CVehicle* veh, int door) { return veh->IsDoorReadyU32(door) || veh->IsDoorFullyOpenU32(door); }
 
 // neither slot 37 nor 33
 // 0x6754f0
-bool Func_6754f0(CVehicle* veh, int door) { return !veh->IsDoorMissingU32(door) && !veh->IsDoorFullyOpenU32(door); }
+bool CCarEnterExit::CarHasDoorToOpen(CVehicle* veh, int door) { return !veh->IsDoorMissingU32(door) && !veh->IsDoorFullyOpenU32(door); }
 
 // the door is usable: neither 0x94 nor 0x8c (vehicle slots 37 / 35) says otherwise
 // 0x675530
@@ -294,19 +292,19 @@ bool CarHasDoorToClose(CVehicle* veh, int door) {
 }
 
 // 0x675570
-char Func_675570(CVehicle* p0, int a1, CPed* a2) { return p0->CanPedOpenLocks(a2) != 0; }
+char CCarEnterExit::CarHasOpenableDoor(CVehicle* p0, int a1, CPed* a2) { return p0->CanPedOpenLocks(a2) != 0; }
 
 // none of slots 37, 33, 35
 // 0x675590
-bool Func_675590(CVehicle* veh, int door) {
+bool CCarEnterExit::CarHasPartiallyOpenDoor(CVehicle* veh, int door) {
     return !veh->IsDoorMissingU32(door) && !veh->IsDoorFullyOpenU32(door) && !veh->IsDoorClosedU32(door);
 }
 
 // 0x6755e0
-bool Func_6755e0(CEntity* veh) { return (veh->m_typeStatus & 248) != 40; }
+bool CCarEnterExit::IsVehicleHealthy(CEntity* veh) { return (veh->m_typeStatus & 248) != 40; }
 
 // 0x675600
-int Func_675600(CPed* ped) {
+int CCarEnterExit::IsPedHealthy(CPed* ped) {
     if (ped->m_fHealth > 0.0f) {
         return 1;
     }
@@ -329,7 +327,7 @@ bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped) {
 // the seat behind the door is taken (bikes: 8 / 10 / 18 driver, 9 / 11 passenger; anim groups 15 / 16
 // only door 10, the driver's)
 // 0x675680
-bool Func_675680(CVehicle* veh, int door, CPed* unused) { // every caller pushes a 3rd argument (the ped); not read
+bool CCarEnterExit::IsCarSlowJackRequired(CVehicle* veh, int door, CPed* unused) { // every caller pushes a 3rd argument (the ped); not read
     CVehicle* v = veh;
     tHandlingData* h = v->m_pHandling;
     if (veh->m_nVehicleType == 9 || ((h->m_nModelFlags >> 9) & 1)) {
@@ -369,7 +367,7 @@ CPed* GetLeftDoorOccupant(CVehicle* veh, int door) {
 }
 
 // 0x675780
-CPed* Func_675780(CVehicle* veh, int door) {
+CPed* CCarEnterExit::ComputeSlowJackedPed(CVehicle* veh, int door) {
     CVehicle* v = veh;
     if (veh->m_nVehicleType == 9 || ((v->m_pHandling->m_nModelFlags >> 9) & 1)) {
         switch (door) {
@@ -473,7 +471,7 @@ float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x
 // heading towards the vehicle (its side the ped is on, plus 180 degrees when it is upside down; the
 // ped's own heading +0x558 for other subtasks)
 // 0x675960
-bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
+bool CCarEnterExit::IsPlayerToQuitCarEnter(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     CVehicle* v = vehicle;
     CPad* pad = ((CPlayerPed*)ped)->GetPad();
     float heading = ped->m_fCurrentRotation;
@@ -553,7 +551,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
 
 // every passenger but ped (and not with +0x470 bit 23) gets a CEventPedEnteredMyVehicle(entering, veh, seat)
 // 0x675c90
-void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
+void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(CVehicle* veh, CPed* ped, CPed* entering) {
     CVehicle* v = veh;
     for (int i = 0; i < (unsigned char)(char)v->m_nMaxPassengers; i++) {
         CPed* p = (&v->m_passengers[0])[i];
@@ -566,7 +564,7 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
 
 // every anim with flag 0x1000 blended out at once, the ped's idle (group +0x4d4, anim 3) blended in
 // 0x675dc0
-void Func_675dc0(CPed* ped) {
+void CCarEnterExit::RemoveCarSitAnim(CPed* ped) {
     for (CAnimBlendAssociation* a = FirstAssocWithFlag(ped->m_rwObject, 0x1000); a; a = NextAssocWithFlag(a, 0x1000)) {
         a->flags |= 4;
         a->blendDelta = -1000.0f;
@@ -575,7 +573,7 @@ void Func_675dc0(CPed* ped) {
 }
 
 // 0x675e30
-void Func_675e30(CPed* ped) {
+void CCarEnterExit::RemoveGetInAnims(CPed* ped) {
     for (CAnimBlendAssociation* a = FirstAssocWithFlag(ped->m_rwObject, 0x10); a; a = NextAssocWithFlag(a, 0x10)) {
         a->flags |= 4;
         a->blendDelta = -1e+03f;
@@ -583,7 +581,7 @@ void Func_675e30(CPed* ped) {
 }
 
 // 0x675e70
-void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
+void CCarEnterExit::AddInCarAnim(CVehicle* veh, CPed* ped, bool inside) {
     CVehicle* v = veh;
     if (inside) {
         if (veh->GetRideAnimData()) {
@@ -936,7 +934,7 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
 // the door (except the vehicle's +0xfc one, or model 0x260 for vehicle 0x241), and ground under the door;
 // offset (optional) is added to the door position (x mirrored for doors 8 / 9)
 // 0x676ba0
-bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
+bool CCarEnterExit::IsRoomForPedToLeaveCar(CVehicle* veh, int door, CVector* offset) {
     CVehicle* v = veh;
     CColPoint colPoint;
     colPoint.point.x = colPoint.point.y = colPoint.point.z = 0.0f;
@@ -968,7 +966,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     CVector tmp;
     CVector seatWorld = *MultiplyMatrixWithVector(&tmp, m, &seat);
     CVector doorPos;
-    Func_674f20(&doorPos, veh, door);
+    CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, veh, door);
     if (offset) {
         CVector off = *offset;
         if (door == 8 || door == 9)
@@ -1057,7 +1055,7 @@ CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, CAnimBlendAssociati
 }
 
 // 0x6776b0
-bool Func_6776b0(CVehicle* veh, CPed* ped) {
+bool CCarEnterExit::IsVehicleStealable(CVehicle* veh, CPed* ped) {
     CVehicle* v = veh;
     int t = veh->m_nVehicleSubType;
     if (t == 4 || t == 3)
@@ -1087,7 +1085,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
 // a horizontal line (at the ped's height, in the entity's space) from the ped to point hits one of
 // the entity's col spheres; never for model 0x241
 // 0x6777f0
-bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
+bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(CPed* ped, CEntity* entity, CVector* point) {
     if (entity->m_modelIndex == 0x241)
         return false;
     CColData* data = entity->GetColModel()->m_pColData;
@@ -1129,7 +1127,6 @@ static inline bool Door_6749(CVehicle* veh, int door, CVector* pos, CVector* out
 
 RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                          // 0x81fdd0 (RenderWare)
 void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
-bool Func_624a40(CVector* pos);                                                               // 0x624a40
 float LimitAngle(float a);                                                                    // 0x54ca40
 extern float gTimeStep;                                                                       // 0xc0fd50
 // sin by its Taylor series, as RenderWare's slerp macro has it
@@ -1305,7 +1302,7 @@ void CLineUp::ProcessPed(CPed* ped, CVehicle* vehicle, void* assocArg) {
         double base = (double)PosOf_6749(veh)->z - vehicle->GetHeightAboveRoad();
         float limit = (float)(veh->GetRight().z * side + base + 1.0);
         float saved = target.z;
-        Func_624a40(&target);
+        CPedPlacement::FindZCoorForPed(&target);
         if (!(limit - 0.5 <= target.z))
             target.z = saved;
     } else if (vehicle->m_nVehicleType == 5 && vehicle->IsUpsideDown())
@@ -1437,9 +1434,9 @@ bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDo
     CVector* passengerSeat = vehicle->m_passengers[0] ? (CVector*)gSitOffset_ca6424 : 0;
     CVector* driverSeat = vehicle->m_driver ?(CVector*)gSitOffset_ca6424 : 0;
     CVector p10;
-    Func_674f20(&p10, vehicle, 10);
+    CCarEnterExit::GetPositionToOpenCarDoor(&p10, vehicle, 10);
     CVector p8;
-    Func_674f20(&p8, vehicle, 8);
+    CCarEnterExit::GetPositionToOpenCarDoor(&p8, vehicle, 8);
     if ((vehicle->m_nVehicleType == 9 && vehicle->m_nVehicleSubType != 10) || vehicle->m_nVehicleSubType == 2) {
         driverSeat = 0;
         passengerSeat = 0;
@@ -1465,9 +1462,9 @@ bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDo
                     rear = true;
                 else if (*outDoor == 0x12)
                     rear = true;
-                if (rear && Func_676ba0(vehicle, 0x12, 0)) {
+                if (rear && CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 0x12, 0)) {
                     *outDoor = 0x12;
-                    Func_674f20(outPos, vehicle, 0x12);
+                    CCarEnterExit::GetPositionToOpenCarDoor(outPos, vehicle, 0x12);
                     return true;
                 }
             }
@@ -1485,23 +1482,23 @@ bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDo
         float s10 = d10x * d10x + d10y * d10y;
         float s8 = d8x * d8x + d8y * d8y;
         if (s10 < s8) {
-            if (Func_6777f0(ped, blocker, &p10))
+            if (CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(ped, blocker, &p10))
                 d10x = d10y = 999.9f;
-        } else if (Func_6777f0(ped, blocker, &p8))
+        } else if (CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(ped, blocker, &p8))
             d8x = d8y = 999.9f;
     }
     tHandlingData* handling = veh->m_pHandling;
     if ((handling->m_nModelFlags & 0x8000) && vehicle->m_nVehicleType == 0 && !(((CAutomobile*)vehicle)->m_aCarNodes[10] && ((CAutomobile*)vehicle)->m_aCarNodes[8])) {
         // one side only
-        if (((CAutomobile*)vehicle)->m_aCarNodes[10] && Func_676ba0(vehicle, 10, driverSeat))
+        if (((CAutomobile*)vehicle)->m_aCarNodes[10] && CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 10, driverSeat))
             return Door_6749(vehicle, 10, &p10, outPos, outDoor);
-        if (((CAutomobile*)vehicle)->m_aCarNodes[8] && Func_676ba0(vehicle, 8, driverSeat))
+        if (((CAutomobile*)vehicle)->m_aCarNodes[8] && CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 8, driverSeat))
             return Door_6749(vehicle, 8, &p10, outPos, outDoor); // sic: the other door's position
         return false;
     }
     int want = *outDoor;
     if (want) {
-        if (Func_676ba0(vehicle, want, driverSeat)) {
+        if (CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, want, driverSeat)) {
             if (*outDoor == 10) {
                 *outPos = p10;
                 return true;
@@ -1522,22 +1519,22 @@ bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDo
         float s10 = d10x * d10x + d10y * d10y;
         float s8 = d8x * d8x + d8y * d8y;
         if (s8 <= s10) {
-            if (Func_676ba0(vehicle, 8, passengerSeat)) {
+            if (CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 8, passengerSeat)) {
                 CPed* passenger = vehicle->m_passengers[0];
-                if (passenger && vehicle->m_nVehicleType != 9 && !((veh->m_pHandling->m_nModelFlags >> 9) & 1) && (PedsInSameGroup(passenger, ped) || (vehicle->m_passengers[0]->m_nPedFlags & 0x20000000) || vehicle->m_nCreatedBy == 2) && Func_676ba0(vehicle, 10, driverSeat))
+                if (passenger && vehicle->m_nVehicleType != 9 && !((veh->m_pHandling->m_nModelFlags >> 9) & 1) && (PedsInSameGroup(passenger, ped) || (vehicle->m_passengers[0]->m_nPedFlags & 0x20000000) || vehicle->m_nCreatedBy == 2) && CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
-                if ((vehicle->m_nGettingInFlags & 4) && Func_676ba0(vehicle, 10, driverSeat))
+                if ((vehicle->m_nGettingInFlags & 4) && CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
                 return Door_6749(vehicle, 8, &p8, outPos, outDoor);
             }
-            if (Func_676ba0(vehicle, 10, driverSeat))
+            if (CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 10, driverSeat))
                 return Door_6749(vehicle, 10, &p10, outPos, outDoor);
             return false;
         }
     }
-    if (Func_676ba0(vehicle, 10, driverSeat))
+    if (CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 10, driverSeat))
         return Door_6749(vehicle, 10, &p10, outPos, outDoor);
-    if (Func_676ba0(vehicle, 8, passengerSeat))
+    if (CCarEnterExit::IsRoomForPedToLeaveCar(vehicle, 8, passengerSeat))
         return Door_6749(vehicle, 8, &p8, outPos, outDoor);
     return false;
 }
@@ -1581,7 +1578,7 @@ void Func_675d50(CEntity* param_1, CEntity* param_2) {
 }
 
 // 0x674df0
-unsigned int Func_674df0(CVehicle* param_1, unsigned int param_2, char param_3) {
+unsigned int CCarEnterExit::ComputeOppositeDoorFlag(CVehicle* param_1, unsigned int param_2, char param_3) {
     unsigned int uVar1;
 
     uVar1 = 0;
@@ -1640,7 +1637,7 @@ unsigned char Func_674eb0(CVehicle* param_1, char param_2, char param_3) {
 
 // 0x6771e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsigned int* param_4, char param_5, char param_6, char param_7) {
+unsigned char CCarEnterExit::GetNearestCarPassengerDoor(CPed* param_1, CVehicle* param_2, float* param_3, unsigned int* param_4, char param_5, char param_6, char param_7) {
     char cVar1;
     bool bVar2;
     float* pfVar3;
@@ -1677,8 +1674,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     local_93f584 = 999.0f;
     if ((cVar1 == '\x0f') || (cVar1 == '\x10')) {
         if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 4) == 0)) &&
-            (param_7 == '\0' || (bVar2 = Func_676ba0(param_2, 8, (CVector*)((void*)0x0)), bVar2))) {
-            Func_674f20(&doorPos, param_2, 8);
+            (param_7 == '\0' || (bVar2 = CCarEnterExit::IsRoomForPedToLeaveCar(param_2, 8, (CVector*)((void*)0x0)), bVar2))) {
+            CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, param_2, 8);
             pfVar3 = &doorPos.x;
             *param_3 = *pfVar3;
             param_3[1] = pfVar3[1];
@@ -1692,8 +1689,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         ((param_2->m_pHandling->m_nModelFlags >> 9 & 1) != 0)) {
         if ((param_5 == '\0') || (param_2->m_passengers[0] == 0)) {
             if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 2) == 0)) &&
-                (param_7 == '\0' || (bVar2 = Func_676ba0(param_2, 0xb, (CVector*)((void*)0x0)), bVar2))) {
-                Func_674f20(&doorPos, param_2, 0xb);
+                (param_7 == '\0' || (bVar2 = CCarEnterExit::IsRoomForPedToLeaveCar(param_2, 0xb, (CVector*)((void*)0x0)), bVar2))) {
+                CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, param_2, 0xb);
                 pfVar3 = &doorPos.x;
                 local_38 = *pfVar3;
                 local_34 = pfVar3[1];
@@ -1710,9 +1707,9 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
             if (param_5 != '\0') goto LAB_006773f4;
         }
         if (((param_6 != '\0') && ((param_2->m_nGettingInFlags & 8) != 0)) ||
-            (param_7 != '\0' && (bVar2 = Func_676ba0(param_2, 9, (CVector*)((void*)0x0)), !bVar2)))
+            (param_7 != '\0' && (bVar2 = CCarEnterExit::IsRoomForPedToLeaveCar(param_2, 9, (CVector*)((void*)0x0)), !bVar2)))
             goto LAB_006773f4;
-        Func_674f20(&doorPos, param_2, 9);
+        CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, param_2, 9);
         pfVar3 = &doorPos.x;
         local_44 = *pfVar3;
         local_40 = pfVar3[1];
@@ -1724,9 +1721,9 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     } else {
         if ((((param_5 != '\0') && (param_2->m_passengers[0] != 0)) ||
              (param_6 != '\0' && ((param_2->m_nGettingInFlags & 4) != 0))) ||
-            (param_7 != '\0' && (bVar2 = Func_676ba0(param_2, 8, (CVector*)((void*)0x0)), !bVar2)))
+            (param_7 != '\0' && (bVar2 = CCarEnterExit::IsRoomForPedToLeaveCar(param_2, 8, (CVector*)((void*)0x0)), !bVar2)))
             goto LAB_006773f4;
-        Func_674f20(&doorPos, param_2, 8);
+        CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, param_2, 8);
         pfVar3 = &doorPos.x;
         local_50 = *pfVar3;
         local_4c = pfVar3[1];
@@ -1743,8 +1740,8 @@ LAB_006773f4:
               (param_2->m_nVehicleType == 0 && (((CAutomobile*)param_2)->m_aCarNodes[11] != 0))) &&
              (param_5 == '\0' || (param_2->m_passengers[1] == 0))) &&
             ((param_6 == '\0' || ((param_2->m_nGettingInFlags & 2) == 0)) &&
-              (param_7 == '\0' || (bVar2 = Func_676ba0(param_2, 0xb, (CVector*)((void*)0x0)), bVar2)))) {
-            Func_674f20(&doorPos, param_2, 0xb);
+              (param_7 == '\0' || (bVar2 = CCarEnterExit::IsRoomForPedToLeaveCar(param_2, 0xb, (CVector*)((void*)0x0)), bVar2)))) {
+            CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, param_2, 0xb);
             pfVar3 = &doorPos.x;
             local_38 = *pfVar3;
             local_34 = pfVar3[1];
@@ -1759,8 +1756,8 @@ LAB_006773f4:
              (param_2->m_nVehicleType == 0 && (((CAutomobile*)param_2)->m_aCarNodes[9] != 0))) &&
             ((param_5 == '\0' || (param_2->m_passengers[2] == 0)) &&
               ((param_6 == '\0' || ((param_2->m_nGettingInFlags & 8) == 0)) &&
-                (param_7 == '\0' || (bVar2 = Func_676ba0(param_2, 9, (CVector*)((void*)0x0)), bVar2))))) {
-            Func_674f20(&doorPos, param_2, 9);
+                (param_7 == '\0' || (bVar2 = CCarEnterExit::IsRoomForPedToLeaveCar(param_2, 9, (CVector*)((void*)0x0)), bVar2))))) {
+            CCarEnterExit::GetPositionToOpenCarDoor(&doorPos, param_2, 9);
             pfVar3 = &doorPos.x;
             local_44 = *pfVar3;
             local_40 = pfVar3[1];

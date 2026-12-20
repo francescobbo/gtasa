@@ -2,7 +2,6 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include <stdlib.h>
 #include "Task.h"
-#include "RdataConsts.h"
 #include "Ped.h"
 #include "AnimBlendAssoc.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -14,7 +13,7 @@ void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty functio
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
 
 // 0x63fb70
-void Func_63fb70(CAnimBlendAssociation* anim, void* data) {
+void CTaskSimpleBeHitWhileMoving::FinishAnimBeHitWhileMovingCB(CAnimBlendAssociation* anim, void* data) {
     CTaskSimpleBeHitWhileMoving* p1 = (CTaskSimpleBeHitWhileMoving*)data;
     p1->field_14 = 0;
     p1->field_8 = 1;
@@ -22,122 +21,120 @@ void Func_63fb70(CAnimBlendAssociation* anim, void* data) {
 
 
 // 0x63fb90
-// Draft: goto-based, mirrors the asm blocks. x87 tails are approximated in C.
-void CTaskSimpleBeHitWhileMoving::Func_63fb90(CPed* p0) {
-    CPed* pp = p0;
-    int arg; // [ebp+8], reused as an int temp
-    CAnimBlendAssociation* esi = 0;
-    int animId; // the anim id held in esi on the paths below (an id, not an address)
-    unsigned int r;
-    float v;
-
-    if (field_c != 4 && field_c != 2) goto L_63fe94;
-    if (!p0->IsPlayer()) {
-        if (rand() & 1) goto L_63fbd0;
-    }
-    if (rand() & 7) goto L_63fe94;
-L_63fbd0:
-    switch (field_10) {
-        case 1: goto L_63fc75;
-        case 2: goto L_63fc5c;
-        case 3: goto L_63fc53;
-    }
-    if (field_c == 2) {
-        arg = 0x14;
-        goto L_63fc7c;
-    }
-    if (!(rand() & 1)) goto L_63fc3a;
-    animId = 0x25;
-L_63fc00:
-    field_14 = GetAssociation(pp->m_rwObject, animId);
-    if (field_14 != 0 && 0.0f <= field_14->blendDelta) goto L_63ff14;
-    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, animId, 8.0f);
-    goto L_63ff14;
-L_63fc3a:
-    if (!(rand() & 1)) {
-        arg = 0x13;
-        goto L_63fc7c;
-    }
-    animId = 0x20;
-    goto L_63fc00;
-L_63fc53:
-    arg = 0x1b;
-    goto L_63fc7c;
-L_63fc5c:
-    if (rand() & 1) {
-        animId = 0x22;
-        goto L_63fc00;
-    }
-    arg = 0x1a;
-    goto L_63fc7c;
-L_63fc75:
-    arg = 0x19;
-L_63fc7c:
-    esi = 0;
-    if (pp->m_attachedTo != 0) goto L_63ff32;
-    p0->ClearLookFlag();
-    p0->ClearAimFlag();
-    if (arg == 0xbf) goto L_63fcf7;
-    esi = GetAssociation(pp->m_rwObject, arg);
-    if (esi == 0) {
-        field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, arg, 8.0f);
-        goto L_63fd26;
-    }
-    ((CAnimBlendAssociation*)(intptr_t)esi)->SetCurrentTime(0.0f);
-    esi->flags |= 1;
-    esi->blendAmount = 0.0f;
-    esi->blendDelta = 8.0f;
-    goto L_63fd26;
-L_63fcf7:
-    if (!p0->IsPlayer()) goto L_63fd26;
-    esi = GetAssociation(pp->m_rwObject, 0x6e);
-    if (esi != 0) goto L_63fd26;
-    esi = GetAssociation(pp->m_rwObject, 0x6f);
-L_63fd26:
-    if (!p0->IsPlayer()) goto L_63fdf2;
-    if (esi == 0) goto L_63fe6a;
-    if ((unsigned short)esi->animId == 0x6e || (unsigned short)esi->animId == 0x6f) {
-        // 63fd9c branch
-        v = esi->hier->totalTime;
-        p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)gTimeMs - 1000.0 * esi->currentTime + 100.0);
-        goto L_63ff32;
-    }
-    // 63fd4d branch
-    v = esi->hier->totalTime;
-    p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)gTimeMs + 500.0);
-    goto L_63ff32;
-L_63fdf2:
-    if (esi == 0) goto L_63fe6a;
-    v = esi->hier->totalTime;
-    r = ((unsigned)pp->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
-    p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)gTimeMs + 500.0 + (double)r);
-    goto L_63ff32;
-L_63fe6a:
-    r = ((unsigned)pp->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
-    p0->m_nUnconsciousTimer = (int)(r + gTimeMs + 1000);
-    goto L_63ff32;
-L_63fe94:
-    if (!p0->IsPlayer()) {
-        if (rand() & 1) goto L_63feb2;
+void CTaskSimpleBeHitWhileMoving::StartAnim(CPed* p0) {
+    CPed* ped = p0;
+    int animId;
+    bool bFall = true;
+    if ((field_c == 4 || field_c == 2) &&
+        ((!p0->IsPlayer() && (rand() & 1)) || (rand() & 7) == 0)) {
+        switch (field_10) {
+            case 1:
+                animId = 0x19;
+                break;
+            case 2:
+                if (rand() & 1) {
+                    animId = 0x22;
+                    bFall = false;
+                } else
+                    animId = 0x1a;
+                break;
+            case 3:
+                animId = 0x1b;
+                break;
+            default:
+                if (field_c == 2)
+                    animId = 0x14;
+                else if (rand() & 1) {
+                    animId = 0x25;
+                    bFall = false;
+                } else if (rand() & 1) {
+                    animId = 0x20;
+                    bFall = false;
+                } else
+                    animId = 0x13;
+                break;
+        }
+        if (bFall) {
+            CAnimBlendAssociation* pAnim = 0;
+            if (p0->m_attachedTo != 0)
+                goto finish;
+            p0->ClearLookFlag();
+            p0->ClearAimFlag();
+            if (animId != 0xbf) {
+                pAnim = GetAssociation(p0->m_rwObject, animId);
+                if (pAnim) {
+                    pAnim->SetCurrentTime(0.0f);
+                    pAnim->flags |= 1;
+                    pAnim->blendAmount = 0.0f;
+                    pAnim->blendDelta = 8.0f;
+                } else {
+                    field_14 = CAnimManager::BlendAnimation(p0->m_rwObject, 0, animId, 8.0f);
+                }
+            } else {
+                if (p0->IsPlayer()) {
+                    pAnim = GetAssociation(p0->m_rwObject, 0x6e);
+                    if (!pAnim)
+                        pAnim = GetAssociation(p0->m_rwObject, 0x6f);
+                }
+            }
+            if (p0->IsPlayer()) {
+                if (pAnim) {
+                    if (pAnim->animId == 0x6e || pAnim->animId == 0x6f) {
+                        float v = pAnim->hier->totalTime;
+                        p0->m_nUnconsciousTimer =
+                            (unsigned int)((float)gTimeMs + (double)v * 1000.0 - 1000.0 * (double)pAnim->currentTime + 100.0);
+                    } else {
+                        float v = pAnim->hier->totalTime;
+                        p0->m_nUnconsciousTimer = (unsigned int)((double)v * 1000.0 + (float)gTimeMs + 500.0);
+                    }
+                } else {
+                    unsigned r = ((unsigned)p0->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
+                    p0->m_nUnconsciousTimer = r + gTimeMs + 1000;
+                }
+            } else {
+                if (pAnim) {
+                    float v = pAnim->hier->totalTime;
+                    unsigned r = ((unsigned)p0->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
+                    p0->m_nUnconsciousTimer = (unsigned int)((double)v * 1000.0 + (float)gTimeMs + 500.0 + (float)r);
+                } else {
+                    unsigned r = ((unsigned)p0->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
+                    p0->m_nUnconsciousTimer = r + gTimeMs + 1000;
+                }
+            }
+        } else {
+            field_14 = GetAssociation(p0->m_rwObject, animId);
+            if (!field_14 || field_14->blendDelta < 0.0f)
+                field_14 = CAnimManager::BlendAnimation(p0->m_rwObject, 0, animId, 8.0f);
+            field_14->SetCurrentTime(0.0f);
+            field_14->flags |= 1;
+            field_14->flags |= 8;
+        }
+    } else if (!p0->IsPlayer() && (rand() & 1) == 0) {
         rand();
-        goto L_63ff32;
+    } else {
+        switch (field_10) {
+            case 1:
+                animId = 0x1d;
+                break;
+            case 2:
+                animId = 0x1e;
+                break;
+            case 3:
+                animId = 0x1f;
+                break;
+            default:
+                animId = 0x1c;
+                break;
+        }
+        field_14 = GetAssociation(p0->m_rwObject, animId);
+        if (!field_14 || field_14->blendDelta < 0.0f)
+            field_14 = CAnimManager::BlendAnimation(p0->m_rwObject, 0, animId, 8.0f);
+        field_14->SetCurrentTime(0.0f);
+        field_14->flags |= 1;
+        field_14->flags |= 8;
     }
-L_63feb2:
-    switch (field_10) {
-        case 1: animId = 0x1d; break;
-        case 2: animId = 0x1e; break;
-        case 3: animId = 0x1f; break;
-        default: animId = 0x1c; break;
-    }
-    field_14 = GetAssociation(pp->m_rwObject, animId);
-    if (field_14 != 0 && field_14->blendDelta >= 0.0f) goto L_63ff14;
-    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, animId, 8.0f);
-L_63ff14:
-    field_14->SetCurrentTime(0.0f);
-    field_14->flags |= 1;
-    field_14->flags |= 8;
-L_63ff32:
-    field_14->SetFinishCallback(Func_63fb70, this);
+finish:
+    field_14->SetFinishCallback(CTaskSimpleBeHitWhileMoving::FinishAnimBeHitWhileMovingCB, this);
 }
 
 // 0x63ff50
@@ -146,7 +143,7 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(CPed* p0) {
         return true;
     }
     if (!field_14) {
-        Func_63fb90(p0);
+        StartAnim(p0);
     }
     return false;
 }

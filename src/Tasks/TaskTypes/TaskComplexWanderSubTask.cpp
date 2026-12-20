@@ -1,7 +1,6 @@
 // Boundary: unproven: the two ControlSubTask methods (CTaskComplexWander and CTaskComplexWanderCop) at the end of the wander run; named by content.
 // units.txt row 0x69fea9-0x6a01d0: CTaskComplexWander slot 10.
 #include "Task.h"
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -55,14 +54,8 @@ CTask* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
     if (ped->m_pedType != 6)
         return CTaskComplexWander::ControlSubTask(ped);
     if (ShouldPursuePlayer(ped)) {
-        if (field_4c) {
-            if (field_4d) {
-                field_44 = gTimeMs;
-                field_4d = 0;
-            }
-            if (!(field_44 + field_48 <= gTimeMs))
-                return sub;
-        }
+        if (m_pursuitWaitTimer.set && !m_pursuitWaitTimer.IsOutOfTime())
+            return sub;
         if (!m_pSubTask->MakeAbortable(ped, 1, 0))
             return sub;
         return new CTaskComplexPolicePursuit();

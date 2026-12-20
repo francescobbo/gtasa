@@ -9,7 +9,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "SteeringFootprint.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Heli.h"
 #include "PathNode.h"
@@ -1406,7 +1405,7 @@ void GenerateEmergencyServicesCar() {
         } else {
             CVector playerPos;
             CVector* pos = FindPlayerCoors(&playerPos, -1);
-            CFire* fire = gFireManager.Func_548eb0(pos, true, true);
+            CFire* fire = gFireManager.FindNearestFire(pos, true, true);
             if (fire) {
                 if (StreamFireEngineAndFireman(1) && gLastTimeFireTruckCreated + 35000 < gTimeMs) {
                     if (GenerateOneEmergencyServicesCar(GetDefaultFireEngineModel(), fire->pos))

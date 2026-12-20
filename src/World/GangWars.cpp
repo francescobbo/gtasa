@@ -5,7 +5,6 @@
 #include "Maths.h"
 #include "PlayerPed.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
@@ -52,6 +51,7 @@
 #include "Task.h"
 #include "Pickups.h"
 #include "GameLogic.h"
+#include "TheScripts.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
@@ -87,7 +87,6 @@ void Func_572640(int a);                                               // 0x5726
 void Func_572980();                                                    // 0x572980
 void UpdateSkip();                                              // 0x445230 (defined below)
 void Func_775fc0_445();                                                // 0x775fc0
-bool Func_469de0();                                                    // 0x469de0
 int RandomRange(int lo, int hi);                                       // 0x407320
 void ClearPrints(bool keep);                                           // 0x6cb810
 void Func_4256c0();                                                    // 0x4256c0
@@ -153,7 +152,6 @@ extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 extern float gGangWarsProvocation;          // 0x9e25fc
 extern unsigned char gPlayerIndex;  // 0xc100bc
 
-bool Func_469de0();               // 0x469de0
 extern float gGangWarsProvocation;           // 0x9e25fc
 extern char gCanTriggerGangWarWhenOnAMission;            // 0x9e2633
 
@@ -221,7 +219,6 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);               
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);                                                                     // 0x585e90
 
 void Func_73b830(); // 0x73b830
-bool Func_469de0();
 unsigned short gModel_93fe48 = 65535; // 0x93fe48
 unsigned short gModel_93fe50 = 65535; // 0x93fe50
 unsigned char gGangWarsActive; // 0x9e2630 name: Android CGangWars::bGangWarsActive
@@ -311,7 +308,7 @@ void Func_4467b0(int param_1) {
     bool bVar1;
     int iVar2;
 
-    if (((gCanTriggerGangWarWhenOnAMission != '\0') || (bVar1 = Func_469de0(), !bVar1)) &&
+    if (((gCanTriggerGangWarWhenOnAMission != '\0') || (bVar1 = CTheScripts::IsPlayerOnAMission(), !bVar1)) &&
         (param_1 == 7 || (param_1 == 9))) {
         int count = gGangWarsNumSpecificZones;
         if (count != 0) {
@@ -1314,9 +1311,9 @@ void Func_4494b0() {
 // 0x449510
 void UpdateGangWars() {
     CVector c1, c2, c3, c4; // four separate stack slots, as in the original (ebp-0x10..-0x34)
-    if (Func_469de0() && !gGangWarsPlayerOnAMission && !gGangWarsNumSpecificZones)
+    if (CTheScripts::IsPlayerOnAMission() && !gGangWarsPlayerOnAMission && !gGangWarsNumSpecificZones)
         EndGangWar(1);
-    gGangWarsPlayerOnAMission = Func_469de0();
+    gGangWarsPlayerOnAMission = CTheScripts::IsPlayerOnAMission();
     if (gCutsceneProcessing)
         return;
     if ((char)CTimer::m_FrameCounter == 0x38)
@@ -1418,13 +1415,13 @@ void UpdateGangWars() {
         }
     }
     bool clamp = true;
-    if (gGangWarsState == 0 && !Func_469de0() && FindPlayerCoors(&c4, -1)->z <= 950.0)
+    if (gGangWarsState == 0 && !CTheScripts::IsPlayerOnAMission() && FindPlayerCoors(&c4, -1)->z <= 950.0)
         clamp = false;
     if (clamp && gGangWarsTimeTillNextAttack <= 30000.0)
         gGangWarsTimeTillNextAttack = 30000.0f;
     switch (gGangWarsState2) {
         case 0:
-            if (Func_469de0() || gGangWarsTrainingMission)
+            if (CTheScripts::IsPlayerOnAMission() || gGangWarsTrainingMission)
                 break;
             if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 3 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4))
                 break;

@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Pickups.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"
@@ -75,7 +74,7 @@ bool CTaskSimpleTogglePedThreatScanner::MakeAbortable(CPed* a, int b, CEvent* c)
 // 0x4987b0 reads shorts at +0x2d6: no owner found (no caller, not the seek task); the placeholder stays for it
 
 // 0x4987b0
-int CShortArrayHolder::Func_4987b0(int a0) { return field_2d6[a0]; }
+int CShortArrayHolder::DeadCode_4987b0(int a0) { return field_2d6[a0]; }
 
 // 0x655bd0
 bool CTaskSimpleTogglePedThreatScanner::ProcessPed(CPed* p) {

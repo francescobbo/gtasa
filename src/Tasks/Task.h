@@ -44,6 +44,8 @@ public:
     static void operator delete(void* p);   // 0x639c10
 
     CTask* m_Parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
+public:
+    static bool IsGoToTask(CTask* t); // 0x6399d0 type 900 or 926
 };
 
 class CTaskSimple : public CTask {

@@ -30,7 +30,7 @@ public:
     void Func_57beb0();                                                               // 0x57beb0 per-frame update
     int AddCrimeToQ(int type, CPed* victim, struct CVector* pos, int seen, unsigned char policeVictim); // 0x57b160 (last arg read as a byte) (gta-reversed, by behaviour)
     void ReportCrimeNow(int type, struct CVector* pos, int seen);                                // 0x57b240 (gta-reversed, by behaviour)
-    void Func_57b540(int type, CVector* pos, CPed* victim, unsigned seen);                  // 0x57b540
+    void RegisterCrime_Immediately(int type, CVector* pos, CPed* victim, unsigned seen);                  // 0x57b540
     int AreSwatRequired();                                                                // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp) (gta-reversed, by behaviour)
     int AreFbiRequired();                                                                // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp) (gta-reversed, by behaviour)
     int AreArmyRequired();                                                                // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp) (gta-reversed, by behaviour)
@@ -43,7 +43,7 @@ public:
     bool IsInPursuit(CPed* cop);                                                      // 0x57b430 (gta-reversed, by behaviour)
     int NumOfHelisRequired();                                                                // 0x57b100  (from Entity/Vehicle/PoliceHelis.cpp) (gta-reversed, by behaviour)
     void RegisterCrime(int type, struct CVector* pos, CPed* victim, bool policeVictim); // 0x57b520 a crime reported (gta-reversed, by behaviour)
-    void Func_57b580(int level);                                                      // 0x57b580 (sets the level; called by 0x57b660, 0x57b690)
+    void SetWantedLevel(int level);                                                      // 0x57b580 (sets the level; called by 0x57b660, 0x57b690)
     bool IsClosestCop(CPed* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player (gta-reversed, by behaviour)
     void RemovePursuitCop(CPed* cop);                                                        // 0x57be20 a cop taken off the pursuit list (+0x1f4) (gta-reversed, by behaviour)
     bool SetPursuitCop(CPlaceable* ped);                                                      // 0x57c250 (from Wanted.cpp) (gta-reversed, by behaviour)

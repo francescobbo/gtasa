@@ -6,7 +6,6 @@
 #include "World.h"
 #include "StaticObjects.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "PathNode.h"
 #include "NodeAddress.h"
@@ -257,8 +256,8 @@ template void ObjectPool<CNodeRoute>::Delete(CNodeRoute* p);
 void* CPointRoute::operator new(size_t size) { return gPointRoutePool->New(); }
 
 // frees a route (pool 0xc018c8, 100 bytes)
-// 0x4680f0
-void Func_4680f0(CPointRoute* route) { gPointRoutePool->Delete(route); }
+// 0x4680f0 target: ??3CPointRoute@@SAXPAX@Z
+void CPointRoute::operator delete(void* route) { gPointRoutePool->Delete((CPointRoute*)route); }
 
 // 0x468130 target: ??2CPatrolRoute@@SAPAXI@Z
 void* CPatrolRoute::operator new(size_t size) { return gPatrolRoutePool->New(); }
@@ -268,12 +267,12 @@ void CPatrolRoute::operator delete(void* p) {
     gPatrolRoutePool->Delete((CPatrolRoute*)p);
 }
 
-// 0x468180
-void* Func_468180() { return gNodeRoutePool->New(); }
+// 0x468180 target: ??2CNodeRoute@@SAPAXI@Z
+void* CNodeRoute::operator new(size_t size) { return gNodeRoutePool->New(); }
 
 // frees a point route (pool 0xc018d0, 0x24 bytes)
-// 0x468190
-void Func_468190(CNodeRoute* route) { gNodeRoutePool->Delete(route); }
+// 0x468190 target: ??3CNodeRoute@@SAXPAX@Z
+void CNodeRoute::operator delete(void* route) { gNodeRoutePool->Delete((CNodeRoute*)route); }
 
 // 0x4681d0 target: ?Set@CVector@@QAEXMMM@Z
 

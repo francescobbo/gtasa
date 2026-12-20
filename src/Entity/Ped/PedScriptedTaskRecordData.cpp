@@ -7,7 +7,6 @@
 #include "Common.h"
 #include <new>
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "EventHandler.h"
 #include "events/EventClasses.h"
 #include <stdio.h>

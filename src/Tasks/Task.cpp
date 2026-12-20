@@ -8,7 +8,7 @@ CTask::~CTask() {}
 
 // Type check on two GetTaskType constants; what 900/926 mean is unknown.
 // 0x6399d0
-bool Func_6399d0(CTask* t) {
+bool CTask::IsGoToTask(CTask* t) {
     if (t->GetTaskType() == 900 || t->GetTaskType() == 926) return true;
     return false;
 }

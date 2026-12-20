@@ -5,7 +5,6 @@
 #include "ColourSet_577.h"
 #include "ColPoint.h"
 #include "Entity.h"
-#include "RdataConsts.h"
 #include "Object.h"
 #include "Cam.h"
 #include "Camera.h"
@@ -299,8 +298,13 @@ unsigned char gRainbowB_94bff8[6] = {0, 0, 0, 10, 30, 30}; // 0x94bff8
 float gLowCloudAngle_cca094; // 0xcca094
 short gLineIndices_94c418[2] = {0, 1}; // 0x94c418
 float gCloudGeometry_ccb5ec[99]; // 0xccb5ec cloud / sky vertex data
-char gCloudFlagsA_cca0d0[0xb4]; // 0xcca0d0
-char gCloudFlagsB_cca184[0xb4]; // 0xcca184
+// Android ms_vc.bUsed and bJustCreated. Keeping the two arrays together preserves the paired clear loop.
+struct CloudFlags {
+    bool used[0xb4]; // +0x0
+    bool justCreated[0xb4]; // +0xb4
+};
+typedef char CloudFlags_size_check[sizeof(CloudFlags) == 0x168 ? 1 : -1];
+CloudFlags gCloudFlags; // 0xcca0d0
 int gNumClouds_cca08c; // 0xcca08c
 int gCloudState_ccdf5c[6]; // 0xccdf5c
 void* gMoonTex_cca0a4; // 0xcca0a4
@@ -329,21 +333,142 @@ CVector gLastPlayerPos_ccdf78; // 0xccdf78
 // constant cloud geometry (unit quads / normals) and empty cloud flags
 // 0x72b600
 void InitCloudGeometry_72b600() {
-    static const unsigned char i_0_0[] = {0, 2, 27, 63, 81, 28, 82, 29, 65, 30, 84, 31, 32, 68, 3, 4, 51, 69, 87, 52, 88, 53, 71, 54, 90, 55, 56, 74, 7, 8, 21, 75, 93, 22, 94, 23, 77, 24, 96, 25, 26, 80};
-    for (int k = 0; k < (int)sizeof i_0_0; k++)
-        gCloudGeometry_ccb5ec[i_0_0[k]] = 0.0f;
-    static const unsigned char i_1_0[] = {1, 64, 83, 66, 67, 85, 86, 5, 70, 89, 72, 73, 91, 92, 6, 76, 95, 78, 79, 97, 98};
-    for (int k = 0; k < (int)sizeof i_1_0; k++)
-        gCloudGeometry_ccb5ec[i_1_0[k]] = 1.0f;
-    static const unsigned char i_m0_5[] = {9, 11, 47, 49, 14, 50, 15, 17, 35, 37, 20, 38, 39, 41, 59, 61, 44, 62};
-    for (int k = 0; k < (int)sizeof i_m0_5; k++)
-        gCloudGeometry_ccb5ec[i_m0_5[k]] = -0.5f;
-    static const unsigned char i_0_5[] = {45, 10, 46, 12, 48, 13, 33, 16, 34, 18, 36, 19, 57, 40, 58, 42, 60, 43};
-    for (int k = 0; k < (int)sizeof i_0_5; k++)
-        gCloudGeometry_ccb5ec[i_0_5[k]] = 0.5f;
+    // Android CClouds::VolumetricCloudsInit uses three normals followed by five arrays of 18 vertices.
+    float* modelX = &gCloudGeometry_ccb5ec[9];
+    float* modelY = &gCloudGeometry_ccb5ec[27];
+    float* modelZ = &gCloudGeometry_ccb5ec[45];
+    float* modelU = &gCloudGeometry_ccb5ec[63];
+    float* modelV = &gCloudGeometry_ccb5ec[81];
+    // Separate locals preserve the original x87 subtraction and addition.
+    const float centre = 0.0f;
+    const float halfSize = 0.5f;
+
+    // Quad facing Y
+    gCloudGeometry_ccb5ec[0] = 0.0f;
+    gCloudGeometry_ccb5ec[1] = 1.0f;
+    gCloudGeometry_ccb5ec[2] = 0.0f;
+
+    modelX[0] = centre - halfSize;
+    modelY[0] = 0.0f;
+    modelZ[0] = centre + halfSize;
+    modelU[0] = 0.0f;
+    modelV[0] = 0.0f;
+
+    modelX[1] = centre + halfSize;
+    modelY[1] = 0.0f;
+    modelZ[1] = centre + halfSize;
+    modelU[1] = 1.0f;
+    modelV[1] = 0.0f;
+
+    modelX[2] = centre - halfSize;
+    modelY[2] = 0.0f;
+    modelZ[2] = centre - halfSize;
+    modelU[2] = 0.0f;
+    modelV[2] = 1.0f;
+
+    modelX[3] = centre + halfSize;
+    modelY[3] = 0.0f;
+    modelZ[3] = centre + halfSize;
+    modelU[3] = 1.0f;
+    modelV[3] = 0.0f;
+
+    modelX[4] = centre + halfSize;
+    modelY[4] = 0.0f;
+    modelZ[4] = centre - halfSize;
+    modelU[4] = 1.0f;
+    modelV[4] = 1.0f;
+
+    modelX[5] = centre - halfSize;
+    modelY[5] = 0.0f;
+    modelZ[5] = centre - halfSize;
+    modelU[5] = 0.0f;
+    modelV[5] = 1.0f;
+
+    // Quad facing Z
+    gCloudGeometry_ccb5ec[3] = 0.0f;
+    gCloudGeometry_ccb5ec[4] = 0.0f;
+    gCloudGeometry_ccb5ec[5] = 1.0f;
+
+    modelX[6] = centre - halfSize;
+    modelY[6] = centre + halfSize;
+    modelZ[6] = 0.0f;
+    modelU[6] = 0.0f;
+    modelV[6] = 0.0f;
+
+    modelX[7] = centre + halfSize;
+    modelY[7] = centre + halfSize;
+    modelZ[7] = 0.0f;
+    modelU[7] = 1.0f;
+    modelV[7] = 0.0f;
+
+    modelX[8] = centre - halfSize;
+    modelY[8] = centre - halfSize;
+    modelZ[8] = 0.0f;
+    modelU[8] = 0.0f;
+    modelV[8] = 1.0f;
+
+    modelX[9] = centre + halfSize;
+    modelY[9] = centre + halfSize;
+    modelZ[9] = 0.0f;
+    modelU[9] = 1.0f;
+    modelV[9] = 0.0f;
+
+    modelX[10] = centre + halfSize;
+    modelY[10] = centre - halfSize;
+    modelZ[10] = 0.0f;
+    modelU[10] = 1.0f;
+    modelV[10] = 1.0f;
+
+    modelX[11] = centre - halfSize;
+    modelY[11] = centre - halfSize;
+    modelZ[11] = 0.0f;
+    modelU[11] = 0.0f;
+    modelV[11] = 1.0f;
+
+    // Quad facing X
+    gCloudGeometry_ccb5ec[6] = 1.0f;
+    gCloudGeometry_ccb5ec[7] = 0.0f;
+    gCloudGeometry_ccb5ec[8] = 0.0f;
+
+    modelX[12] = 0.0f;
+    modelY[12] = centre - halfSize;
+    modelZ[12] = centre + halfSize;
+    modelU[12] = 0.0f;
+    modelV[12] = 0.0f;
+
+    modelX[13] = 0.0f;
+    modelY[13] = centre + halfSize;
+    modelZ[13] = centre + halfSize;
+    modelU[13] = 1.0f;
+    modelV[13] = 0.0f;
+
+    modelX[14] = 0.0f;
+    modelY[14] = centre - halfSize;
+    modelZ[14] = centre - halfSize;
+    modelU[14] = 0.0f;
+    modelV[14] = 1.0f;
+
+    modelX[15] = 0.0f;
+    modelY[15] = centre + halfSize;
+    modelZ[15] = centre + halfSize;
+    modelU[15] = 1.0f;
+    modelV[15] = 0.0f;
+
+    modelX[16] = 0.0f;
+    modelY[16] = centre + halfSize;
+    modelZ[16] = centre - halfSize;
+    modelU[16] = 1.0f;
+    modelV[16] = 1.0f;
+
+    modelX[17] = 0.0f;
+    modelY[17] = centre - halfSize;
+    modelZ[17] = centre - halfSize;
+    modelU[17] = 0.0f;
+    modelV[17] = 1.0f;
+
     for (int i = 0; i < 0xb4; i++) {
-        gCloudFlagsA_cca0d0[i] = 0;
-        gCloudFlagsB_cca184[i] = 0;
+        gCloudFlags.used[i] = 0;
+        gCloudFlags.justCreated[i] = 0;
     }
 }
 
@@ -351,7 +476,7 @@ void InitCloudGeometry_72b600() {
 // 0x72b8b0
 int FindFreeCloud_72b8b0() {
     for (int i = 0; i < gNumClouds_cca08c; i++)
-        if (!gCloudFlagsA_cca0d0[i])
+        if (!gCloudFlags.used[i])
             return i;
     return -1;
 }
@@ -363,8 +488,8 @@ void ClearCloud_72b8e0(int i) {
         i = 0;
     else if (i > 0xb3)
         i = 0xb3;
-    gCloudFlagsA_cca0d0[i] = 0;
-    gCloudFlagsB_cca184[i] = 0;
+    gCloudFlags.used[i] = 0;
+    gCloudFlags.justCreated[i] = 0;
 }
 
 // the camera's far clip plane, at most 600
@@ -882,8 +1007,8 @@ int CreateClouds_72e1e0(CVector* pos) {
             int i = FindFreeCloud_72b8b0();
             if (i == -1)
                 break;
-            gCloudFlagsA_cca0d0[i] = 1;
-            gCloudFlagsB_cca184[i] = 1;
+            gCloudFlags.used[i] = 1;
+            gCloudFlags.justCreated[i] = 1;
             gCloudAlpha_ccb318[i] = 0x24 - (int)(Rand16_72e() * -92.0);
             gCloudSize_ccaaa8[i].x = (hi - lo) * Rand01_72e() + lo;
             gCloudSize_ccaaa8[i].y = (hi - lo) * Rand01_72e() + lo;
@@ -903,8 +1028,8 @@ int CreateClouds_72e1e0(CVector* pos) {
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector cam = *c;
     for (int i = 0; i < 0xb4; i++) {
-        gCloudFlagsA_cca0d0[i] = 1;
-        gCloudFlagsB_cca184[i] = 1;
+        gCloudFlags.used[i] = 1;
+        gCloudFlags.justCreated[i] = 1;
         gCloudAlpha_ccb318[i] = 0x24 - (int)(Rand16_72e() * -92.0);
         gCloudSize_ccaaa8[i].x = (float)(Rand01_72e() * (double)(hi - lo) + lo);
         gCloudSize_ccaaa8[i].y = (float)(Rand01_72e() * (double)(hi - lo) + lo);
@@ -993,7 +1118,7 @@ void RenderVolumetricClouds() {
         grey = 0xff;
     int nv = 0;
     for (int i = 0; i < gNumClouds_cca08c; i++) {
-        if (!gCloudFlagsA_cca0d0[i])
+        if (!gCloudFlags.used[i])
             continue;
         CVector* cp = &gCloudPos_cca238[i];
         float dx = cp->x - cam.x, dy = cp->y - cam.y, dz = cp->z - cam.z;
@@ -1001,12 +1126,12 @@ void RenderVolumetricClouds() {
         cp->x = gCloudWindScale_94c004 * gWindDir.x + cp->x;
         cp->y = gCloudWindScale_94c004 * gWindDir.y + cp->y;
         float R = gCloudRange_cca088;
-        if (!gCloudFlagsB_cca184[i] && R < dist) {
+        if (!gCloudFlags.justCreated[i] && R < dist) {
             ClearCloud_72b8e0(i);
             continue;
         }
         if (dist < R || R + 200.0 < dist)
-            gCloudFlagsB_cca184[i] = 0;
+            gCloudFlags.justCreated[i] = 0;
         int a = gCloudAlpha_ccb318[i] - (int)gCloudHeightFade_ccdf90;
         if (a < 0)
             a = 0;

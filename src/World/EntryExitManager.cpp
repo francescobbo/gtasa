@@ -4,7 +4,6 @@
 #include "Maths.h"
 #include "Matrix.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "QuadTreeNode.h"
 #include "EntryExit.h"
 #include "Rect.h"
@@ -95,6 +94,7 @@
 #include "tReplayBulletBlock.h"
 #include "MenuMgr.h"
 #include "GameLogic.h"
+#include "TheScripts.h"
 extern CEntryExit* gCurrentEntryExit; // 0x9e229c
 extern int gEntryExitState;                  // 0x9e22a4
 
@@ -159,7 +159,6 @@ void Func_572640(int a);                                                        
 void Func_572980();                                                                                   // 0x572980
 void UpdateSkip();                                                                                    // 0x445230 (defined below)
 void Func_775fc0_445();                                                                               // 0x775fc0
-bool Func_469de0();                                                                                   // 0x469de0
 int RandomRange(int lo, int hi);                                                                      // 0x407320
 void ClearPrints(bool keep);                                                                          // 0x6cb810
 void Func_4256c0();                                                                                   // 0x4256c0
@@ -225,7 +224,6 @@ extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 extern float gGangWarsProvocation;             // 0x9e25fc
 extern unsigned char gPlayerIndex; // 0xc100bc
 
-bool Func_469de0();    // 0x469de0
 extern float gGangWarsProvocation; // 0x9e25fc
 extern char gCanTriggerGangWarWhenOnAMission;  // 0x9e2633
 

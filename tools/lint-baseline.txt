@@ -5,6 +5,8 @@ virtual-is-rtti 0
 no-ctor-names 0
 no-address-class-names 18
 class-in-header 2
+decls-top 8909
+no-decl-in-source 15309
 no-global-view 1
 no-pad-access 0
 no-raw-new 14

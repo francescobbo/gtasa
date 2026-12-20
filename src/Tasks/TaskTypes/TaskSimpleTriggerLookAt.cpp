@@ -8,17 +8,12 @@
 #include "Ped.h"
 
 // 0x656900
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* target, int time, int b, CVector pos, bool flag, float r, int d, int e) {
-    m_Speed = r;
-    m_Time = time;
-    m_OffsetBoneTag = b;
-    m_OffsetPos = pos;
-    m_UseTorso = flag;
-    m_Entity = target;
-    m_BlendTime = d;
-    m_Priority = e;
-    if (target) {
-        target->RegisterReference((CEntity**)&m_Entity);
+CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* target, int time, int b, CVector pos, bool flag, float r,
+                                                   int d, int e)
+    : m_Entity(target), m_Time(time), m_OffsetBoneTag(b), m_OffsetPos(pos), m_UseTorso(flag), m_Speed(r),
+      m_BlendTime(d), m_Priority(e) {
+    if (m_Entity) {
+        m_Entity->RegisterReference((CEntity**)&m_Entity);
         m_NonNullEntity = 1;
     } else {
         m_NonNullEntity = 0;

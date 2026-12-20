@@ -7,7 +7,6 @@
 #include "DataGlobals.h"
 #include "PedStats.h"
 #include "PlayerInfo.h"
-#include "RdataConsts.h"
 #include <math.h>
 #include "PedIntelligence.h"
 #include "PedScriptedTaskRecord.h"
@@ -42,22 +41,20 @@
 #include "Camera.h"
 #include "PedAttractorManager.h"
 #include "Darkel.h"
+#include "PedGroups.h"
 
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 extern const int g_8ba7a8; // 0x8ba7a8 (.rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
-bool Func_6399d0(CTask* task); // 0x6399d0
 
 int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
-void Func_6139a0();                                // 0x6139a0
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 extern float g_9484d4;           // 0x9484d4
 extern const int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
-bool Func_6399d0(CTask* task); // 0x6399d0
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
@@ -123,7 +120,7 @@ void CTaskSimpleBeHit::AnimAdded(int animId, int animGroup, bool added) {
 }
 
 // 0x4c1560
-void CPedIntelligence::Func_4c1560(CEvent* e) { m_TaskMgr.StopTimers(e); }
+void CPedIntelligence::StopTimers(CEvent* e) { m_TaskMgr.StopTimers(e); }
 
 
 // 0x4c1580
@@ -140,11 +137,11 @@ CTask* CPedIntelligence::GetActivePrimaryTask() {
 
 
 // 0x4c15f0
-void CPedIntelligence::Func_4c15f0(CEvent* e) { GetEventGroup()->Remove(e); }
+void CPedIntelligence::RemoveEvent(CEvent* e) { GetEventGroup()->Remove(e); }
 
 
 // 0x4c1610
-void CPedIntelligence::Func_4c1610(bool onlyScript) { GetEventGroup()->RemoveInvalidEvents(onlyScript); }
+void CPedIntelligence::RemoveInvalidEvents(bool onlyScript) { GetEventGroup()->RemoveInvalidEvents(onlyScript); }
 
 
 // 0x4c1670
@@ -223,11 +220,11 @@ int CTaskComplexCarDriveMissionKillPed::GetTaskType() { return 729; }
 
 
 // 0x4c1b80
-void CEventHandler::Func_4c1b80(CTask* a0) { m_PartialAnimTask = a0; }
+void CEventHandler::SetSecondaryPartialAnimTask(CTask* a0) { m_PartialAnimTask = a0; }
 
 
 // 0x4c1ba0
-void CEventHandler::Func_4c1ba0(CTask* a0, CTask* a1, CTask* a2) {
+void CEventHandler::SetResponseTasks(CTask* a0, CTask* a1, CTask* a2) {
     m_PhysicalResponseTask = a0;
     m_EventResponseTask = a1;
     m_AttackTask = a2;

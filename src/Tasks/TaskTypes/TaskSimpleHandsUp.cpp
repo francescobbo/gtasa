@@ -14,35 +14,15 @@
 #include "tasks/TaskIntFieldSetters.h"
 // CTaskIntFieldSetters (include/tasks/TaskIntFieldSetters.h): the two setters of the ints at +0x14 / +0x1c.
 // 0x4941c0
-void CTaskIntFieldSetters::Func_4941c0(int a0) { field_14 = a0; }
+void CTaskIntFieldSetters::DeadCode_4941c0(int a0) { field_14 = a0; }
 
 // 0x4941d0
-void CTaskIntFieldSetters::Func_4941d0(int a0) { field_1c = a0; }
-
-// 0x4941e0
-CTaskSimpleCower* CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
-    CTaskSimpleCower* param_1 = this;
-    ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
-    if ((param_2 & 1) != 0) {
-        CTask::operator delete(param_1);
-    }
-    return param_1;
-}
-
-// 0x494240
-CTaskSimpleUseAtm* CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
-    CTaskSimpleUseAtm* param_1 = this;
-    ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
-    if ((param_2 & 1) != 0) {
-        CTask::operator delete(param_1);
-    }
-    return param_1;
-}
+void CTaskIntFieldSetters::DeadCode_4941d0(int a0) { field_1c = a0; }
 
 // 0x494270 target: ??0CTaskSimpleHandsUp@@QAE@H@Z
 
 // 0x4942c0
-bool CTaskSimpleHandsUp::Func_4942c0(int arg0) {
+bool CTaskSimpleHandsUp::IsInterruptable(int arg0) {
     (void)arg0;
     return false;
 }
@@ -50,12 +30,4 @@ bool CTaskSimpleHandsUp::Func_4942c0(int arg0) {
 // 0x4942e0
 CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(m_durationMs); }
 
-// 0x494360
-CTaskSimpleHandsUp* CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
-    CTaskSimpleHandsUp* param_1 = this;
-    ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
-    if ((param_2 & 1) != 0) {
-        CTask::operator delete(param_1);
-    }
-    return param_1;
-}
+// 0x494360 target: ??_GCTaskSimpleHandsUp@@UAEPAXI@Z

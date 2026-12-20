@@ -16,6 +16,8 @@ public:
     float m_LockOnDist;               // +0x20 distance of the lock-on sprite from the target on the screen
     float m_IsLockedOn;               // +0x24 1 if locked on, else 0
     char m_IsFlightCrossHair;         // +0x28 1: drawn with the lock-on sprites, else the 3 triangles
+public:
+    static void ClearCrossHair(int i); // 0x775fa0
 };
 typedef char CWeaponEffects_size_check[sizeof(CWeaponEffects) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CWeaponEffects gCrossHair[2]; // 0xd16278

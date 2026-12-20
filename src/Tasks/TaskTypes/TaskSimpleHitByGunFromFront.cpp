@@ -8,7 +8,7 @@
 CTask* CTaskSimpleHitByGunFromFront::Clone() { return new CTaskSimpleHitByGunFromFront(); }
 
 // 0x651100
-bool CTaskSimpleHitByGunFromFront::Func_651100(int arg0) {
+bool CTaskSimpleHitByGunFromFront::IsInterruptable(int arg0) {
     (void)arg0;
     return false;
 }

@@ -13,12 +13,8 @@
 // 0x63eff0
 CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time)
     : CTaskSimple() {
-    m_targetPos.x = 0.0f;
-    m_targetPos.y = 0.0f;
-    m_targetPos.z = 0.0f;
-    m_moveTarget.x = 0.0f;
-    m_moveTarget.y = 0.0f;
-    m_moveTarget.z = 0.0f;
+    m_targetPos.Set(0.0f, 0.0f, 0.0f);
+    m_moveTarget.Set(0.0f, 0.0f, 0.0f);
     field_8 = 0;
     m_targetEntity = e;
     if (e)
@@ -50,22 +46,20 @@ CTaskSimpleGunControl::~CTaskSimpleGunControl() {
 // 0x63f120
 bool CTaskSimpleGunControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 1 && c) {
-        if (c->GetEventPriority() < 0x16)
-            return false;
-        if (c->GetEventType() >= b && c->GetEventType() <= 6)
+        if (c->GetEventPriority() < 0x16 || (c->GetEventType() >= b && c->GetEventType() <= 6))
             return false;
     }
-    CPed* ped = a;
-    CPedIntelligence* intel = ped->GetIntelligence();
-    if (intel->GetTaskUseGun()) {
-        unsigned char bl = (b == 1) ? 2 : 10;
-        CTaskSimpleUseGun* t = (CTaskSimpleUseGun*)intel->m_TaskMgr.GetTaskSecondary(0);
+    if (a->GetIntelligence()->GetTaskUseGun()) {
+        unsigned char bl = 10;
+        if (b == 1)
+            bl = 2;
+        CTaskSimpleUseGun* t = (CTaskSimpleUseGun*)a->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0);
         t->field_38 = bl;
         t->m_HasFiredGun = 0;
     }
-    if (ped->m_nPedFlags & 0x4000000) {
-        if (intel->GetTaskDuck(1))
-            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->ForceStopMove();
+    if (a->m_nPedFlags & 0x4000000) {
+        if (a->GetIntelligence()->GetTaskDuck(1))
+            ((CTaskSimpleDuck*)a->GetIntelligence()->GetTaskDuck(1))->ForceStopMove();
     }
     return true;
 }
@@ -73,7 +67,7 @@ bool CTaskSimpleGunControl::MakeAbortable(CPed* a, int b, CEvent* c) {
 // deleting dtor: annotated here because this unit emits the class's vtable
 // merged from Tasks/TaskTypes/TaskSimpleGunControl.cpp (a fragment of the old unit at 0x63f1e0; objmap ties it to this object)
 // 0x63f1e0
-void CTaskSimpleGunControl::Func_63f1e0(char command, CEntity* target, CVector* pos, CVector* moveTarget) {
+void CTaskSimpleGunControl::ChangeFiringTask(char command, CEntity* target, CVector* pos, CVector* moveTarget) {
     if (command != m_firingTask) {
         m_firingTask = command;
         m_nextAtkTimeMs = 0;

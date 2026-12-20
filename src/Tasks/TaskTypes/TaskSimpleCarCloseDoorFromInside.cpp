@@ -7,6 +7,8 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
+#include "CarEnterExit.h"
+#include "PedPlacement.h"
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
@@ -17,16 +19,14 @@ CTask* Emit_CTaskSimpleCarCloseDoorFromInside_ctor(CVehicle* a0, int a1, CLineUp
 #pragma inline_depth()
 
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
+    int idx = veh->m_pHandling->m_nAnimGroup;
+    return gVehicleAnimGroups[idx].GetDoorAnimIndex(anim);
 }
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
-void Func_675e30(CPed* p);                      // 0x675e30
-bool Func_624a40(CVector* pos);                 // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 // the close-door anim by door (8: 0x170, 9: 0x172, 10: 0x16f, 0xb: 0x171) and its group
 
@@ -73,8 +73,7 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(CPed* p) {
             return true;
         StartAnim_670850(ped);
     }
-    CVehicleAnimGroup* ag = &gVehicleAnimGroups[field_10->m_pHandlingData[0xde]];
-    int group = ag->GetDoorAnimIndex(field_c->animId);
+    int group = AnimGroup_66e(field_10, field_c->animId);
     field_10->ProcessOpenDoor(ped, field_14, group, field_c->animId, field_c->currentTime);
     return false;
 }

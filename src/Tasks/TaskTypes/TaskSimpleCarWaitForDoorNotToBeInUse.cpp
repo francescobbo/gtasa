@@ -6,7 +6,8 @@
 #include "Entity.h"
 
 #pragma inline_depth(0)
-#include "CarEnterExit.h" // 0x674f20 Func_674f20
+#include "CarEnterExit.h" // 0x674f20 CCarEnterExit::GetPositionToOpenCarDoor
+#include "PedPlacement.h"
 // emits the out-of-line copy of CTaskSimpleCarWaitForDoorNotToBeInUse::CTaskSimpleCarWaitForDoorNotToBeInUse for 0x66bc00 (the header inline; some callers inline it)
 CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CVehicle* a0, int a1, int a2) {
     return new CTaskSimpleCarWaitForDoorNotToBeInUse(a0, a1, a2);
@@ -18,9 +19,6 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);                       // 0x675900 seat index or -1
 int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675820
-void Func_675e30(CPed* p);                                  // 0x675e30
-bool Func_624a40(CVector* pos);                             // 0x624a40
-void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
 
 // 0x66bc00 target: ??0CTaskSimpleCarWaitForDoorNotToBeInUse@@QAE@PAVCVehicle@@HH@Z
@@ -38,7 +36,7 @@ CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse() 
 }
 
 // 0x66bcf0
-int Func_66bcf0(int a0) {
+int CTaskSimpleCarWaitForDoorNotToBeInUse::IsValidTargetDoor(int a0) {
     if (a0 != 11 && a0 != 9 && a0 != 10 && a0 != 8 && a0 != 18) {
         return 0;
     }
@@ -49,7 +47,7 @@ int Func_66bcf0(int a0) {
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* p) {
     if (!field_8)
         return true;
-    if (Func_6753b0(field_8, field_c, field_10))
+    if (CCarEnterExit::IsCarDoorInUse(field_8, field_c, field_10))
         return false;
     return true;
 }
@@ -65,4 +63,3 @@ bool CTaskSimpleCarWaitForDoorNotToBeInUse::SetPedPosition(void* a) {
 
 // 0x670ed0 target: ??_GCTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z
 
-bool Func_6753b0(CVehicle* veh, int doorA, int doorB); // 0x6753b0

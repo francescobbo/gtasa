@@ -379,7 +379,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 d.x = pp->x - vp->x;
                 d.y = pp->y - vp->y;
                 d.z = pp->z - vp->z;
-                if (Func_54d7b0())
+                if (CLocalisation::KnockDownPeds())
                     veh->GetVehicleAudio().AddAudioEvent(0x7a, 0.0f);
                 sound = false;
             }
@@ -390,7 +390,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             if (quadrant == 1 || quadrant == 3)
                 quadrant = 2;
         }
-        if (sound && Func_54d7b0())
+        if (sound && CLocalisation::KnockDownPeds())
             veh->GetVehicleAudio().AddAudioEvent(0x77, 0.0f);
         if (veh->m_driver)
             ReportCrime(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
@@ -502,7 +502,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             ms.z = vs.z * 0.75f;
         }
         ms.z = 0.0f;
-        if (Func_54d7b0())
+        if (CLocalisation::KnockDownPeds())
             veh->GetVehicleAudio().AddAudioEvent(0x79, 0.0f);
         Say(0x159, 0, 1.0f, 0, 0, 0);
     }

@@ -2409,7 +2409,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                         fSmashMult = 3.0f;
 
                     if (pObject->m_damageEffect && fSmashMult * fImpulseMagnitudeA > 20.0) {
-                        pObject->TakeDamage(fSmashMult * fImpulseMagnitudeA, &colPoint.point, &colPoint.normal, this, 0x37);
+                        pObject->ObjectDamage(fSmashMult * fImpulseMagnitudeA, &colPoint.point, &colPoint.normal, this, 0x37);
                         if (!(pObject->m_flags & 1)) {
                             if (!(m_physicalFlags & 4))
                                 ApplyForce(colPoint.normal * fImpulseMagnitudeA / (2.0f * pObject->m_objectData->colDamageMultiplier), vecOffsetA, true);
@@ -2878,7 +2878,7 @@ bool CPhysical::ApplySoftCollisionBetween(CEntity* entity, void* contact, float*
                 *a = (m_flags & 0x1000) ? -normalSpeed * mass : -(1.0f + m_elasticity) * normalSpeed * mass;
                 *b = *a;
                 if (reinterpret_cast<CObject*>(other)->m_damageEffect && *a > 20.0f) {
-                    reinterpret_cast<CObject*>(other)->TakeDamage(*a, contact, ColPointNormal((CColPoint*)contact), this, 0x37);
+                    reinterpret_cast<CObject*>(other)->ObjectDamage(*a, contact, ColPointNormal((CColPoint*)contact), this, 0x37);
                     if (!(other->m_flags & 1)) {
                         if (!(m_physicalFlags & 4))
                             ApplyForce(ScaleColPointNormal((CColPoint*)contact, *a * 0.2f), offsetA, true);
@@ -3197,7 +3197,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         else if (te == 4 && (e->m_flags & 1) && tt == 2) {
                             unsigned char c = ((CObject*)e)->m_damageEffect;
                             if (c && 20.0f < maxB)
-                                ((CObject*)e)->TakeDamage(maxB, cps, &cps->normal, this, 0x32);
+                                ((CObject*)e)->ObjectDamage(maxB, cps, &cps->normal, this, 0x32);
                             else if (c >= 0x14) {
                                 // crushed (0x5b7ee0, 50) unless this vehicle is above the object's box
                                 CMatrix inv;
@@ -3211,12 +3211,12 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                     if (!(0.0f > MultiplyMatrixWithVector(&t, &inv, &d)->z))
                                         goto noCrush1;
                                 }
-                                ((CObject*)e)->TakeDamage(50.0f, cps, &cps->normal, this, 0x32);
+                                ((CObject*)e)->ObjectDamage(50.0f, cps, &cps->normal, this, 0x32);
                             noCrush1:;
                             }
                         } else if (tt == 4 && (m_flags & 1) && te == 2) {
                             if (((CObject*)this)->m_damageEffect && 20.0f < maxB)
-                                ((CObject*)this)->TakeDamage(maxB, cps, &cps->normal, e, 0x32);
+                                ((CObject*)this)->ObjectDamage(maxB, cps, &cps->normal, e, 0x32);
                             else if (((CVehicle*)e)->m_vehicleAudio.m_Sound.field_4_lo >= 0x14) { // sic: the vehicle's byte +0x144
                                 CMatrix inv;
                                 CColModel* box = gModelInfos[m_modelIndex]->m_pColModel;
@@ -3230,7 +3230,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                     if (!(0.0f > MultiplyMatrixWithVector(&t, &inv, &d)->z))
                                         goto noCrush2;
                                 }
-                                ((CObject*)this)->TakeDamage(50.0f, cps, &cps->normal, e, 0x32);
+                                ((CObject*)this)->ObjectDamage(50.0f, cps, &cps->normal, e, 0x32);
                             noCrush2:;
                             }
                         }
@@ -3333,7 +3333,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             m_vecFrictionTurnSpeed.z += p->z;
                         }
                         if ((e->m_typeStatus & 7) == 4 && ((CObject*)e)->m_damageEffect && 20.0f < maxA)
-                            ((CObject*)e)->TakeDamage(maxA, cps, &cps->normal, this, 0x37);
+                            ((CObject*)e)->ObjectDamage(maxA, cps, &cps->normal, this, 0x37);
                         if (!gSecondShift)
                             return true;
                         result = true;
@@ -4067,7 +4067,7 @@ void CMatrixLinkList::MoveToFreeList(CMatrixLink* pLink) {
 CMatrix* CMatrix::DeadCode_55fc00(float s) {
     m_attached = 0;
     m_ownsAttached = 0;
-    Func_5b1320(s);
+    SetScaleUniform(s);
     return this;
 }
 

@@ -1,7 +1,6 @@
 #include "Common.h"
 #include "Maths.h"
 #include "Vehicle.h"
-#include "RdataConsts.h"
 #include "IkMgr.h"
 #include "Ped.h"
 #include "PlayerPed.h"
@@ -35,6 +34,7 @@
 #include "Pools.h"
 #include "rw_api.h"
 #include "World.h"
+#include "TheScripts.h"
 char gPedGroupActive[8]; // 0xc96768
 WeaponEffectRecord gWeaponEffects_d162e8[21]; // 0xd162e8
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
@@ -48,7 +48,6 @@ void SetClumpPluginInt(void* obj, int v);                                       
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 void ClearBlip(unsigned type, int entity);                                       // 0x5a52d0 (Radar.cpp; blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
-bool Func_469de0();                                                              // 0x469de0
 char g_c96770; // 0xc96770
 int g_c96774; // 0xc96774
 __declspec(noinline) class CTaskAllocator* Func_617e50(CEvent* e, CPedGroup* g); // 0x617e50 (kept out of line: 0x618090 calls it) the task allocator for a group event
@@ -377,7 +376,7 @@ void CPedGroupMembership::Flush() {
 
 // p dropped from the group (as 0x613d10 for its index; 7 is the leader)
 // 0x616d30
-void CPedGroupMembership::Func_616d30(CPed* p) {
+void CPedGroupMembership::RemoveMemberPed(CPed* p) {
     int i;
     for (i = 0; i < 8; i++)
         if (p == members[i])
@@ -540,7 +539,7 @@ void CPedGroupMembership::SetLeader(CPed* p) {
     if (p) {
         for (int i = 0; i < 7; i++)
             if (members[i] == p) {
-                Func_616d30(p);
+                RemoveMemberPed(p);
                 break;
             }
     }
@@ -842,15 +841,15 @@ void ProcessPedGroups() {
         }
     }
     int v;
-    if (Func_469de0() && !g_c96770) {
+    if (CTheScripts::IsPlayerOnAMission() && !g_c96770) {
         g_c96774 = 0;
         v = 9;
-    } else if (!Func_469de0() && g_c96770) {
+    } else if (!CTheScripts::IsPlayerOnAMission() && g_c96770) {
         g_c96774 = 0;
         v = -1;
-    } else if (Func_469de0() && g_c96774 == 8) {
+    } else if (CTheScripts::IsPlayerOnAMission() && g_c96774 == 8) {
         v = -1;
-    } else if (Func_469de0()) {
+    } else if (CTheScripts::IsPlayerOnAMission()) {
         v = 9;
     } else {
         goto done;
@@ -859,7 +858,7 @@ void ProcessPedGroups() {
         if (gPedGroupActive[i] && !gPedGroups[i].field_2d0)
             gPedGroups[i].intel.m_iDecisionMaker = v;
 done:
-    g_c96770 = Func_469de0() != 0;
+    g_c96770 = CTheScripts::IsPlayerOnAMission() != 0;
     if (!g_c96770)
         g_c96774 = 0;
 }
@@ -1131,7 +1130,7 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 float gArmLimits[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
 CVector gAxisX = CVector(1.0f, 0.0f, 0.0f);                                               // 0x9456dc (1, 0, 0)
 // 0x619b30
-char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
+char CPedIK::PointGunInDirection(float yaw, float pitch, bool b, float s) {
     bool ok = true;
     yaw = LimitAngle(yaw - m_ped->m_fCurrentRotation);
     m_flags = (m_flags & ~1) | 2;
@@ -1182,7 +1181,7 @@ void CPedIK::RotateTorso(CAnimBlendFrameData* frame, float* ang, bool replace) {
 
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // 0x619de0
-void CPedIK::Func_619de0(CVector* target, float s) {
+void CPedIK::PointGunAtPosition(CVector* target, float s) {
     CPed* p = m_ped;
     CWeaponInfo* wi = GetWeaponInfo(p->m_weapons[p->m_currentWeaponSlot].type, p->GetCurrentWeaponSkill());
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -1202,7 +1201,7 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     float dy = o.y - target->y;
     float dist = sqrt(dx * dx + dy * dy);
     float pitch = GetRadianAngleBetweenPoints(target->z, dist, o.z, 0.0f);
-    Func_619b30(yaw, pitch, false, s);
+    PointGunInDirection(yaw, pitch, false, s);
 }
 
 char g_945718 = 1; // 0x945718

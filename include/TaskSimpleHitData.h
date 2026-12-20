@@ -4,7 +4,7 @@
 // hit-head tasks; no caller in the exe. Name inferred from its position; only the proved field is declared.
 class CTaskSimpleHitData {
 public:
-    void Func_679510(int a0); // 0x679510
+    void DeadCode_679510(int a0); // 0x679510
     char pad_0[0x20];
     int field_20; // +0x20
 };

@@ -1,7 +1,6 @@
 #include "ScriptParam.h"
 #include "Maths.h"
 #include "Object.h"
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include <new>
 #include "Matrix.h"

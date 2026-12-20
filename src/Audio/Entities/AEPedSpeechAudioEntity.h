@@ -70,6 +70,8 @@ public:
     float m_EventVolume; // +0xac -100.0f when idle
     short m_LastGCtx;    // +0xb0 last global speech context, -1 none
     int m_ContextNextPlayTimes[19]; // +0xb4, contexts 0x154..0x166
+public:
+    static bool RequestPedConversation(CPed *a, CPed *b); // 0x4f00a0 the two start a conversation
 };
 
 // Other units call this speech-context helper.

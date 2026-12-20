@@ -7,7 +7,6 @@
 #include "Darkel.h"
 #include "Object.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Plane.h"

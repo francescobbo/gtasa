@@ -7,7 +7,6 @@ class CDriveTarget {
 public:
     CDriveTarget(struct CVector* pos, int time, int a, int b); // 0x676300 (0x1c: pos, radius unset, end time, a, b)
     ~CDriveTarget();                                           // 0x676340 (empty, out of line)
-    CDriveTarget* Func_65db20(char a0);                        // 0x65db20 the scalar deleting form: calls 0x676340, deletes this when a0 bit 0 is set
     CVector pos;                                                            // +0x0
     float radius;                                                           // +0xc
     unsigned until;                                                         // +0x10 end time
