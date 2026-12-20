@@ -249,6 +249,7 @@ public:
     // are 0x5a0 bytes; its offsets were computed from its declarations and agree with every member we had named).
     // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
     CAEVehicleAudioEntity m_vehicleAudio; // +0x138 (0x24c bytes, ctor 0x501e80; gta-reversed CVehicle::m_vehicleAudio)
+    int GetBaseVehicleType() const { return m_nVehicleType; }
     CAEVehicleAudioEntity& GetVehicleAudio() { return m_vehicleAudio; }
     union {
         unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)

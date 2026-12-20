@@ -536,184 +536,146 @@ after_e335:
 }
 
 // 0x64e600
-// Reconstructed from the reachable 0x64e600 CFG. The stack argument slot is reused by the original
-// first for the duck-task pointer, then for a one-byte LOS decision in the seek branch.
-CTask* CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed* p) {
-    CTask* sub = m_pSubTask;                                                  // [ebp-0x4]: the sub task on entry
-    unsigned char skill = p->GetCurrentWeaponSkill();                         // 0x602970
-    CWeaponInfo* info = GetWeaponInfo(p->m_weapons[p->m_currentWeaponSlot].type, skill); // 0x7771e0
-    if (field_34 != 0) {
-        return CreateFirstSubTask(p);
-    }
-    CPed* tgt = m_target;
-    if (tgt == 0 || tgt->m_fHealth <= 0.0f) {
-        return 0;                                                              // 0x64eb3f
-    }
-    float* pf = (p->m_matrix == 0) ? &p->m_placement.x : &p->m_matrix->pos.x;
-    float* tf = (tgt->m_matrix == 0) ? &tgt->m_placement.x : &tgt->m_matrix->pos.x;
-
-    // duck chance: far from the target, the timer has run out, and the ped is not in a vehicle (0x4000000)
-    bool duckPath = (m_duckingConditions & 4) != 0
-                 && gTimeMs > (unsigned)(m_lengthOfDuck + field_28 + 2000)
-                 && (p->m_nPedFlags & 0x4000000) == 0;
-    if (duckPath) {
-        CVector d;
-        d.x = tf[0] - pf[0];
-        d.y = tf[1] - pf[1];
-        d.z = tf[2] - pf[2];
-        if (d.MagnitudeSqr() <= 400.0) {                                      // 0x8a4060 = 400.0; unordered skips
+CTask* CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed* pPed) {
+    CTask* pNewSubtask = m_pSubTask;
+    CWeaponInfo* pWeaponInfo = GetWeaponInfo(pPed->GetActiveWeapon().GetWeaponType(), pPed->GetCurrentWeaponSkill());
+    if (field_34)
+        return CreateFirstSubTask(pPed);
+    if (m_target == 0 || m_target->m_fHealth <= 0.0f)
+        pNewSubtask = 0;
+    else {
+        if ((m_duckingConditions & 4) && gTimeMs > (unsigned)field_28 + m_lengthOfDuck + 2000 &&
+            !(pPed->m_nPedFlags & 0x4000000)) {
+            if ((*PLACEABLE_POS(m_target) - *PLACEABLE_POS(pPed)).MagnitudeSqr() < 400.0f &&
+                (unsigned)RandomRange(0, 100) < (unsigned)m_duckChancePerc)
+                pPed->GetIntelligence()->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
+            field_28 = gTimeMs;
+        } else if ((m_duckingConditions & 1) && m_bShotFiredByPlayer) {
             if ((unsigned)RandomRange(0, 100) < (unsigned)m_duckChancePerc) {
-                p->m_intelligence->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
+                if (pPed->GetIntelligence()->GetTaskDuck(true))
+                    ((CTaskSimpleDuck*)pPed->GetIntelligence()->GetTaskDuck(true))->RestartTimer(m_lengthOfDuck);
+                else
+                    pPed->GetIntelligence()->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
             }
         }
-        field_28 = gTimeMs;
-    } else if ((m_duckingConditions & 1) != 0 && m_bShotFiredByPlayer != 0) {
-        if ((unsigned)RandomRange(0, 100) < (unsigned)m_duckChancePerc) {
-            if (p->m_intelligence->GetTaskDuck(1) != 0) {
-                ((CTaskSimpleDuck*)p->m_intelligence->GetTaskDuck(1))->RestartTimer((unsigned short)m_lengthOfDuck);
-            } else {
-                p->m_intelligence->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
+        CTaskSimpleDuck* pDuckTask = (CTaskSimpleDuck*)pPed->GetIntelligence()->GetTaskDuck(true);
+        if (pDuckTask)
+            pDuckTask->m_duckFlags[3] = 1;
+        if (pNewSubtask == m_pSubTask) {
+            switch (m_pSubTask->GetTaskType()) {
+                case 0x38b: {
+                    bool bStopAndAttack = false;
+
+                    if (!pPed->bStayInSamePlace && (*PLACEABLE_POS(m_target) - *PLACEABLE_POS(pPed)).Magnitude() <
+                                                       pWeaponInfo->m_fTargetRange * 0.5f) {
+                        if (DotProduct(m_target->m_vecMoveSpeed, pPed->m_matrix->up) < 0.0f)
+                            bStopAndAttack = true;
+                        else if (gTimeMs - (unsigned)field_14 > 2000)
+                            bStopAndAttack = true;
+                    }
+                    if (IsPedInLeaderFiringLine(pPed))
+                        pNewSubtask = CreateSubTask(0x3fc, pPed);
+                    else if ((bStopAndAttack || pPed->bStayInSamePlace) && LineOfSightClearForAttack(pPed))
+                        pNewSubtask = CreateSubTask(0x3fc, pPed);
+                    else if (m_target->bIsInWater && LineOfSightClearForAttack(pPed))
+                        pNewSubtask = CreateSubTask(0x3fc, pPed);
+                    else if (FindPedGroupOf(pPed))
+                        pPed->Say(0x41, 0, 1.0f, false, false, false);
+                    break;
+                }
+                case 0x3fc: {
+                    float fRange2Target = (*PLACEABLE_POS(m_target) - *PLACEABLE_POS(pPed)).Magnitude();
+                    if (fRange2Target > pWeaponInfo->m_fTargetRange ||
+                        (fRange2Target > pWeaponInfo->m_fTargetRange * 0.5f && !pPed->bStayInSamePlace &&
+                         gTimeMs > (unsigned)field_14 + 2500) ||
+                        (fRange2Target > 4.0f && !pPed->bStayInSamePlace && gTimeMs > (unsigned)field_10)) {
+                        CTaskSimpleGunControl* task = (CTaskSimpleGunControl*)m_pSubTask;
+                        if (task->m_firingTask != 6) {
+                            task->m_firingTask = 6;
+                            task->m_nextAtkTimeMs = 0;
+                        }
+                    } else if (!LineOfSightClearForAttack(pPed)) {
+                        CTaskSimpleGunControl* task = (CTaskSimpleGunControl*)m_pSubTask;
+                        if (task->m_firingTask != 6) {
+                            task->m_firingTask = 6;
+                            task->m_nextAtkTimeMs = 0;
+                        }
+                    }
+                    CTaskSimpleUseGun* pGunTask = (CTaskSimpleUseGun*)pPed->GetIntelligence()->GetTaskUseGun();
+                    if (pGunTask) {
+                        if (FindPedGroupOf(pPed))
+                            pPed->Say(0xcf, 0, 1.0f, false, false, false);
+                        CVector2D MoveDir(0.0f, 0.0f);
+                        if (m_target->bIsInWater) {
+                            MoveDir.x = 0.0f;
+                            MoveDir.y = 0.0f;
+                        } else {
+                            if (gTimeMs < (unsigned)field_2c && !pPed->bStayInSamePlace) {
+                                switch ((unsigned char)m_strafeSide) {
+                                    case 0:
+                                        MoveDir.x = -1.0f;
+                                        MoveDir.y = 0.0f;
+                                        break;
+                                    case 1:
+                                        MoveDir.x = 1.0f;
+                                        MoveDir.y = 0.0f;
+                                        break;
+                                    case 2:
+                                        MoveDir.x = 0.0f;
+                                        MoveDir.y = -1.0f;
+                                        break;
+                                    case 3:
+                                        MoveDir.x = 0.0f;
+                                        MoveDir.y = 1.0f;
+                                        break;
+                                }
+                            } else if (fRange2Target < 4.0f && !pPed->bStayInSamePlace) {
+                                MoveDir.x = 0.0f;
+                                MoveDir.y = 1.0f;
+                            } else if (field_32) {
+                                switch ((unsigned char)m_strafeSide) {
+                                    case 0:
+                                        m_strafeSide = 1;
+                                        break;
+                                    case 1:
+                                        m_strafeSide = 0;
+                                        break;
+                                    case 2:
+                                        m_strafeSide = 3;
+                                        break;
+                                    case 3:
+                                        m_strafeSide = 2;
+                                        break;
+                                }
+                                field_32 = false;
+                                field_2c = gTimeMs + 2500;
+                            }
+                        }
+                        if (pDuckTask) {
+                            if (m_strafeSide == 0 || m_strafeSide == 1) {
+                                if (gTimeMs > (unsigned)field_18 + 3000) {
+                                    pDuckTask->ControlDuckMove(MoveDir);
+                                    field_18 = gTimeMs;
+                                } else {
+                                    MoveDir.x = 0.0f;
+                                    MoveDir.y = 0.0f;
+                                    pDuckTask->ControlDuckMove(MoveDir);
+                                }
+                            } else
+                                pDuckTask->ControlDuckMove(MoveDir);
+                        } else {
+                            // Only this call takes the local's address. Keep the water test
+                            // ahead of both initial stores as in Steam (0x64e8b5).
+                            CVector2D* __restrict move = &MoveDir;
+                            pGunTask->ControlGunMove(move);
+                        }
+                    }
+                    break;
+                }
             }
         }
     }
-
-    // merge (0x64e76f)
-    CTask* duck = p->m_intelligence->GetTaskDuck(1);
-    if (duck != 0) {
-        static_cast<CTaskSimpleDuck*>(duck)->m_duckFlags[3] = 1; // in control
-    }
-    if (m_pSubTask != sub) {
-        return sub;                                                            // 0x64eb46
-    }
-    int subType = m_pSubTask->GetTaskType();
-    if (subType != 0x38b && subType != 0x3fc)
-        return sub;                                                            // 0x64eb46
-
-    if (subType == 0x38b) {
-        // 0x64ea18: the seek task switches to gun control when the target is close enough,
-        // moving toward us, or the two-second attack timer has elapsed.
-        bool shouldCheckLos = false;                                          // [ebp+0xb]
-        if ((p->m_nPedFlags & 0x200000) == 0) {
-            CVector delta;
-            delta.x = tf[0] - pf[0];
-            delta.y = tf[1] - pf[1];
-            delta.z = tf[2] - pf[2];
-            float dist = delta.Magnitude();                                   // 0x408600
-            if (dist < info->m_fTargetRange * 0.5f) {
-                // 0x410150: target velocity projected on the ped's forward/up vector.
-                if (DotProduct(tgt->m_vecMoveSpeed, p->m_matrix->up) < 0.0f
-                    || gTimeMs - (unsigned)field_14 > 2000)
-                    shouldCheckLos = true;
-            }
-        }
-
-        if (IsPedInLeaderFiringLine(p))                                        // 0x641200
-            return CreateSubTask(0x3fc, p);                                    // 0x647ae0
-        if ((shouldCheckLos || (p->m_nPedFlags & 0x200000) != 0)
-            && LineOfSightClearForAttack(p))                                  // 0x641460
-            return CreateSubTask(0x3fc, p);                                    // 0x647ae0
-        if ((tgt->m_physicalFlags & 0x100) != 0 && LineOfSightClearForAttack(p))
-            return CreateSubTask(0x3fc, p);                                    // 0x641460, 0x647ae0
-
-        CPedGroup* grp = FindPedGroupOf(p);                                   // 0x6139f0 at 0x64eb10
-        if (grp)
-            p->Say(0x41, 0, 1.0f, 0, 0, 0);                                  // 0x60bd00 at 0x64eb2e
-        return sub;                                                            // 0x64eb46
-    }
-
-    // 0x64e7b0: distance from the ped to the target against the weapon's range
-    CVector d2;
-    d2.x = tf[0] - pf[0];
-    d2.y = tf[1] - pf[1];
-    d2.z = tf[2] - pf[2];
-    float len = d2.Magnitude();                                               // 0x408600
-    bool skipToM = false;
-    bool toLos = false;
-    if (info->m_fTargetRange < len) {
-        skipToM = true;                                                       // 0x64e860
-    } else if (info->m_fTargetRange * 0.5 < len && (p->m_nPedFlags & 0x200000) == 0
-               && gTimeMs > (unsigned)(field_14 + 2500)) {
-        skipToM = true;                                                       // 0x64e860
-    } else if (!(len > 4.0f)) {                                               // 0x8a24b8 = 4.0f
-        toLos = true;
-    } else if (p->m_nPedFlags & 0x200000) {
-        toLos = true;
-    } else if (gTimeMs > (unsigned)field_10) {
-        skipToM = true;
-    } else {
-        toLos = true;
-    }
-    (void)skipToM;
-
-    // 0x64e862 (M): the sub task's state byte, unless the line-of-sight test passed (then 0x64e872)
-    if (!(toLos && LineOfSightClearForAttack(p))) {                           // 0x641460
-        CTaskSimpleGunControl* st = (CTaskSimpleGunControl*)m_pSubTask;
-        if (st->m_firingTask != 6) {                                          // +0x2e
-            st->m_nextAtkTimeMs = 0;
-            st->m_firingTask = 6;
-        }
-    }
-
-    // 0x64e872 (N)
-    CTask* gun = p->m_intelligence->GetTaskUseGun();                          // 0x61d310
-    if (gun == 0)
-        return sub;                                                            // 0x64eb46
-    CPedGroup* grp = FindPedGroupOf(p);                                       // 0x6139f0
-    if (grp)
-        p->Say(0xcf, 0, 1.0f, 0, 0, 0);                                      // 0x60bd00 at 0x64e8a9
-
-    // 0x64e8b0..0x64e9ff: choose the two-dimensional movement request for the duck or gun task.
-    // 0x100 on the target's physical flags is the original submerged-target branch.
-    float moveX = 0.0f;
-    float moveY = 0.0f;
-    const bool stayStill = (p->m_nPedFlags & 0x200000) != 0;
-    if ((tgt->m_physicalFlags & 0x100) == 0) {
-        bool reverse = false;
-        if (gTimeMs < (unsigned)field_2c && !stayStill) {
-            switch ((unsigned char)m_strafeSide) {
-            case 0: moveX = -1.0f; break;                                   // left
-            case 1: moveX = 1.0f; break;                                    // right
-            case 2: moveY = -1.0f; break;                                   // forward
-            case 3: moveY = 1.0f; break;                                    // back
-            default: break;                                                  // 0x64e990
-            }
-        } else if (len < 4.0f && !stayStill) {
-            moveY = 1.0f;
-        } else {
-            reverse = true;
-        }
-        if (reverse && field_32 != 0) {
-            switch ((unsigned char)m_strafeSide) {
-            case 0: m_strafeSide = 1; break;
-            case 1: m_strafeSide = 0; break;
-            case 2: m_strafeSide = 3; break;
-            case 3: m_strafeSide = 2; break;
-            default: break;
-            }
-            field_32 = 0;
-            field_2c = gTimeMs + 2500;
-        }
-    }
-
-    if (duck != 0) {
-        CTaskSimpleDuck* duckTask = (CTaskSimpleDuck*)duck;
-        if ((unsigned char)m_strafeSide <= 1) {
-            if (gTimeMs > (unsigned)field_18 + 3000) {
-                duckTask->ControlDuckMove(moveX, moveY);                      // 0x6c06f0
-                field_18 = gTimeMs;
-            } else {
-                duckTask->ControlDuckMove(0.0f, 0.0f);                        // 0x64e9dd -> 0x6c06f0
-            }
-        } else {
-            duckTask->ControlDuckMove(moveX, moveY);                          // 0x6c06f0
-        }
-    } else {
-        CVector2D move;
-        move.x = moveX;
-        move.y = moveY;
-        ((CTaskSimpleUseGun*)gun)->ControlGunMove(&move);                     // 0x63dbe0
-    }
-    return sub;
+    return pNewSubtask;
 }
 
 // 0x64eb80

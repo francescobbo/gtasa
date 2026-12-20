@@ -3,6 +3,7 @@
 #include "Maths.h"
 #include <math.h>
 #include <windows.h>
+#include "Vector.h"
 #include "Vector2D.h"
 
 void RequestModel(int id, int flags);         // 0x408b00
@@ -20,7 +21,7 @@ float Min(float a, float b) {
 // 0x404370 target: ??0CVector@@QAE@XZ
 
 // 0x404390
-CVector2D::CVector2D(const CVector2D& v) {
+CVector2D::CVector2D(const CVector& v) {
     x = v.x;
     y = v.y;
 }

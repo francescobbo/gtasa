@@ -930,7 +930,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
         move.x = 0.0f;
         move.y = -speed;
         ped->m_playerData->m_fMoveBlendRatio = speed;
-        duck->ControlDuckMove(move.x, move.y);
+        duck->ControlDuckMove(move);
         return;
     }
 
@@ -952,7 +952,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
             ped->m_fAimingRotation = heading;
         }
     }
-    duck->ControlDuckMove(move.x, move.y);
+    duck->ControlDuckMove(move);
     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
 }
 

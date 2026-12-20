@@ -67,17 +67,20 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority
     return m_pSubTask->MakeAbortable(ped, priority, event);
 }
 
-// releases the vehicle reference and the +0x4c route
+static inline void Subtract_66a(CVector& d, const CVector& v, const CVector& p) {
+    d.x = v.x - p.x;
+    d.y = v.y - p.y;
+    d.z = v.z - p.z;
+}
 
 // 0x66a7c0
 bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
-    CVector* v = ((CPlaceable*)m_Vehicle)->GetPosition();
-    CVector* p = ((CPlaceable*)ped)->GetPosition();
+    const CVector& v = *PLACEABLE_POS(m_Vehicle);
+    const CVector& p = *PLACEABLE_POS(ped);
     CVector d;
-    d.x = v->x - p->x;
-    d.y = v->y - p->y;
-    d.z = v->z - p->z;
-    return d.x * d.x + d.y * d.y + d.z * d.z < m_MaxSeekDist * m_MaxSeekDist;
+    Subtract_66a(d, v, p);
+    float limit = m_MaxSeekDist * m_MaxSeekDist;
+    return d.MagnitudeSqr() < limit;
 }
 
 // 0x66a860
@@ -134,10 +137,10 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
     switch (type) {
         case 0x32a:
             return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Vehicle, m_TargetDoor, 0);
-        case 0xcb:
-            return new CTaskSimpleStandStill(1, false, false, 8.0f);
         case 0xca:
             return new CTaskSimplePause(1);
+        case 0xcb:
+            return new CTaskSimpleStandStill(1, false, false, 8.0f);
         case 0x33c: {
             ped->m_nThirdPedFlags |= 8;
             return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_Vehicle, m_TargetDoor, &m_TargetPt, m_MoveState);
@@ -156,85 +159,102 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
 // within 3 in height (subtask +0x20 bit 2); 0xca (pause, +0x48) -> arrived within 0.5 (2D); else done
 
 // 0x66fdf0
-CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
-    CPed* ped = p;
+CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* pPed) {
+    CTask* pReturnTask = 0;
+    CVector vNewTarget;
+    // Separate return buffers for the four door position queries.
+    CVector tmp1, tmp2, tmp3, tmp4;
     if (!m_Vehicle)
         return 0;
-    CPed* driver = m_Vehicle->m_driver;
-    if (ped->m_pedType != 6 && driver && driver->IsPlayer() && m_Vehicle->m_driver->m_pedState == 0x3f)
-        return new CTaskSimpleStandStill(1, false, false, 8.0f);
-    int type = m_pSubTask->GetTaskType();
-    if (type == 0x33c || type == 0xca || type == 0xcb || type == 0x32a) {
-        if (m_TargetDoor) {
-            CVector t;
-            CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
-            m_TargetPt = t;
-        }
-        return m_pSubTask;
-    }
-    if (type == 0x389) {
-        CVector t;
-        CVector door = *CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
-        if (!IsNearVehicle(ped)) {
-            m_TargetPt = door;
-            return new CTaskSimpleStandStill(1, false, false, 8.0f);
-        }
-        if (!CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(ped, (CEntity*)m_Vehicle, &door)) {
-            m_TargetPt = door;
-            return CreateSubTask(0x384, ped);
-        }
-        CVector d;
-        d.x = m_TargetPt.x - door.x;
-        d.y = m_TargetPt.y - door.y;
-        d.z = m_TargetPt.z - door.z;
-        if (d.MagnitudeSqr() > 0.010000001f) {
-            m_TargetPt = door;
-            return CreateFirstSubTask(ped);
-        }
-        return m_pSubTask;
-    }
-    if (type != 0x384)
-        return 0;
-    CVector door;
-    CCarEnterExit::GetPositionToOpenCarDoor(&door, m_Vehicle, m_TargetDoor);
-    CTask* st;
-    if (!IsNearVehicle(ped)) {
-        m_TargetPt = door;
-        st = new CTaskSimpleStandStill(1, false, false, 8.0f);
-    } else if (!m_TargetSeat) {
-        int newDoor = 0;
-        bool ok = m_bIsDriver ? GetNearestCarDoor(ped, m_Vehicle, &door, &newDoor)
-                           : (bool)CCarEnterExit::GetNearestCarPassengerDoor(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, true, true);
-        if (ok) {
-            st = m_pSubTask;
-            m_TargetPt = door;
-            m_TargetDoor = newDoor;
-            ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, 0);
-        } else if (m_bIsDriver) {
-            m_TargetPt = door;
-            st = new CTaskSimpleStandStill(1, false, false, 8.0f);
-        } else {
-            bool ok2 = CCarEnterExit::GetNearestCarPassengerDoor(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, false, true);
-            m_TargetPt.x = door.x;
-            m_TargetPt.y = door.y;
-            if (ok2) {
-                m_TargetDoor = newDoor;
-                m_TargetPt.z = door.z;
-                st = CreateSubTask(0x33c, ped);
-            } else {
-                m_TargetPt.z = door.z;
-                st = new CTaskSimpleStandStill(1, false, false, 8.0f);
+    if (pPed->m_pedType != 6 && m_Vehicle->m_driver && m_Vehicle->m_driver->IsPlayer() &&
+        m_Vehicle->m_driver->m_pedState == 0x3f)
+        return CreateSubTask(0xcb, pPed);
+    switch (m_pSubTask->GetTaskType()) {
+        case 0x389: {
+            vNewTarget = *CCarEnterExit::GetPositionToOpenCarDoor(&tmp2, m_Vehicle, m_TargetDoor);
+            if (!IsNearVehicle(pPed)) {
+                m_TargetPt = vNewTarget;
+                pReturnTask = CreateSubTask(0xcb, pPed);
+                break;
             }
-        }
-    } else {
-        CVector t;
-        CCarEnterExit::GetPositionToOpenCarDoor(&t, m_Vehicle, m_TargetDoor);
-        m_TargetPt = t;
-        ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, 0);
-        st = m_pSubTask;
+            bool blocked = CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(pPed, m_Vehicle, &vNewTarget);
+            if (!blocked) {
+                m_TargetPt = vNewTarget;
+                pReturnTask = CreateSubTask(0x384, pPed);
+                break;
+            }
+            CVector vDiff = m_TargetPt - vNewTarget;
+            if (vDiff.MagnitudeSqr() > 0.1f * 0.1f) {
+                m_TargetPt = vNewTarget;
+                pReturnTask = CreateFirstSubTask(pPed);
+            } else
+                pReturnTask = m_pSubTask;
+        } break;
+        case 0x384:
+            vNewTarget = *CCarEnterExit::GetPositionToOpenCarDoor(&tmp3, m_Vehicle, m_TargetDoor);
+            if (!IsNearVehicle(pPed)) {
+                m_TargetPt = vNewTarget;
+                pReturnTask = CreateSubTask(0xcb, pPed);
+            } else if (0 == m_TargetSeat) {
+                int iNewTargetDoor = 0;
+                unsigned char bFoundValidDoor;
+                if (m_bIsDriver)
+                    bFoundValidDoor = GetNearestCarDoor(pPed, m_Vehicle, &vNewTarget, &iNewTargetDoor);
+                else {
+                    const bool bRequirePassengerSeatNotBeingUsed = true;
+                    const bool bRequirePassengerDoorNotBeingUsed = true;
+                    const bool bRequirePassengerDoorNotBlocked = true;
+                    bFoundValidDoor = CCarEnterExit::GetNearestCarPassengerDoor(
+                        pPed, m_Vehicle, &vNewTarget.x, (unsigned int*)&iNewTargetDoor,
+                        bRequirePassengerSeatNotBeingUsed, bRequirePassengerDoorNotBeingUsed,
+                        bRequirePassengerDoorNotBlocked);
+                }
+                if (bFoundValidDoor) {
+                    pReturnTask = m_pSubTask;
+                    m_TargetPt = vNewTarget;
+                    m_TargetDoor = iNewTargetDoor;
+                    CTaskSimpleGoTo* p = (CTaskSimpleGoTo*)m_pSubTask;
+                    p->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, false);
+                } else if (m_bIsDriver) {
+                    m_TargetPt = vNewTarget;
+                    pReturnTask = CreateSubTask(0xcb, pPed);
+                } else {
+                    const bool bRequirePassengerSeatNotBeingUsed = true;
+                    const bool bRequirePassengerDoorNotBeingUsed = false;
+                    const bool bRequirePassengerDoorNotBlocked = true;
+                    bFoundValidDoor = CCarEnterExit::GetNearestCarPassengerDoor(
+                        pPed, m_Vehicle, &vNewTarget.x, (unsigned int*)&iNewTargetDoor,
+                        bRequirePassengerSeatNotBeingUsed, bRequirePassengerDoorNotBeingUsed,
+                        bRequirePassengerDoorNotBlocked);
+                    if (bFoundValidDoor) {
+                        m_TargetDoor = iNewTargetDoor;
+                        m_TargetPt = vNewTarget;
+                        pReturnTask = CreateSubTask(0x33c, pPed);
+                    } else {
+                        m_TargetPt = vNewTarget;
+                        pReturnTask = CreateSubTask(0xcb, pPed);
+                    }
+                }
+            } else {
+                vNewTarget = *CCarEnterExit::GetPositionToOpenCarDoor(&tmp4, m_Vehicle, m_TargetDoor);
+
+                m_TargetPt = vNewTarget;
+                CTaskSimpleGoTo* p = (CTaskSimpleGoTo*)m_pSubTask;
+                p->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, false);
+                pReturnTask = m_pSubTask;
+            }
+            pPed->m_nThirdPedFlags |= 0x80000000;
+            break;
+        case 0xca:
+        case 0xcb:
+        case 0x32a:
+        case 0x33c:
+            if (m_TargetDoor)
+                m_TargetPt = *CCarEnterExit::GetPositionToOpenCarDoor(&tmp1, m_Vehicle, m_TargetDoor);
+            pReturnTask = m_pSubTask;
+            break;
     }
-    ped->m_nThirdPedFlags |= 0x80000000;
-    return st;
+    return pReturnTask;
 }
 
 // 0x6735b0 target: ??_GCTaskComplexGoToCarDoorAndStandStill@@UAEPAXI@Z

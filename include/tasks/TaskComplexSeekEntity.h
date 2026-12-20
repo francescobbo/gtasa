@@ -5,8 +5,8 @@
 // inlines them into 0x615730; the other members are defined (and explicitly instantiated) in the
 // units that hold them: Scripts/ScriptBrainsAndTaskHelpers.cpp (ctor 0x46fc70, 0x470000-0x4700d0, 0x472170)
 // and Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp (0x4747b0-0x474f90).
-// The other instances (XYOffset 0x8bad2c, FixedPos 0x8bb224, RadiusAngleOffset 0x8a3c4c) are not
-// on this template yet (CTaskComplexSeekEntityXY_68a in Tasks/TaskTypes/TaskSocialInteractions.cpp is a view).
+// XYOffset 0x8bad2c, FixedPos 0x8bb224 and RadiusAngleOffset 0x8a3c4c share
+// ControlSubTask with Standard in TaskComplexSeekEntityControl.h.
 #include "Task.h"
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
@@ -43,6 +43,7 @@ public:
     void SetGoToPointDistance(float v);   // 0x6966b0 radius3 (FixedPos instance; XYOffset copy 0x68a6b0; Standard 0x470190)
     void SetMaximumMoveState(int v);        // 0x499120 (RadiusAngleOffset instance: stores moveState like SetMoveState 0x499370; owner of the twin not known)
     CEntitySeekPosCalculatorRadiusAngleOffset* SetEntitySeekPosCalculator(CEntitySeekPosCalculatorRadiusAngleOffset* p); // 0x49be00 (RadiusAngleOffset instance: copies radius and angle into calc)
+    void SetEntitySeekPosCalculator(CEntitySeekPosCalculatorXYOffset* p); // 0x68e380 (XYOffset)
     void Func_4c5720(float r);      // 0x4c5720 (Standard only, defined in Events/CEventHandler.cpp: the same body as 0x6c3d10, a second copy)
     CEntity* Func_4c5710();         // 0x4c5710 (Standard only: returns entity)
     float Func_4c5760();            // 0x4c5760 (Standard only: returns radius2)

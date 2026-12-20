@@ -618,7 +618,9 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x6c06f0
-bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
+bool CTaskSimpleDuck::ControlDuckMove(CVector2D move) {
+    float a = move.x;
+    float b = move.y;
     m_duckFlags[3] = 1;
     if (field_1c != 1.0f && field_1c != -1.0f) {
         float limit = gTimeStep * 0.07000000029802322;

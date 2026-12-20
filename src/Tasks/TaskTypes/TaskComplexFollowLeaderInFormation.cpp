@@ -226,9 +226,14 @@ static inline CVector Sub_6c5(CVector* a, CVector* b) {
 }
 
 // the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
-static inline float VehicleRadius_6c5(CPed* leader) {
-    CVehicle* veh = leader->m_pVehicle;
-    return gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
+static inline CBaseModelInfo* Model_6c5(int id) { return gModelInfos[id]; }
+static inline CColModel* Collision_6c5(CBaseModelInfo* model) { return model->m_pColModel; }
+static inline float Radius_6c5(CColModel* col) { return col->m_boundSphere.m_radius; }
+static inline CColModel* Col_6c5(CVehicle* car) { return Collision_6c5(Model_6c5(car->m_modelIndex)); }
+// Bind x first to reproduce the x87 load order at 0x6c5920.
+static inline float Mag_6c5(const CVector& d) {
+    const float& x = d.x;
+    return x * x + d.y * d.y + d.z * d.z;
 }
 
 // The original inlines the factory into CreateFirstSubTask and CreateNextSubTask: one helper keeps the
@@ -362,34 +367,33 @@ CTask* CTaskComplexFollowLeaderInFormation::CreateFirstSubTask(CPed* p) {
 
 // 0x6c55a0
 CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
+    CPed* ped = p; // Keep the local for the final x87 reload order.
     CTask* sub = m_pSubTask;
     if (!m_Leader)
-        return 0;
-    if (sub->GetTaskType() == 709)
+        sub = CreateSubTask_6c(this, 1302, p);
+    else if (m_pSubTask->GetTaskType() == 709)
         return sub;
-    CPed* ped = p;
-    if ((m_Leader->m_nPedFlags & 0x100) && m_Leader->m_pVehicle) {
+    else if ((m_Leader->m_nPedFlags & 0x100) && m_Leader->m_pVehicle) {
         if (m_pSubTask->GetTaskType() == 907) {
-            ((CTaskComplexSeekEntityStandard*)m_pSubTask)->SetTargetRadius(VehicleRadius_6c5(m_Leader));
+            CTaskComplexSeekEntityStandard* seek = (CTaskComplexSeekEntityStandard*)m_pSubTask;
+            seek->SetTargetRadius(Radius_6c5(Col_6c5(m_Leader->m_pVehicle)));
             if (m_MaxDist > 0.0f) {
                 CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5(m_Leader));
                 if (d.MagnitudeSqr() > m_MaxDist * m_MaxDist && m_pSubTask->MakeAbortable(ped, 0, 0)) {
                     CTaskSimpleStandStill s(0, false, false, 8.0f);
                     s.ProcessPed(ped);
-                    sub = new CTaskSimplePause(2000);
+                    sub = CreateSubTask_6c(this, 202, ped);
                 }
             }
         } else if (m_pSubTask->GetTaskType() == 203 && !FindPedGroupOf(ped)) {
-            float rad = VehicleRadius_6c5(m_Leader);
-            float r2 = rad * rad;
+            float r2 = Radius_6c5(Col_6c5(m_Leader->m_pVehicle)) * Radius_6c5(Col_6c5(m_Leader->m_pVehicle));
             CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5(m_Leader));
             float distSq = d.MagnitudeSqr();
-            if (r2 > distSq) {
+            if (distSq < r2) {
                 CVehicle* veh = m_Leader->m_pVehicle;
-                if (veh->m_nNumPassengers < veh->m_nMaxPassengers // passengers < max
-                    && m_pSubTask->MakeAbortable(ped, 0, 0))
-                    sub = new CTaskComplexEnterCarAsPassenger(m_Leader->m_pVehicle, 0, false);
-            } else if (m_MaxDist * m_MaxDist > distSq && m_pSubTask->MakeAbortable(ped, 0, 0)) {
+                if (veh->m_nNumPassengers < veh->m_nMaxPassengers && m_pSubTask->MakeAbortable(ped, 0, 0))
+                    sub = CreateSubTask_6c(this, 700, ped);
+            } else if (distSq < m_MaxDist * m_MaxDist && m_pSubTask->MakeAbortable(ped, 0, 0)) {
                 sub = CreateSubTask(907, ped);
             }
         }
@@ -398,8 +402,8 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
             sub = CreateFirstSubTask(ped);
     } else if (m_pSubTask->GetTaskType() == 202 || m_pSubTask->GetTaskType() == 203) {
         CVector d = Sub_6c5(Pos_6c5(p), Pos_6c5(m_Leader));
-        if (d.MagnitudeSqr() < m_MaxDist * m_MaxDist)
-            sub = NewSeek_6c5(this);
+        if (Mag_6c5(d) < m_MaxDist * m_MaxDist)
+            sub = CreateSubTask_6c(this, 907, ped);
     }
     return sub;
 }
@@ -457,7 +461,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed* ped) {
     m_TargetPed = ped;
     m_SubTaskCreateCheckTimer = gTimeMs;
     m_MoveState = 4;
-    *(unsigned short*)&m_HasLineOfSight &= 0xfffe; // matching-only: original clears bit 0 with a 16-bit AND
+    m_HasLineOfSight = false;
     m_LineOfSightCheckTimer = 0;
     m_PointRoute = 0;
     if (ped)
@@ -510,96 +514,119 @@ CTask* CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed* p) {
     return CreateSubTask(203, ped);
 }
 
+// Inline subtraction gives the dot product its original x87 operand order.
+static inline void Difference_6c3(CVector& d, const CVector& a, const CVector& b) {
+    d.x = a.x - b.x;
+    d.y = a.y - b.y;
+    d.z = a.z - b.z;
+}
+static inline CTask* Simplest_6c3(CPedIntelligence* intel) { return intel->GetTaskManager()->GetSimplestActiveTask(); }
+
 // 0x6c3810
-CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    CTask* sub = m_pSubTask;
-    int next;
-    if (!m_TargetPed || !m_PointRoute || !m_TargetPed->IsAlive()) {
-        next = 1302;
+CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* pPed) {
+    int newTaskType = 0xc8;
+    CTask* pNewSubTask = m_pSubTask;
+
+    if (m_TargetPed == 0 || m_PointRoute == 0 || !m_TargetPed->IsAlive()) {
+        newTaskType = 0x516;
+    } else if (m_pSubTask->GetTaskType() == 0x38b) {
+        return m_pSubTask;
+    } else if (m_TargetPed->bInVehicle) {
+        newTaskType = 0x38b;
+    } else if (pPed->GetIntelligence()->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount) {
+        newTaskType = 0x1f4;
     } else {
-        if (m_pSubTask->GetTaskType() == 907)
-            return m_pSubTask;
-        CPed* target = m_TargetPed;
-        if (target->m_nPedFlags & 0x100) {
-            next = 907;
-        } else if (ped->m_intelligence->m_AnotherStaticCounter > CPedIntelligence::ms_iStaticCounterStuckCount) { // intelligence +0x274
-            next = 500;
-        } else {
-            if ((gTimeMs - m_LineOfSightCheckTimer) > 500) {
-                m_LineOfSightCheckTimer = gTimeMs;
-                m_HasLineOfSight = (m_HasLineOfSight & ~1) | (IsLineOfSightClear(Pos_6c3(ped), Pos_6c3(target), 1, 0, 0, 1, 0, 0, 0) & 1);
-            }
-            CVector tp = *Pos_6c3((CEntity*)m_TargetPed);
-            CVector* o = Pos_6c3(ped);
-            CVector d = V3(tp.x - o->x, tp.y - o->y, tp.z - o->z);
-            float dist = d.MagnitudeSqr();
-            float dist2d = d.Magnitude2D();
-            if (dist < 1.959999918937683 && m_pSubTask->GetTaskType() != 203) {
-                if (!(m_HasLineOfSight & 1))
-                    return sub;
+        if (gTimeMs - m_LineOfSightCheckTimer > 500) {
+            m_LineOfSightCheckTimer = gTimeMs;
+            m_HasLineOfSight =
+                IsLineOfSightClear(Pos_6c3(pPed), Pos_6c3(m_TargetPed), true, false, false, true, false, false, false);
+        }
+
+        CVector pos, lastpos, last_but_one, diff, vec;
+        // Reuse d2 for the route sum so both occupy the first stack slot.
+        float d2, d2d;
+        unsigned newtime, deltatime;
+
+        pos = *Pos_6c3(m_TargetPed);
+        diff = pos - *Pos_6c3(pPed);
+        d2 = diff.MagnitudeSqr();
+        d2d = diff.Magnitude2D();
+
+        if (d2 < 1.4f * 1.4f && m_pSubTask->GetTaskType() != 0xcb) {
+            if (m_HasLineOfSight) {
                 m_PointRoute->count = 0;
-                next = 203;
-            } else if (dist > 64.0f || (dist2d < 1.0f && fabsf(d.z) > 2.0f)) {
-                next = 907;
-            } else {
-                CPointRoute* route = m_PointRoute;
-                if (m_HasLineOfSight & 1) {
-                    route->count = 0;
-                    route->Add_4939e0(Pos_6c3((CEntity*)m_TargetPed));
-                    m_SubTaskCreateCheckTimer = gTimeMs - 332;
-                    if (CTask::IsGoToTask(Tasks_6c3(ped)->GetSimplestActiveTask()))
-                        ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->SetTargetAndRadius(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
-                }
-                route = m_PointRoute;
-                if ((gTimeMs - m_SubTaskCreateCheckTimer) < 0xa6 || route->count >= 8) {
-                    if (m_pSubTask->GetTaskType() != 203 || m_PointRoute->count < 2)
-                        return sub;
-                    next = 900;
-                } else {
-                    m_SubTaskCreateCheckTimer = gTimeMs;
-                    int n = route->count;
-                    if (n) {
-                        CVector last = route->points[n - 1];
-                        CVector d1 = V3(tp.x - last.x, tp.y - last.y, tp.z - last.z);
-                        if (d1.MagnitudeSqr() <= 0.1224999949336052)
-                            goto counted;
-                        if (route->count > 1) {
-                            CVector prev = route->points[route->count - 2];
-                            CVector d2 = V3(last.x - prev.x, last.y - prev.y, last.z - prev.z);
-                            d2.Normalise();
-                            d1.Normalise();
-                            float dot = d2.x * d1.x + d1.y * d2.y + d2.z * d1.z;
-                            if (dot >= 0.949999988079071)
-                                route->Remove(m_PointRoute->count - 1);
-                        }
-                        m_PointRoute->Add_4939e0(&tp);
-                    } else {
-                        route->Add_4939e0(&tp);
-                    }
-                counted:
-                    route = m_PointRoute;
-                    CVector first = route->points[0];
-                    float len = 0.0f;
-                    for (int i = 1; i < m_PointRoute->count; i++) {
-                        CVector d3 = V3(route->points[i].x - first.x, route->points[i].y - first.y, route->points[i].z - first.z);
-                        len += d3.MagnitudeSqr();
-                    }
-                    CVector* pt = Pos_6c3((CEntity*)m_TargetPed);
-                    CVector* pp = Pos_6c3(ped);
-                    CVector d4 = V3(pp->x - pt->x, pp->y - pt->y, pp->z - pt->z);
-                    float total = d4.MagnitudeSqr() + len;
-                    m_MoveState = total <= 12.25f ? 4 : 6;
-                    if (m_pSubTask->GetTaskType() == 900)
-                        ((CTaskSimpleGoTo*)m_pSubTask)->move_state = m_MoveState; // the follow-route's move state
-                    return sub;
-                }
+                newTaskType = 0xcb;
+            } else
+                return pNewSubTask;
+        } else if (d2 > 8.0f * 8.0f || (d2d < 1.0f && fabsf(diff.z) > 2.0f)) {
+            newTaskType = 0x38b;
+        } else {
+            if (m_HasLineOfSight) {
+                m_PointRoute->count = 0;
+                m_PointRoute->Add_4939e0(Pos_6c3(m_TargetPed));
+                m_SubTaskCreateCheckTimer = gTimeMs - 2 * 166;
+                if (CTask::IsGoToTask(Simplest_6c3(pPed->GetIntelligence())))
+                    ((CTaskSimpleGoTo*)Simplest_6c3(pPed->GetIntelligence()))
+                        ->SetTargetAndRadius(Pos_6c3(m_TargetPed), CTaskSimpleGoTo::ms_fTargetRadius, false);
             }
+
+            newtime = gTimeMs;
+            deltatime = newtime - m_SubTaskCreateCheckTimer;
+            if (deltatime >= 166 && m_PointRoute->count < 8) {
+                m_SubTaskCreateCheckTimer = gTimeMs;
+                // Add copies the point. Keep pos local across both calls for MSVC.
+                if (m_PointRoute->count) {
+                    lastpos = m_PointRoute->points[m_PointRoute->count - 1];
+                    diff = pos - lastpos;
+                    d2 = diff.MagnitudeSqr();
+                    if (d2 > 0.35f * 0.35f) {
+                        if (m_PointRoute->count >= 2) {
+                            last_but_one = m_PointRoute->points[m_PointRoute->count - 2];
+                            Difference_6c3(vec, lastpos, last_but_one);
+                            vec.Normalise();
+                            diff.Normalise();
+                            if (DotProduct(vec, diff) >= 0.95f)
+                                m_PointRoute->Remove(m_PointRoute->count - 1);
+                        }
+                        {
+                            CVector* __restrict point = &pos;
+                            m_PointRoute->Add_4939e0(point);
+                        }
+                    }
+                } else {
+                    CVector* __restrict point = &pos;
+                    m_PointRoute->Add_4939e0(point);
+                }
+
+                d2 = 0.0f;
+                lastpos = m_PointRoute->points[0];
+                for (int i = 1; i < m_PointRoute->count; i++) {
+                    pos = m_PointRoute->points[i];
+                    diff = pos - lastpos;
+                    d2 += diff.MagnitudeSqr(); // sic: every point is measured from the first
+                }
+                d2 += (*Pos_6c3(pPed) - *Pos_6c3(m_TargetPed)).MagnitudeSqr();
+
+                if (d2 > 3.5f * 3.5f)
+                    m_MoveState = 6;
+                else
+                    m_MoveState = 4;
+
+                if (m_pSubTask->GetTaskType() == 0x384) {
+                    CTaskSimpleGoTo* task = (CTaskSimpleGoTo*)m_pSubTask;
+                    task->move_state = m_MoveState;
+                }
+                return pNewSubTask;
+            } else if (m_pSubTask->GetTaskType() == 0xcb && m_PointRoute->count > 1) {
+                newTaskType = 0x384;
+            } else
+                return pNewSubTask;
         }
     }
-    if (m_pSubTask->MakeAbortable(ped, 1, 0))
-        sub = CreateSubTask(next, ped);
-    return sub;
+
+    if (m_pSubTask->MakeAbortable(pPed, 1, 0))
+        pNewSubTask = CreateSubTask(newTaskType, pPed);
+    return pNewSubTask;
 }
 
 // 0x6c3d50 target: ??0?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@QAE@PAVCEntity@@HM@Z

@@ -461,7 +461,7 @@ bool CVehicle::ApplyPedBoardingForceAtSeat(CPed* pedp, unsigned char seat) {
         CVector f;
         f.z = (float)(pedp->m_mass * -0.20000000298023224);
         f.x = f.y = 0.0f;
-        ((CPhysical*)this)->ApplyTurnForceAtPoint(f, p);
+        ApplyTurnForceAtPoint(f.x, f.y, f.z, p.x, p.y, p.z);
     }
     if (seat < m_nMaxPassengers && m_passengers[seat] == 0) {
         CPed** slot = &m_passengers[seat];

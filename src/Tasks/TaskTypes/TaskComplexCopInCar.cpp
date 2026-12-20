@@ -144,6 +144,10 @@ chosen:
 // CreateSubTask(0x2c5, ped) from the same original unit, which is why its EH state is 8
 // (the helper's 8 allocations). Reproduce that with a local inlined copy.
 static __forceinline CTask* CreateSubTask_6bd450(CTaskComplexCopInCar* t, int type, CPed* ped) {
+    // At 0x6bdb57 Steam calls the full mission factory but still counts all eight
+    // allocations of this inline copy in the following EH state (0x6bdb9e).
+    if (type == 0x2d4)
+        return t->CreateSubTask(type, ped);
     switch (type) {
         case 0x2c5: return new CTaskSimpleCarDrive(t->field_c, 0, 0);
         case 0x2c0: return new CTaskComplexLeaveCar(t->field_c, 0, 0, 1, 0);
@@ -263,129 +267,96 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     return new CTaskComplexEnterCarAsDriver(t->field_c);
 }
 
+static inline int GetPedState_6bd(CPed* ped) { return ped->m_pedState; }
+
 // 0x6bda60
-// Draft: the EH state writes are not reproduced. `piVar6` is the subtask (+0x8) unless a branch
-// replaces it; the virtual calls take the vtable slots of the original (+0x10, +0x18, +0x20).
-CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
-    CPed* P = p_P;
-    CTaskComplexCopInCar* t = this;
-    CTask* piVar6 = t->m_pSubTask;
-    if (t->m_Suspect == 0 || t->m_Suspect->m_pedState == 0x37)
-        return piVar6->MakeAbortable(P, 1, 0) ? 0 : piVar6;
-    CVehicle* car = t->field_c;
-    if (car != 0 && car->m_driver == 0 && car->m_autoPilot.m_nCarMission != 0)
-        car->m_autoPilot.m_nCarMission = 0;
-    if (!t->m_IsDriver && (t->m_Cop == 0 || t->m_Cop->m_pedState == 0x37))
-        t->m_IsDriver = 1;
-    int iVar5 = t->m_pSubTask->GetTaskType();
-    if (iVar5 < 0x391) {
-        if (iVar5 == 0x390) {
-            if (!t->field_24.IsOutOfTime())
-                return piVar6;
-            if (!piVar6->MakeAbortable(P, 1, 0))
-                return piVar6;
-            CTaskComplexPolicePursuit* n = new CTaskComplexPolicePursuit();
-            if (n) {
-                return (CTask*)n;
-            }
-            return piVar6;
-        }
-        if (iVar5 == 0x2c5) {
-            // the flag byte +0x30 read once, as the original's bVar1 (bits 0, 1, 2)
-            bool bit0 = t->m_IsDriver;
-            bool bit1 = t->field_30_b1;
-            bool bit2 = t->field_30_b2;
-            if (!bit1)
-                return piVar6;
-            if (!bit0) {
-                if (!piVar6->MakeAbortable(P, 1, 0))
-                    return piVar6;
-                t->field_30_b1 = 0;
-                return t->CreateNextSubTask(P);
-            }
-            if (t->field_18.set == 0) {
-                int wait = !bit2 ? RandomRange(0, 0x4e2) + 250 : RandomRange(0, 2000) + 3000;
-                t->field_18.length = wait;
-                t->field_18.start = gTimeMs;
-                t->field_18.set = 1;
-                return piVar6;
-            }
-            CVehicle* veh = (t->m_Suspect->m_nPedFlags & 0x100) != 0 ? t->m_Suspect->m_pVehicle : 0;
-            if (veh != 0 && veh != t->field_c) {
-                CVehicle* x = veh;
-                CVector gap = Diff_6bd391(Pos_6bd391(x), Pos_6bd391(P));
-                CVector speed = x->m_vecMoveSpeed;
-                float f = speed.MagnitudeSqr();
-                bool far = 1.0f < f * gTimeStep * 50.0;
-                if (!far) {
-                    f = gap.MagnitudeSqr();
-                    far = 100.0 < f;
+CTask* CTaskComplexCopInCar::ControlSubTask(CPed* pPed) {
+    CTask* pSubTask = m_pSubTask;
+
+    if (m_Suspect == 0 || GetPedState_6bd(m_Suspect) == 0x37) {
+        return pSubTask->MakeAbortable(pPed, 1, 0) ? 0 : pSubTask;
+    } else {
+        if (field_c && field_c->m_driver == 0 && field_c->m_autoPilot.m_nCarMission)
+            field_c->m_autoPilot.m_nCarMission = 0;
+
+        if (!m_IsDriver && (m_Cop == 0 || GetPedState_6bd(m_Cop) == 0x37))
+            m_IsDriver = true;
+
+        switch (m_pSubTask->GetTaskType()) {
+            case 0x2d4:
+                if (m_Suspect->bInVehicle != field_30_b3 && pSubTask->MakeAbortable(pPed, 1, 0)) {
+                    field_30_b3 = m_Suspect->bInVehicle;
+                    pSubTask = CreateSubTask_6bd450(this, 0x2d4, pPed);
+                    break;
                 }
-                if (far && piVar6->MakeAbortable(P, 1, 0)) {
-                    t->field_30_b1 = 0;
-                    t->field_30_b2 = 0;
-                    t->field_18.set = 0;
-                    // flag byte +0x30 bit 3 = bit 8 of the suspect's flags (the other bits unchanged)
-                    t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
-                    return t->CreateSubTask(0x2d4, P);
+                if (field_30_b1 && pSubTask->MakeAbortable(pPed, 1, 0))
+                    pSubTask = CreateSubTask_6bd450(this, 0x2c5, pPed);
+                break;
+            case 0x2c5:
+                if (!field_30_b1)
+                    break;
+                if (!m_IsDriver) {
+                    if (pSubTask->MakeAbortable(pPed, 1, 0)) {
+                        field_30_b1 = false;
+                        pSubTask = CreateNextSubTask(pPed);
+                    }
+                    break;
                 }
-            }
-            if (!t->field_18.IsOutOfTime())
-                return piVar6;
-            if (!piVar6->MakeAbortable(P, 1, 0))
-                return piVar6;
-            t->field_30_b1 = 0;
-            t->field_18.set = 0;
-            return t->CreateNextSubTask(P);
+                if (!field_18.set) {
+                    int delay = field_30_b2 ? RandomRange(0, 2000) + 3000 : RandomRange(0, 1250) + 250;
+                    field_18.start = gTimeMs;
+                    field_18.length = delay;
+                    field_18.set = 1;
+                    break;
+                }
+                if (m_Suspect->bInVehicle && m_Suspect->m_pVehicle && m_Suspect->m_pVehicle != field_c) {
+                    CVehicle* pTargetVehicle = m_Suspect->m_pVehicle;
+                    CVector vVecToTargetCar = *PLACEABLE_POS(pTargetVehicle) - *PLACEABLE_POS(pPed);
+
+                    CVector vTargetCarMoveSpeed = pTargetVehicle->m_vecMoveSpeed;
+                    float fMoveSpeedSqr = gTimeStep * vTargetCarMoveSpeed.MagnitudeSqr() * 50.0f;
+                    if (fMoveSpeedSqr > 1.0f || vVecToTargetCar.MagnitudeSqr() > 100.0f) {
+                        if (pSubTask->MakeAbortable(pPed, 1, 0)) {
+                            field_30_b1 = false;
+                            field_30_b2 = false;
+                            field_18.set = 0;
+                            field_30_b3 = m_Suspect->bInVehicle;
+                            pSubTask = CreateSubTask(0x2d4, pPed);
+                            break;
+                        }
+                    }
+                }
+                if (field_18.IsOutOfTime() && pSubTask->MakeAbortable(pPed, 1, 0)) {
+                    field_30_b1 = false;
+                    field_18.set = 0;
+                    pSubTask = CreateNextSubTask(pPed);
+                }
+                break;
+            case 0x44f:
+                if (m_Suspect->bInVehicle && m_Suspect->m_pVehicle && m_Suspect->m_pVehicle != field_c && field_c &&
+                    m_IsDriver && field_c->m_fHealth > 0.0f && field_c->m_pFire == 0 && !field_c->IsUpsideDown() &&
+                    !field_c->IsOnItsSide()) {
+                    CVehicle* pTargetVehicle = m_Suspect->m_pVehicle;
+                    CVector vVecToCopCar = *PLACEABLE_POS(field_c) - *PLACEABLE_POS(pPed);
+                    float fDistToCopCarSqr = vVecToCopCar.MagnitudeSqr();
+                    CVector vVecToTargetCar = *PLACEABLE_POS(pTargetVehicle) - *PLACEABLE_POS(pPed);
+                    float fDistToTargetCarSqr = vVecToTargetCar.MagnitudeSqr();
+                    CVector vTargetCarMoveSpeed = pTargetVehicle->m_vecMoveSpeed;
+                    float fMoveSpeedSqr = gTimeStep * vTargetCarMoveSpeed.MagnitudeSqr() * 50.0f;
+                    if ((fMoveSpeedSqr > 1.0f || fDistToTargetCarSqr > 100.0f) && fDistToCopCarSqr < 16.0f &&
+                        pSubTask->MakeAbortable(pPed, 1, 0)) {
+                        pPed->m_intelligence->SetPedDecisionMakerType(6);
+                        pSubTask = CreateSubTask_6bd450(this, 0x2bd, pPed);
+                    }
+                }
+                break;
+            case 0x390:
+                if (field_24.IsOutOfTime() && pSubTask->MakeAbortable(pPed, 1, 0))
+                    pSubTask = CreateSubTask_6bd450(this, 0x44f, pPed);
+                break;
         }
-        if (iVar5 != 0x2d4)
-            return piVar6;
-        // flag byte +0x30 bit 3 against the suspect's flags bit 8 (the same bit the original xors)
-        if ((((t->m_Suspect->m_nPedFlags >> 8) & 1) != t->field_30_b3) && piVar6->MakeAbortable(P, 1, 0)) {
-            t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
-            return t->CreateSubTask(0x2d4, P);
-        }
-        if (!t->field_30_b1)
-            return piVar6;
-        if (!piVar6->MakeAbortable(P, 1, 0))
-            return piVar6;
-        CTaskSimpleCarDrive* n = new CTaskSimpleCarDrive(t->field_c, 0, 0);
-        if (n)
-            return (CTask*)n;
-        return piVar6;
     }
-    if (iVar5 != 0x44f)
-        return piVar6;
-    if ((t->m_Suspect->m_nPedFlags & 0x100) == 0)
-        return piVar6;
-    CVehicle* sv = t->m_Suspect->m_pVehicle;
-    if (sv == 0 || sv == t->field_c || t->field_c == 0)
-        return piVar6;
-    if (!t->m_IsDriver)
-        return piVar6;
-    if (t->field_c->m_fHealth <= 0.0f || t->field_c->m_pFire != 0)
-        return piVar6;
-    CVehicle* cv = t->field_c;
-    if (cv->IsUpsideDown() || cv->IsOnItsSide())
-        return piVar6;
-    CVehicle* x = t->m_Suspect->m_pVehicle;
-    CVector d7 = Diff_6bd391(Pos_6bd391((CPlaceable*)cv), Pos_6bd391(P));
-    float f7 = d7.MagnitudeSqr();
-    CVector d8 = Diff_6bd391(Pos_6bd391(x), Pos_6bd391(P));
-    float f8 = d8.MagnitudeSqr();
-    CVector sp = x->m_vecMoveSpeed;
-    float f9 = sp.MagnitudeSqr();
-    if (f9 * gTimeStep * 50.0 <= 1.0f && f8 <= 100.0)
-        return piVar6;
-    if (16.0f <= f7)
-        return piVar6;
-    if (!piVar6->MakeAbortable(P, 1, 0))
-        return piVar6;
-    p_P->m_intelligence->SetPedDecisionMakerType(6);
-    CTaskComplexEnterCarAsDriver* n = new CTaskComplexEnterCarAsDriver(t->field_c);
-    if (n)
-        return (CTask*)n;
-    return piVar6;
+    return pSubTask;
 }
 
 // Draft: the EH state writes are not reproduced. `Near_6be` is the distance test of the original

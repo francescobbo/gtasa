@@ -5601,7 +5601,7 @@ void CAutomobile::MakeTyresMuddySectorList(CRepeatSector* a0) {
                             turnAt.x = wpos.x - p[0];
                             turnAt.y = wpos.y - p[1];
                             turnAt.z = wpos.z - p[2];
-                            car->ApplyTurnForceAtPoint(turnF, turnAt); // asm 0x6dcb43..0x6dcbf0: ecx = ebx, the other vehicle
+                            car->ApplyTurnForceAtPoint(turnF.x, turnF.y, turnF.z, turnAt.x, turnAt.y, turnAt.z);
                             if (car == FindPlayerVehicle(-1, false)) {
                                 CPad::GetPad(0)->StartShake(300, 0x46, 0);
                             }
@@ -5638,7 +5638,7 @@ void CAutomobile::MakeTyresMuddySectorList(CRepeatSector* a0) {
                             turnAt.x = wpos.x - p[0];
                             turnAt.y = wpos.y - p[1];
                             turnAt.z = wpos.z - p[2];
-                            bike->ApplyTurnForceAtPoint(turnF, turnAt); // asm 0x6dce06..0x6dce80: ecx = esi, the other vehicle
+                            bike->ApplyTurnForceAtPoint(turnF.x, turnF.y, turnF.z, turnAt.x, turnAt.y, turnAt.z);
                             if (bike == FindPlayerVehicle(-1, false)) {
                                 CPad::GetPad(0)->StartShake(300, 0x46, 0);
                             }

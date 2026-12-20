@@ -1102,7 +1102,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
             float v = 1.1f;
             if (move_state == 4)
                 v = 0.75f;
-            ((CTaskSimpleDuck*)intel->GetTaskDuck(0))->ControlDuckMove(0.0f, -v);
+            ((CTaskSimpleDuck*)intel->GetTaskDuck(0))->ControlDuckMove(CVector2D(0.0f, -v));
         } else {
             ped->SetMoveState(move_state);
             if (ped->IsPlayer()) {
@@ -3718,15 +3718,6 @@ CTask* CTaskComplexUseEntryExit::DeadCode_69b5c0(CPed* ped) {
     return 0;
 }
 
-static inline bool TimerOutOfTime_69e(CSeekEntityTimer& t) {
-    if (!t.set)
-        return false;
-    if (t.reset) {
-        t.start = gTimeMs;
-        t.reset = false;
-    }
-    return t.start + t.length <= gTimeMs;
-}
 // the original rounds both sides of these distance checks to float (inline helpers returning float)
 static inline float Sq_69e(float x) { return x * x; }
 static inline float DistSqr2D_69e(CVector* q, CVector& pos) {
@@ -3863,119 +3854,10 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::CreateFirstSubT
     return CreateSubTask(0x38a, pPed);
 }
 
+#include "tasks/TaskComplexSeekEntityControl.h"
+
 // 0x69e480 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z
-template <>
-CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    CTask* result = m_pSubTask;
-    CEntity* e = entity;
-    if (e && e->m_type == 3 && PedsInSameGroup(ped, (CPed*)e)) {
-        CPed* ep = (CPed*)e; // type 3 = ped
-        CEntity* veh = 0;
-        if (!(ep->m_physicalFlags & 0x100)) {
-            CEntity* v = ep->m_standingOnEntity;
-            if (v && v->m_type == 2 && (ped->m_standingOnEntity == v || ped->m_pContactEntity == v)) {
-                if (((CVehicle*)v)->m_nVehicleType == 5)
-                    veh = v;
-            } else {
-                v = ep->m_pContactEntity;
-                if (v && v->m_type == 2 && (ped->m_standingOnEntity == v || ped->m_pContactEntity == v) && ((CVehicle*)v)->m_nVehicleType == 5)
-                    veh = v;
-            }
-        }
-        if (!ped->m_attachedTo) {
-            if (veh && m_pSubTask->GetTaskType() != 0xcb && m_pSubTask->MakeAbortable(ped, 1, 0)) {
-                CVector* pp = EntityPos_69e(ped);
-                CVector* vp = EntityPos_69e(veh);
-                CVector off;
-                off.x = vp->x - pp->x;
-                off.y = vp->y - pp->y;
-                off.z = vp->z - pp->z;
-                CVector dir = off;
-                dir.Normalise();
-                off.x -= dir.x * 0.25;
-                off.y -= dir.y * 0.25;
-                off.z -= dir.z * 0.25;
-                vp = EntityPos_69e(veh);
-                off.x = vp->x - off.x;
-                off.y = vp->y - off.y;
-                off.z = vp->z - off.z;
-                CVector ground = off;
-                if (CPedPlacement::FindZCoorForPed(&ground))
-                    off = ground;
-                vp = EntityPos_69e(veh);
-                off.x -= vp->x;
-                off.y -= vp->y;
-                off.z -= vp->z;
-                CMatrix inv;
-                inv.m_attached = 0;
-                inv.m_ownsAttached = 0;
-                InvertMatrix(veh->m_matrix, &inv);
-                CVector local;
-                local.FromMultiply3x3(&inv, &off);
-                float heading = LimitAngle(GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f));
-                ped->AttachPedToEntity(veh, local, (unsigned short)heading, 0.2f,
-                                 ped->m_weapons[ped->m_currentWeaponSlot].type);
-                return CreateSubTask(0xcb, ped);
-            }
-        } else if (!veh) {
-            ped->DetachFromEntity();
-        }
-    }
-    if (m_pSubTask->GetTaskType() == 0x38a || m_pSubTask->GetTaskType() == 0x387) {
-        if (!entity) {
-            if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                result = 0;
-        } else if (TimerOutOfTime_69e(limitTimer)) {
-            if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
-                if (bit0)
-                    result = CreateSubTask(0xdb, ped);
-                else
-                    result = 0;
-            }
-        } else if (TimerOutOfTime_69e(retargetTimer)) {
-            retargetTimer.start = gTimeMs;
-            retargetTimer.length = retargetTime;
-            retargetTimer.set = true;
-            CVector pos = GetSeekPos(ped);
-            float d2 = DistSqr2D_69e(EntityPos_69e(ped), pos);
-            if (m_pSubTask->GetTaskType() == 0x38a) {
-                if (radius3 != 0.0f) {
-                    float lim = (radius3 - 1.0) * (radius3 - 1.0);
-                    if (d2 < lim) {
-                        if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                            return CreateSubTask(0x387, ped);
-                        goto done;
-                    }
-                }
-                ((CTaskComplexFollowNodeRoute*)m_pSubTask)->SetTarget(ped, &pos, radius, radius2, field_24, false);
-            } else if (!((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_24_10) {
-                if (radius3 != 0.0f) {
-                    float lim = (radius3 + 1.0) * (radius3 + 1.0);
-                    if (lim < d2) {
-                        if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                            return CreateSubTask(0x38a, ped);
-                        goto done;
-                    }
-                }
-                ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&pos, radius, radius2, 0);
-            }
-        done:
-            result = m_pSubTask;
-        }
-    }
-    e = entity;
-    if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
-        CPed* pl = (CPed*)FindPlayerPed(-1);
-        int g = pl->m_playerData->m_nPlayerGroup;
-        if (gPedGroups[g].membership.IsMember(ped)) {
-            int st = ped->m_nMoveState;
-            if ((st == 5 || st == 6 || st == 7) && !((ped->m_randomSeed + CTimer::m_FrameCounter) & 0x3fff))
-                ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
-        }
-    }
-    return result;
-}
+template CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ControlSubTask(CPed*);
 
 // 0x6952f0 target: ??_GCPatrolRoute@@QAEPAXI@Z
 // (the implicit inline ~CPatrolRoute inlined; no body here)

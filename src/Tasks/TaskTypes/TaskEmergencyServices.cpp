@@ -783,89 +783,94 @@ found:
 }
 
 // 0x682570
-CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    CTask* sub = m_pSubTask;
-    switch (sub->GetTaskType()) {
+CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* pPed) {
+    CTask* pReturnTask = m_pSubTask;
+    switch (m_pSubTask->GetTaskType()) {
         case 0x2c7:
-            if (ped->m_nPedFlags & 0x100) {
-                FindNearestAccident(PosOf(ped));
+            if (pPed->bInVehicle) {
+                FindNearestAccident(PosOf(pPed));
                 if (m_pAccident) {
-                    m_pAccident->m_bIsTreated = 1;
-                    CalcTargetPosWithOffset(ped, m_pAccident->m_pPed);
-                    return CreateSubTask(0x2c6);
+                    m_pAccident->m_bIsTreated = true;
+                    CalcTargetPosWithOffset(pPed, m_pAccident->m_pPed);
+                    pReturnTask = CreateSubTask(0x2c6);
                 }
             }
             break;
         case 0x2c6:
-            if (ped->m_nPedFlags & 0x100) {
-                if (m_pAccident && m_pAccident->m_pPed) {
-                    CVector d;
-                    CVector* vpos = PosOf((CEntity*)m_pVehicle);
-                    d.x = vpos->x - m_vecAccidentPosition.x;
-                    d.y = vpos->y - m_vecAccidentPosition.y;
-                    d.z = vpos->z - m_vecAccidentPosition.z;
-                    if (d.MagnitudeSqr() < 100.0) {
-                        ped->Say(0xe7, 0, 1.0f, 0, 0, 0);
-                        m_bLeftCarOnce = 1;
-                        return new CTaskComplexLeaveCar(m_pVehicle, 0, 0, 1, 0);
-                    }
-                } else {
+            if (pPed->bInVehicle) {
+                if (!m_pAccident || !m_pAccident->m_pPed) {
                     m_pAccident = 0;
-                    return CreateSubTask(0x2c7);
+                    pReturnTask = CreateSubTask(0x2c7);
+                } else {
+                    const CVector& vAmbulancePos = *PosOf(m_pVehicle);
+                    CVector vDiff;
+                    vDiff.x = vAmbulancePos.x - m_vecAccidentPosition.x;
+                    vDiff.y = vAmbulancePos.y - m_vecAccidentPosition.y;
+                    vDiff.z = vAmbulancePos.z - m_vecAccidentPosition.z;
+                    const float fDiffSqr = vDiff.MagnitudeSqr();
+                    if (fDiffSqr < 100.0f) {
+                        pPed->Say(0xe7, 0, 1.0f, false, false, false);
+                        pReturnTask = CreateSubTask(0x2c0);
+                    }
                 }
             }
             break;
         case 0x387:
             if (m_pAccident && m_pAccident->m_pPed) {
-                CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
-                if (go->m_moveState == 4)
-                    break;
-                CVector* pos = PosOf(ped);
-                CVector d;
-                d.x = m_vecAccidentPosition.x - pos->x;
-                d.y = m_vecAccidentPosition.y - pos->y;
-                d.z = m_vecAccidentPosition.z - pos->z;
-                if (!(d.MagnitudeSqr() < 25.0))
-                    break;
-                for (int i = 0; i < 16; i++) {
-                    CPed* other = (CPed*)ped->GetIntelligence()->m_vehicleScanner.m_apEntities[i]; // sic: the scanned vehicles (+0xe0), typed CPed* by the callee
-                    if (other && IsEntityBlockingTarget(other, &m_vecAccidentPosition, 0.125f))
-                        return CreateDealWithNextAccidentTask(ped, 0);
+                CTaskComplexGoToPointAndStandStill* gotoTask = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
+                if (gotoTask->m_moveState != 4 && (m_vecAccidentPosition - *PosOf(pPed)).MagnitudeSqr() < 25.0f) {
+                    for (int e = 0; e < 16; e++) {
+                        CEntity* vehicle = pPed->GetIntelligence()->m_vehicleScanner.m_apEntities[e];
+                        if (vehicle) {
+                            if (IsEntityBlockingTarget(vehicle, &m_vecAccidentPosition, 0.125f)) {
+                                return CreateDealWithNextAccidentTask(pPed, 0);
+                            }
+                        }
+                    }
+                    CalcTargetPosWithOffset(pPed, m_pAccident->m_pPed);
+                    gotoTask->m_moveState = 4;
+                    gotoTask->SetTarget(&m_vecAccidentPosition, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                                        CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false);
                 }
-                CalcTargetPosWithOffset(ped, m_pAccident->m_pPed);
-                go->m_moveState = 4;
-                go->SetTarget(&m_vecAccidentPosition, 0.5f, 2.0f, 0);
-                break;
+            } else {
+                return CreateDealWithNextAccidentTask(pPed, 0);
             }
-            return CreateDealWithNextAccidentTask(ped, 0);
+            break;
         case 0x2c5:
-            if (ped->m_nPedFlags & 0x100) {
+            if (pPed->bInVehicle) {
                 if (m_bIsDriver) {
                     if (m_pVehicle->IsPassenger(m_pPartnerMedic))
-                        return CreateSubTask(0x2c7);
-                } else if (!m_bLeftCarOnce && m_pPartnerMedic) {
-                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)m_pPartnerMedic->GetIntelligence()->GetTaskManager()->GetActiveTask();
-                    if (t && t->GetTaskType() == 100 && t->m_pAccident && t->m_pAccident->m_pPed) {
-                        m_vecAccidentPosition.x = t->m_vecAccidentPosition.x;
-                        m_vecAccidentPosition.y = t->m_vecAccidentPosition.y;
-                        m_vecAccidentPosition.z = t->m_vecAccidentPosition.z;
-                        CVector d;
-                        CVector* vpos = PosOf((CEntity*)m_pVehicle);
-                        d.x = vpos->x - m_vecAccidentPosition.x;
-                        d.y = vpos->y - m_vecAccidentPosition.y;
-                        d.z = vpos->z - m_vecAccidentPosition.z;
-                        if (d.MagnitudeSqr() < 100.0) {
-                            ped->Say(0xe7, 0, 1.0f, 0, 0, 0);
-                            m_bLeftCarOnce = 1;
-                            return new CTaskComplexLeaveCar(m_pVehicle, 0, 0, 1, 0);
+                        pReturnTask = CreateSubTask(0x2c7);
+                } else if (!m_bLeftCarOnce) {
+                    bool bHasTarget = false;
+                    if (m_pPartnerMedic) {
+                        CTask* pTaskColleague = m_pPartnerMedic->GetIntelligence()->GetTaskManager()->GetActiveTask();
+                        if (pTaskColleague && pTaskColleague->GetTaskType() == 0x64) {
+                            CTaskComplexMedicTreatInjuredPed* pTaskMedic =
+                                (CTaskComplexMedicTreatInjuredPed*)pTaskColleague;
+                            if (pTaskMedic->m_pAccident && pTaskMedic->m_pAccident->m_pPed) {
+                                m_vecAccidentPosition = pTaskMedic->m_vecAccidentPosition;
+                                bHasTarget = true;
+                            }
+                        }
+                    }
+                    if (bHasTarget) {
+                        const CVector& vAmbulancePos = *PosOf(m_pVehicle);
+                        CVector vDiff;
+                        vDiff.x = vAmbulancePos.x - m_vecAccidentPosition.x;
+                        vDiff.y = vAmbulancePos.y - m_vecAccidentPosition.y;
+                        vDiff.z = vAmbulancePos.z - m_vecAccidentPosition.z;
+                        const float fDiffSqr = vDiff.MagnitudeSqr();
+                        if (fDiffSqr < 100.0f) {
+                            pPed->Say(0xe7, 0, 1.0f, false, false, false);
+                            pReturnTask = CreateSubTask(0x2c0);
                         }
                     }
                 }
             }
             break;
     }
-    return sub;
+    return pReturnTask;
 }
 
 // 0x682a50

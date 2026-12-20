@@ -1047,7 +1047,7 @@ public:
     int StopFireGun();                 // 0x63bc70 (on the ducking task, 0x6452c0) (gta-reversed, by behaviour)
     void ForceStopMove();                 // 0x6c07e0 (on the ducking task, 0x6456d0) (gta-reversed, by behaviour)
     void RestartTimer(short a0);         // 0x6c0860 restarts the timer unless state 4
-    bool ControlDuckMove(float a, float b); // 0x6c06f0 (returns bool: see the definition in Tasks/TaskTypes/TaskSimpleHoldEntity.cpp) (gta-reversed, by behaviour)
+    bool ControlDuckMove(class CVector2D move); // 0x6c06f0 Android TaskSecondary.h, by value at 0x64e9b7
     CTaskSimpleDuck* RestartTask(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from Events/CEventHandler.cpp); returns this
 public:
     static void DeleteDuckAnimCB(CAnimBlendAssociation* param_1, void* data); // 0x6c0880 anim finish callback (data: the CTaskSimpleDuck)
@@ -1139,7 +1139,7 @@ public:
             m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         }
     }
-    void StartAnim(CPed* ped);             // 0x6a8690 (gta-reversed CTaskSimpleFall::StartAnim, paired by behaviour)
+    bool StartAnim(CPed* ped);             // 0x6a8690
     void ProcessFall(CPed* ped);           // 0x6a3c00 (gta-reversed, by behaviour)
     char m_bIsFinished;                          // +0x8 (gta-reversed, by use)
     char pad_9[0x3];
@@ -1321,7 +1321,6 @@ public:
     bool HasCircledTarget(class CPed* ped);            // 0x6910b0 flags 1|2|4|8 once on both sides in x and y
     void LookBeyondTarget(class CPed* ped);                 // 0x691170 the ped looks at a point beyond the target
     void AbortLook(class CPed* ped);                 // 0x691350 that look aborted
-    void SetTarget(float x, float y, float z);       // 0x687a90 sets the target (+0xc) when it changes; radius (+0x18) = gDraft_8badf0 and flag 0x20 then (TaskSimpleGoToPointFine.cpp)
     // Names from the Android source (TaskGoTo.h, the same inline bodies); out-of-line copies in Path/PatrolRoute.cpp.
     void SetMoveState(int moveState);                // 0x690b30
     unsigned char GetTargetSideFlags();              // 0x690b40 the low 4 bits of m_GoToFlags (m_TargetSideFlags : 4 in the Android source)
@@ -1363,6 +1362,7 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x68c040
     bool ProcessPed(CPed* ped);                  // 0x68c080
     void Finish(class CPed* ped);           // 0x6875e0 the ped's move state set to 1 and back to the task's (gta-reversed, by behaviour)
+    void SetTargetPos(CVector targetPos);         // 0x687a90 Android TaskGangs.h
     void SetMoveSpeed(float a0);                  // 0x687b10 sets the move speed
     void SetBlendedMoveAnim(class CPed* ped);           // 0x687670 sets up the walk anims (blend by the move speed) (gta-reversed, by behaviour)
     float m_fMoveRatio;                              // +0x20 move speed (from GetMoveSpeed(moveState) at the callers) (gta-reversed, by use)
@@ -1754,14 +1754,16 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6a5290
     bool ProcessPed(CPed* ped);                  // 0x6acd70
     void Launch(CPed* ped);                      // 0x6a52c0 (name from gta-reversed)
-    void CheckIfJumpBlocked(CPed* ped);          // 0x6a92e0 (name from gta-reversed)
+    bool CheckIfJumpBlocked(CPed* ped);          // 0x6a92e0 HasPedHitHead in Android TaskJumpFall.cpp
     bool StartLaunchAnim(CPed* ped);             // 0x6a94c0 (name from gta-reversed)
     // layout: ctor 0x6a51e0 stores, Clone 0x6a80d0 allocates 0x2c; +0x8..0x1b from gta-reversed (climb position/angle/surface), paired by offset
     CVector climb_pos;                                      // +0x8 climb position
     float climb_angle;                                       // +0x14 climb angle
     int climb_surface;                                         // +0x18 climb surface type
     CEntity* m_pClimbEntity;                                    // +0x1c climb entity (referenced; the dtor removes it) (gta-reversed, by use)
-    unsigned char m_bIsFinished, field_21, field_22, field_23; // +0x20 stored as one dword 0 by the ctor (finished, jump blocked, climb jump, launch anim started)
+    unsigned char m_bIsFinished; // +0x20
+    bool field_21;              // +0x21 hit head, returned in AL by CheckIfJumpBlocked
+    unsigned char field_22, field_23; // +0x22 facing wall, launch anim started
     char m_bCanClimb;                                        // +0x24 can climb (the ctor's argument) (gta-reversed, by use)
     char m_bHighJump;                                        // +0x25 high jump (gta-reversed, by use)
     char pad_26[2];

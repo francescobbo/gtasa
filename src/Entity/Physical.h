@@ -64,7 +64,7 @@ public:
     bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
     bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir);                  // 0x554da0 spring damping (name from behaviour)
     bool ApplySpringDampingOld(float damping, float unused, CVector* normal, CVector* point, CVector* dir);                                   // 0x554ff0 another spring damping
-    void ApplyTurnForceAtPoint(CVector f, CVector point);                                                                                     // 0x685fd0 0x553a40 with copies of both (Entity/PhysicalApplyTurnForce.cpp)
+    void ApplyTurnForceAtPoint(float xd, float yd, float zd, float xo, float yo, float zo); // 0x685fd0 Android's six-float ApplyTurnForce
     void ApplyTurnSpeed();                                                                                                          // 0x553dd0 (name from behaviour)
     void SetTurnSpeed(float x, float y, float z);                                                                                   // 0x45f520 writes +0x50 (m_vecTurnSpeed) (name from behaviour)
     bool CanPhysicalBeDamaged(int type, bool* out);                                                                                          // 0x5557b0 false when the +0x40 flags make it immune to damage of the type (gta-reversed, by behaviour)
@@ -90,6 +90,11 @@ public:
     unsigned int m_lastCollisionTime; // +0x3c (name from behaviour) gTimeMs of the last collision
     union {
         unsigned m_physicalFlags; // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
+        struct {
+            unsigned : 8;
+            unsigned bIsInWater : 1; // 0x64e8b5, Android TaskAttack.cpp
+            unsigned : 23;
+        };
         struct {
             unsigned : 24;
             unsigned m_physicalFlagBit24 : 1; // tested on the player's vehicle by the scan 0x419230 (byte +0x43)

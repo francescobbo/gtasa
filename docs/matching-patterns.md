@@ -1737,6 +1737,17 @@ supports the leaf moves; tiny base constructors still have many required direct
 calls, and some header-defined members still exceed the inliner's caller budget.
 Reports: build/task-header-trials/.
 
+### A later getter can change an earlier register copy (2026-12-20)
+
+In `CTaskComplexKillCriminal::ControlSubTask` (0x6bc1c0), the first missing instruction
+was `mov edx,edi` at 0x6bc394, before the second test of the partner's vehicle flag.
+The partner and vehicle pointers both use EDI in different branches. Check both
+in `c2.py 6bc1c0 regmap`. Using the Android inline vehicle-type getter at the later
+stopping-distance check restored the copy. With the ternary still in place, the
+test build dropped from 79.1% to 56.5% by byte position but reached 100% stack
+slot agreement. Initializing the distance to 16.0f and assigning 5.0f for bikes
+then matched the original load before the branch at 0x6bca91 and the whole function.
+
 ### Boolean getters versus direct bit tests (2026-12-09)
 
 CEmergencyPed::ProcessControl (0x5fa3c0) uses a dword load, shift, then `test al,1`
@@ -2522,3 +2533,59 @@ All seven were ported from `../gtasa-android-matching` first, then tuned. What t
   16.00 inliner rejects it at 0x623150; a macro in
   AcquaintancePedHateBadlyLitInline.h keeps the natural out-of-line copy and
   forces the inline only in PedAcquaintanceScanner.cpp.
+
+- **Name just the first pointer in a chain before a call.** At 0x68ff70,
+  `c2.py 68ff70 scratch --steps 2` predicted that removing pick 62 would
+  fix both loads of `client` around the line-of-sight call. A local
+  `CPed* punter = client` for reading and clearing the collision flag
+  gave EAX before the call and EDX after it. Naming the vehicle instead
+  left both wrong. Reload the client and vehicle after the call to
+  restore the flag as the original does.
+
+- **A call can survive even when MSVC sees the inline definition.**
+  At 0x646b90, `c2.py 646b90 loadcse` showed that the call to
+  `CVector2D::Magnitude` invalidated the target's vehicle pointer.
+  Steam keeps the pointer across that call. Making the body from
+  0x4219e0 visible in the caller's unit preserved the call, removed
+  the reloads and let the last speed vector share space with the
+  later area-code event. A noalias declaration alone left eight
+  extra bytes in the frame.
+- **Check exception state numbers for a specialized factory call.**
+  At 0x646b90 direct allocations of StandStill and None gave states
+  0 and 1. Calling `CreateSubTask` with the constant task IDs restored
+  states 4 and 23, even though only the selected allocations survive.
+- **Compare template instances before tuning them separately.** The four
+  SeekEntity ControlSubTask bodies (0x474f90, 0x49c560, 0x68eae0 and
+  0x69e480) have the same size, call order and exception states. Even the
+  null result uses the factory's finished case. Sharing the factory and
+  controller preserved the state numbers across calculator sizes.
+  Binding the player group's membership to a reference before IsMember
+  kept the ped argument push after FindPlayerPed in all four copies.
+- **A later address escape can block scheduling earlier in the function.**
+  At 0x64e600, `schedwant --barriers` showed two memory dependencies
+  forcing the target's water test after the stores that initialize the
+  local movement vector. Only ControlGunMove takes its address, and it
+  reads the vector during the call. A block-local `CVector2D* __restrict`
+  at that call freed the test to move ahead of both stores at 0x64e8b5.
+  Check for other aliases and retained pointers before using this pattern.
+- **Check the source type of a two-component constructor.** The x and y
+  loads at 0x404390 fit either a copy or a conversion from CVector.
+  Android's Vector2D.h declares the conversion. That leaves the implicit
+  copy trivial, so passing a CVector2D to ControlDuckMove at 0x64e9b7
+  uses integer pushes without a constructor call or x87 loads.
+- **Check the body of a same-unit callee when a local gets reloaded across its call.**
+  At 0x66ff50 and 0x670068, Steam keeps the door position's x and y in EDI
+  and EBX across IsNearVehicle, then reloads them after passing the vector
+  to the collision query. IsNearVehicle itself still compiles to a call.
+  Expanding its two position reads with PLACEABLE_POS lets MSVC see that
+  the helper only reads memory. This fixes both callers' register choices
+  without adding alias annotations to the door queries.
+- **Look for a vector temporary when both coordinates round through stack slots.**
+  In CGangFollowerOffsets (0x6c2f30), assigning the 32 floats directly
+  lets MSVC fold the spacing loads. An inline pair setter taking two floats
+  recovers most loads but rounds only one coordinate. Passing a constructed
+  CVector2D by const reference reproduces both slots and all 413 bytes.
+- **A preserved ECX can identify a setter in the caller's unit.** At
+  0x68c305 the caller passes a CVector by value and writes the move ratio
+  through ECX after the call. Giving MSVC the body of SetTargetPos in the
+  same unit preserves ECX even though the call stays out of line.

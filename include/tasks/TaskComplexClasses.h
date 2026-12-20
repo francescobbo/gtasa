@@ -1196,8 +1196,8 @@ public:
     int m_LineOfSightCheckTimer;                                      // +0x14 time of the last line-of-sight check (gta-reversed, by use)
     struct CPointRoute* m_PointRoute;                      // +0x18 the footsteps route (route pool 0x4680e0; gta-reversed m_PointRoute)
     short m_MoveState;                                    // +0x1c move state (4 or 6) (gta-reversed, by use)
-    unsigned char m_HasLineOfSight;                            // +0x1e bit 0: line of sight to the ped (gta-reversed, by use)
-    char field_1f;                                     // +0x1f
+    unsigned short m_HasLineOfSight : 1; // +0x1e word read and written at 0x6c38e2
+    unsigned short : 15;
 };
 
 class CTaskComplexFollowPointRoute : public CTaskComplex { // vtable 0x8bb254
@@ -1445,6 +1445,8 @@ class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8ba
 public:
     CTaskComplexGoToPointAndStandStill(int, CVector*, float, float, unsigned char, unsigned char); // 0x691820
     ~CTaskComplexGoToPointAndStandStill() {}
+    static const float ms_fTargetRadius; // 0x8badfc Android TaskGoTo.h
+    static const float ms_fSlowDownDistance; // 0x8bae00
     void SetTarget(CVector* p, float r, float r2, char force);                     // 0x46fdd0 (flag 4 of +0x24 unless unchanged)
     void SetTrackingEntity(bool b);                                                // 0x46fe50 (name from the Android source: TaskGoTo.h, m_bTrackingEntity = b)
     void SelectMoveState(class CTaskSimpleGoToPoint* t, CPed* ped, float r, float r2); // 0x691970 the go-to's move state by distance (gta-reversed, by behaviour)
@@ -1737,7 +1739,18 @@ public:
     int GetTaskType();
     CTaskComplexKillPedOnFoot(CPed* target, int a, int b, int c, int d, int e); // 0x640c70
     CTask* CreateSubTask(int type, CPed* ped);                                            // 0x646740 builds the sub task of a type
-    unsigned char field_c;                                                              // +0xc flags (bit 2 set, bits 3-6 cleared by the ctor)
+    union { // +0xc flags, names from Android TaskAttack.h
+        unsigned char field_c;
+        struct {
+            unsigned char m_bShotFiredByPlayerFlag : 1;
+            unsigned char m_bNewTarget : 1;
+            unsigned char m_bRoomToDragPedOutOfCar : 1;
+            unsigned char m_bTargetKilled : 1;
+            unsigned char m_bAimImmediate : 1;
+            unsigned char m_bWaitForPlayerToBeSafe : 1;
+            unsigned char m_bWaitingForPlayerToBeSafe : 1;
+        };
+    };
     char pad_d[0x3];
     CPed* m_PedToKill; // +0x10 the target (gta-reversed, by use)
     int m_PedFlags;          // +0x14 (gta-reversed, by use)
@@ -1780,6 +1793,7 @@ public:
     char m_competence;                                                                    // +0x30 (gta-reversed, by use)
     char m_strafeSide; // +0x31 side of the sidestep (1 = along +right, flipped when the line of sight is blocked; by use in CreateNextSubTask)
     char field_32; // +0x32 (+0x32..+0x35 cleared as one dword by the ctor)
+    void SetShotFiredByPlayerFlag(bool value) { m_bShotFiredByPlayer = value; } // Android TaskAttack.h
     char m_bShotFiredByPlayer; // +0x33 (from the parent's flag bit 0, 0x646b90) (gta-reversed, by use)
     char field_34; // +0x34
     char m_aimImmediate; // +0x35 (copied by Clone) (gta-reversed, by use)
@@ -1810,6 +1824,7 @@ public:
     float m_attackAngle;                                      // +0x24 (gta-reversed, by use)
     int m_attackPointIndex;                                        // +0x28 (gta-reversed, by use)
     int field_2c;                                        // +0x2c
+    void SetShotFiredByPlayerFlag(bool value) { field_30 = value; } // Android TaskAttack.h
     char field_30;                                       // +0x30 (from the parent's flag bit 0, 0x646b90)
     char m_bNewTarget;                                       // +0x31 (gta-reversed, by use)
     char pad_32[0x2];
@@ -2172,7 +2187,7 @@ public:
 class CTaskComplexPolicePursuit : public CTaskComplex { // vtable 0x8bbccc
 public:
     ~CTaskComplexPolicePursuit(); // 0x6ba9d0
-    CTaskComplexPolicePursuit();
+    CTaskComplexPolicePursuit(); // 0x6b8c90
     void SetWeapon(CPed* ped);               // 0x6b8cf0 (while the subtask or the choice is 0x44d)
     bool SetPursuit(CPlaceable* ped);               // 0x6b8e00 (slot 9: a target to arrest)
     bool PersistPursuit(CPed* ped);               // 0x6b8f70 (slot 10: keep the subtask)
@@ -2216,19 +2231,38 @@ public:
     CTask* CreateFirstSubTask(CPed*);
     CTask* ControlSubTask(CPed*);
     CPed* client;           // +0xc the client ped (gta-reversed m_pClient; registered reference, ctor arg; +0x58c = its vehicle is read)
-    float field_10[3];       // +0x10 position
-    int field_1c;            // +0x1c stamp
-    int field_20;            // +0x20 stamp
-    int field_24;            // +0x24 stamp
-    unsigned short field_28; // +0x28
-    unsigned short field_2a; // +0x2a timer
-    unsigned short m_solicitFlags; // +0x2c flags (bit 2 set, 0x400 tested, 0x100 is Android IsInSexCamMode)
+    // Names from Android TaskGangs.h, offsets and flag bits from 0x68ff70.
+    CVector m_InitialVehiclePos;          // +0x10
+    unsigned m_iLastTimeCarMoving;        // +0x1c
+    unsigned m_iNextTimeToScanForPeds;    // +0x20
+    unsigned m_iSecondsCounter;           // +0x24
+    short m_iShaggingFreq;                // +0x28
+    short m_iShagTimeLeft;                // +0x2a
+    union {
+        unsigned short m_solicitFlags;    // +0x2c
+        struct {
+            unsigned short m_bWaitingToStopInSecludedSpot : 1;
+            unsigned short m_bHavingSex : 1;
+            unsigned short m_bHadEnough : 1;
+            unsigned short m_bPedsNearby : 1;
+            unsigned short m_bPedsReallyNear : 1;
+            unsigned short m_bCopNearby : 1;
+            unsigned short m_bFirstTime : 1;
+            unsigned short m_bWaitAfterEnteringCar : 1;
+            unsigned short m_bSexCamModeEnabled : 1;
+            unsigned short m_bDoSexAudio : 1;
+            unsigned short m_bAgreedToSex : 1;
+            unsigned short m_bNoMoreHealth : 1;
+            unsigned short m_bHavePrintedSecludedMessage : 1;
+        };
+    };
     char pad_2e;
     char field_2f; // +0x2f
 public:
     static bool IsTaskValid(CPed* ped, CPed* other); // 0x68a4a0
     static void GetRidOfPlayerProstitute(); // 0x68a630
 };
+typedef char CTaskComplexProstituteSolicit_size_check[sizeof(CTaskComplexProstituteSolicit) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexReactToAttack : public CTaskComplex { // vtable 0x8b869c
 public:

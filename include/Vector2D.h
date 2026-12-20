@@ -6,7 +6,7 @@ class CVector2D {
 public:
     CVector2D() {}
     CVector2D(float a, float b) : x(a), y(b) {} // the constructor of the copy CVector2D_49f (CSetPiece's coordinates)
-    CVector2D(const CVector2D& v);              // 0x404390
+    explicit CVector2D(const struct CVector& v); // 0x404390 Android Vector2D.h, leaves 2D copies trivial (0x64e9b7)
     CVector2D& operator/=(float f);             // 0x59f870 (multiplies by 1 / f)
     CVector2D* Func_440ae0(const CVector2D* v); // 0x440ae0 copies x, y, returns this (an operator= in the original; as one it changes the copies in other units)
     CVector2D* Func_690950(const CVector2D* v); // 0x690950 the same, another out-of-line copy (Path/PatrolRoute.cpp)

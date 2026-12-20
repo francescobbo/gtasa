@@ -880,84 +880,106 @@ CTask* CTaskComplexBeInCouple::CreateNextSubTask(CPed* p) {
 // both a 0x4bf; within +0x18 the arm of the ped's side points at the midpoint (+0x15, under 1.5 m),
 // the follower waits (0x6af7e0) beyond 2 m, and (+0x16) both look at each other now and then
 // 0x6b1230
-CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
-    CPed* ped = p;
-    CTaskComplexBeInCouple* v = this;
-    CPed* partner = v->m_Partner;
-    if (!partner || !partner->IsAlive()) {
-        v->AbortArmIK(ped);
+CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* pPed) {
+    if (!m_Partner || !m_Partner->IsAlive()) {
+        AbortArmIK(pPed);
         return 0;
     }
-    // the original asks the partner's task manager for 0x4bf once per branch (the two copies are not merged)
-    CTaskComplexBeInCouple* t;
-    if (v->m_IsLeader) {
-        t = (CTaskComplexBeInCouple*)partner->m_intelligence->FindTaskInAnySlot(0x4bf);
-        if (!t || t->m_IsLeader)
-            goto stop;
+
+    bool endTask = false;
+    if (m_IsLeader) {
+        CTaskComplexBeInCouple* pTask = (CTaskComplexBeInCouple*)m_Partner->GetIntelligence()->FindTaskInAnySlot(0x4bf);
+        if (!pTask || pTask->m_IsLeader || pTask->m_Partner != pPed) {
+            endTask = true;
+        }
     } else {
-        t = (CTaskComplexBeInCouple*)partner->m_intelligence->FindTaskInAnySlot(0x4bf);
-        if (!t || !t->m_IsLeader)
-            goto stop;
+        CTaskComplexBeInCouple* pTask = (CTaskComplexBeInCouple*)m_Partner->GetIntelligence()->FindTaskInAnySlot(0x4bf);
+        if (!pTask || !pTask->m_IsLeader || pTask->m_Partner != pPed) {
+            endTask = true;
+        }
     }
-    if (t->m_Partner != ped)
-        goto stop;
-    {
-        CTask* mine = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bf);
-        CTask* theirs = (&v->m_Partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bf);
-        int side = v->GetPartnerSide(ped);
-        if (!v->m_IsLeader) {
-            CTaskComplexWalkAlongsidePed* w = (CTaskComplexWalkAlongsidePed*)ped->m_intelligence->FindTaskInAnySlot(0x4b8);
-            if (w) {
-                w->field_14.x = side == 2 ? -1.05f : 1.05f;
-                w->field_14.y = 0.0f;
-                w->field_14.z = 0.0f;
+
+    if (endTask) {
+        AbortArmIK(pPed);
+        return 0;
+    }
+
+    CTaskComplexBeInCouple* pMyActiveTask =
+        (CTaskComplexBeInCouple*)pPed->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x4bf);
+    CTaskComplexBeInCouple* pTheirActiveTask =
+        (CTaskComplexBeInCouple*)m_Partner->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x4bf);
+
+    int currSide = GetPartnerSide(pPed);
+
+    if (!m_IsLeader) {
+        CTaskComplexWalkAlongsidePed* pWalkAlongsidePedTask =
+            (CTaskComplexWalkAlongsidePed*)pPed->GetIntelligence()->FindTaskInAnySlot(0x4b8);
+        if (pWalkAlongsidePedTask) {
+            float fOffset = 1.05f;
+            if (currSide == 2) {
+                pWalkAlongsidePedTask->field_14 = CVector(-fOffset, 0.0f, 0.0f);
+            } else {
+                pWalkAlongsidePedTask->field_14 = CVector(fOffset, 0.0f, 0.0f);
             }
         }
-        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CEntity* q = (CEntity*)v->m_Partner;
-        CVector* qp = q->m_matrix ? &q->m_matrix->pos : (CVector*)&q->m_placement;
-        float dx = qp->x - pp->x;
-        float dy = qp->y - pp->y;
-        float d2 = dx * dx + dy * dy + 0.0f * 0.0f;
-        if (!(d2 <= v->m_GiveUpDist * v->m_GiveUpDist) || !mine || !theirs)
-            goto stop;
-        if (d2 > 4.0f && v->m_IsLeader) {
-            v->AbortArmIK(ped);
-            if (!ped->m_intelligence->FindTaskInAnySlot(0x4bd)) {
-                return new CTaskComplexWaitForPed(v->m_Partner, 0.75f, 20000, 0);
+    }
+
+    CVector pedToTarget;
+    pedToTarget = *PLACEABLE_POS(m_Partner) - *PLACEABLE_POS(pPed);
+    pedToTarget.z = 0.0f;
+    float pedPedDistSqr = pedToTarget.MagnitudeSqr();
+
+    if (pedPedDistSqr > m_GiveUpDist * m_GiveUpDist || !pMyActiveTask || !pTheirActiveTask) {
+        AbortArmIK(pPed);
+        return 0;
+    }
+
+    if (pedPedDistSqr > 4.0f && m_IsLeader) {
+        AbortArmIK(pPed);
+        CTaskComplexWaitForPed* pTaskWait = (CTaskComplexWaitForPed*)pPed->GetIntelligence()->FindTaskInAnySlot(0x4bd);
+        if (!pTaskWait) {
+            return new CTaskComplexWaitForPed(m_Partner, 0.75f, 20000, false);
+        }
+    }
+
+    if (field_15) {
+        CVector half = pedToTarget * 0.5f;
+        CVector handPos = *PLACEABLE_POS(pPed) + half;
+
+        if (pedPedDistSqr < 2.25f) {
+            if (currSide != (unsigned char)m_PrevSide) {
+                AbortArmIK(pPed);
+            }
+
+            if (currSide == 2) {
+                gIkMgr.PointArm("CTaskComplexBeInCouple", 0, pPed, 0, -1, &handPos, 0.5f, 250, 30.0f);
+                m_PrevSide = 2;
+            } else if (currSide == 1) {
+                gIkMgr.PointArm("CTaskComplexBeInCouple", 1, pPed, 0, -1, &handPos, 0.5f, 250, 30.0f);
+                m_PrevSide = 1;
+            }
+        } else {
+            AbortArmIK(pPed);
+        }
+    }
+
+    if (field_16) {
+        if (!gIkMgr.IsLooking(pPed)) {
+            if (RandomRange(0, 100) > 80) {
+                int time = RandomRange(2000, 4000);
+                gIkMgr.LookAt("TaskBeInCouple", pPed, m_Partner, time, 5, 0, false, 0.25f, 500, 3, false);
             }
         }
-        if (v->field_15) {
-            float hx = dx * 0.5, hy = dy * 0.5, hz = 0.0f * 0.5;
-            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            CVector mid;
-            mid.x = pp->x + hx;
-            mid.y = pp->y + hy;
-            mid.z = pp->z + hz;
-            if (d2 < 2.25f) {
-                if (side != (unsigned char)v->m_PrevSide)
-                    v->AbortArmIK(ped);
-                if (side == 2) {
-                    gIkMgr.PointArm("CTaskComplexBeInCouple", 0, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
-                    v->m_PrevSide = (char)side;
-                } else if (side == 1) {
-                    gIkMgr.PointArm("CTaskComplexBeInCouple", 1, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
-                    v->m_PrevSide = (char)side;
-                }
-            } else
-                v->AbortArmIK(ped);
+
+        if (!gIkMgr.IsLooking(m_Partner)) {
+            if (RandomRange(0, 100) > 80) {
+                int time = RandomRange(2000, 4000);
+                gIkMgr.LookAt("TaskBeInCouple", m_Partner, pPed, time, 5, 0, false, 0.25f, 500, 3, false);
+            }
         }
-        if (v->field_16) {
-            if (!gIkMgr.IsLooking(ped) && RandomRange(0, 100) > 80)
-                gIkMgr.LookAt("TaskBeInCouple", ped, (CEntity*)v->m_Partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
-            if (!gIkMgr.IsLooking(v->m_Partner) && RandomRange(0, 100) > 80)
-                gIkMgr.LookAt("TaskBeInCouple", v->m_Partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
-        }
-        return v->m_pSubTask;
     }
-stop:
-    v->AbortArmIK(ped);
-    return 0;
+
+    return m_pSubTask;
 }
 
 // 0x6b16e0
@@ -995,13 +1017,13 @@ static __forceinline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     CVector tmp = t->field_14;
     CVector* dst = &s->calc.offset;
     *dst = tmp;
-    s->flags |= 8;
+    s->bit3 = true;
     s->moveState = 7;
     return (CTask*)s;
 }
 
 // 0x6b1a60 target: ?CreateSubTask@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAVCPed@@@Z
-__declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::CreateSubTask(int type, CPed* p) {
+CTask* CTaskComplexWalkAlongsidePed::CreateSubTask(int type, CPed* p) {
     CPed* ped = p;
     CTask* result = 0;
     if (type == 0x2c0)
@@ -1013,106 +1035,146 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::CreateSubTask(int type
     return result;
 }
 
-// the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
-static __forceinline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
-    float old = a->speed;
-    ped->SetMoveAnimSpeed(a);
-    float want = a->speed;
-    if (!AreAudioFloatsEqual(old, want, 0.013f))
-        old = want < old ? old - 0.0125f : old + 0.0125f;
-    a->speed = old;
-}
+static inline float GetSpeed_6b1(CAnimBlendAssociation* anim) { return anim->speed; }
+
 // slot 10: no ped: the subtask aborted; out of range (+0x10): 0; seeking (0x38b): the seek offset
 // (+0x14), the go-to (0x384) target ahead / behind adjusted, the two walk anims sped up / slowed down to
 // keep level (flag 0x10000 of +0x478 while so), and a stand still once close enough
 // 0x6b1bc0
-CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
-    CPed* ped = p;
+CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* pPed) {
     if (!m_TargetPed) {
-        if (m_pSubTask->MakeAbortable(ped, 1, 0))
+        if (m_pSubTask->MakeAbortable(pPed, 1, 0)) {
             return 0;
+        }
         return m_pSubTask;
     }
-    CPed* other = m_TargetPed;
-    CAnimBlendAssociation* animA = GetAssociation(ped->m_rwObject, 0);
-    CAnimBlendAssociation* animB = GetAssociation(other->m_rwObject, 0);
-    int ms = other->m_intelligence->GetMoveStateFromGoToTask();
-    bool moving = ms == 4 || ms == 6 || ms == 7;
-    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
-    CVector d;
-    d.x = op->x - pp->x;
-    d.y = op->y - pp->y;
-    d.z = op->z - pp->z;
-    d.z = 0.0f;
-    float d2 = d.x * d.x + d.y * d.y + 0.0f * 0.0f;
-    if (!(d2 <= m_GiveUpDist * m_GiveUpDist))
+
+    CAnimBlendAssociation* pAnim = GetAssociation(pPed->m_rwObject, 0);
+    CAnimBlendAssociation* pTargetAnim = GetAssociation(m_TargetPed->m_rwObject, 0);
+
+    int eTargetMoveState = m_TargetPed->GetIntelligence()->GetMoveStateFromGoToTask();
+    bool bTargetIsMoving = eTargetMoveState == 4 || eTargetMoveState == 6 || eTargetMoveState == 7;
+
+    // Assign the difference into the offset-sized local before flattening it (0x6b1ca4).
+    CVector vDiff;
+    vDiff = *PLACEABLE_POS(m_TargetPed) - *PLACEABLE_POS(pPed);
+    vDiff.z = 0.0f;
+
+    float fDistSqr = vDiff.MagnitudeSqr();
+    if (fDistSqr > m_GiveUpDist * m_GiveUpDist) {
         return 0;
-    bool spedA = false, spedB = false;
+    }
+
+    bool bFiddledWithAnimSpeed = false;
+    bool bFiddledWithTargetPedAnimSpeed = false;
+
     if (m_pSubTask->GetTaskType() == 0x38b) {
-        // the 0x38b subtask is always the XY-offset seek of NewSeek_6b1: calc.offset at +0x44, radius3 at +0x20
-        CTaskComplexSeekEntityXYOffset* seek = (CTaskComplexSeekEntityXYOffset*)m_pSubTask;
-        bool far = ped->m_intelligence->m_AnotherStaticCounter > 8;
-        seek->calc.offset = field_14;
-        seek->radius3 = 3.0f;
-        CTask* t38a = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x38a);
-        CTask* go = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x384);
-        if (go && !t38a) {
-            CVector target;
-            MultiplyMatrixWithVector(&target, m_TargetPed->m_matrix, &field_14);
-            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            CVector t2;
-            t2.x = target.x - pp->x;
-            t2.y = target.y - pp->y;
-            t2.z = 0.0f;
-            if (moving) {
-                CMatrixLink* m = m_TargetPed->m_matrix;
-                float s = -DotProduct(target, m->up);
-                pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                s = DotProduct(*pp, m->up) + s;
-                if (s < 0.0f) {
-                    float l2 = t2.MagnitudeSqr();
-                    if (animA) {
-                        if (l2 < 2.0f) {
-                            float x = m->up.x * 2.0, y = m->up.y * 2.0, z = m->up.z * 2.0;
-                            target.x += x;
-                            target.y += y;
-                            target.z += z;
+        bool bStuck = pPed->GetIntelligence()->m_AnotherStaticCounter > 8;
+
+        CTaskComplexSeekEntityXYOffset* pSeekEntityTask = (CTaskComplexSeekEntityXYOffset*)m_pSubTask;
+        CEntitySeekPosCalculatorXYOffset* xyoffset = &pSeekEntityTask->calc;
+        CVector offset = field_14;
+        xyoffset->offset = offset;
+        pSeekEntityTask->radius3 = 3.0f;
+
+        CTaskComplexFollowNodeRoute* pTaskNodeRoute =
+            (CTaskComplexFollowNodeRoute*)pPed->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x38a);
+        CTaskSimpleGoTo* pTaskGoToPoint =
+            (CTaskSimpleGoTo*)pPed->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x384);
+
+        if (pTaskGoToPoint && !pTaskNodeRoute) {
+            CVector vTarget = *m_TargetPed->m_matrix * field_14;
+            CVector vGotoTargetDiff = vTarget - *PLACEABLE_POS(pPed);
+            vGotoTargetDiff.z = 0.0f;
+
+            const float fDistToExtendTargetSqr = 2.0f;
+            const float fDistToSlowDownSqr = 0.0625f;
+            const float fDistToSpeedUpSqr = 0.0625f;
+
+            const float fSpeedInc = 0.0125f;
+            const float fSpeedEqual = 0.013f;
+            const float fMinSpeed = 0.85f;
+            const float fMaxSpeed = 1.25f;
+
+            if (bTargetIsMoving) {
+                // Keep this matrix local for the original register allocation across the speed changes.
+                CMatrix* mat = m_TargetPed->m_matrix;
+                float plane_d = -DotProduct(vTarget, mat->up);
+                float fDistInFront = DotProduct(*PLACEABLE_POS(pPed), m_TargetPed->m_matrix->up) + plane_d;
+                float fSpeed, fDesiredSpeed;
+
+                if (fDistInFront < 0.0f) {
+                    float fGotoTargetDistSqr = vGotoTargetDiff.MagnitudeSqr();
+
+                    if (pAnim && fGotoTargetDistSqr < fDistToExtendTargetSqr) {
+                        CMatrix* m = m_TargetPed->m_matrix;
+                        vTarget += m->up * 2.0f;
+                    }
+
+                    if (pAnim && fGotoTargetDistSqr < fDistToSlowDownSqr) {
+                        fSpeed = GetSpeed_6b1(pAnim);
+                        pAnim->speed = Max(fMinSpeed, fSpeed - fSpeedInc);
+                        bFiddledWithAnimSpeed = true;
+                        if (pTargetAnim) {
+                            fSpeed = GetSpeed_6b1(pTargetAnim);
+                            pTargetAnim->speed = Min(fMaxSpeed, fSpeed + fSpeedInc);
+                            bFiddledWithTargetPedAnimSpeed = true;
                         }
-                        if (0.0625f > l2) {
-                            animA->speed = Max(0.85f, (float)(animA->speed - 0.0125f));
-                            spedA = true;
-                            if (animB) {
-                                animB->speed = Min(1.25f, (float)(animB->speed + 0.0125f));
-                                spedB = true;
+                    } else if (pAnim && fGotoTargetDistSqr > fDistToSpeedUpSqr) {
+                        fSpeed = GetSpeed_6b1(pAnim);
+                        pAnim->speed = Min(fMaxSpeed, fSpeed + fSpeedInc);
+                        bFiddledWithAnimSpeed = true;
+                        if (pTargetAnim) {
+                            fSpeed = GetSpeed_6b1(pTargetAnim);
+                            pTargetAnim->speed = Max(fMinSpeed, fSpeed - fSpeedInc);
+                            bFiddledWithTargetPedAnimSpeed = true;
+                        }
+                    } else if (pAnim) {
+                        fSpeed = pAnim->speed;
+                        pPed->SetMoveAnimSpeed(pAnim);
+                        fDesiredSpeed = pAnim->speed;
+                        if (!AreAudioFloatsEqual(fSpeed, fDesiredSpeed, fSpeedEqual)) {
+                            if (fSpeed > fDesiredSpeed) {
+                                fSpeed -= fSpeedInc;
+                            } else {
+                                fSpeed += fSpeedInc;
                             }
-                        } else if (0.0625f < l2) {
-                            animA->speed = Min(1.25f, (float)(animA->speed + 0.0125f));
-                            spedA = true;
-                            if (animB) {
-                                animB->speed = Max(0.85f, (float)(animB->speed - 0.0125f));
-                                spedB = true;
+                        }
+                        pAnim->speed = (fSpeed);
+                        bFiddledWithAnimSpeed = true;
+
+                        if (pTargetAnim) {
+                            fSpeed = pTargetAnim->speed;
+                            m_TargetPed->SetMoveAnimSpeed(pTargetAnim);
+                            fDesiredSpeed = pTargetAnim->speed;
+                            if (!AreAudioFloatsEqual(fSpeed, fDesiredSpeed, fSpeedEqual)) {
+                                if (fSpeed > fDesiredSpeed) {
+                                    fSpeed -= fSpeedInc;
+                                } else {
+                                    fSpeed += fSpeedInc;
+                                }
                             }
-                        } else {
-                            StepAnimSpeed_6b1(ped, animA);
-                            spedA = true;
-                            if (animB) {
-                                StepAnimSpeed_6b1(m_TargetPed, animB);
-                                spedB = true;
-                            }
+                            pTargetAnim->speed = (fSpeed);
+                            bFiddledWithTargetPedAnimSpeed = true;
                         }
                     }
                 }
             }
-            ((CTaskSimpleGoTo*)go)->SetTargetAndRadius(&target, 0.5f, false);
+
+            pTaskGoToPoint->SetTargetAndRadius(&vTarget, CTaskSimpleGoTo::ms_fTargetRadius, false);
         }
-        if (far && 4.0f > d2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
-            field_14 = d;
-            return new CTaskSimpleStandStill(10, 0, 0, 8.0f);
+
+        if (bStuck && fDistSqr < 4.0f) {
+            if (m_pSubTask->MakeAbortable(pPed, 1, 0)) {
+                field_14 = vDiff;
+                return CreateSubTask(0xcb, pPed);
+            }
         }
     }
-    ped->m_nFourthPedFlags ^= ((unsigned)spedA << 16 ^ ped->m_nFourthPedFlags) & 0x10000;
-    m_TargetPed->m_nFourthPedFlags ^= ((unsigned)spedB << 16 ^ m_TargetPed->m_nFourthPedFlags) & 0x10000;
+
+    pPed->bMoveAnimSpeedHasBeenSetByTask = bFiddledWithAnimSpeed;
+    m_TargetPed->bMoveAnimSpeedHasBeenSetByTask = bFiddledWithTargetPedAnimSpeed;
+
     return m_pSubTask;
 }
 

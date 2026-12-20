@@ -1167,15 +1167,10 @@ bool CTaskSimpleGetUp::StartGetUpAnim(CPed* pPed) {
 // 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
 // (deleting dtor: the header's inline ~CTaskSimpleFall inlined; this object has the vtable through Clone's `new`)
 
-// sic: the original returns bool in al; the header says void and the caller ignores it
-
 // 0x6a8690
-// The original returns bool in al (the header declares void); the inline asm sets AL on each exit.
-void CTaskSimpleFall::StartAnim(CPed* pPed) {
-    if (pPed->m_attachedTo) {
-        __asm { xor al, al }
-        return;
-    }
+bool CTaskSimpleFall::StartAnim(CPed* pPed) {
+    if (pPed->m_attachedTo)
+        return false;
     if (m_nAnimId == 0xbf) {
         m_pAnim = GetAssociation(pPed->m_rwObject, 0x69);
         if (!m_pAnim)
@@ -1191,8 +1186,7 @@ void CTaskSimpleFall::StartAnim(CPed* pPed) {
             m_pAnim->flags |= 5;
             m_pAnim->flags &= 0xfff7;
             m_pAnim->SetFinishCallback(FinishFallAnimCB, this);
-            __asm { mov al, 1 }
-            return;
+            return true;
         }
         m_pAnim = CAnimManager::BlendAnimation(pPed->m_rwObject, m_nAnimGroup, m_nAnimId, 8.0f);
         m_pAnim->flags |= 4;
@@ -1201,7 +1195,7 @@ void CTaskSimpleFall::StartAnim(CPed* pPed) {
         if (m_nAnimId == 0x6a)
             m_pAnim->SetCurrentTime(0.4f);
     }
-    __asm { mov al, 1 }
+    return true;
 }
 
 // 0x6a87c0 target: ??_GCTaskComplexFallAndGetUp@@UAEPAXI@Z
@@ -1410,14 +1404,12 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
 
 // 0x6a92e0
-void CTaskSimpleJump::CheckIfJumpBlocked(CPed* pPed) {
-    if (pPed->GetIsStuck() || pPed->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 0x5d) {
-        __asm { xor al, al }
-        return;
-    }
+bool CTaskSimpleJump::CheckIfJumpBlocked(CPed* pPed) {
+    if (pPed->GetIsStuck() || pPed->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 0x5d)
+        return false;
     CColData* pColData = gModelInfos[pPed->m_modelIndex]->m_pColModel->m_pColData;
 
-    CVector vecTemp = PositionRef(pPed) + pPed->m_matrix->up * 0.25f;
+    CVector vecTemp = PositionRef(pPed) + 0.25f * pPed->GetMatrixRef().up;
     vecTemp.z += pColData->m_pSpheres[2].m_center.z + 0.25f;
     field_22 = TestSphereAgainstWorld(vecTemp, 0.25f, 0, true, true, false, true, false, false) != 0;
 
@@ -1433,9 +1425,11 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* pPed) {
         pColData->m_pSpheres[i].m_radius = 0.3f;
 
     if (pPed->TestCollision(false))
-        field_21 = 1;
+        field_21 = true;
 
-    if (pPed->m_matrix) {
+    // Test through a reference so MSVC reloads the matrix for the first store at 0x6a9456.
+    CMatrixLink* const& matrix = pPed->m_matrix;
+    if (matrix) {
         pPed->m_matrix->pos.x = vecTemp.x;
         pPed->m_matrix->pos.y = vecTemp.y;
         pPed->m_matrix->pos.z = vecTemp.z;
@@ -1447,7 +1441,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* pPed) {
 
     for (int i = 0; i < pColData->m_nNumSpheres; i++)
         pColData->m_pSpheres[i].m_radius = 0.35f;
-    __asm { mov al, byte ptr [ebx + 0x21] }
+    return field_21;
 }
 
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
