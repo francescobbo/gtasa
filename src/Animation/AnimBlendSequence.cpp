@@ -1,0 +1,253 @@
+// 0x4db1c0-0x4db910: CAnimBlendSequence (sequence frames: flags, names, (de)compression). Its own object:
+// 0x4d9d70 calls the empty 0x4db7d0 in a loop (a caller that saw the body would drop the calls), and every
+// other member here is called, never inlined, from AnimBlendHierarchy.cpp (0x4d9540-0x4d9e60) and 0x4dedcd-0x4df5b3;
+// nothing here calls back into either. Start: after the CAnimBlendNode functions (to 0x4dae90+); end: 0x4db910 starts
+// CInterpFrame. Unit name inferred.
+#include "AudioEngine.h"
+#include "Quaternion.h"
+#include <windows.h>
+#include <math.h>
+#include "Vector.h"
+#include "AnimBlendSequence.h"
+#include "KeyFrame.h"
+#include "KeyFrameTrans.h"
+#include "KeyFrameCompressed.h"
+#include "KeyFrameTransCompressed.h"
+#include "AnimBlendNode.h"
+#include "Weapon.h"
+#include "rw_api.h"
+#include "Hash.h"
+#include "MemoryMgr.h"
+
+// 0x4db1c0
+unsigned short CAnimBlendSequence::Func_4db1c0(unsigned short a0) {
+    flags |= a0;
+    return a0;
+}
+
+// 0x4db1d0
+void CAnimBlendSequence::Func_4db1d0(unsigned short a0) { flags &= ~a0; }
+
+// 0x4db1e0
+short EncodeAnimFrameTime(float time) { return (short)(time * 60.0 + 0.5); }
+
+// 0x4db200
+short EncodeAnimTranslation(float component) { return (short)(component * 1024.0); }
+
+// 0x4db220
+void EncodeAnimTranslationVector(short* out, const CVector* translation) {
+    out[0] = (short)(translation->x * 1024.0);
+    out[1] = (short)(translation->y * 1024.0);
+    out[2] = (short)(translation->z * 1024.0);
+}
+
+// 0x4db260
+// target: ??0CAnimBlendSequence@@QAE@XZ
+CAnimBlendSequence::CAnimBlendSequence() {
+    flags = 0;
+    numFrames = 0;
+    frames = 0;
+    *(short*)&hash = -1;
+}
+
+// 0x4db280
+// target: ??1CAnimBlendSequence@@QAE@XZ
+CAnimBlendSequence::~CAnimBlendSequence() {
+    if (!(flags & 8) && frames)
+        RwFree(frames);
+}
+
+// 0x4db2a0
+void CAnimBlendSequence::SetName(const char* n) { hash = HashKeyUpper(n); }
+
+// 0x4db2c0
+void CAnimBlendSequence::SetBoneTag(int tag) {
+    if (tag != -1) {
+        flags |= 16;
+        *(short*)&hash = tag; // sic: the tag is the 16-bit view of +0 (as in the ctor)
+    }
+}
+
+// ---- anim (de)compression (exe bring-up)
+// frame data size of the sequence, compressed or not
+// 0x4db2e0
+int CAnimBlendSequence::GetDataSize(bool compressed) {
+    if (compressed)
+        return (bool)((flags >> 1) & 1) ? numFrames << 4 : numFrames * 10;
+    return (bool)((flags >> 1) & 1) ? numFrames << 5 : numFrames * 0x14;
+}
+
+// frame storage: given data (from the file block) or allocated
+// 0x4db330
+void CAnimBlendSequence::SetNumFrames(int n, bool trans, bool compressed, void* data) {
+    if (trans) {
+        flags |= 3;
+        if (!data)
+            data = RwMalloc(compressed ? n * sizeof(KeyFrameTransCompressed) : n * sizeof(KeyFrameTrans), 0);
+    } else {
+        flags |= 1;
+        if (!data)
+            data = RwMalloc(compressed ? n * sizeof(KeyFrameCompressed) : n * sizeof(KeyFrame), 0);
+    }
+    frames = (char*)data;
+    numFrames = (short)n;
+    if (compressed)
+        flags |= 4;
+}
+
+static inline void DecompressTrans(CVector& v, const short* c) {
+    v.x = c[0] * 0.0009765625f;
+    v.y = c[1] * 0.0009765625f;
+    v.z = c[2] * 0.0009765625f;
+}
+
+// 0x4db3b0
+void CAnimBlendSequence::Uncompress(char* data) {
+    int i;
+
+    if (numFrames == 0)
+        return;
+
+    bool hasTrans = (flags >> 1) & 1;
+    if (hasTrans) {
+        KeyFrameTrans* pKeys;
+        if (data)
+            pKeys = (KeyFrameTrans*)data;
+        else
+            pKeys = (KeyFrameTrans*)RwMalloc(numFrames * sizeof(KeyFrameTrans), 0);
+
+        KeyFrameTransCompressed* pCompKeys = (KeyFrameTransCompressed*)frames;
+        for (i = 0; i < numFrames; i++) {
+            pKeys[i].rot.x = pCompKeys[i].rot[0] * 0.000244140625f;
+            pKeys[i].rot.y = pCompKeys[i].rot[1] * 0.000244140625f;
+            pKeys[i].rot.z = pCompKeys[i].rot[2] * 0.000244140625f;
+            pKeys[i].rot.w = pCompKeys[i].rot[3] * 0.000244140625f;
+            pKeys[i].deltaTime = pCompKeys[i].deltaTime * 0.016666668f;
+            DecompressTrans(pKeys[i].trans, pCompKeys[i].trans);
+        }
+
+        bool shared = (flags >> 3) & 1;
+        if (!shared)
+            RwFree(frames);
+        frames = (char*)pKeys;
+    } else {
+        KeyFrame* pKeys;
+        if (data)
+            pKeys = (KeyFrame*)data;
+        else
+            pKeys = (KeyFrame*)RwMalloc(numFrames * sizeof(KeyFrame), 0);
+
+        KeyFrameCompressed* pCompKeys = (KeyFrameCompressed*)frames;
+        for (i = 0; i < numFrames; i++) {
+            pKeys[i].rot.x = pCompKeys[i].rot[0] * 0.000244140625f;
+            pKeys[i].rot.y = pCompKeys[i].rot[1] * 0.000244140625f;
+            pKeys[i].rot.z = pCompKeys[i].rot[2] * 0.000244140625f;
+            pKeys[i].rot.w = pCompKeys[i].rot[3] * 0.000244140625f;
+            pKeys[i].deltaTime = pCompKeys[i].deltaTime * 0.016666668f;
+        }
+
+        bool shared = (flags >> 3) & 1;
+        if (!shared)
+            RwFree(frames);
+        frames = (char*)pKeys;
+    }
+
+    if (data)
+        flags |= 8;
+    else
+        flags &= ~8;
+    flags &= ~4;
+}
+
+// 0x4db5a0
+void CAnimBlendSequence::Compress(char* data) {
+    if (!numFrames)
+        return;
+    char* d = data;
+    unsigned char fb = (unsigned char)flags;
+    if ((bool)(fb >> 1 & 1)) {
+        if (!d)
+            d = (char*)RwMalloc(numFrames * sizeof(KeyFrameTransCompressed), 0);
+        KeyFrameTrans* s = (KeyFrameTrans*)frames;
+        KeyFrameTransCompressed* o = (KeyFrameTransCompressed*)d;
+        for (int i = 0; i < numFrames; i++) {
+            o->rot[0] = (short)(int)(s->rot.x * 4096.0);
+            o->rot[1] = (short)(int)(s->rot.y * 4096.0);
+            o->rot[2] = (short)(int)(s->rot.z * 4096.0);
+            o->rot[3] = (short)(int)(s->rot.w * 4096.0);
+            o->deltaTime = (short)(int)(s->deltaTime * 60.0 + 0.5);
+            o->trans[0] = (short)(int)(s->trans.x * 1024.0);
+            o->trans[1] = (short)(int)(s->trans.y * 1024.0);
+            o->trans[2] = (short)(int)(s->trans.z * 1024.0);
+            s++;
+            o++;
+        }
+    } else {
+        if (!d)
+            d = (char*)RwMalloc(numFrames * sizeof(KeyFrameCompressed), 0);
+        KeyFrame* s = (KeyFrame*)frames;
+        KeyFrameCompressed* o = (KeyFrameCompressed*)d;
+        for (int i = 0; i < numFrames; i++) {
+            o->rot[0] = (short)(int)(s->rot.x * 4096.0);
+            o->rot[1] = (short)(int)(s->rot.y * 4096.0);
+            o->rot[2] = (short)(int)(s->rot.z * 4096.0);
+            o->rot[3] = (short)(int)(s->rot.w * 4096.0);
+            o->deltaTime = (short)(int)(s->deltaTime * 60.0 + 0.5);
+            s++;
+            o++;
+        }
+    }
+    if (!(flags >> 3 & 1))
+        RwFree(frames);
+    frames = d;
+    if (data)
+        flags |= 0xc;
+    else
+        flags = (flags & 0xfff7) | 4;
+}
+
+// 0x4db7a0
+bool CAnimBlendSequence::MoveMemory_4db7a0() {
+    bool shared = sharedFrames;
+    if (shared || !frames)
+        return false;
+    char* newPtr = (char*)RwMemoryMove(frames);
+    if (newPtr == frames)
+        return false;
+    frames = newPtr;
+    return true;
+}
+
+// empty (called in a loop by 0x4d9d70)
+// 0x4db7d0
+void CAnimBlendSequence::Func_4db7d0() {}
+
+// each quaternion on the same side as the previous one
+// 0x4db7e0
+void CAnimBlendSequence::RemoveQuaternionFlips() {
+    if (numFrames < 2)
+        return;
+    int stride = (flags >> 1 & 1) ? 0x20 : 0x14;
+    CQuaternion* p = &((KeyFrame*)frames)->rot;
+    float a = p->x, b = p->y, c = p->z, d = p->w;
+    for (int i = 1; i < numFrames; i++) {
+        char* pq = frames + i * stride;
+        CQuaternion* q = &((KeyFrame*)pq)->rot;
+        if (b * q->y + q->x * a + c * q->z + d * q->w < 0.0f) {
+            q->x = -q->x;
+            q->y = -q->y;
+            q->z = -q->z;
+            q->w = -q->w;
+        }
+        a = q->x;
+        b = q->y;
+        c = q->z;
+        d = q->w;
+    }
+}
+
+// 0x4db8e0
+void CAnimBlendSequence::CompressIfAny(char* data) {
+    if (numFrames)
+        Compress(data);
+}

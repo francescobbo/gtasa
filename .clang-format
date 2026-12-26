@@ -1,0 +1,19 @@
+# Whitespace only: no option here may add, remove or reorder a token.
+# The source must keep compiling to the same bytes (./match), and the tools read it line by line
+# (`// 0x<addr>` alone on the line above a function, one declaration per line).
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 0              # never rewrap: line breaks stay where the author put them
+PointerAlignment: Left
+AccessModifierOffset: -4
+IndentCaseLabels: true
+SortIncludes: Never         # include order can change the bytes
+ReflowComments: Never
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortEnumsOnASingleLine: true
+SpacesBeforeTrailingComments: 1
+InsertNewlineAtEOF: true

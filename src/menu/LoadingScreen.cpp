@@ -1,0 +1,1049 @@
+// Boundary: unproven: loading screen functions (DrawLoadingScreen, LoadLoadingScreens, LoadingScreenStep) and their sprites, address run 0x59c820-0x59eca0
+
+#include "Common.h"
+#include "Maths.h"
+#include "Vector.h"
+#include "Darkel.h"
+#include "DataGlobals.h"
+#include "PedIntelligence.h"
+#include "GroupMembers.h"
+#include "Membership.h"
+#include "PedGroup.h"
+#include "FxQuality.h"
+#include "AudioEngine.h"
+#include "Text.h"
+#include "AEAudioPlatform.h"
+#include "Camera.h"
+#include "AEUserTracks.h"
+#include "Weapon.h"
+#include "Pad.h"
+#include "MenuPageEntry.h"
+#include <windows.h>
+#include "Ped.h"
+#include "Pool.h"
+#include <stdio.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include "PS2Keyboard.h"
+#include "PlaceName.h"
+#include "StaticObjects.h"
+#include "RGBAEmptyDtor.h"
+#include "RwGlobals.h"
+#include "RwCamera.h"
+#include "PcSave.h"
+#include "BaseModelInfo.h"
+#include "Vector2D.h"
+#include <time.h>
+#include "HudColours.h"
+#include "FxManager.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "TxdPool.h"
+#include "MenuMgr.h"
+#include "ZoneInfo.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "Sprite2d.h"
+#include "MouseState.h"
+#include "TheScriptsData.h"
+#include "RGBA.h"
+#include "PsGlobal.h"
+#include "PlayerInfo.h"
+#include "ControllerConfig.h"
+#include "Rect.h"
+#include "GammaControl.h"
+#include "KeyboardState.h"
+#include "OnscreenTimer.h"
+#include "PlayerPed.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Vehicle.h"
+#include "Wanted.h"
+#include "MenuPanel.h"
+#include "SpriteDraw.h"
+#include "rw_api.h"
+#include "Stats.h"
+#include "Font.h"
+#include "GameLogic.h"
+#include "AEAudioUtility.h"
+#include "Cheats.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "Hash.h"
+#include "HudDraw.h"
+#include "HudMessages.h"
+#include "MenuRows.h"
+#include "PostEffects.h"
+#include "Radar.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "SaveGame.h"
+#include "Sprite2d.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "TheScripts.h"
+#include "TheZones.h"
+#include "Timer.h"
+#include "TxdStore.h"
+#include "WeaponEffects.h"
+#include "Win32Platform.h"
+#include "D3DResourceSystem.h"
+#include "Frontend_PC.h"
+#include "LoadingProgress.h"
+#include "LoadingScreen.h"
+#include "MarkerRecords.h"
+#include "MenuPages.h"
+#include "MissionCleanup.h"
+#include "PlatformHelpers.h"
+#include "RenderInit.h"
+#include "Sprite2dTexture.h"
+#include "platform.h"
+#include "MemoryMgr.h"
+
+// (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
+// The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
+// ---- merged from the exe bring-up (build/exe/pending) ----
+extern char gField_c33931;
+#define gTime2 gTime2
+unsigned char gUserPause; // 0xc0fd3a
+int gLoadingScreenIndex = -1; // 0x940a04
+bool gLoadingFading; // 0xc3642c
+bool gLoadingScreenFading; // 0xc3642e
+bool gField_c3642f; // 0xc3642f
+bool gField_c36432; // 0xc36432
+unsigned char gLoadingAlpha; // 0xc36430
+// volatile: every read of 0xc36428, 0xc3642a and 0xc36431 in this unit loads the byte into a register and tests it
+// (mov al,[m]; test al,al), and the stores keep source order; plain bools give cmp byte ptr [m],0.
+volatile bool gLoadingInited; // 0xc36428
+float gLoadingLastTime; // 0xc3644c seconds
+__declspec(noinline) void DrawLoadingScreen(); // 0x59c870: draws the loading screen
+// sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
+__declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
+extern const char* gDisplayedName;
+extern int gNameFade; // 0xc35a5c fade (0..1000)
+extern char gDrawingVitalStats; // 0xc36302 (a wider HUD element shown)
+struct CTask;
+extern char gDrawingVitalStats;         // 0xc36302
+extern char gDisplayedHelperTextForTripSkip;
+extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
+char gLoadingTitle_c363d8[0x50]; // 0xc363d8
+char gLoadingText_c36388[0x50]; // 0xc36388
+// names: m_bWantToPause, m_bPaused, m_ClockTimeOnPause, m_PauseTime (Continue 0x59cbf0)
+volatile char gLoadingScreenWantToPause; // 0xc36429
+volatile char gLoadingScreenPaused; // 0xc3642a
+float gLoadingScreenClockTimeOnPause; // 0xc36438
+float gLoadingScreenPauseTime; // 0xc3643c
+char g_c3642d_59c; // 0xc3642d
+float gLoadingProgress; // 0xc36440
+float gLoadingBarTime_c36448; // 0xc36448 when the bar first showed
+char g_c36378[16]; // 0xc36378
+int gLoadingCount_940a08 = -1; // 0x940a08 loading steps so far (0x8c in all)
+int gLoadingFirst_940a0c = -1; // 0x940a0c step of the first screen change, -1 before
+CMenuPanel* gScriptMenuPanels[2]; // 0xc36470
+char gActiveScriptMenu; // 0xc3647a
+float gFadeStartTime; // 0xc36434 fade start time
+float gLoadingStartTime; // 0xc36444 loading start
+volatile bool gField_c36431_59c; // 0xc36431
+// 0x89d870 target: ??__FgLoadingSprites@@YAXXZ
+CSprite2d gLoadingSprites[7]; // 0xc36454
+
+// 0x9408e0: texture name, mask name ("" = no mask) (FRONTEN1.TXD)
+// 0x940998 (FRONTEN_pc.TXD)
+// 0x940948 (FRONTEN2.TXD)
+struct CWeaponInfo;
+
+static void RenderLoadingFrame() {
+    if (!RwCameraBeginUpdate(gRwCamera))
+        return;
+    SetDefaultRenderStates();
+    RwRenderStateSet(0xc, 1);
+    DrawLoadingScreen();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        DrawLoadingBar();
+    RwCameraEndUpdate(gRwCamera);
+    ShowFrame(gRwCamera);
+}
+__forceinline static void LoadFrontendSprites(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
+    PushCurrentTxd();
+    int slot = FindTxdSlot(slotName);
+    if (slot == -1)
+        slot = AddTxdSlot(slotName);
+    LoadTxd(slot, file);
+    AddTxdRef(slot);
+    SetCurrentTxd(slot);
+    for (int i = 0; i < n; i++) {
+        sprites[i].SetTextureWithMask(names[i].name, names[i].mask);
+        sprites[i].SetAddressing(3);
+    }
+    PopCurrentTxd();
+}
+static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
+#define SW gScreenW
+#define SH gScreenH
+#define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
+#define SCY(v, k) (SH != 448 ? (float)(SH * (k)) : (v))
+static const char* OnOffLabel(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
+static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
+    float world[2] = {x, y};
+    float radar[2];
+    WorldToRadar(radar, world);
+    LimitRadarPoint(radar);
+    RadarToScreen(screen, radar);
+}
+static bool IsSliderAction(unsigned char a) {
+    return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
+}
+#define CURRENT_WEAPON_SLOT(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
+static CVector* PlaceablePosPtr(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
+}
+#define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
+static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
+    FontSetBackground(0, 0);
+    FontSetJustify(0);
+    FontSetScaleForLanguage((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
+    FontSetOrientation(0);
+    FontSetProportional(1);
+    FontSetCentreSize((float)(SW / 640.0 * wrap));
+    FontSetFontStyle(style);
+    FontSetEdge(2);
+    CRGBA c(0, 0, 0, 0xff);
+    FontSetDropColor(c);
+    FontSetColor(*gHudColours.GetRGBA(&c, colour));
+}
+#define SetRectEdges(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
+#define ACTIVE_CAM_MODE (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
+static inline int PlayerWeaponType(CPlayerPed* p) {
+    CPed* ped = (CPed*)p;
+    return ped->m_weapons[ped->m_currentWeaponSlot].type;
+}
+#define PLAYER_WEAPON_TYPE(p) PlayerWeaponType(p)
+#define HUD_FADE_RESET(state, fade, time) \
+    switch (state) {                     \
+        case 0: fade = 0;                \
+        case 1:                          \
+        case 3: time = 5; state = 2;     \
+    }
+#define HUD_FADE_STEP(state, fade, time, ALPHA1, ALPHA)     \
+    if (state != 0 && state != 5) {                        \
+        switch (state) {                                   \
+            case 1:                                        \
+                ALPHA1;                                    \
+                fade = 1000;                               \
+                if (time > 10000.0f) {                     \
+                    state = 3;                             \
+                    fade = 3000;                           \
+                }                                          \
+                break;                                     \
+            case 2:                                        \
+                fade += GetTimeElapsedInMilliseconds();            \
+                if (1000.0 < fade) {                       \
+                    fade = 1000;                           \
+                    state = 1;                             \
+                }                                          \
+                ALPHA;                                     \
+                break;                                     \
+            case 3:                                        \
+                fade -= GetTimeElapsedInMilliseconds();            \
+                if (fade < 0.0f) {                         \
+                    fade = 0;                              \
+                    state = 0;                             \
+                }                                          \
+                ALPHA;                                     \
+                break;                                     \
+        }                                                  \
+        time += (int)(__int64)(gTimeStep / 50.0 * 1000.0); \
+    }
+#define HUD_FADE_CLAMP(alpha) \
+    if (0.0f > alpha)        \
+        alpha = 0.0f;        \
+    if (alpha > 255.0)       \
+        alpha = 255.0f;
+static __forceinline void FixMenuSelectionInline(unsigned char menu) {
+    CMenuPanel* m;
+    for (;;) {
+        m = gScriptMenuPanels[menu];
+        if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+            break;
+        gScriptMenuPanels[menu]->m_nSelectedRow++;
+    }
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
+        for (;;) {
+            m = gScriptMenuPanels[menu];
+            if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+                break;
+            gScriptMenuPanels[menu]->m_nSelectedRow++;
+        }
+    }
+    m = gScriptMenuPanels[menu];
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+        m->m_nSelectedRow = 0;
+}
+static inline void CountMenuRows(CMenuPanel* m) {
+    char n = 0;
+    m->m_nNumRows = 0;
+    for (int r = 0; r < 12; r++) {
+        n++;
+        if (m->m_aaacRowTitles[0][r][0]) {
+            m->m_nNumRows += n;
+            n = 0;
+        }
+    }
+}
+static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
+static inline CRGBA FadedHudColour(int i, unsigned char fade) {
+    const CRGBA& c = gHudColours.m_colours[i];
+    return CRGBA(c.r - fade, c.g - fade, c.b - fade, 0xff);
+}
+static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
+    if (align == 0)
+        return m->m_afColumnWidth[col] * 0.5 + xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
+    if (align == 2)
+        return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX + m->m_afColumnWidth[col];
+    return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
+}
+static inline CPedIntelligence* PlayerIntelligence() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
+static inline void DrawStatBar(float x, short y, short barX, short barOff, float value) {
+    DrawBarChart((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
+                     (unsigned char)(int)(gScreenH / 448.0 * 10.0), value, 0, 0, 1, CRGBA(200, 200, 200, 0xff),
+                     CRGBA(0, 0, 0, 0));
+}
+
+// 0x59c870
+void DrawLoadingScreen() {
+    Sprite2dInitPerFrame();
+    CRect rc;
+    rc.left = -5.0f;
+    rc.top = -5.0f;
+    rc.right = (float)(gScreenW + 5);
+    rc.bottom = (float)(gScreenH + 5);
+    CRGBA c(0xff, 0xff, 0xff, 0xff);
+    RwRenderStateSet(2, 3);
+    if (!gLoadingFading) {
+        if (!gField_c36432)
+            gLoadingSprites[gLoadingScreenIndex].DrawTexturedRect(rc, c);
+        return;
+    }
+    gLoadingSprites[gLoadingScreenIndex].DrawTexturedRect(rc, c);
+    if (!gLoadingScreenFading && !gField_c3642f) {
+        c.a = 0xff - gLoadingAlpha;
+        gLoadingSprites[gLoadingScreenIndex - 1].DrawTexturedRect(rc, c);
+        return;
+    }
+    c.r = c.g = c.b = 0;
+    c.a = gLoadingScreenFading ? 0xff - gLoadingAlpha : gLoadingAlpha;
+    DrawRect(rc, c);
+}
+
+// MODELS\TXD\loadscs.txd: sprite 0 is "title_pc_EU", 1..6 are loadsc<n> for a random order of the
+// screens 0..14 (shuffled with srand(QueryPerformanceCounter low part)).
+#pragma intrinsic(__movsb)
+
+// 0x59c9b0
+void LoadLoadingScreens() {
+    LARGE_INTEGER t;
+    char name[0x14];
+    unsigned char order[16], picks[16];
+    SetWorkDir("MODELS\\TXD\\");
+    int slot = AddTxdSlot("loadscs");
+    LoadTxd(slot, "loadscs.txd");
+    AddTxdRef(slot);
+    PushCurrentTxd();
+    SetCurrentTxd(slot);
+    for (int i = 0; i < 15; i++)
+        order[i] = (unsigned char)i;
+    QueryPerformanceCounter(&t);
+    srand(t.LowPart);
+    int i = 0;
+    int left = i + 14;
+    for (; i < 15; i++, left--) {
+        int k;
+        if (i == 0)
+            k = 0;
+        else {
+            float f = (float)(rand() & 0xffff) * 3.0517578125e-05;
+            k = (int)(f * (left + 1));
+        }
+        picks[i] = order[k];
+        if (k < left)
+            __movsb(&order[k], &order[k + 1], left - k);
+    }
+    picks[14] = order[0];
+    for (int i = 0; i < 7; i++) {
+        if (i == 0)
+            sprintf(name, "title_pc_EU");
+        else
+            sprintf(name, "loadsc%d", picks[i]);
+        gLoadingSprites[i].SetTexture(name);
+    }
+    PopCurrentTxd();
+    SetWorkDir("");
+}
+
+// loading screen texts (GXT copies)
+
+// 0x59cb00
+void SetLoadingText_59cb00(const char* title, const char* text) {
+    if (title) {
+        GxtStrcpy(title, gLoadingTitle_c363d8);
+    } else {
+        gLoadingTitle_c363d8[0] = 0;
+    }
+    if (text) {
+        GxtStrcpy(text, gLoadingText_c36388);
+        return;
+    }
+    gLoadingText_c36388[0] = 0;
+}
+
+// Once: loads the loading screens and notes the start time.
+
+// 0x59cba0
+void InitLoadingScreen(int unused) {
+    if (gLoadingInited)
+        return;
+    LoadLoadingScreens();
+    gLoadingLastTime = (float)RsTimer() / 1000.0f;
+    gLoadingInited = true;
+}
+
+// empty; RetryLoadFile caller
+// 0x59cbe0
+void PauseLoadingScreen() {}
+
+
+// once after loading: adds the time since 0xc36438 (s) to 0xc3643c
+
+// same body
+// 0x59cbf0
+void ContinueLoadingScreen() {
+    if (gLoadingInited) {
+        gLoadingScreenWantToPause = 0;
+        if (gLoadingScreenPaused) {
+            gLoadingScreenPaused = 0;
+            float t = (float)RsTimer() / 1000.0;
+            gLoadingScreenPauseTime = t - gLoadingScreenClockTimeOnPause + gLoadingScreenPauseTime;
+        }
+    }
+}
+
+// loading progress bar (HUD colour 4) at the bottom left
+
+// 0x59cc50
+void DrawLoadingBar() {
+    CRGBA t(0, 0, 0, 0);
+    CRGBA c(0, 0, 0, 0);
+    c.r = gHudColours.GetRGBA(&t, 4)->r;
+    c.g = gHudColours.GetRGBA(&t, 4)->g;
+    c.b = gHudColours.GetRGBA(&t, 4)->b;
+    float kx = (float)gScreenW / (float)640.0;
+    float x = (float)50.0 * kx;
+    float ky = (float)gScreenH / (float)448.0;
+    float y = (float)gScreenH - (float)40.0 * ky;
+    int w = (int)(kx * 180.0);
+    int h = (int)(ky * 10.0);
+    c.a = 0xff;
+    if (g_c3642d_59c || !(gLoadingProgress > 0.0f) || !(gLoadingProgress < 100.0f))
+        return;
+    DrawBarChart(x, y, (unsigned short)w, (unsigned char)h, gLoadingProgress, 0, 0, 1, c,
+                        CRGBA(0, 0, 0, 0));
+    if (gLoadingBarTime_c36448 == 0.0f)
+        gLoadingBarTime_c36448 = (float)RsTimer() / (float)1000.0 - gLoadingScreenPauseTime;
+}
+
+// one loading screen frame
+
+// 0x59cae0
+void Func_59cae0(const char* text) { strcpy(g_c36378, text); }
+
+// 0x59ce60
+void RenderLoadingScreen_59ce60(int unused) {
+    if (!RwCameraBeginUpdate(gRwCamera))
+        return;
+    SetDefaultRenderStates();
+    RwRenderStateSet(0xc, 1);
+    DrawLoadingScreen();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        DrawLoadingBar();
+    RwCameraEndUpdate(gRwCamera);
+    ShowFrame(gRwCamera);
+}
+
+// Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
+
+// same body
+// 0x59d160
+void DoPCTitleFadeIn(int unused) {
+    gLoadingScreenFading = true;
+    if (gLoadingScreenIndex == -1)
+        gLoadingScreenIndex = 0;
+    gLoadingFading = true;
+    for (unsigned i = 0; i < 50; i++) {
+        gLoadingAlpha = (unsigned char)(int)(i * 5.0f);
+        RenderLoadingFrame();
+    }
+    gLoadingAlpha = 0xff;
+    RenderLoadingFrame();
+    gLoadingFading = false;
+}
+
+// Shows the loading screen for 200 frames at full alpha, then fades it out over 51 frames.
+
+// same body
+// 0x59d2b0
+void DoPCTitleFadeOut(int unused) {
+    gLoadingScreenFading = true;
+    gLoadingFading = true;
+    for (int i = 200; i; i--) {
+        gLoadingAlpha = 0xff;
+        RenderLoadingFrame();
+    }
+    for (int k = 50; k >= 0; k--) {
+        gLoadingAlpha = (unsigned char)(int)(k * 5.0);
+        RenderLoadingFrame();
+    }
+    gLoadingScreenFading = true;
+}
+// (audio: loading music fade)
+
+// 0x59c820
+void FreeLoadingSprites_54b(int unused) {
+    gLoadingInited = false;
+    for (int i = 0; i < 7; ++i)
+        if (gLoadingSprites[i].m_pTexture)
+            gLoadingSprites[i].DeleteTexture();
+    int slot = FindTxdSlot("loadscs");
+    if (slot != -1) {
+        RemoveTxd(slot);
+        RemoveTxdSlot(slot);
+    }
+}
+
+// next loading screen (or, with last set, the final fade out): 20 frames, a 50-frame cross fade,
+// one frame at full alpha; at the end the screens are unloaded
+
+// 0x59d3f0
+void NextLoadingScreen_59d3f0(int last) {
+    gLoadingFading = true;
+    if (last) {
+        gField_c3642f = true;
+    } else {
+        if (++gLoadingScreenIndex >= 6)
+            gLoadingScreenIndex = 6;
+    }
+    for (int i = 20; i; i--) {
+        gLoadingAlpha = 0;
+        RenderLoadingFrame();
+    }
+    for (unsigned i = 0; i < 0x32; i++) {
+        gLoadingAlpha = (unsigned char)(int)(i * 5.0f);
+        if (last || gLoadingScreenFading)
+            AudioEngine.ServiceLoadingTune(gField_c3642f ? (255.0f - gLoadingAlpha) / 255.0f : 1.0f);
+        RenderLoadingFrame();
+    }
+    gLoadingAlpha = 0xff;
+    RenderLoadingFrame();
+    gLoadingScreenFading = false;
+    gLoadingFading = false;
+    if (last) {
+        gLoadingInited = false;
+        for (int i = 0; i < 7; i++)
+            if (gLoadingSprites[i].m_pTexture)
+                gLoadingSprites[i].DeleteTexture();
+        int slot = FindTxdSlot("loadscs");
+        if (slot != -1) {
+            RemoveTxd(slot);
+            RemoveTxdSlot(slot);
+        }
+    }
+}
+
+// one loading step: progress, a new screen every 5.5 s (6 s after the first), the final fade at
+// step 0x8c, else just a frame
+
+// 0x59d660
+void LoadingScreenStep() {
+    if (gLoadingInited == 0)
+        return;
+    gLoadingCount_940a08++;
+    if (gLoadingFirst_940a0c != -1)
+        gLoadingProgress = (float)(gLoadingCount_940a08 - gLoadingFirst_940a0c) * (float)100.0 /
+                           (float)(0x8c - gLoadingFirst_940a0c);
+    float t = (float)RsTimer() / (float)1000.0; // the original reads the ms timer (0x637260), not the precise one
+    float d = t - gLoadingLastTime;
+    if (gLoadingCount_940a08 == 0x8c) {
+        NextLoadingScreen_59d3f0(1);
+        return;
+    }
+    if (gLoadingScreenIndex == 0 ? d >= 5.5f : d >= 6.0f) {
+        NextLoadingScreen_59d3f0(0);
+        gLoadingLastTime = t;
+        if (gLoadingFirst_940a0c == -1)
+            gLoadingFirst_940a0c = gLoadingCount_940a08;
+        return;
+    }
+    RenderLoadingScreen_59ce60(-1);
+}
+
+// script menus (0x418 bytes each): +0x40 type, +0x41 row labels (10 chars, 12 per column of 4),
+// +0x224 / +0x2e4 per-row numbers, +0x3a4 column headers (10 each), +0x3cc title, +0x3e2 row flags,
+// +0x3ee / +0x3f2 per-column alignment / colour, +0x3f6 rows, +0x3f7 columns, +0x3f8 interactive,
+// +0x3f9, +0x3fc column widths, +0x40c / +0x410 position, +0x414 background, +0x415, +0x416
+
+// 0x59d750
+void SwitchOffMenu(unsigned char menu) {
+    if (!gMenuInUse[menu])
+        return;
+    operator delete(gScriptMenuPanels[menu]);
+    --gNumMenusInUse;
+    gMenuInUse[menu] = 0;
+    gActiveScriptMenu = 0;
+    if (!gMenuInUse[0]) {
+        signed char a = 0;
+        do {
+            if (a >= 2)
+                break;
+            a++;
+        } while (!gMenuInUse[a]);
+        gActiveScriptMenu = a;
+        if (a == 2)
+            gActiveScriptMenu = 0;
+    }
+}
+
+// 0x59d7c0
+char CheckForAccept(int id) {
+    unsigned char menu = (unsigned char)id;
+    if (gMenuInUse[menu])
+        return gScriptMenuPanels[menu]->m_nAcceptedRow;
+    return (char)0x9d;
+}
+
+// 0x59d7f0
+char CheckForSelected(int id) {
+    unsigned char menu = (unsigned char)id;
+    if (gMenuInUse[menu])
+        return gScriptMenuPanels[menu]->m_nSelectedRow;
+    return (char)0x9d;
+}
+
+// 0x89b280 target: ??__EgLoadingSprites@@YAXXZ
+
+// ---- bulk pass (agent 5): the rest of the unit, address order ----
+
+// the menu manager's ctor
+
+// 0x59cb50
+float Func_59cb50(char raw) {
+    float t = (float)RsTimer() / 1000.0;
+    if (raw)
+        return t;
+    return t - gLoadingScreenPauseTime;
+}
+
+// the next loading screen (up to 6), drawn unless fading
+
+// 0x59cdb0
+void Func_59cdb0() {
+    if (gLoadingScreenIndex == 6 || gLoadingFading)
+        return;
+    gLoadingAlpha = 0xff;
+    if (RwCameraBeginUpdate(gRwCamera)) {
+        SetDefaultRenderStates();
+        DrawLoadingScreen();
+        DrawLoadingBar();
+        RwCameraEndUpdate(gRwCamera);
+        ShowFrame(gRwCamera);
+    }
+    gLoadingScreenIndex++;
+}
+
+// the loading screens start fading out
+
+// 0x59ce10
+void StartLoadingScreenFade() {
+    gLoadingFading = 1;
+    gLoadingAlpha = 0;
+    float seconds = (float)RsTimer() / 1000.0f;
+    gFadeStartTime = seconds - gLoadingScreenPauseTime;
+}
+
+// the loading screens' step: progress from the bar time, the next screen when due, the fade in / out
+// and the music volume following it
+
+// 0x59ced0
+void Func_59ced0() {
+    if (gLoadingBarTime_c36448 > 0.0f) {
+        float t = (float)RsTimer() / 1000.0;
+        float a = t - gLoadingScreenPauseTime;
+        gLoadingProgress = ((a - gLoadingBarTime_c36448) * 100.0) / (36.0 - (gLoadingBarTime_c36448 - gLoadingStartTime));
+        if (gLoadingProgress > 100.0)
+            gLoadingProgress = 100.0f;
+    }
+    if (!gField_c36432) {
+        if (g_c3642d_59c) {
+            float t = (float)RsTimer() / 1000.0;
+            float a = t - gLoadingScreenPauseTime;
+            if (a - gLoadingStartTime > 5.5)
+                Func_59cdb0();
+        } else {
+            if (gLoadingProgress > gLoadingScreenIndex * 16.666666f)
+                Func_59cdb0();
+        }
+        if (gField_c36431_59c) {
+            if (!gLoadingFading) {
+                if (gLoadingProgress >= 100.0) {
+                    gField_c36432 = 1;
+                    gField_c3642f = 1;
+                    StartLoadingScreenFade();
+                } else {
+                    gLoadingAlpha = 0xff;
+                    goto volume;
+                }
+            }
+        }
+    }
+    if (!gLoadingFading) {
+        gLoadingAlpha = 0xff;
+    } else {
+        float t = (float)RsTimer() / 1000.0;
+        float elapsed = t - gLoadingScreenPauseTime - gFadeStartTime;
+        float dur = 2.0f;
+        if (gLoadingScreenIndex >= 0 && (g_c3642d_59c || gLoadingScreenFading))
+            dur = 0.6f;
+        if (dur < elapsed) {
+            gLoadingFading = 0;
+            gLoadingAlpha = 0xff;
+            if (g_c3642d_59c && gField_c3642f) {
+                gField_c3642f = 0;
+                gLoadingScreenFading = 1;
+                g_c3642d_59c = 0;
+                Func_59cdb0();
+            } else {
+                gLoadingScreenFading = 0;
+                gField_c3642f = 0;
+            }
+        } else {
+            gLoadingAlpha = (unsigned char)(int)(elapsed / dur * 255.0);
+        }
+    }
+volume:
+    if (!g_c3642d_59c) {
+        float v;
+        if (gLoadingScreenFading)
+            v = gLoadingAlpha / 255.0;
+        else if (gField_c3642f)
+            v = (255.0 - gLoadingAlpha) / 255.0;
+        else
+            v = 1.0f;
+        AudioEngine.ServiceLoadingTune(v);
+    }
+}
+
+// a grid menu's input: accept (pad / mouse click) when the cell is enabled, arrows move by the row length
+
+// 0x59dbf0
+void Func_59dbf0(unsigned char menu) {
+    CPad* pad = CPad::GetPad(0);
+    if (pad->NewState.ButtonCross && !pad->OldState.ButtonCross || (gUserPause || gCodePause) && (CPad::GetPad(0), gNewKeyState.extended[33]) && (CPad::GetPad(0), !gOldKeyState.extended[33])) {
+        CMenuPanel* m = gScriptMenuPanels[menu];
+        if (m->m_abRowSelectable[m->m_nSelectedRow])
+            m->m_nAcceptedRow = m->m_nSelectedRow;
+    }
+    CMenuPanel* m = gScriptMenuPanels[menu];
+    if (m->m_nAcceptedRow != m->m_nSelectedRow)
+        m->m_nAcceptedRow = (char)0x9d;
+    if (CPad::GetPad(0)->StickUpJustPushed() || gScriptMenuPanels[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->NewState.DPadUp) && !pad->OldState.DPadUp) {
+        unsigned char c = gScriptMenuPanels[menu]->m_nNumColumns; // a local: the selection gets edx, the step edi
+        if (gScriptMenuPanels[menu]->m_nSelectedRow >= c)
+            gScriptMenuPanels[menu]->m_nSelectedRow -= c;
+    }
+    if (CPad::GetPad(0)->StickDownJustPushed() || gScriptMenuPanels[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->NewState.DPadDown) && !pad->OldState.DPadDown) {
+        if (gScriptMenuPanels[menu]->m_nSelectedRow < (int)((unsigned char)gScriptMenuPanels[menu]->m_nNumRows - (unsigned char)gScriptMenuPanels[menu]->m_nNumColumns))
+            gScriptMenuPanels[menu]->m_nSelectedRow += gScriptMenuPanels[menu]->m_nNumColumns;
+    }
+    if ((CPad::GetPad(0)->StickLeftJustPushed() || gScriptMenuPanels[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->NewState.DPadLeft) && !pad->OldState.DPadLeft) && gScriptMenuPanels[menu]->m_nSelectedRow > 0)
+        gScriptMenuPanels[menu]->m_nSelectedRow--;
+    if (!CPad::GetPad(0)->StickRightJustPushed()) {
+        if (!gScriptMenuPanels[menu]->m_abColumnInteractive[1])
+            return;
+        pad = CPad::GetPad(0);
+        if (!pad->NewState.DPadRight || pad->OldState.DPadRight)
+            return;
+    }
+    if (gScriptMenuPanels[menu]->m_nSelectedRow < (unsigned char)gScriptMenuPanels[menu]->m_nNumRows - 1)
+        gScriptMenuPanels[menu]->m_nSelectedRow++;
+}
+
+// the selection moved to the next enabled, labelled row (wrapping to the first)
+
+// the selection moved to the next enabled, labelled row (wrapping to the first)
+
+// the twelve rows' enabled flags, then the selection fixed up
+
+// 0x59ea50
+void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
+                     char j, char k, char l) {
+    int mi = menu;
+    gScriptMenuPanels[mi]->m_abRowSelectable[0] = a;
+    gScriptMenuPanels[mi]->m_abRowSelectable[1] = b;
+    gScriptMenuPanels[mi]->m_abRowSelectable[2] = c;
+    gScriptMenuPanels[mi]->m_abRowSelectable[3] = d;
+    gScriptMenuPanels[mi]->m_abRowSelectable[4] = e;
+    gScriptMenuPanels[mi]->m_abRowSelectable[5] = f;
+    gScriptMenuPanels[mi]->m_abRowSelectable[6] = g;
+    gScriptMenuPanels[mi]->m_abRowSelectable[7] = h;
+    gScriptMenuPanels[mi]->m_abRowSelectable[8] = i;
+    gScriptMenuPanels[mi]->m_abRowSelectable[9] = j;
+    gScriptMenuPanels[mi]->m_abRowSelectable[10] = k;
+    gScriptMenuPanels[mi]->m_abRowSelectable[11] = l;
+    FixMenuSelectionInline(mi);
+}
+
+// one row's enabled flag, then the selection fixed up
+
+// 0x59ebd0
+void ActivateOneItem(unsigned char menu, unsigned char row, char on) {
+    gScriptMenuPanels[menu]->m_abRowSelectable[row] = on;
+    FixMenuSelectionInline(menu);
+}
+
+// a column header (NULL: empty)
+
+// 0x59d820
+void Func_59d820(unsigned char menu) {
+    if (gActiveScriptMenu < 0)
+        gActiveScriptMenu = 1;
+    while (!gMenuInUse[gActiveScriptMenu] && gActiveScriptMenu > 0)
+        gActiveScriptMenu--;
+    if (gActiveScriptMenu >= 2)
+        gActiveScriptMenu = 0;
+    while (!gMenuInUse[gActiveScriptMenu] && gActiveScriptMenu < 2)
+        gActiveScriptMenu++;
+    CPad* pad = CPad::GetPad(0);
+    if (pad->NewState.ButtonTriangle && !pad->OldState.ButtonTriangle && !gUserPause && !gCodePause)
+        AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+    pad = CPad::GetPad(0);
+    if (pad->NewState.ButtonCross && !pad->OldState.ButtonCross || (gUserPause || gCodePause) && (CPad::GetPad(0), gNewKeyState.extended[33]) && (CPad::GetPad(0), !gOldKeyState.extended[33])) {
+        if (!gUserPause && !gCodePause)
+            AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+        CMenuPanel* m = gScriptMenuPanels[menu];
+        if (m->m_abRowSelectable[m->m_nSelectedRow])
+            m->m_nAcceptedRow = m->m_nSelectedRow;
+    }
+    CMenuPanel* m = gScriptMenuPanels[menu];
+    if (m->m_nAcceptedRow != m->m_nSelectedRow)
+        m->m_nAcceptedRow = (char)0x9d;
+    if ((unsigned char)gScriptMenuPanels[menu]->m_nNumRows <= 1)
+        return;
+    if (CPad::GetPad(0)->StickUpJustPushed() || gScriptMenuPanels[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->NewState.DPadUp) && !pad->OldState.DPadUp || (gUserPause || gCodePause) && (CPad::GetPad(0), gNewKeyState.extended[7]) && (CPad::GetPad(0), !gOldKeyState.extended[7])) {
+        AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
+        char c;
+        do {
+            gScriptMenuPanels[menu]->m_nSelectedRow--;
+            m = gScriptMenuPanels[menu];
+            c = m->m_nSelectedRow;
+            if (IsMenuRowSelectable(m, c))
+                break;
+        } while (c >= 0);
+    }
+    if (CPad::GetPad(0)->StickDownJustPushed() || gScriptMenuPanels[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->NewState.DPadDown) && !pad->OldState.DPadDown || (gUserPause || gCodePause) && (CPad::GetPad(0), gNewKeyState.extended[8]) && (CPad::GetPad(0), !gOldKeyState.extended[8])) {
+        AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
+        int r;
+        do {
+            gScriptMenuPanels[menu]->m_nSelectedRow++;
+            m = gScriptMenuPanels[menu];
+            r = m->m_nSelectedRow;
+            if (IsMenuRowSelectable(m, r))
+                break;
+        } while (r < (unsigned char)m->m_nNumRows);
+    }
+    m = gScriptMenuPanels[menu];
+    if (m->m_nSelectedRow < 0) {
+        m->m_nSelectedRow = m->m_nNumRows - 1;
+        for (;;) {
+            m = gScriptMenuPanels[menu];
+            char c = m->m_nSelectedRow;
+            if (IsMenuRowSelectable(m, c) || c < 0)
+                break;
+            m->m_nSelectedRow--;
+        }
+    }
+    m = gScriptMenuPanels[menu];
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
+        for (;;) {
+            m = gScriptMenuPanels[menu];
+            int r = m->m_nSelectedRow;
+            if (IsMenuRowSelectable(m, r) || r >= (unsigned char)m->m_nNumRows)
+                break;
+            m->m_nSelectedRow++;
+        }
+    }
+}
+
+// a colour grid menu drawn: the window (when it has a background; faded when not active), each cell's
+// car colour inset by 3, the selected one framed in light grey
+
+// 0x59e7c0
+void Func_59e7c0(unsigned char menu, char active) {
+    unsigned char fade = 0;
+    if (!active)
+        fade = 0x78;
+    CMenuPanel* m = gScriptMenuPanels[menu];
+    if (m->m_bColumnBackground) {
+        float y = m->m_vPosnY;
+        float size = (unsigned char)m->m_nNumColumns * m->m_afColumnWidth[0];
+        float right = m->m_vPosnX + size;
+        float bottom = size + y;
+        CRect r;
+        r.left = m->m_vPosnX;
+        r.top = y;
+        r.right = right;
+        r.bottom = bottom;
+        gMenu.DrawWindow_587b40(&r, 0, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
+    }
+    m = gScriptMenuPanels[menu];
+    unsigned char cols = m->m_nNumColumns;
+    unsigned char idx = 0;
+    for (unsigned char row = 0; row < cols; row++) {
+        double dRow = row;
+        for (unsigned char col = 0; col < (unsigned char)m->m_nNumColumns; col++) {
+            unsigned rgb = gCarColours[(unsigned char)m->m_anUsedCarColors[idx]];
+            float w = m->m_afColumnWidth[0];
+            if (idx == m->m_nSelectedRow) {
+                CRect r;
+                r.left = col * w + m->m_vPosnX;
+                r.bottom = m->m_vPosnY + w + w * dRow;
+                r.right = m->m_vPosnX + w + col * w;
+                r.top = m->m_vPosnY + w * dRow;
+                DrawRect(r, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
+            }
+            m = gScriptMenuPanels[menu];
+            w = m->m_afColumnWidth[0];
+            double fy = gScreenH / 448.0 * 3.0;
+            double fx = gScreenW / 640.0 * 3.0;
+            CRect r;
+            r.top = m->m_vPosnY + fy + w * dRow;
+            r.right = m->m_vPosnX + w - fx + col * w;
+            r.bottom = m->m_vPosnY + w - fy + w * dRow;
+            r.left = fx + m->m_vPosnX + col * w;
+            DrawRect(r, CRGBA(rgb, rgb >> 8, rgb >> 16, 0xff));
+            m = gScriptMenuPanels[menu];
+            idx++;
+        }
+        m = gScriptMenuPanels[menu];
+        cols = m->m_nNumColumns;
+    }
+}
+
+// x of a list menu column's text by its alignment (0 centred, 2 right, else left)
+// a list menu drawn: window with the title, column headers, then each row's cells in the colour of their
+// state (selected, flagged, enabled, disabled), with their numbers; text shrunk to fit the column
+
+// type 0 of CMenuSystem::Display
+// 0x59de10
+void DisplayStandardMenu(unsigned char menu, char active) {
+    double sy = gScreenH / 448.0;
+    unsigned short rowY = (unsigned short)(int)(sy * 20.0);
+    unsigned char fade = 0;
+    if (!active)
+        fade = 0x78;
+    CMenuPanel* m = gScriptMenuPanels[menu];
+    if (m->m_bColumnBackground) {
+        unsigned short width = 0;
+        unsigned char head = 0x32;
+        for (int c = 0; c < (unsigned char)m->m_nNumColumns; c++) {
+            width = (unsigned short)(int)((float)width + m->m_afColumnWidth[c]);
+            if (m->m_aacColumnHeaders[c][0]) {
+                head = 0x46;
+                rowY = (unsigned short)(int)(sy * 40.0);
+            }
+        }
+        CRect r;
+        r.top = m->m_vPosnY;
+        r.right = (float)width + gScreenW / 640.0 * 20.0 + m->m_vPosnX;
+        r.bottom = sy * 16.0 * (unsigned char)m->m_nNumRows + m->m_vPosnY + head * sy;
+        r.left = m->m_vPosnX;
+        gMenu.DrawWindow_587b40(&r, gScriptMenuPanels[menu]->m_szTitle, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
+    }
+    FontSetFontStyle(1);
+    FontSetScale(gScreenW / 640.0 * 0.52f, gScreenH / 448.0);
+    FontSetDropShadowPosition(2);
+    FontSetDropColor(CRGBA(0, 0, 0, 0xff));
+    FontSetOrientation(0);
+    m = gScriptMenuPanels[menu];
+    for (unsigned char col = 0; col < (unsigned char)m->m_nNumColumns; col++) {
+        if (m->m_aacColumnHeaders[col][0]) {
+            char align = m->m_anColumnHeaderAlignment[col];
+            if (align < 0)
+                align = m->m_anColumnAlignment[col];
+            FontSetOrientation(align);
+            unsigned char g = 0xe1 - fade;
+            FontSetColor(CRGBA(g, g, g, 0xff));
+            unsigned short xoff = 0;
+            for (int c = 0; c < col; c++)
+                xoff = (unsigned short)(int)((float)xoff + gScriptMenuPanels[menu]->m_afColumnWidth[c]);
+            m = gScriptMenuPanels[menu];
+            char* text = gText.Get(m->m_aacColumnHeaders[col]);
+            float y = gScreenH / 448.0 * 20.0 + m->m_vPosnY;
+            PrintString(MenuColumnX(m, col, xoff, align), y, text);
+        }
+        m = gScriptMenuPanels[menu];
+    }
+    m = gScriptMenuPanels[menu];
+    for (unsigned char row = 0; row < (unsigned char)m->m_nNumRows; row++) {
+        for (unsigned char col = 0; col < (unsigned char)m->m_nNumColumns; col++) {
+            int i = row + col * 12;
+            if (!m->m_aaacRowTitles[0][i][0])
+                continue;
+            int colour;
+            if (m->m_abColumnInteractive[0]) {
+                if (row == m->m_nSelectedRow && m->m_abRowSelectable[row])
+                    colour = 3;
+                else if (m->m_abRowAlreadyBought[row])
+                    colour = 1;
+                else if (m->m_abRowSelectable[row])
+                    colour = 12;
+                else
+                    colour = 8;
+            } else if (m->m_abRowAlreadyBought[row]) {
+                colour = 1;
+            } else if (m->m_abRowSelectable[row]) {
+                colour = 3;
+            } else {
+                colour = 12;
+            }
+            FontSetColor(FadedHudColour(colour, fade));
+            m = gScriptMenuPanels[menu];
+            char* label = m->m_aaacRowTitles[0][i];
+            if (*label) {
+                char buf[0x1c8];
+                InsertNumbers(gText.Get(label), m->m_aanNumberInRowTitle[0][i], m->m_aadw2ndNumberInRowTitle[0][i], -1, -1,
+                              -1, -1, buf);
+                FontSetOrientation(gScriptMenuPanels[menu]->m_anColumnAlignment[col]);
+                ExpandKeyTokens(buf);
+                float scale = 0.52f;
+                FontSetScale(gScreenW / 640.0 * 0.52f, gScreenH / 448.0);
+                while (gScriptMenuPanels[menu]->m_afColumnWidth[col] < FontGetStringWidth(buf, true, false)) {
+                    scale -= 0.05f;
+                    FontSetScale(gScreenW / 640.0 * scale, gScreenH / 448.0);
+                }
+                unsigned short xoff = 0;
+                for (int c = 0; c < col; c++)
+                    xoff = (unsigned short)(int)((float)xoff + gScriptMenuPanels[menu]->m_afColumnWidth[c]);
+                m = gScriptMenuPanels[menu];
+                float y = (float)rowY + m->m_vPosnY;
+                PrintString(MenuColumnX(m, col, xoff, m->m_anColumnAlignment[col]), y, buf);
+            }
+            m = gScriptMenuPanels[menu];
+        }
+        rowY = (unsigned short)(int)((double)rowY + gScreenH / 448.0 * 16.0);
+        m = gScriptMenuPanels[menu];
+    }
+}
+
+// a help box: the text (in a dark box sized to it) at (x, y) within width w, with the title above

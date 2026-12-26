@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run MSVC 10 link.exe (and lib.exe with `link /lib`) under Wine with the repo prefix, like ./cl.
+D=$(dirname "$(readlink -f "$0")")/../..
+D=$(readlink -f "$D")
+W='Z:'"$(echo "$D" | tr / '\\')"
+export WINEPREFIX="$D/prefix" WINEDEBUG=-all
+export LIB="$W\\msvc\\lib;$W\\msvc\\winsdk\\Lib"
+exec wine "$D/msvc/bin/link.exe" "$@"

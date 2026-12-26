@@ -1,0 +1,356 @@
+// Boundary: CColourSet (clock, weather colour sets and interpolation), address run 0x577c00-0x578a00 and the static initialisers that follow the globals (0x89ace0-0x89d720)
+
+#include "Common.h"
+#include "Maths.h"
+#include "ColModel.h"
+#include "DataGlobals.h"
+#include "StreamingInfo_407.h"
+#include "Vector.h"
+#include "VecMag.h"
+#include "AudioEngine.h"
+#include "RadioStats.h"
+#include "Text.h"
+#include "Camera.h"
+#include "Pad.h"
+#include <windows.h>
+#include "Object.h"
+#include "Ped.h"
+#include "Vehicle.h"
+#include "Bike.h"
+#include "Pool.h"
+#include <stdio.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include "Chain.h"
+#include "ColPoint.h"
+#include "SurfaceInfos.h"
+#include "StatLineEntry.h"
+#include "TimeInfo.h"
+#include "RpAtomic.h"
+#include "VehicleModelInfo.h"
+#include "Automobile.h"
+#include "PedGroup.h"
+#include "RwGlobals.h"
+#include "BaseModelInfo.h"
+#include "RwCamera.h"
+#include "ColourSet_577.h"
+#include "StaticObjects.h"
+#include "Sector.h"
+#include "VisibilityPlugins.h"
+#include "HudMessages.h"
+#include "Stats.h"
+#include "RGBA.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "AlphaObjectInfo.h"
+#include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "StatDisplayEntry.h"
+#include "RGBAEmptyDtor.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "Pools.h"
+#include "AEAudioPlatform.h"
+#include "World.h"
+#include "rw_api.h"
+#include "Weather.h"
+#include "GameLogic.h"
+#include "Cheats.h"
+#include "Clock.h"
+#include "ControllerCameraDrafts.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "Font.h"
+#include "GameFlags.h"
+#include "Heli.h"
+#include "MirrorZone.h"
+#include "PostEffects.h"
+#include "RwHelpers.h"
+#include "SaveGame.h"
+#include "ShadowLights.h"
+#include "Streaming.h"
+#include "TimeCycle.h"
+#include "WeaponEffects.h"
+#include "app_light.h"
+#include "CFx.h"
+#include "ColourSet.h"
+#include "EntityReferences.h"
+#include "EntityRender.h"
+#include "GameStartup.h"
+#include "GangWars.h"
+#include "MissionCleanup.h"
+#include "Occluder.h"
+#include "RenderList.h"
+#include "StaticShadows.h"
+
+// references, stats (messages, reactions, values), surface infos; likely several objects.
+// chains the 3000 nodes into the free list
+class CTimeInfo;
+extern char gNumMenusInUse;                                                                         // 0xc3647b
+__declspec(noinline) void CheckStatMessages_56fed0();
+enum StatReaction {
+    STATREACT_RunStatAmount = 3,
+    STATREACT_DrivingStatAmount = 4,
+    STATREACT_FlyingStatAmount = 5,
+    STATREACT_CyclingStatAmount = 6,
+    STATREACT_BikeStatAmount = 7,
+    STATREACT_ExerciseMuscleGain = 9,
+    STATREACT_LungStatAmount = 11,
+    STATREACT_ExerciseFatLoss = 23,
+    STATREACT_ExerciseMuscleLoss = 24,
+    STATREACT_CyclingExerciseRate = 26,
+    STATREACT_CyclingSprintExerciseRate = 27,
+    STATREACT_RunExerciseRate = 31,
+    STATREACT_CyclingRunInterval = 33,
+    STATREACT_RunStatInterval = 36,
+    STATREACT_DrivingStatInterval = 37,
+    STATREACT_FlyingStatInterval = 38,
+    STATREACT_CyclingStatInterval = 39,
+    STATREACT_BikeStatInterval = 40,
+    STATREACT_ExerciseInterval = 42,
+    STATREACT_LungStatInterval = 45,
+};
+__declspec(noinline) void IncrementStat(unsigned short stat, float v);
+__declspec(noinline) void DisplayStatUpdate(int how, unsigned stat, float value);
+float gGameAccelerationConst_ColourSet1 = 0.0004f; // 0x940114
+float gGameAccelerationConst_ColourSet2 = 0.0004f; // 0x940128
+float gGameAccelerationConst_ColourSet3 = 0.0004f; // 0x940150
+float gGameAccelerationConst_ColourSet4 = 0.0004f; // 0x9401ec
+float gGameAccelerationConst_ColourSet5 = 0.0004f; // 0x9407c4
+float gGameAccelerationConst_ColourSet6 = 0.0004f; // 0x940858
+// 0x89ace0 target: ??__EgGameAccelerationConstX10_ColourSet1@@YAXXZ
+float gGameAccelerationConstX10_ColourSet1 = gGameAccelerationConst_ColourSet1 * 10.0; // 0xc019ac
+// 0x89ad00 target: ??__EgGameAccelerationConstX10_ColourSet2@@YAXXZ
+float gGameAccelerationConstX10_ColourSet2 = gGameAccelerationConst_ColourSet2 * 10.0; // 0xc0777c
+// 0x89ad20 target: ??__EgGameAccelerationConstX10_ColourSet3@@YAXXZ
+float gGameAccelerationConstX10_ColourSet3 = gGameAccelerationConst_ColourSet3 * 10.0; // 0xc09aa8
+// 0x89ad40 target: ??__EgGameAccelerationConstX10_ColourSet4@@YAXXZ
+float gGameAccelerationConstX10_ColourSet4 = gGameAccelerationConst_ColourSet4 * 10.0; // 0xc09adc
+// 0x89ad60 target: ??__EgGameAccelerationConstX10_ColourSet5@@YAXXZ
+float gGameAccelerationConstX10_ColourSet5 = gGameAccelerationConst_ColourSet5 * 10.0; // 0xc0c740
+// 0x89ad90 target: ??__EgGameAccelerationConstX10_ColourSet6@@YAXXZ
+float gGameAccelerationConstX10_ColourSet6 = gGameAccelerationConst_ColourSet6 * 10.0; // 0xc0f698
+// 0x89ade0 target: ??__EgOldWeather_c0fd18@@YAXXZ
+short gOldWeather_c0fd18 = gOldWeather; // 0xc0fd18
+// 0x89adf0 target: ??__EgNewWeather_c0fd1c@@YAXXZ
+short gNewWeather_c0fd1c = gNewWeather; // 0xc0fd1c
+// 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
+CStaticLifetimeAnchor gStatic_89ad80;
+// 0x89d720 target: ??__FgFogCol@@YAXXZ
+CRGBAGlobal gFogCol(70, 70, 70, 255); // 0xc0f69c
+
+static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
+static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }
+static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
+static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
+static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static inline float CamDist_56a(CVector* p) {
+    CVector d = CVector(p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z);
+    return (&d)->Magnitude();
+}
+static inline void PushLodPair_56a(CEntity* e, float d) {
+    *(CEntity**)gLodRenderList = e;
+    *(float*)(gLodRenderList + 1) = d;
+    gLodRenderList += 2;
+}
+static inline bool ZoneHidden_56a(CEntity* e) {
+    unsigned f = e->m_flags;
+    if ((int)f < 0)
+        return false;
+    return (!gRenderTunnels && (f & 0x40000000)) || (!gRenderOutsideTunnels && !(f & 0x40000000));
+}
+static inline CVector* CamPos_56b1() {
+    CPlaceable* c = &gCamera;
+    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
+}
+static inline CVector* CamPos_56b8() {
+    CPlaceable* c = &gCamera;
+    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
+}
+static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
+static inline bool IsHookModel_56d(int m) {
+    return m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff60;
+}
+static inline void Grab_56d(CChain* c, CEntity* e) {
+    c->held = e;
+    e->RegisterReference((CEntity**)&c->held);
+    ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
+}
+static inline void Shorten_56d(CChain* c, float rise) {
+    if (rise > 0) {
+        float v = c->m_fWinchHeight - rise / c->m_RopeLength - c->segLength / c->m_RopeLength;
+        c->m_fWinchHeight = v;
+        c->m_fWinchHeight = v > 0.01f ? v : 0.01f;
+    }
+}
+static unsigned ExerciseFrameMilliseconds_573() {
+    return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
+}
+
+// 0x577c00
+float Func_577c00() { return gClockMinutes + ((gClockHours << 4) - gClockHours) * 4 + gClockSeconds / 60.0; }
+
+// 0x577c50
+CColourSet::CColourSet(int hour, int weather) {
+    m_fAmbientRed = gTimeCycAmbientRed[hour][weather];
+    m_fAmbientGreen = gTimeCycAmbientGreen[hour][weather];
+    m_fAmbientBlue = gTimeCycAmbientBlue[hour][weather];
+    m_fAmbientRed_Obj = gTimeCycAmbientRedObj[hour][weather];
+    m_fAmbientGreen_Obj = gTimeCycAmbientGreenObj[hour][weather];
+    m_fAmbientBlue_Obj = gTimeCycAmbientBlueObj[hour][weather];
+    m_nSkyTopRed = gTimeCyc[hour][weather];
+    m_nSkyTopGreen = gTimeCycSkyTopGreen[hour][weather];
+    m_nSkyTopBlue = gSkyTopBlue[hour][weather];
+    m_nSkyBottomRed = gTimeCycSkyBottomRed[hour][weather];
+    m_nSkyBottomGreen = gTimeCycSkyBottomGreen[hour][weather];
+    m_nSkyBottomBlue = gTimeCycSkyBottomBlue[hour][weather];
+    m_nSunCoreRed = gTimeCycSunCoreRed[hour][weather];
+    m_nSunCoreGreen = gTimeCycSunCoreGreen[hour][weather];
+    m_nSunCoreBlue = gTimeCycSunCoreBlue[hour][weather];
+    m_nSunCoronaRed = gTimeCycSunCoronaRed[hour][weather];
+    m_nSunCoronaGreen = gTimeCycSunCoronaGreen[hour][weather];
+    m_nSunCoronaBlue = gTimeCycSunCoronaBlue[hour][weather];
+    m_fSunSize = gTimeCycSunSize[hour][weather];
+    m_fSpriteSize = gTimeCycSpriteSize[hour][weather];
+    m_fSpriteBrightness = gTimeCycSpriteBrightness[hour][weather];
+    field_48 = gTimeCycShadowStrength[hour][weather];
+    m_nLightShadowStrength = gTimeCycLightShadowStrength[hour][weather];
+    m_nPoleShadowStrength = gTimeCycPoleShadowStrength[hour][weather];
+    m_fFarClip = gTimeCycFarClip[hour][weather];
+    m_fFogStart = gTimeCycFogStart[hour][weather];
+    m_fLightsOnGroundBrightness = gTimeCycLightsOnGroundBrightness[hour][weather];
+    m_nLowCloudsRed = gTimeCycLowCloudsRed[hour][weather];
+    m_nLowCloudsGreen = gTimeCycLowCloudsGreen[hour][weather];
+    m_nLowCloudsBlue = gTimeCycLowCloudsBlue[hour][weather];
+    m_nFluffyCloudsBottomRed = gTimeCycFluffyCloudsBottomRed[hour][weather];
+    m_nFluffyCloudsBottomGreen = gTimeCycFluffyCloudsBottomGreen[hour][weather];
+    m_nFluffyCloudsBottomBlue = gTimeCycFluffyCloudsBottomBlue[hour][weather];
+    m_fWater[0] = gTimeCycWaterRed[hour][weather];
+    m_fWater[1] = gTimeCycWaterGreen[hour][weather];
+    m_fWater[2] = gTimeCycWaterBlue[hour][weather];
+    m_fWater[3] = gTimeCycWaterAlpha[hour][weather];
+    m_fPostFx[0] = gTimeCycPostFx1Red[hour][weather];
+    m_fPostFx[1] = gTimeCycPostFx1Green[hour][weather];
+    m_fPostFx[2] = gTimeCycPostFx1Blue[hour][weather];
+    m_fPostFx[3] = gTimeCycPostFx1Alpha[hour][weather];
+    m_fPostFx[4] = gTimeCycPostFx2Red[hour][weather];
+    m_fPostFx[5] = gTimeCycPostFx2Green[hour][weather];
+    m_fPostFx[6] = gTimeCycPostFx2Blue[hour][weather];
+    m_fPostFx[7] = gTimeCycPostFx2Alpha[hour][weather];
+    m_fCloudAlpha = gTimeCycCloudAlpha[hour][weather];
+    m_nHighLightMinIntensity = gTimeCycHighLightMinIntensity[hour][weather];
+    m_nWaterFogAlpha = gTimeCycWaterFogAlpha[hour][weather];
+    m_fIllumination = gTimeCycDirectionalMult[hour][weather] / 100.0;
+    m_fLodDistMult = 1.0f;
+}
+
+// 0x577f50
+float Func_577f50(float a, float fa, float b, float fb) {
+    return (float)((float)(a * fa) + (float)(b * fb));
+}
+
+// 0x577f80
+float Func_577f80(float a, float fa, float b, float fb) {
+    return (float)((float)(a * fa) + (float)(b * fb));
+}
+
+// 0x577fb0
+int Func_577fb0(int a, float fa, int b, float fb) {
+    return (int)(float)((float)(a * fa) + (float)(b * fb));
+}
+
+// 0x577fe0
+int Func_577fe0(int a, float fa, int b, float fb) {
+    return (int)(float)((float)(a * fa) + (float)(b * fb));
+}
+
+// this = a * fa + b * fb, field by field (the 0x24-0x3c and 0x5c-0x66 fields only without skipSome)
+
+// 0x578010
+void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome) {
+    if (!skipSome) {
+        m_nSkyTopRed = (unsigned short)((float)(a->m_nSkyTopRed * fa) + (float)(b->m_nSkyTopRed * fb));
+        m_nSkyTopGreen = (unsigned short)((float)(a->m_nSkyTopGreen * fa) + (float)(b->m_nSkyTopGreen * fb));
+        m_nSkyTopBlue = (unsigned short)((float)(a->m_nSkyTopBlue * fa) + (float)(b->m_nSkyTopBlue * fb));
+        m_nSkyBottomRed = (unsigned short)((float)(a->m_nSkyBottomRed * fa) + (float)(b->m_nSkyBottomRed * fb));
+        m_nSkyBottomGreen = (unsigned short)((float)(a->m_nSkyBottomGreen * fa) + (float)(b->m_nSkyBottomGreen * fb));
+        m_nSkyBottomBlue = (unsigned short)((float)(a->m_nSkyBottomBlue * fa) + (float)(b->m_nSkyBottomBlue * fb));
+        m_nSunCoreRed = (unsigned short)((float)(a->m_nSunCoreRed * fa) + (float)(b->m_nSunCoreRed * fb));
+        m_nSunCoreGreen = (unsigned short)((float)(a->m_nSunCoreGreen * fa) + (float)(b->m_nSunCoreGreen * fb));
+        m_nSunCoreBlue = (unsigned short)((float)(a->m_nSunCoreBlue * fa) + (float)(b->m_nSunCoreBlue * fb));
+        m_nSunCoronaRed = (unsigned short)((float)(a->m_nSunCoronaRed * fa) + (float)(b->m_nSunCoronaRed * fb));
+        m_nSunCoronaGreen = (unsigned short)((float)(a->m_nSunCoronaGreen * fa) + (float)(b->m_nSunCoronaGreen * fb));
+        m_nSunCoronaBlue = (unsigned short)((float)(a->m_nSunCoronaBlue * fa) + (float)(b->m_nSunCoronaBlue * fb));
+        m_fSunSize = (float)(a->m_fSunSize * fa) + (float)(b->m_fSunSize * fb);
+        m_nLowCloudsRed = (unsigned short)((float)(a->m_nLowCloudsRed * fa) + (float)(b->m_nLowCloudsRed * fb));
+        m_nLowCloudsGreen = (unsigned short)((float)(a->m_nLowCloudsGreen * fa) + (float)(b->m_nLowCloudsGreen * fb));
+        m_nLowCloudsBlue = (unsigned short)((float)(a->m_nLowCloudsBlue * fa) + (float)(b->m_nLowCloudsBlue * fb));
+        m_nFluffyCloudsBottomRed = (unsigned short)((float)(a->m_nFluffyCloudsBottomRed * fa) + (float)(b->m_nFluffyCloudsBottomRed * fb));
+        m_nFluffyCloudsBottomGreen = (unsigned short)((float)(a->m_nFluffyCloudsBottomGreen * fa) + (float)(b->m_nFluffyCloudsBottomGreen * fb));
+        m_nFluffyCloudsBottomBlue = (unsigned short)((float)(a->m_nFluffyCloudsBottomBlue * fa) + (float)(b->m_nFluffyCloudsBottomBlue * fb));
+    }
+    m_fAmbientRed = (float)(a->m_fAmbientRed * fa) + (float)(b->m_fAmbientRed * fb);
+    m_fAmbientGreen = (float)(a->m_fAmbientGreen * fa) + (float)(b->m_fAmbientGreen * fb);
+    m_fAmbientBlue = (float)(a->m_fAmbientBlue * fa) + (float)(b->m_fAmbientBlue * fb);
+    m_fAmbientRed_Obj = (float)(a->m_fAmbientRed_Obj * fa) + (float)(b->m_fAmbientRed_Obj * fb);
+    m_fAmbientGreen_Obj = (float)(a->m_fAmbientGreen_Obj * fa) + (float)(b->m_fAmbientGreen_Obj * fb);
+    m_fAmbientBlue_Obj = (float)(a->m_fAmbientBlue_Obj * fa) + (float)(b->m_fAmbientBlue_Obj * fb);
+    m_fSpriteSize = (float)(a->m_fSpriteSize * fa) + (float)(b->m_fSpriteSize * fb);
+    m_fSpriteBrightness = (float)(a->m_fSpriteBrightness * fa) + (float)(b->m_fSpriteBrightness * fb);
+    field_48 = (short)((float)(a->field_48 * fa) + (float)(b->field_48 * fb));
+    m_nLightShadowStrength = (short)((float)(a->m_nLightShadowStrength * fa) + (float)(b->m_nLightShadowStrength * fb));
+    m_nPoleShadowStrength = (short)((float)(a->m_nPoleShadowStrength * fa) + (float)(b->m_nPoleShadowStrength * fb));
+    m_fFarClip = (float)(a->m_fFarClip * fa) + (float)(b->m_fFarClip * fb);
+    m_fFogStart = (float)(a->m_fFogStart * fa) + (float)(b->m_fFogStart * fb);
+    m_fPostFx[0] = (float)(a->m_fPostFx[0] * fa) + (float)(b->m_fPostFx[0] * fb);
+    m_fPostFx[1] = (float)(a->m_fPostFx[1] * fa) + (float)(b->m_fPostFx[1] * fb);
+    m_fPostFx[2] = (float)(a->m_fPostFx[2] * fa) + (float)(b->m_fPostFx[2] * fb);
+    m_fPostFx[3] = (float)(a->m_fPostFx[3] * fa) + (float)(b->m_fPostFx[3] * fb);
+    m_fPostFx[4] = (float)(a->m_fPostFx[4] * fa) + (float)(b->m_fPostFx[4] * fb);
+    m_fPostFx[5] = (float)(a->m_fPostFx[5] * fa) + (float)(b->m_fPostFx[5] * fb);
+    m_fPostFx[6] = (float)(a->m_fPostFx[6] * fa) + (float)(b->m_fPostFx[6] * fb);
+    m_fPostFx[7] = (float)(a->m_fPostFx[7] * fa) + (float)(b->m_fPostFx[7] * fb);
+    m_fLightsOnGroundBrightness = (float)(a->m_fLightsOnGroundBrightness * fa) + (float)(b->m_fLightsOnGroundBrightness * fb);
+    m_fCloudAlpha = (float)(a->m_fCloudAlpha * fa) + (float)(b->m_fCloudAlpha * fb);
+    m_nHighLightMinIntensity = (int)(float)((float)(a->m_nHighLightMinIntensity * fa) + (float)(b->m_nHighLightMinIntensity * fb));
+    m_nWaterFogAlpha = (unsigned short)((float)(a->m_nWaterFogAlpha * fa) + (float)(b->m_nWaterFogAlpha * fb));
+    m_fIllumination = (float)(a->m_fIllumination * fa) + (float)(b->m_fIllumination * fb);
+    m_fLodDistMult = (float)(a->m_fLodDistMult * fa) + (float)(b->m_fLodDistMult * fb);
+    m_fWater[0] = (float)(a->m_fWater[0] * fa) + (float)(b->m_fWater[0] * fb);
+    m_fWater[1] = (float)(a->m_fWater[1] * fa) + (float)(b->m_fWater[1] * fb);
+    m_fWater[2] = (float)(a->m_fWater[2] * fa) + (float)(b->m_fWater[2] * fb);
+    m_fWater[3] = (float)(a->m_fWater[3] * fa) + (float)(b->m_fWater[3] * fb);
+}
+
+// splits v into v % 8 and v / 8 + 21, sets the flag at 0xc0f694 and the blend (0 when instant, else 1)
+
+// 0x5788f0
+void Func_5788f0(int v, char instant) {
+    gExtraColour = v % 8;
+    gExtraColourWeatherType = v / 8 + 21;
+    gExtraColourOn = 1;
+    gExtraColourInter = instant ? 0.0f : 1.0f;
+}
+
+// 0x578940
+void Func_578940(char a0) {
+    gExtraColourOn = 0;
+    if (!a0) {
+        gExtraColourInter = 0.0f;
+    }
+}
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies).
+
+// the object is not identifiable: its dtor is empty
+
+// 0x89ad80 target: ??__EgStatic_89ad80@@YAXXZ
+
+// 0x89adb0 target: ??__EgFogCol@@YAXXZ

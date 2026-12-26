@@ -1,0 +1,1438 @@
+#include "EffectId.h"
+#include "WaterLevel.h"
+#include "Common.h"
+#include "ColourSet_577.h"
+#include "ColPoint.h"
+#include "Maths.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "ColModel.h"
+#include "rw_min.h"
+#include "RwRaster.h"
+#include "RwD3D9Raster.h"
+#include "SurfaceInfos.h"
+#include "Matrix.h"
+#include "ColData.h"
+#include "ColFaceGroup.h"
+#include "Vehicle.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "Im2DVertex.h"
+#include "RGBA.h"
+#include "Vector.h"
+#include "RealTimeShadowManager.h"
+#include "ColTrianglePlane.h"
+#include "ColTriangle.h"
+#include "CompressedVector.h"
+#include "Im3DVertex.h"
+#include "SaveFiles.h"
+#include "app_light.h"
+#include "MarkerQueue.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include "PointLight.h"
+#include "Shadows.h"
+#include "RtShadowInfo.h"
+#include "SpeedFx.h"
+#include "PtrNode.h"
+#include "Rect.h"
+#include "PlayerInfo.h"
+#include "ColSphere.h"
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <stdio.h>
+#include <math.h>
+#include "RwCamera.h"
+#include "RpAtomic.h"
+#include "BaseModelInfo.h"
+#include "AEAudioGameState.h"
+#include "FxQuality.h"
+#include "FireMgr.h"
+#include "List.h"
+#include "Placeable.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "Sector.h"
+#include "Zone.h"
+#include "TimeInfo.h"
+#include "FxManager.h"
+#include "RwGlobals.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "rw_api.h"
+#include "World.h"
+#include "MenuMgr.h"
+#include "TxdStore.h"
+#include "CustomPipelines.h"
+#include "SpriteDraw.h"
+#include "DataGlobals.h"
+#include "Weather.h"
+#include "BlendHelpers.h"
+#include "FindPlayer.h"
+#include "CollisionTests.h"
+#include "ControllerCameraDrafts.h"
+#include "RtShadowOnEntity.h"
+#include "StaticShadows.h"
+// Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
+
+// Declarations of everything used from other units.
+
+
+static inline void FlushShadowBatch();
+
+
+float gFogSizes[8] = {1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f}; // 0x94d190
+CPolyBunch* gShadowPolyFree; // 0xcdb2e8
+int IndicesToBeStored; // 0xcdb320
+int VerticesToBeStored; // 0xcdb324
+short ShadowIndexList[24]; // 0xcdb2b8 (the fan indices 0 1 2 0 2 3 ... as shorts; InitShadows writes them as 12 dwords)
+CVector gShadowQuad[4]; // 0xce6790 the shadow rectangle in entity space
+CVector gClipPtsA[10]; // 0xce66a0 (the four arrays are 0x78 apart: 10 points each)
+CVector gClipTexA[10]; // 0xce65b0
+CVector gClipPtsB[10]; // 0xce6718
+CVector gClipTexB[10]; // 0xce6628
+CPolyBunch aPolyBunches[360]; // 0xcdbcf0 360 entries: gap to 0xce4f30 = 360 * 0x68
+CRegisteredShadow asShadowsStored[48]; // 0xcdb330
+unsigned short ShadowsStoredToBeRendered; // 0xcdb2ec
+float MAX_DISTANCE_PED_SHADOWS = 15.0f; // 0x94d39c
+// 0x89cda0 target: ??__EgRtShadowRange2@@YAXXZ
+float gRtShadowRange2 = MAX_DISTANCE_PED_SHADOWS * MAX_DISTANCE_PED_SHADOWS; // 0xcdb32c (squared)
+CPermanentShadow aPermanentShadows[48]; // 0xce5b30
+float gGameAccelerationConst_RealTimeShadow = 0.0004f; // 0x94d184
+
+
+// shadow textures; index table; empty shadows; the shadow polygon free list
+// 0x746420
+void InitShadows() {
+    static const char* const names[12] = {"shad_car", "shad_ped", "shad_heli", "shad_bike", "shad_rcbaron",
+                                          "shad_exp", "headlight", "headlight1", "bloodpool_64", "handman", "wincrack_32", "lamp_shad_64"};
+    PushCurrentTxd();
+    SetCurrentTxd(FindTxdSlot("particle"));
+    // the original reads the twelve textures as twelve calls (no loop)
+    gShadowTextures[0] = RwTextureRead(names[0], 0);
+    gShadowTextures[1] = RwTextureRead(names[1], 0);
+    gShadowTextures[2] = RwTextureRead(names[2], 0);
+    gShadowTextures[3] = RwTextureRead(names[3], 0);
+    gShadowTextures[4] = RwTextureRead(names[4], 0);
+    gShadowTextures[5] = RwTextureRead(names[5], 0);
+    gShadowTextures[6] = RwTextureRead(names[6], 0);
+    gShadowTextures[7] = RwTextureRead(names[7], 0);
+    gShadowTextures[8] = RwTextureRead(names[8], 0);
+    gShadowTextures[9] = RwTextureRead(names[9], 0);
+    gShadowTextures[10] = RwTextureRead(names[10], 0);
+    gShadowTextures[11] = RwTextureRead(names[11], 0);
+    PopCurrentTxd();
+    // Triangle fan.
+    ShadowIndexList[0] = 0;
+    ShadowIndexList[1] = 2;
+    ShadowIndexList[2] = 1;
+    ShadowIndexList[3] = 0;
+    ShadowIndexList[4] = 3;
+    ShadowIndexList[5] = 2;
+    ShadowIndexList[6] = 0;
+    ShadowIndexList[7] = 4;
+    ShadowIndexList[8] = 3;
+    ShadowIndexList[9] = 0;
+    ShadowIndexList[10] = 5;
+    ShadowIndexList[11] = 4;
+    ShadowIndexList[12] = 0;
+    ShadowIndexList[13] = 6;
+    ShadowIndexList[14] = 5;
+    ShadowIndexList[15] = 0;
+    ShadowIndexList[16] = 7;
+    ShadowIndexList[17] = 6;
+    ShadowIndexList[18] = 0;
+    ShadowIndexList[19] = 8;
+    ShadowIndexList[20] = 7;
+    ShadowIndexList[21] = 0;
+    ShadowIndexList[22] = 9;
+    ShadowIndexList[23] = 8;
+    for (int i = 0; i < 48; i++) { // 48 records of 0x40 (aStaticShadows spans 0xc00 bytes)
+        aStaticShadows[i].id = 0;
+        aStaticShadows[i].polys = 0;
+    }
+    gShadowPolyFree = &aPolyBunches[0];
+    int n = 359; // (0xce4f1c - 0xcdbd44) / 0x68 entries of 0x68 bytes
+    for (int i = 0; i < n; i++)
+        aPolyBunches[i].next = &aPolyBunches[i + 1];
+    aPolyBunches[359].next = 0; // the next of entry 359 ((0xce4f1c - 0xcdbcf0) / 0x68, integer part; offset 0x54 there)
+    for (int i = 0; i < 48; i++) // 48 permanent shadows of 0x38 bytes ((0xce65e2 - 0xce5b62) / 0x38)
+        aPermanentShadows[i].type = 0;
+}
+
+// the shadow textures released
+// 0x7465f0
+void ShutdownShadows() {
+    // Separate calls as in the original, in texture load order.
+    RwTextureDestroy((RwTexture*)gShadowTextures[0]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[1]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[2]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[3]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[4]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[5]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[6]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[7]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[8]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[9]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[10]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[11]);
+}
+
+// a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5)
+// 0x746680
+void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                               unsigned life, float scale) {
+    int slot = 0;
+    while (slot < 48 && aPermanentShadows[slot].type)
+        slot++;
+    if (slot >= 48) {
+        unsigned oldest = 0xffffffff;
+        for (int i = 0; i < 48; i++) {
+            CPermanentShadow* s = &aPermanentShadows[i];
+            if ((double)s->fx * s->fx + (double)s->fy * s->fy < 0.25 &&
+                (double)s->sx * s->sx + (double)s->sy * s->sy < 0.25 && s->start < oldest) {
+                slot = i;
+                oldest = s->start;
+            }
+        }
+        if (slot >= 48)
+            return;
+    }
+    CPermanentShadow* s = &aPermanentShadows[slot];
+    s->type = type;
+    s->texture = tex;
+    s->pos = *pos;
+    s->fx = fx;
+    s->fy = fy;
+    s->sx = sx;
+    s->intensity = intensity;
+    s->sy = sy;
+    s->r = r;
+    s->zDist = zDist;
+    s->g = g;
+    s->b = b;
+    s->m_fScale = scale;
+    s->life = life;
+    s->start = gTimeMs;
+}
+
+// 0x746960
+void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings) {
+    if (ShadowsStoredToBeRendered >= 0x30)
+        return;
+    CRegisteredShadow* d = &asShadowsStored[ShadowsStoredToBeRendered];
+    d->type = type;
+    d->texture = tex;
+    d->pos = *pos;
+    d->intensity = intensity;
+    d->fx = fx;
+    d->fy = fy;
+    d->g = g;
+    d->sx = sx;
+    d->r = r;
+    d->sy = sy;
+    d->zDist = zDist;
+    d->b = b;
+    d->scale = scale;
+    d->flags = (unsigned char)((drawOnBuildings & 1) * 4) | (d->flags & 0xfa) | (drawOnWater & 1);
+    ShadowsStoredToBeRendered++;
+    d->realTime = realTime;
+}
+
+// render states (blend modes) for a shadow type: 2 additive, 3 modulating (dest colour), others alpha
+// 0x746a20
+void SetRenderModeForShadowType(unsigned char type) {
+    switch (type) {
+        case 1:
+        case 4:
+        case 5:
+        case 6:
+        case 8:
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+            break;
+        case 2:
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+            break;
+        case 3:
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCCOLOR);
+            break;
+    }
+}
+
+// petrol shadows (types 4 and 8) inside the 2d box removed
+// 0x746ac0
+void RemoveOilInArea(float minX, float maxX, float minY, float maxY) {
+    for (int i = 0; i < 48; i++) {
+        CPermanentShadow* s = &aPermanentShadows[i];
+        if ((s->type == 8 || s->type == 4) && minX < s->pos.x && s->pos.x < maxX && minY < s->pos.y && s->pos.y < maxY)
+            s->type = 0;
+    }
+}
+
+// the petrol shadow nearest the segment shotStart-shotEnd (z scaled by 0.27, within 1) catches fire
+// 0x746ca0
+void GunShotSetsOilOnFire(CVector* shotStart, CVector* shotEnd) {
+    float best = 1.0f;
+    CVector p0 = *shotStart;
+    CVector p1 = *shotEnd;
+    p0.z = p0.z * 0.27f;
+    p1.z = p1.z * 0.27f;
+    int found = -1;
+    for (int i = 0; i < 48; i++) {
+        CPermanentShadow* s = &aPermanentShadows[i];
+        if (s->type == 4 || s->type == 8) {
+            CVector p = s->pos;
+            p.z = p.z * 0.27f;
+            float d = DistToLine(&p0, &p1, &p);
+            if (d < best) {
+                found = i;
+                best = d;
+            }
+        }
+    }
+    if (found >= 0) {
+        aPermanentShadows[found].type = 5;
+        gFireManager.StartFireAt(aPermanentShadows[found].pos, 1.8f, 0, 0, 2000, 0, 1);
+    }
+}
+
+// 0x746dd0
+void CStaticShadow::Free() {
+    if (polys) {
+        CPolyBunch* free = gShadowPolyFree;
+        gShadowPolyFree = polys;
+        CPolyBunch* last = polys;
+        while (last->next)
+            last = last->next;
+        last->next = free;
+    }
+    polys = 0;
+    id = 0;
+}
+// from a 2D direction (x, y): the negated direction scaled by (1 + len) / len, the plain one / len and
+// the negated one, all halved (lightDirZ is unused)
+// 0x746e20
+void CalcPedShadowValues(float lightDirX, float lightDirY, float lightDirZ, float* frontX, float* frontY, float* sideX, float* sideY, float* displacementX, float* displacementY) {
+    float nx = -lightDirX;
+    *frontX = nx;
+    float ny = -lightDirY;
+    *frontY = ny;
+    float len = sqrtf(ny * ny + *frontX * *frontX);
+    float k = (1.0 + len) / len;
+    *frontX = *frontX * k;
+    *frontY = k * *frontY;
+    *sideX = ny / len;
+    *sideY = lightDirX / len;
+    *displacementX = nx;
+    *displacementY = ny;
+    *frontX = *frontX * 0.5;
+    *frontY = *frontY * 0.5;
+    *sideX = *sideX * 0.5;
+    *sideY = *sideY * 0.5;
+    *displacementX = *displacementX * 0.5;
+    *displacementY = *displacementY * 0.5;
+}
+
+// shadows to render this frame (48 of 0x34 at 0xcdb330, count 0xcdb2ec)
+// clears the permanent shadows' rendered flags (the byte at +0x32 is CPermanentShadow::type)
+// 0x746ee0
+void TidyUpShadows() {
+    for (int i = 0; i < 48; i++)
+        aPermanentShadows[i].type = 0;
+}
+
+// offsets the indices reserved by 0x747a70 by the vertex count, then commits both reservations
+// 0x746f10
+void CommitShadowBatch() {
+    int end = IndicesToBeStored + gNumTempIndices;
+    for (; gNumTempIndices < end; gNumTempIndices++)
+        gTempIndices[gNumTempIndices] += (unsigned short)gNumTempVerts;
+    gNumTempIndices = end;
+    gNumTempVerts += VerticesToBeStored;
+}
+
+// the shadow colour at a spot with packed lighting `light`: darker where it is lit, for non-additive types
+// 0x746fc0
+void AffectColourWithLighting(char type, unsigned char light, unsigned char r, unsigned char g, unsigned char b,
+                            unsigned char* ro, unsigned char* go, unsigned char* bo) {
+    float colMult;
+    if (type == 2)
+        colMult = 1.0f;
+    else {
+        float dayNightLightingMult = 1.0f - gfLaRiotsLightMult;
+        dayNightLightingMult = dayNightLightingMult * 0.6f + 0.4f;
+        float polyLightingMult = BlendLightingNibbles(light, 0.5f);
+        polyLightingMult = polyLightingMult * 0.7f + 0.3f;
+        colMult = dayNightLightingMult < polyLightingMult ? dayNightLightingMult : polyLightingMult;
+    }
+    *ro = (unsigned char)(int)(r * colMult);
+    *go = (unsigned char)(int)(g * colMult);
+    *bo = (unsigned char)(int)(b * colMult);
+}
+
+static inline void FlushShadowBatch() {
+    if (gNumTempVerts && RwIm3DTransform(((char(*)[0x24])&gTempVerts), gNumTempVerts, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
+        RwIm3DEnd();
+    }
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
+}
+// a shadow by kind: 1 car, 2 ped, 4 heli, 6 the 0xcdb310 texture (multiplied), 3 / 5 additive (0xcdb304 /
+// 0xcdb308); 15 deep
+// 0x7470c0
+void StoreShadowToBeRenderedKind(unsigned char kind, CVector* pos, float fx, float fy, float sx, float sy, short intensity,
+                 unsigned char r, unsigned char g, unsigned char b) {
+    void* tex;
+    switch (kind) {
+        default:
+            return;
+        case 1:
+            tex = gShadowTextures[0];
+            break;
+        case 2:
+            tex = gShadowTextures[1];
+            break;
+        case 3:
+            StoreShadowToBeRendered(2, gShadowTextures[5], pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
+            return;
+        case 4:
+            tex = gShadowTextures[2];
+            break;
+        case 5:
+            StoreShadowToBeRendered(2, gShadowTextures[6], pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
+            return;
+        case 6:
+            tex = gShadowTextures[8];
+            break;
+    }
+    StoreShadowToBeRendered(1, tex, pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
+}
+
+// 0x747290
+void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
+    CVector pos;
+    ((CPed*)entity)->GetBonePosition(&pos, 0, false);
+    const CVector* camera = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    const float distanceSquared = (pos.y - camera->y) * (pos.y - camera->y) +
+                                  (pos.x - camera->x) * (pos.x - camera->x);
+    if (!(distanceSquared < gRtShadowRange2))
+        return;
+
+    const bool isPlayer = entity == FindPlayerPed(-1);
+    if (!isPlayer) {
+        CVector* center = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
+        if (!gCamera.IsSphereVisible(center, 2.0f))
+            return;
+    }
+
+    const float distance = sqrt(distanceSquared);
+    const double halfRange = MAX_DISTANCE_PED_SHADOWS * 0.5;
+    short intensity;
+    if (distance < halfRange)
+        intensity = (short)gCurColours.field_48_32;
+    else
+        intensity = (short)(int)((1.0 - (distance - halfRange) / halfRange) * (short)gCurColours.field_48_32);
+    const unsigned char color = (unsigned char)intensity;
+    pos.x += offsetX;
+    pos.y += offsetY;
+    StoreShadowToBeRendered(1, gShadowTextures[1], &pos, frontX, frontY, sideX, sideY,
+                            intensity, color, color, color, 4.0f, 0, 1.0f, 0, isPlayer);
+}
+
+// the entity's real-time shadow as a ground shadow: within range and on screen (or the player),
+// light from the sun direction, intensity fading with distance
+// 0x747400
+void StoreRealTimeShadow(CPhysical* ent, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY) {
+    CPed* e = (CPed*)ent;
+    CRealTimeShadow* sh = e->m_shadow;
+    if (!sh)
+        return;
+    CVector pos = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
+    if (((char)e->m_typeStatus & 7) == 3)
+        e->GetBonePosition(&pos, 0, 0);
+    CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
+    if (!(gRtShadowRange2 > d2))
+        return;
+    if (e != FindPlayerPed(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
+        return;
+    float d = sqrtf(d2);
+    float half = (float)(MAX_DISTANCE_PED_SHADOWS * 0.5);
+    short in;
+    if (d < half)
+        in = (short)gCurColours.field_48_32;
+    else
+        in = (short)(int)((1.0f - (d - half) / half) * (short)gCurColours.field_48_32);
+    unsigned short i2 = (unsigned short)(int)(sh->field_5 / 100.0 * in);
+    void* tex = sh->GetTexture();
+    unsigned char black[4] = {0, 0, 0, 0xff};
+    sh->DrawOutlineBorder(black);
+    float* sun = gSunDirs[gTimeCycleIndex];
+    CVector n;
+    n.x = -sun[0];
+    n.y = -sun[1];
+    n.z = -sun[2];
+    float b = (float)-(atan2(n.y, n.z) * 180.0 / PI);
+    float a = (float)(atan2(n.x, n.y) * 180.0 / PI);
+    RwFrame* frame = (RwFrame*)sh->SetLightAngle(a, b, 1);
+    CVector ld = frame->modelling.at;
+    ld.Normalise();
+    CalcPedShadowValues(ld.x, ld.y, ld.z, &frontX, &frontY, &sideX, &sideY, &displacementX, &displacementY);
+    pos.x = pos.x - displacementX * 2.5;
+    pos.y = pos.y - displacementY * 2.5;
+    StoreShadowToBeRendered(3, tex, &pos, (float)(frontX * 1.5), (float)(frontY * 1.5), (float)(sideX * 1.5), (float)(sideY * 1.5),
+                            i2, (unsigned char)i2, (unsigned char)i2, (unsigned char)i2, 4.0f, 0, 1.0f, sh, 0);
+}
+
+// permanent shadows (48 of 0x38 at 0xce5b30)
+// static shadows not refreshed this frame (temporary ones: after 5 s) give their polygons back
+// 0x7476d0
+void UpdateStaticShadows() {
+    for (int i = 0; i < 48; i++) {
+        CStaticShadow* s = &aStaticShadows[i];
+        if (s->polys && !s->justCreated && (!s->temporary || s->time + 5000 < gTimeMs)) {
+            CPolyBunch* p = s->polys;
+            if (p) {
+                CPolyBunch* last = p;
+                while (last->next)
+                    last = last->next;
+                last->next = gShadowPolyFree;
+                gShadowPolyFree = p;
+            }
+            s->polys = 0;
+            s->id = 0;
+        }
+        s->justCreated = 0;
+    }
+}
+
+// shadows of the player's car cast by this frame's shadow-generating point lights (not for the rc
+// bandit, bikes, bmx or type 5 vehicles)
+// 0x747730
+void StoreCarLightShadows() {
+    if (!gCurColours.m_nLightShadowStrength)
+        return;
+    CVehicle* v = FindPlayerVehicle(-1, false);
+    if (!v || v->m_modelIndex == 0x1b9 || v->GetVehicleAppearance() == 2)
+        return;
+    int sub = v->m_nVehicleType;
+    if (sub == 9 || sub == 8 || sub == 5)
+        return;
+    for (int i = 0; i < gNumPointLights; i++) {
+        CPointLight& l = gPointLights[i];
+        if (l.type || !l.generateShadows || (l.r == 0.0f && l.g == 0.0f && l.b == 0.0f))
+            continue;
+        CVector tmp;
+        CVector* pp = FindPlayerCoors(&tmp, -1);
+        CVector d;
+        d.x = l.pos.x - pp->x;
+        d.y = l.pos.y - pp->y;
+        d.z = l.pos.z - pp->z;
+        float len = d.Magnitude();
+        if (!(len < l.range))
+            continue;
+        int full = gCurColours.m_nLightShadowStrength * 5 / 8;
+        unsigned short a;
+        if (!(len < (float)(l.range * 0.5)))
+            a = (unsigned short)(int)((1.0f - (len + len - l.range) / l.range) * full);
+        else
+            a = (unsigned short)full;
+        float inv = 1.0f / len;
+        d.x *= inv;
+        d.y *= inv;
+        d.z *= inv;
+        CVehicle* pv = FindPlayerVehicle(-1, false);
+        CVector* vp = pv->m_matrix ? &pv->m_matrix->pos : pv->m_placement.GetPos();
+        CVector pos;
+        pos.z = vp->z;
+        pos.x = vp->x - d.x * 1.2f;
+        pos.y = vp->y - d.y * 1.2f;
+        float len2 = v->GetColModel()->m_vecMax.y - v->GetColModel()->m_vecMin.y;
+        float wid = v->GetColModel()->m_vecMax.x - v->GetColModel()->m_vecMin.x;
+        float half = len2 * 0.5f;
+        CMatrix* m = v->m_matrix;
+        float off = half - v->GetColModel()->m_vecMax.y;
+        pos.x -= off * m->up.x;
+        pos.y -= m->up.y * off;
+        float hw = (float)(0.5 * wid);
+        CMatrix* mm = v->m_matrix;
+        if (m->at.z <= 0.0f)
+            StoreShadowToBeRendered(1, gShadowTextures[0], &pos, half * mm->up.x, mm->up.y * half,
+                                    -mm->right.x * hw, -mm->right.y * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
+        else
+            StoreShadowToBeRendered(1, gShadowTextures[0], &pos, half * mm->up.x, mm->up.y * half,
+                                    hw * mm->right.x, mm->right.y * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
+    }
+}
+
+// room for nIdx indices and nVerts vertices in the shadow batch (rendering it first when full)
+// 0x747a70
+void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts) {
+    if (gNumTempIndices + nIdx >= 0x1000)
+        FlushShadowBatch();
+    if (gNumTempVerts + nVerts >= 0x800)
+        FlushShadowBatch();
+    *idx = &gTempIndices[gNumTempIndices];
+    *verts = &gTempVerts[gNumTempVerts];
+    IndicesToBeStored = nIdx;
+    VerticesToBeStored = nVerts;
+}
+
+// a shadow polygon: up to 10 points, next +0x54, count +0x58, u bytes +0x5a, v bytes +0x61
+// renders the static shadows, batched by shadow type and texture
+// 0x747b60
+void RenderStaticShadows() {
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    for (int i = 0; i < 48; i++)
+        aStaticShadows[i].m_bRendered = 0;
+    for (int i = 0; i < 48; i++) {
+        if (!aStaticShadows[i].polys || aStaticShadows[i].m_bRendered)
+            continue;
+        SetRenderModeForShadowType(aStaticShadows[i].type);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)aStaticShadows[i].texture)->raster);
+        for (int j = i; j < 48; j++) {
+            CStaticShadow* t = &aStaticShadows[j];
+            CPolyBunch* p = t->polys;
+            if (!p || aStaticShadows[i].type != t->type || aStaticShadows[i].texture != t->texture)
+                continue;
+            do {
+                unsigned char r, g, b;
+                AffectColourWithLighting(t->type, (unsigned char)t->light, t->r, t->g, t->b, &r, &g, &b);
+                unsigned short* idx;
+                CIm3DVertex* vtx;
+                ReserveShadowBatch(p->n * 3 - 6, p->n, &idx, &vtx);
+                int a = (int)((1.0f - gWeatherA * 0.5) * t->intensity);
+                for (int k = 0; k < p->n; k++) {
+                    vtx[k].color = (((unsigned)a << 8 | r) << 8 | g) << 8 | b;
+                    vtx[k].u = p->u[k] * 0.005f;
+                    vtx[k].v = p->v[k] * 0.005f;
+                    vtx[k].pos.x = p->pts[k].x;
+                    vtx[k].pos.y = p->pts[k].y;
+                    vtx[k].pos.z = p->pts[k].z + 0.06f;
+                }
+                for (int k = 0; k < p->n * 3 - 6; k++)
+                    idx[k] = ShadowIndexList[k];
+                CommitShadowBatch();
+                p = p->next;
+            } while (p);
+            t->m_bRendered = 1;
+        }
+        FlushShadowBatch();
+    }
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+}
+
+// clips the polygon (points and texture coords, CVector strides) to the side of the line from
+// (ax ay) along (dx dy) where (P - a) x d > 0; Sutherland-Hodgman, as 0x747e70 does it three times
+static __forceinline int ClipPolyToEdge(const CVector* ip, const CVector* it, int n, CVector* op, CVector* ot, float ax, float ay,
+                              float dx, float dy) {
+    int m = 0;
+    int state = 0; // 0 start, 1 previous inside, 2 previous outside
+    for (int i = 0; i < n; i++) {
+        float side = (ip[i].x - ax) * dy - (ip[i].y - ay) * dx;
+        if (side <= 0.0f) {
+            if (state == 1) {
+                float ps = fabsf((ip[i - 1].x - ax) * dy - (ip[i - 1].y - ay) * dx);
+                float t = ps / (fabsf(side) + ps);
+                float k = 1.0f - t;
+                ot[m].x = it[i - 1].x * k + it[i].x * t;
+                ot[m].y = it[i - 1].y * k + t * it[i].y;
+                op[m].x = ip[i - 1].x * k + t * ip[i].x;
+                op[m].y = k * ip[i - 1].y + ip[i].y * t;
+                m++;
+            }
+            state = 2;
+        } else if (state == 0 || state == 1) {
+            ot[m].x = it[i].x;
+            ot[m].y = it[i].y;
+            op[m].x = ip[i].x;
+            op[m].y = ip[i].y;
+            m++;
+            state = 1;
+        } else {
+            float ps = fabsf((ip[i - 1].x - ax) * dy - (ip[i - 1].y - ay) * dx);
+            float t = ps / (fabsf(side) + ps);
+            float k = 1.0f - t;
+            ot[m].x = it[i - 1].x * k + t * it[i].x;
+            ot[m].y = it[i - 1].y * k + t * it[i].y;
+            op[m].x = ip[i - 1].x * k + t * ip[i].x;
+            op[m].y = k * ip[i - 1].y + ip[i].y * t;
+            ot[m + 1].x = it[i].x;
+            ot[m + 1].y = it[i].y;
+            op[m + 1].x = ip[i].x;
+            op[m + 1].y = ip[i].y;
+            m += 2;
+            state = 1;
+        }
+    }
+    float side = (ip[0].x - ax) * dy - (ip[0].y - ay) * dx;
+    if ((side > 0.0f && state == 2) || (side <= 0.0f && state == 1)) {
+        float ps = fabsf((ip[n - 1].x - ax) * dy - (ip[n - 1].y - ay) * dx);
+        float t = ps / (fabsf(side) + ps);
+        float k = 1.0f - t;
+        ot[m].x = it[n - 1].x * k + t * it[0].x;
+        ot[m].y = it[n - 1].y * k + t * it[0].y;
+        op[m].x = ip[n - 1].x * k + t * ip[0].x;
+        op[m].y = k * ip[n - 1].y + ip[0].y * t;
+        m++;
+    }
+    return m;
+}
+
+// the static shadow rectangle (centre pos, front f, side s) clipped to each collision triangle of e
+// that faces up (|n.z| > 0.1) inside the rectangle's bounds and the z range [pos.z - zDist, pos.z]; the
+// pieces go straight into the shadow batch (polys 0) or into polygons on *polys; *light gets the last
+// triangle's lighting (re3 CShadows::CastShadowEntityXY)
+// same parameter list
+// 0x747e70
+void CastShadowEntityXY(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
+                               float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
+                               CPolyBunch** polys, char* light, int type) {
+    CColModel* colModel = gModelInfos[e->m_modelIndex]->m_pColModel;
+    CColData* col = colModel->m_pColData;
+    if (!col || !col->m_nNumTriangles)
+        return;
+    ColModelGetTrianglePlanes(colModel);
+    if (!e->m_matrix) {
+        e->AllocateMatrix();
+        (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
+    }
+    CMatrixLink* m = e->m_matrix;
+    float fr = m->right.x * fx + m->right.y * fy, ff = m->up.x * fx + m->up.y * fy;
+    float sr = m->right.x * sx + m->right.y * sy, sf = m->up.x * sx + m->up.y * sy;
+    CVector* ep = &m->pos;
+    float pr = m->right.x * (pos->x - ep->x) + m->right.y * (pos->y - ep->y);
+    float pf = m->up.x * (pos->x - ep->x) + m->up.y * (pos->y - ep->y);
+    gShadowQuad[0].x = fr + pr - sr;
+    gShadowQuad[0].y = pf + ff - sf;
+    gShadowQuad[1].x = sr + fr + pr;
+    gShadowQuad[1].y = pf + ff + sf;
+    gShadowQuad[2].x = sr + (pr - fr);
+    gShadowQuad[2].y = sf + (pf - ff);
+    gShadowQuad[3].x = (pr - fr) - sr;
+    gShadowQuad[3].y = (pf - ff) - sf;
+    float lz = pos->z - ep->z;
+    float bx0 = gShadowQuad[0].x, bx1 = bx0, by0 = gShadowQuad[0].y, by1 = by0;
+    for (int i = 1; i < 4; i++) {
+        if (gShadowQuad[i].x < bx0) bx0 = gShadowQuad[i].x;
+        if (gShadowQuad[i].x > bx1) bx1 = gShadowQuad[i].x;
+        if (gShadowQuad[i].y < by0) by0 = gShadowQuad[i].y;
+        if (gShadowQuad[i].y > by1) by1 = gShadowQuad[i].y;
+    }
+    bool sections = ((char)col->m_flags & 2) != 0;
+    int nSec = sections ? col->GetFaceGroupTail()->count : 1; // the flag is tested above: GetNumFaceGroups inlined, as the original
+    for (int si = 0; si < nSec; si++) {
+        int t0, t1;
+        if (!sections) {
+            t0 = 0;
+            t1 = col->m_nNumTriangles;
+        } else {
+            CColFaceGroup* sec = col->GetFaceGroup(si);
+            if (!(sec->m_min.x < bx1) || !(bx0 < sec->m_max.x) || !(sec->m_min.y < by1) ||
+                !(by0 < sec->m_max.y))
+                continue;
+            t0 = sec->m_nFirstTriangle;
+            t1 = sec->m_nLastTriangle + 1;
+        }
+        for (int ti = t0; ti < t1; ti++) {
+            CColTrianglePlane* pl = (CColTrianglePlane*)col->m_pTrianglePlanes + ti;
+            if (!(fabsf(pl->normalZ * 0.000244140625f) > 0.1f))
+                continue;
+            CColTriangle* tri = col->m_pTriangles + ti;
+            CVector a, b2, c;
+            col->GetVertex(&a, tri->m_vertices[0]);
+            col->GetVertex(&b2, tri->m_vertices[1]);
+            col->GetVertex(&c, tri->m_vertices[2]);
+            if (!(bx0 < a.x || bx0 < b2.x || bx0 < c.x) || !(a.x < bx1 || b2.x < bx1 || c.x < bx1) ||
+                !(by0 < a.y || by0 < b2.y || by0 < c.y) || !(a.y < by1 || b2.y < by1 || c.y < by1) ||
+                !(a.z < lz || b2.z < lz || c.z < lz))
+                continue;
+            float zl = lz - zDist;
+            if (!(zl < a.z || zl < b2.z || zl < c.z))
+                continue;
+            for (int i = 0; i < 4; i++) {
+                gClipPtsA[i] = gShadowQuad[i];
+            }
+            gClipTexA[0].x = 0.0f;
+            gClipTexA[0].y = 0.0f;
+            gClipTexA[1].x = 1.0f;
+            gClipTexA[1].y = 0.0f;
+            gClipTexA[2].x = 1.0f;
+            gClipTexA[2].y = 1.0f;
+            gClipTexA[3].x = 0.0f;
+            gClipTexA[3].y = 1.0f;
+            int n = ClipPolyToEdge(gClipPtsA, gClipTexA, 4, gClipPtsB, gClipTexB, a.x, a.y,
+                                       b2.x - a.x, b2.y - a.y);
+            n = ClipPolyToEdge(gClipPtsB, gClipTexB, n, gClipPtsA, gClipTexA, b2.x, b2.y,
+                                   c.x - b2.x, c.y - b2.y);
+            if (n > 0)
+                n = ClipPolyToEdge(gClipPtsA, gClipTexA, n, gClipPtsB, gClipTexB, c.x,
+                                       c.y, a.x - c.x, a.y - c.y);
+            else
+                n = 0;
+            if (n <= 2)
+                continue;
+            float nx = pl->normalX * 0.000244140625f, ny = pl->normalY * 0.000244140625f, nz = pl->normalZ * 0.000244140625f;
+            float d = nz * a.z + nx * a.x + ny * a.y;
+            for (int i = 0; i < n; i++)
+                gClipPtsB[i].z = -((gClipPtsB[i].x * nx + gClipPtsB[i].y * ny - d) / nz);
+            for (int i = 0; i < n; i++) {
+                float x = gClipPtsB[i].x;
+                CMatrixLink* mm = e->m_matrix;
+                gClipPtsB[i].x = mm->right.x * x + mm->up.x * gClipPtsB[i].y + mm->pos.x;
+                gClipPtsB[i].y = mm->right.y * x + mm->up.y * gClipPtsB[i].y + mm->pos.y;
+                gClipPtsB[i].z = mm->pos.z + gClipPtsB[i].z;
+            }
+            *light = tri->m_nLighting;
+            if (!polys) {
+                int ni = n * 3 - 6;
+                unsigned short* idx;
+                CIm3DVertex* vtx;
+                ReserveShadowBatch(ni, n, &idx, &vtx);
+                unsigned char cr, cg, cb;
+                AffectColourWithLighting((char)type, (unsigned char)*light, (unsigned char)r, (unsigned char)g,
+                                       (unsigned char)b, &cr, &cg, &cb);
+                unsigned colr = (((unsigned)(unsigned char)intensity << 8 | cr) << 8 | cg) << 8 | cb;
+                for (int i = 0; i < n; i++) {
+                    CIm3DVertex* v = vtx + i;
+                    v->color = colr;
+                    v->u = gClipTexB[i].x * scale;
+                    v->v = gClipTexB[i].y * scale;
+                    v->pos.x = gClipPtsB[i].x;
+                    v->pos.y = gClipPtsB[i].y;
+                    v->pos.z = gClipPtsB[i].z + 0.06f;
+                }
+                for (int i = 0; i < ni; i++)
+                    idx[i] = ShadowIndexList[i];
+                CommitShadowBatch();
+            } else if (gShadowPolyFree) {
+                CPolyBunch* p = gShadowPolyFree;
+                gShadowPolyFree = p->next;
+                p->next = *polys;
+                *polys = p;
+                p->n = (short)n;
+                for (int i = 0; i < n; i++) {
+                    p->pts[i] = gClipPtsB[i];
+                    p->u[i] = (unsigned char)(int)(gClipTexB[i].x * 200.0);
+                    p->v[i] = (unsigned char)(int)(gClipTexB[i].y * 200.0);
+                }
+            }
+        }
+    }
+}
+
+static inline int SectorIndex(float c) {
+    float f = floor((float)(c / 50.0 + 60.0));
+    return (int)f;
+}
+// 0x749c10
+void CastShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
+                                   float fy, float sx, float sy, int r, int g, int b, int a, float zDist, float scale,
+                                   CPolyBunch** polys, char* flag, int unk) {
+    CPtrNode* n = list->head;
+    while (CEntity* e = NextShadowEntity(n, minX, minY, maxX, maxY, pos, zDist, true, true))
+        CastShadowEntityXY(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag,
+                                  unk);
+}
+// the same as 0x749c10 without the +0x1e bit 0 test (for shadows that also fall on buildings)
+// 0x749de0
+void CastPlayerShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
+                                            float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
+                                            float zDist, float scale, CPolyBunch** polys, char* flag, int type) {
+    CPtrNode* n = list->head;
+    while (CEntity* e = NextShadowEntity(n, minX, minY, maxX, maxY, pos, zDist, true, false))
+        CastShadowEntityXY(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
+                                  polys, flag, type);
+}
+// the same for real-time shadows (no upright test)
+// 0x749fa0
+void CastRealTimeShadowSectorList(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
+                                     float fy, float sx, float sy, int r, int g, int b, int a, float zDist, float scale,
+                                     CPolyBunch** polys, CRealTimeShadow* flag, char* unk) {
+    CPtrNode* n = list->head;
+    while (CEntity* e = NextShadowEntity(n, minX, minY, maxX, maxY, pos, zDist, false, true))
+        CastRtShadowOnEntity(e, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag, unk);
+}
+
+// renders this frame's stored shadows (batched by type and texture) on the world around them, and on
+// the water below those that want it; then empties the list
+// 0x74a120
+void RenderStoredShadows() {
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    for (int i = 0; i < ShadowsStoredToBeRendered; i++)
+        asShadowsStored[i].flags &= ~2;
+    for (int i = 0; i < ShadowsStoredToBeRendered; i++) {
+        CRegisteredShadow* s = &asShadowsStored[i];
+        CVector pos = s->pos; // the water test below uses the last batched shadow's position, as the original
+        if (!(s->flags & 2)) {
+            SetRenderModeForShadowType(s->type);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)s->texture)->raster);
+            for (int j = i; j < ShadowsStoredToBeRendered; j++) {
+                CRegisteredShadow* t = &asShadowsStored[j];
+                if (s->type != t->type || s->texture != t->texture)
+                    continue;
+                pos = t->pos;
+                float ex = fabsf(t->fx) + fabsf(t->sx);
+                float ey = fabsf(t->fy) + fabsf(t->sy);
+                float minX = pos.x - ex, maxX = ex + pos.x;
+                float minY = pos.y - ey, maxY = ey + pos.y;
+                int x0 = SectorIndex(minX);
+                if (x0 < 0)
+                    x0 = 0;
+                int y0 = SectorIndex(minY);
+                if (y0 < 0)
+                    y0 = 0;
+                int x1 = SectorIndex(maxX);
+                if (x1 > 0x76)
+                    x1 = 0x77;
+                int y1 = SectorIndex(maxY);
+                if (y1 > 0x76)
+                    y1 = 0x77;
+                if (gScanCode < 0xffff)
+                    gScanCode++;
+                else {
+                    ClearScanCodes();
+                    gScanCode = 1;
+                }
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++) {
+                        int cx = x < 0 ? 0 : (x > 0x76 ? 0x77 : x);
+                        int cy = y < 0 ? 0 : (y > 0x76 ? 0x77 : y);
+                        CPtrList* list = &gSectors[cx + cy * 120].buildings;
+                        char tmp;
+                        if (t->realTime)
+                            CastRealTimeShadowSectorList(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy, t->sx,
+                                                            t->sy, (unsigned short)t->intensity, t->r, t->g, t->b,
+                                                            t->zDist, t->scale, 0, (CRealTimeShadow*)t->realTime, &tmp);
+                        else if (t->flags & 4)
+                            CastPlayerShadowSectorList(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy,
+                                                                   t->sx, t->sy, (unsigned short)t->intensity, t->r,
+                                                                   t->g, t->b, t->zDist, t->scale, 0, &tmp, t->type);
+                        else
+                            CastShadowSectorList(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy, t->sx,
+                                                          t->sy, (unsigned short)t->intensity, t->r, t->g, t->b,
+                                                          t->zDist, t->scale, 0, &tmp, t->type);
+                    }
+                t->flags |= 2;
+            }
+            FlushShadowBatch();
+        }
+        // on water
+        float level, wa, wb;
+        if (!(s->flags & 1) || !GetWaterLevelNoWaves(pos.x, pos.y, pos.z, &level, &wa, &wb) || !(level < s->pos.z))
+            continue;
+        float ex = fabsf(s->fx) + fabsf(s->sx);
+        float ey = fabsf(s->fy) + fabsf(s->sy);
+        int y0 = (int)floor((float)((s->pos.y - ey) * 0.5)) * 2;
+        int x1 = (int)ceil((float)((s->pos.x + ex) * 0.5)) * 2;
+        int y1 = (int)ceil((float)((s->pos.y + ey) * 0.5)) * 2;
+        gNumTempIndices = 0;
+        gNumTempVerts = 0;
+        float lenF = s->fx * s->fx + s->fy * s->fy;
+        float lenS = s->sx * s->sx + s->sy * s->sy;
+        int x0 = (int)floor((float)((s->pos.x - ex) * 0.5)) * 2;
+        if (x0 > x1)
+            goto next;
+        for (int x = x0; x <= x1; x += 2)
+            for (int y = y0; y <= y1; y += 2) {
+                unsigned short* idx;
+                CIm3DVertex* vtx;
+                ReserveShadowBatch(6, 4, &idx, &vtx);
+                static const int ox[4] = {0, 2, 0, 2};
+                static const int oy[4] = {0, 0, 2, 2};
+                for (int k = 0; k < 4; k++) {
+                    CIm3DVertex* v = vtx + k;
+                    float z = level;
+                    AddWaveToResultAtGrid(x + ox[k], y + oy[k], &z, wa, wb);
+                    float dx = (float)(x + ox[k]) - s->pos.x;
+                    float dy = (float)(y + oy[k]) - s->pos.y;
+                    float dz = 0.0f - s->pos.z;
+                    unsigned char a = (unsigned char)(int)(s->intensity * 0.6f);
+                    v->color = (((unsigned)a << 8 | s->r) << 8 | s->g) << 8 | s->b;
+                    v->u = (float)((dz * 0.0f + dy * s->sy + dx * s->sx) * 0.5 / lenS + 0.5);
+                    v->v = (float)(0.5 - (dx * s->fx + dy * s->fy + dz * 0.0f) * 0.5 / lenF);
+                    v->pos.x = (float)(x + ox[k]);
+                    v->pos.y = (float)(y + oy[k]);
+                    v->pos.z = z + 0.06f;
+                }
+                ((int*)idx)[0] = 0x10000;
+                ((int*)idx)[1] = 0x10002;
+                ((int*)idx)[2] = 0x20003;
+                CommitShadowBatch();
+            }
+        FlushShadowBatch();
+    next:
+        gNumTempIndices = 0;
+        gNumTempVerts = 0;
+    }
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSWRAP);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
+    ShadowsStoredToBeRendered = 0;
+}
+
+
+// builds static shadow i's polygons from the buildings in every repeat sector its rectangle touches
+// 0x74af30
+void GeneratePolysForStaticShadow(short i) {
+    CStaticShadow* s = &aStaticShadows[i];
+    CVector p = s->pos;
+    float ex = fabsf(s->fx) + fabsf(s->sx);
+    float ey = fabsf(s->fy) + fabsf(s->sy);
+    float minX = p.x - ex, maxX = p.x + ex;
+    float minY = p.y - ey, maxY = p.y + ey;
+    int x0 = SectorIndex(minX);
+    if (x0 < 0)
+        x0 = 0;
+    int y0 = SectorIndex(minY);
+    if (y0 < 0)
+        y0 = 0;
+    int x1 = SectorIndex(maxX);
+    if (x1 > 0x76)
+        x1 = 0x77;
+    int y1 = SectorIndex(maxY);
+    if (y1 > 0x76)
+        y1 = 0x77;
+    if (gScanCode < 0xffff)
+        gScanCode++;
+    else {
+        ClearScanCodes();
+        gScanCode = 1;
+    }
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            int cx = x < 0 ? 0 : (x > 0x76 ? 0x77 : x);
+            int cy = y < 0 ? 0 : (y > 0x76 ? 0x77 : y);
+            CastShadowSectorList(&gSectors[cx + cy * 120].buildings, minX, minY, maxX, maxY, &p, s->fx,
+                                          s->fy, s->sx, s->sy, 0, 0, 0, 0, s->zDist, s->scale, &s->polys,
+                                          &s->light, 0);
+        }
+}
+// keeps (or creates) the static shadow `id`, faded beyond 3/4 of drawDist; false only when a new one
+// got no polygons
+// 0x74b1d0
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
+                       float drawDist, char temporary, float upDist) {
+    CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    float d2 = (pos->y - c->y) * (pos->y - c->y) + (pos->x - c->x) * (pos->x - c->x);
+    if (!(d2 < drawDist * drawDist)) {
+        if (drawDist != 0.0f)
+            return true;
+    } else if (drawDist != 0.0f) {
+        float d = sqrtf(d2);
+        if (!(d < drawDist * 0.75)) {
+            float f = (float)(1.0 - (d - drawDist * 0.75) * (4.0 / drawDist));
+            intensity = (unsigned short)(int)(intensity * f);
+            r = (unsigned char)(int)(r * f);
+            g = (unsigned char)(int)(g * f);
+            b = (unsigned char)(int)(f * b);
+        }
+    }
+    short i;
+    for (i = 0; i < 0x30; i++) {
+        CStaticShadow* s = &aStaticShadows[i];
+        if (s->id != id || !s->polys)
+            continue;
+        if ((fabsf(pos->x - s->pos.x) < upDist && fabsf(pos->y - s->pos.y) < upDist) ||
+            (fabsf(pos->x - s->pos.x) < 0.05f && fabsf(pos->y - s->pos.y) < 0.05f && fabsf(pos->z - s->pos.z) < 2.0f &&
+             s->fx == fx && s->fy == fy && s->sx == sx && s->sy == sy)) {
+            s->zDist = zDist;
+            s->type = type;
+            s->scale = scale;
+            s->texture = tex;
+            s->intensity = intensity;
+            s->r = r;
+            s->g = g;
+            s->b = b;
+            s->temporary = temporary;
+            s->justCreated = 1;
+            s->time = gTimeMs;
+            return true;
+        }
+        s->Free();
+        goto create;
+    }
+    for (i = 0; i < 0x30; i++)
+        if (!aStaticShadows[i].polys)
+            break;
+    if (i == 0x30)
+        return true;
+create:
+    {
+        CStaticShadow* s = &aStaticShadows[i];
+        s->id = id;
+        s->zDist = zDist;
+        s->type = type;
+        s->scale = scale;
+        s->texture = tex;
+        s->intensity = intensity;
+        s->r = r;
+        s->g = g;
+        s->b = b;
+        s->pos.x = pos->x;
+        s->pos.y = pos->y;
+        s->fx = fx;
+        s->pos.z = pos->z;
+        s->fy = fy;
+        s->justCreated = 1;
+        s->temporary = temporary;
+        s->sx = sx;
+        s->time = gTimeMs;
+        s->sy = sy;
+        GeneratePolysForStaticShadow(i);
+        if (!s->polys)
+            return false;
+    }
+    return true;
+}
+
+// 0x74b5d0
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
+    if (CanUseStencilShadows() || (short)gCurColours.field_48_32 == 0)
+        return;
+
+    short intensity = (short)gCurColours.field_48_32;
+    CVector position = *PLACEABLE_POS(vehicle);
+    CVector* camPos = PLACEABLE_POS(&gCamera); // operator- and the vector ops are inline in the original
+    CVector displacement;
+    displacement.x = position.x - camPos->x;
+    displacement.y = position.y - camPos->y;
+    displacement.z = position.z - camPos->z;
+    float distanceSquared = displacement.x * displacement.x + displacement.y * displacement.y;
+    if (gCutsceneRunning)
+        distanceSquared = (float)(distanceSquared / (gCamera.LODDistMultiplier * gCamera.LODDistMultiplier * 4.0));
+    float range = kind == 5 ? 288.0f : (kind >= 2 && kind <= 4 ? 144.0f : 18.0f);
+    if (!(distanceSquared < range * range))
+        return;
+    float distance = sqrtf(distanceSquared);
+    float fadeStart = range * 0.75f;
+    if (fadeStart <= distance)
+        intensity = (short)(int)((1.0f - (distance - fadeStart) / (range - fadeStart)) * intensity);
+
+    CColModel* bounds = vehicle->GetColModel();
+    float width = bounds->m_vecMax.x - bounds->m_vecMin.x;
+    float length = bounds->m_vecMax.y - bounds->m_vecMin.y;
+    float centerFactor = 1.0f;
+    switch (vehicle->m_modelIndex) {
+        case 0x1a1:
+        case 0x1a9:
+        case 0x1bf:
+        case 0x1d5:
+        case 0x1e7:
+        case 0x1f1:
+            width *= 3.0f;
+            length *= 1.4f;
+            centerFactor = 0.5f;
+            break;
+        case 0x1c0:
+        case 0x1cd:
+        case 0x1ce:
+        case 0x1e1:
+        case 0x1fd:
+        case 0x1fe:
+        case 0x209:
+        case 0x20a:
+            length *= 1.2f;
+            centerFactor = 0.05f;
+            break;
+        case 0x1cf:
+        case 0x1d4:
+        case 0x20b:
+            length *= 1.5f;
+            centerFactor = 0.03f;
+            break;
+        case 0x1d1:
+        case 0x1f5:
+            length *= 1.5f;
+            width *= 2.0f;
+            centerFactor = 0.2f;
+            break;
+        case -2:
+            length *= 0.9f;
+            width *= 0.4f;
+            break;
+        case 0x21b:
+            return;
+    }
+
+    const CMatrix& matrix = *vehicle->m_matrix;
+    float center = (length * 0.5f - bounds->m_vecMax.y) * centerFactor;
+    position.x -= center * matrix.up.x;
+    position.y -= center * matrix.up.y;
+    void* texture = gShadowTextures[0];
+    float height = 4.5f;
+    switch (kind) {
+        case 1: {
+            float widen = (float)(fabsf(((CBike*)vehicle)->m_leanAngle) * 5.092957973480225 + 1.0);
+            if ((vehicle->m_typeStatus & 0xf8) == 0x20 && fabsf(matrix.right.z) > 0.6f)
+                widen += fabsf(matrix.right.z) * 4.0f;
+            width *= widen;
+            texture = gShadowTextures[3];
+            break;
+        }
+        case 2:
+            texture = gShadowTextures[2];
+            if (vehicle == FindPlayerVehicle(-1, false)) // the original repeats this lookup per case group
+                height = 50.0f;
+            break;
+        case 3:
+        case 5:
+            texture = gShadowTextures[4];
+            if (vehicle == FindPlayerVehicle(-1, false))
+                height = 50.0f;
+            intensity = (short)gCurColours.field_48_32;
+            break;
+        case 4:
+            length *= 1.5f;
+            width *= 2.2f;
+            texture = gShadowTextures[4];
+            break;
+    }
+
+    const CVector vertical = CVector(0.0f, 0.0f, 1.0f);
+    CVector side;
+    side = CrossProduct(matrix.up, vertical);
+    float sideLength = sqrtf(side.x * side.x + side.y * side.y);
+    if (sideLength < 0.5f) {
+        side.x = side.x / sideLength * 0.5f;
+        side.y = side.y / sideLength * 0.5f;
+    }
+    if (matrix.at.z < 0.0f) {
+        side.x = -side.x;
+        side.y = -side.y;
+    }
+    if ((kind == 1 && fabsf(matrix.right.z) > 0.6f) || (kind == 2 && fabsf(matrix.right.z) > 0.57f))
+        side = matrix.at;
+
+    CVector front = kind == 2 && fabsf(matrix.up.z) > 0.57f ? matrix.at : matrix.up;
+    // the scalar products are written out: the original inlines operator* here
+    float fs = length * 0.5f;
+    front.x = fs * front.x;
+    front.y = fs * front.y;
+    front.z = fs * front.z;
+    float ss = (matrix.at.z > 0.0f ? width : -width) * 0.5f;
+    side.x = ss * side.x;
+    side.y = ss * side.y;
+    side.z = ss * side.z;
+    bool force = (vehicle->m_vehicleLowerFlagBytes[0] & 0x80) || vehicle == FindPlayerVehicle(-1, false);
+    CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
+    unsigned char color = (unsigned char)intensity;
+    if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.1f && !force) { // Magnitude, inline
+        StoreStaticShadow(MakeEffectId(vehicle, 1), 1, texture, &position, front.x, front.y, side.x, side.y,
+                          intensity, color, color, color, 4.5f, 1.0f, 0.0f, 0, 0.1f);
+    } else {
+        StoreShadowToBeRendered(1, texture, &position, front.x, front.y, side.x, side.y,
+                                intensity, color, color, color, height, force, 1.0f, 0, force);
+    }
+}
+
+
+// 0x74bdc0
+void StoreVehicleLightShadow(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* position,
+                                    float frontX, float frontY, float sideX, float sideY,
+                                    unsigned char red, unsigned char green, unsigned char blue, float rearRange) {
+    int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
+    bool unrestricted = mode == 1 || mode == 0x25 || gCutsceneRunning;
+    const CVector& camera = *PLACEABLE_POS(&gCamera);
+    float x = position->x - camera.x;
+    float y = position->y - camera.y;
+    float distanceSquared = x * x + y * y;
+    if (!unrestricted) {
+        if (!(distanceSquared < 729.0f) || x * gCamera.CamFrontXNorm + y * gCamera.CamFrontYNorm <= -rearRange)
+            return;
+        float distance = sqrtf(distanceSquared);
+        if (20.25f <= distance) {
+            float fade = (float)(1.0 - (distance - 18.0) / 9.0);
+            red = (unsigned char)(int)(red * fade);
+            green = (unsigned char)(int)(green * fade);
+            blue = (unsigned char)(int)(blue * fade);
+        }
+    }
+    CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
+    // the original looks up the player's vehicle in each branch (once in the test, once for the argument)
+    if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.4f && vehicle != FindPlayerVehicle(-1, false)) { // Magnitude, inline
+        StoreStaticShadow((uintptr_t)vehicle + idOffset, 2, texture, position, frontX, frontY, sideX, sideY,
+                          128, red, green, blue, 6.0f, 1.0f, 0.0f, 0, 0.4f);
+    } else {
+        bool playerVehicle = vehicle == FindPlayerVehicle(-1, false);
+        StoreShadowToBeRendered(2, texture, position, frontX, frontY, sideX, sideY,
+                                128, red, green, blue, 6.0f, 0, 1.0f, 0, playerVehicle);
+    }
+}
+
+// a static shadow for a pole of the entity at offset (x y z) in its space, cast away from the sun
+// (name and parameters: re3 CShadows, same name without the address)
+// 0x74c090
+void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id) {
+    if (CanUseStencilShadows())
+        return;
+    short s = gCurColours.m_nPoleShadowStrength;
+    if (!s)
+        return;
+    CMatrixLink* m = e->m_matrix;
+    if (m && !(0.5f <= m->at.z))
+        return;
+    if (!m) {
+        e->AllocateMatrix();
+        (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
+    }
+    m = e->m_matrix;
+    int a = (int)((m->at.z - 0.5) * s + (m->at.z - 0.5) * s);
+    CVector* ep = m ? &m->pos : e->m_placement.GetPos();
+    CVector pos = *ep;
+    m = e->m_matrix;
+    pos.x += m->up.x * y + x * m->right.x;
+    pos.y += m->right.y * x + m->up.y * y;
+    pos.z += z;
+    float half = (float)(height * 0.5);
+    float fx = -gSunDirs[gTimeCycleIndex][0] * half;
+    float fy = -gSunDirs[gTimeCycleIndex][1] * half;
+    pos.x += fx;
+    pos.y += fy;
+    StoreStaticShadow(MakeEffectId(e, 0x33 + id), 1, gShadowTextures[11], &pos, fx, fy,
+                      width * gShadowSideX[gTimeCycleIndex],
+                      width * gShadowSideY[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
+                      40.0f, 0, 0.0f);
+}
+
+// draws the live ones (fading over their last quarter), drops expired ones; every 4 frames a lit
+// petrol shadow sets the nearest petrol shadow within 3 alight, and the nearest on its far side
+// 0x74c2a0
+void UpdatePermanentShadows() {
+    for (int i = 0; i < 48; i++) {
+        CPermanentShadow* p = &aPermanentShadows[i];
+        unsigned char t = p->type;
+        if (!t)
+            continue;
+        unsigned age = gTimeMs - p->start;
+        if (!(age < p->life)) {
+            p->type = 0;
+            continue;
+        }
+        bool ok;
+        unsigned q = p->life * 3 >> 2;
+        if (age < q)
+            ok = StoreStaticShadow((uintptr_t)p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy, p->intensity, p->r, p->g,
+                                   p->b, p->zDist, 1.0f, 40.0f, 0, 0.0f);
+        else {
+            float f = 1.0f - (float)(age - q) / (float)(p->life >> 2);
+            ok = StoreStaticShadow((uintptr_t)p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy,
+                                   (unsigned short)(int)(p->intensity * f), (unsigned char)(int)(p->r * f),
+                                   (unsigned char)(int)(p->g * f), (unsigned char)(int)(f * p->b), p->zDist, 1.0f,
+                                   40.0f, 0, 0.0f);
+        }
+        if (!ok && p->type != 8)
+            p->type = 0;
+    }
+    if (CTimer::m_FrameCounter & 3)
+        return;
+    for (int i = 0; i < 48; i++) {
+        CPermanentShadow* s = &aPermanentShadows[i];
+        if (s->type != 5)
+            continue;
+        s->type = 6;
+        s->start = gTimeMs;
+        s->life = 2000;
+        int best = -1;
+        float bd = 3.0f;
+        for (int k = 0; k < 48; k++) {
+            CPermanentShadow* c = &aPermanentShadows[k];
+            if (c->type != 4 && c->type != 8)
+                continue;
+            CVector d;
+            d.x = s->pos.x - c->pos.x;
+            d.y = s->pos.y - c->pos.y;
+            d.z = s->pos.z - c->pos.z;
+            float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            if (bd > dist) {
+                best = k;
+                bd = dist;
+            }
+        }
+        if (best < 0)
+            continue;
+        CPermanentShadow* f = &aPermanentShadows[best];
+        f->type = 7;
+        gFireManager.StartFireAt(f->pos, 1.8f, 0, 0, 2000, 0, 1);
+        float ox = f->pos.x - s->pos.x;
+        float oy = f->pos.y - s->pos.y;
+        best = -1;
+        bd = 3.0f;
+        for (int k = 0; k < 48; k++) {
+            CPermanentShadow* c = &aPermanentShadows[k];
+            if (c->type != 4 && c->type != 8)
+                continue;
+            CVector d;
+            d.x = s->pos.x - c->pos.x;
+            d.y = s->pos.y - c->pos.y;
+            d.z = s->pos.z - c->pos.z;
+            float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            if (bd > dist && (c->pos.y - s->pos.y) * oy + (c->pos.x - s->pos.x) * ox < 0.0) {
+                best = k;
+                bd = dist;
+            }
+        }
+        if (best >= 0) {
+            aPermanentShadows[best].type = 7;
+            gFireManager.StartFireAt(aPermanentShadows[best].pos, 1.8f, 0, 0, 2000, 0, 1);
+        }
+    }
+    for (int i = 0; i < 48; i++)
+        if (aPermanentShadows[i].type == 7)
+            aPermanentShadows[i].type = 5;
+}
+
+// three red markers (type 1) at pos for id, sized 0.8, 0.9 and 1 times max(forwardX, -sideY) (other arguments
+// unused)
+// 0x74c740
+void RenderIndicatorShadow(intptr_t id, int type, int texture, CVector* pos, float forwardX, float forwardY, float sideX, float sideY, int brightness) {
+    float p[3] = {pos->x, pos->y, pos->z};
+    float ny = -sideY;
+    float s = ny >= forwardX ? ny : forwardX;
+    PlaceMarkerSet(id, 1, (CVector*)p, (float)(s * 0.800000011920929), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    s = ny >= forwardX ? ny : forwardX;
+    PlaceMarkerSet(id, 1, (CVector*)p, (float)(s * 0.8999999761581421), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    s = ny >= forwardX ? ny : forwardX;
+    PlaceMarkerSet(id, 1, (CVector*)p, s, 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+}
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// 0.0004f * 10.0 (230 copies).
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x74c870
+void* __fastcall DeadCode_74c870(void* self) { return self; }

@@ -1,0 +1,94 @@
+# Reviewed accesscheck findings: `0xADDR KIND  # reason`. See tools/accesscheck.py.
+0x698f80 SIGNFIELD  # tool false positive: word +0x4 conflates the route's nodes[0] (movzx at 0x69930d) with a path node's position shorts (original fild's them from memory, ours movsx+fild); see toolbugs-A
+0x6236b0 SIGN  # type >= 7 && type <= 16: ours folds to sub/ja, the original keeps cmp/jl + cmp/jg (0x6238a8, 0x6238ad); same set of values
+0x4c42b0 SIGN  # 1 <= x <= 6: ours folds to an unsigned range test, the original two signed compares (0x4c4356, 0x4c435b); same values
+0x629540 SIGN  # 7 <= type <= 16 folded to sub/ja in ours; original two signed compares (0x6296d7, 0x6296dc)
+0x4658c0 SIGN  # both operands are sums of 3-bit fields (0..14): signed jle at 0x46597f and our unsigned compare agree
+0x612240 SIGN  # loop end `pointer < array end`: original jl on the end address (0x6122e4), ours unsigned pointer compare; same for user-space addresses
+0x6123b0 SIGN  # same loop end compare as 0x612240 (0x61245e)
+0x613b80 SIGN  # loop end `q < members + 7`: original jl against the array end (0x613bcd)
+0x6b8e00 SIGN  # loop end over the entity pool (add 0x190; cmp ebx, 0xc103f0; jl at 0x6b8eda): pointer compare, same for user-space addresses
+0x672630 SIGN  # switch lowering: ours a jump table (sub/cmp/ja), the original a compare chain (cmp 0x336; jg at 0x672658); same case values
+0x6ba470 SIGN  # ours calls the CurWeapon_76dcb0 helper where the original inlines the movsx of the weapon slot (0x6ba6ff, 0x6ba86d, 0x6ba91a); m_currentWeaponSlot is signed char in the header
+0x613b80 FIELD  # UNREVIEWED: draft, read-only extra read (member copy loop, see SIGN row)
+0x604a80 FIELD  # callee difference (calls original 27, ours 28): a destructor part is inlined on one side; read only
+0x669c50 FIELD  # callee difference (calls original 17, ours 13); read only
+0x673850 FIELD  # callee difference (calls original 35, ours 28); read only
+0x69db60 FIELD  # callee difference listed in build/calldiff.tsv; read only
+0x669c50 WRITE  # same store as the original: lea edi,[esi+0xc]; mov [edi],ecx at 0x669dc9 (tool lost the lea tag across a merge)
+0x69c030 NOWRITE  # the original's stores at 0x69c0e6..0x69c0f5 copy this+0xc..0x14 onto themselves (mov edx,[esi+0xc]; mov [esi+0xc],edx): no state change
+0x4bb600 NOWRITE  # the original's `and [ped+0x46c], -4` (0x4bba1d) is inside our non-inlined PushAway_4bb helper (m_nPedFlags &= ~3)
+0x4bbb40 NOWRITE  # same as 0x4bb600: and [ped+0x46c], -4 at 0x4bc361 is inside PushAway_4bb
+0x664260 NOWRITE  # the original inlines the CTaskComplexEnterCar ctor stores into the DragPed ctor, ours calls 0x65da60 (unit boundary, see AGENTS.md)
+0x63c450 STRIDE  # idx * 0x88 as imul in the original, ours computes the same product with shifts/lea
+0x695320 STRIDE  # (x * 2 ^ field) & 2 versus (x * -2 ^ field) & 2: bit 1 is the same
+0x4eb120 SIGNFIELD  # ids[i+300] (+0x258) is loaded movzx but only tested as si and movsx'd before use (ours 0x85); original movsx at 0x4eb1d7; tool lookahead stopped at js
+0x503630 SIGNFIELD  # original loads +0x14e movzx then cwde (signed, 0x503970..0x503985); ours movsx: same value
+0x41ea40 SIGNFIELD  # ours switches on the mission byte with 8-bit code (mov al,[+0x3ba]; add al,-2; cmp al,0x42); the original widens with movsx (0x41eb62) to the same range test: same result for every value
+0x705160 SIGNFIELD  # CColData::m_nNumTriangles saved/restored as short: ours loads movzx, spills, and tests it with `cmp ax,-1` (signed 16-bit); original movsx (0x70522a/0x70523e)
+0x705160 SIGN  # same two loads: movzx + cmp ax,-1 is a signed 16-bit test, same result for every value
+0x705c80 SIGNFIELD  # z loaded movzx ebx,[..+4] and sign-extended later by movsx ecx,bx (ours 0xea); original movsx at 0x705d40; same value (lookahead window of 8 too short)
+0x70f430 SIGN  # model index compared only with == constants: ours movzx + cmp ax,imm16 (0x3b..0x51), original movsx + sub/je (0x70f46b); equal for every value
+0x4278e0 SIGN  # original range-checks the corner switch (0x4279ef cmp edx,3; ja); ours loops corner 0..3 so the switch has no check and only the loop jl is signed; no value of corner differs
+0x4e3bb0 SIGN  # bits>>3: original shr ax,3 on a WORD (0x4e3c39), ours sar on int; the bit depth is 8/16/24 (never negative), so equal; an unsigned cast made the match score worse
+0x6f85b0 SIGN  # id in 0xa2..0xae: original two signed compares (0x6f873b..0x6f8747), ours the folded unsigned range test (sub; cmp; ja): identical for every int
+0x76cee0 SIGN  # end-of-table test of a pointer: original jge on the int-typed address (0x76cf15), ours a pointer compare; table lies below 2^31 in the original and the walked range is the same
+0x4f1760 FIELD  # tool: ours +0x12c is the switch index-table load movzx edx,[ecx+table], not a field of this; calls 18 vs 17: one inlined helper
+0x423bf0 WRITE  # tool lost the ecx tag in the original at a branch join: the original does store *angle (fstp [ecx] at 0x423f1e, 0x423f2f, 0x423f5d; ecx = [ebp+0x14] from 0x423e2d)
+0x52adc0 WRITE  # tool state merge: at 0x52b182/0x52b4e8 the original esi is still `this` (add esi,0x86c at 0x52afaf is on another path), so original and ours both store m_bUseNearClipScript (+0x31) and m_fNearClipScript (+0x138)
+0x52adc0 NOWRITE  # same: the original stores this+0x31 / this+0x138 (0x52b182, 0x52b186, 0x52b4e8, 0x52b4ee); the tag +0x9a4/+0x1975/+0x1a7c came from a wrong esi rebase (+0x86c) carried over from another path
+0x7322a0 WRITE  # tool: the original reuses [ebp+8] as the local random digit (0x7322f0.. 'mov cl,[ebp+8]') so arg0 (s) is tracked wrong after it; the original stores s[i]=' ', s[i+1..i+3] in the same order ([esi+edi], +1, +2, -1 after i+=4) as ours
+0x6e5090 STRIDE  # original indexes the 0x2c-byte wheel CColPoint array with imul (0x6e5225, 0x6e5246: surfaceB at +0x683 = [i*0x2c+0x658+0x2b]); ours walks m_wheelColPoints[i] with a strength-reduced pointer: same element and field
+0x6d8e40 STRIDE  # ours indexes the 0x2c-byte wheel CColPoint array with imul (0x3a0, 0x51b); the original walks it with a running pointer (no imul in 0x6d8e40..0x6d9500): same element size
+0x6d6d70 NOWRITE  # INCOMPLETE DRAFT, not harmless: ProcessBuoyancy is 19% matched (original calls 48, ours 9): stores at +0x44[24] (0x6d6ee2), +0x428 (0x6d7234), +0x84c (0x6d701f) are not written yet
+0x71ab90 WRITE  # tool: our slice ends in the switch index table and jump table (0x71ac85..0x71ad4d), decoded as 'add [ecx],eax' stores; table_start() did not cut them (their relocations are not 4 bytes apart in our object). The function body itself stores only m_hornTimer (+0x514) and flag byte +0x42d like the original (0x71ac0d, 0x71ac1d)
+0x5d1570 SIGN  # same cwde-after-movzx pattern as the SIGNFIELD row
+0x40b630 SIGNFIELD  # tool: base register offsets differ (esi = &modelIndex vs &pos.y in the original), so [reg+0] is not the same field (0x40b839)
+0x40b0e0 SIGNFIELD  # tool: same base-register-offset mismatch as StreamGangs 0x40b630 (0x40b4d6)
+0x4708b0 SIGNFIELD  # (char)typeStatus is masked with 7 before use, so the sign cannot change the result (original 0x471094)
+0x47a1c0 SIGNFIELD  # the byte at +0x32 is only a boolean test (neg; sbb), sign irrelevant (original 0x47aa7c)
+0x470800 SIGN  # same cwde-after-movzx pattern, on the original side
+0x49f9e0 SIGNFIELD  # tool pairing: the header fields +0xc/+0xe/+0x14 are short as in the original; the original reads other base objects through inlined getters (0x49fd11)
+0x457a40 SIGNFIELD  # tool: ours is movzx ecx then movsx esi,cx after a jle; the lookahead stops at conditional jumps (original 0x457f77)
+0x4599e0 SIGNFIELD  # tool: base register offsets differ (esi = &modelIndex vs &pos.y); [reg+0] is not the same field (0x459a23)
+0x5f96a0 SIGN  # pointer-end loop compare against a global array: jl in the original, jb in ours; addresses are below 2^31 so the result is the same (0x5f9726)
+0x6350a0 SIGN  # pointer-end loop compare: jl vs jb on addresses below 2^31 (0x6350c4)
+0x635420 SIGN  # pointer-end loop compare: jl vs jb on addresses below 2^31 (0x6354e3)
+0x45b480 SIGN  # pointer-end loop compare: jl vs jb on addresses below 2^31 (0x45b534)
+0x45d810 SIGN  # pointer-end loop compare: jl vs jb on addresses below 2^31 (0x45d8d4)
+0x72f8b0 SIGN  # pointer-end loop compare: jl vs jb on addresses below 2^31 (0x72f94f)
+0x447440 SIGN  # range check folded to (unsigned)(x-K) <= N in ours; same set of ints as the original's two signed compares (0x4474c2)
+0x48d070 SIGN  # range check folded to (unsigned)(x-K) <= N in ours; same set of ints (0x48d086)
+0x5a3950 SIGN  # range check folded to (unsigned)(x-K) <= N in ours; same set of ints (0x5a3962)
+0x4d71b0 SIGN  # RasterTracking: a global used as this, the rows are tool noise (0x4d7267)
+0x4d5d50 SIGN  # RasterTracking global used as this, same noise as 0x4d71b0 (0x4d5db4)
+0x4d4c50 FIELD  # RasterTracking global used as this, same noise as 0x4d71b0
+0x48b160 SIGN  # UNVERIFIED: ours uses an unsigned colour shift, the original a signed one (0x48b1e1); the value is a 0..255 byte mix, ScriptDebugCircle2D is a debug draw (37% matched)
+0x48b160 STRIDE  # UNVERIFIED: imul 0xc00000 comes from the colour shift in ours (same function as the SIGN row)
+0x4dd630 SIGN  # UNVERIFIED: UpdateClumpAnim flag byte read as bitfield; the bool test is sign independent (0x4dd769, 0x4dd6aa)
+0x77af50 SIGN  # UNVERIFIED: sar vs shr on a value that is non-negative in this function (0x77af75); function not matched
+0x455dc0 FAR  # ours addresses ThePaths array entries by displacement (0x804, 0xa44); the original indexes through a register
+0x5cd260 FIELD  # tool: the original copies the 40-byte struct with rep movsd, which the tool does not model
+0x515a70 FIELD  # tool: ours unrolls the 16-slot loop by 4, reading the same fields at other offsets
+0x515b40 FIELD  # tool: ours unrolls the 16-slot loop by 4, reading the same fields at other offsets
+0x5ca8b0 FIELD  # CRT strcmp: the original is unrolled by 2, ours is a draft of it
+0x55fea0 FIELD  # tool: loop strength reduction changes the base register of the matrix reads
+0x55fff0 FIELD  # tool: loop strength reduction changes the base register of the matrix reads
+0x5737b0 FIELD  # tool: the original reads [esi+0x960] after mov esi,ecx, the tracker lost the register
+0x6377a0 FIELD  # the original is a usercall function (eax camera, edi out vector, ecx out float); ours is drafted with stack args and its only caller (platform.cpp) is consistent
+0x6377a0 NOWRITE  # same usercall draft as the FIELD row
+0x457140 WRITE  # tool: ours unrolls the 40x40 loop by 4 with [ecx+0x10..0x40]; the original strides through an index register
+0x457720 WRITE  # tool: same unrolled-by-4 loop as 0x457140
+0x405cc0 NOWRITE  # DIFFERENT: the original relocates a binary-IPL header field in place (add [edi+0x18],ecx at 0x405d3c); ours computes data+offset without storing back; the buffer is not read again in this function
+0x5524d0 NOWRITE  # tool: memset() of the first 0x60 / 0xa8 bytes is a rep stos in ours, not modelled; original stores the same bytes (0x5524dd, 0x55255f)
+0x590b70 NOWRITE  # tool: ours toggles m_onOffOptions[o] through an index; the original has one case per byte +0xad..+0xb2 (0x590be2)
+0x5d51c0 NOWRITE  # UNVERIFIED: calls original 12 vs ours 6, the store at 0x5d52ba is probably inside an inlined callee; function not matched
+0x5b41e0 FIELD  # UNVERIFIED: CBreakObject draft, not matched
+0x75a600 STRIDE  # UNVERIFIED: UpdateShadowRecs draft, imul 0x6c only in ours
+0x4503a0 STRIDE  # UNVERIFIED: ProcessForDisplay, imul 0x64 only in the original (probably a divide-by-100 constant folded differently)
+0x5f0d00 STRIDE  # imul 0xc800 in the original vs 0xffff3800 in ours: the same multiplier modulo 2^16 for a short result
+0x74e200 STRIDE  # UNVERIFIED: RegisterStreak, imul 0x54 only in the original; draft not matched
+0x434f80 FIELD  # tool: ours reuses the arg0 stack slot as a local (mov [ebp+8],eax at +0x6f, +0x77) and reloads it
+0x474850 FIELD  # callee difference (calls original 21, ours 22); read only
+0x772e30 FIELD  # tool: ours reads +0x4a0 through [ebp+0x1c] (0x185) which is the spilled owner (the slot of arg 'd' is reused at 0xb8/0xdb); the original reads the same +0x4a0 via edi (0x772fba)
+0x682570 FIELD  # UNREVIEWED: appeared after the indexed-operand tool change; ours reads this+0x488, the original does not name it

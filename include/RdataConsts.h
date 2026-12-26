@@ -1,0 +1,5 @@
+#pragma once
+// Read-only floating-point constants of .rdata: one declaration per address, shared by every unit.
+// Type = operand size of the x87 instructions that read it (QWORD: double, DWORD: float).
+extern float gLightShapes[5][6]; // 0x94d078 (five light shapes, three 2d corners each; Glass.cpp gLightShapes)
+// .rdata operands of the vehicle code (Vehicle.cpp)

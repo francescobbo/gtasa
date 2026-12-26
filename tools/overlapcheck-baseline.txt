@@ -1,0 +1,4 @@
+# pairs of defined globals with overlapping 32-bit ranges, reviewed (tools/overlapcheck.py)
+gCoverPoints gSounds
+gGangCars gPedTypeCounts_c9bf78
+gText gCdMessage_94998c

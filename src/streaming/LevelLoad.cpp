@@ -1,0 +1,176 @@
+// Boundary: unproven: objmap high at 0x5483f0; col buffer loader and object instance loader (0x5483f0-0x548620, 0x548620-0x548680)
+#include "Common.h"
+#include "ShadowLights.h"
+#include "ColourSet_577.h"
+#include "RwFileFunctions.h"
+#include "CColFileHeader.h"
+#include "ColPoint.h"
+#include "Maths.h"
+#include "Rect.h"
+#include "Pickups.h"
+#include "Darkel.h"
+#include "TheScriptsData.h"
+#include "Sprite2d.h"
+#include "DataGlobals.h"
+#include "AudioZones.h"
+#include "RealTimeShadowManager.h"
+#include "App.h"
+#include "Text.h"
+#include "Pad.h"
+#include "AudioEngine.h"
+#include "TaskManager.h"
+#include "PedIntelligence.h"
+#include "AudioEngine.h"
+#include "Camera.h"
+#include "Ped.h"
+#include "Physical.h"
+#include "Vehicle.h"
+#include "PlayerPed.h"
+#include "Automobile.h"
+#include <new>
+#include "Task.h"
+#include "RGBA.h"
+#include "PathFind.h"
+#include "FxManager.h"
+#include "BreakManager.h"
+#include "InteriorMgr.h"
+#include "ProcObjMan.h"
+#include "WaterCreatureManager.h"
+#include "Object.h"
+#include "ColModel.h"
+#include "ColData.h"
+#include "Vector2D.h"
+#include "Fire.h"
+#include "VehicleModelInfo.h"
+#include "EntryInfoNode.h"
+#include "EntryInfoList.h"
+#include "FireMgr.h"
+#include "Vector.h"
+#include "World.h"
+#include "Fx.h"
+#include "RpAtomic.h"
+#include "ColData.h"
+#include "DamageMgr.h"
+#include "PedIntelligence.h"
+#include "TaskManager.h"
+#include "Pad.h"
+#include "Cam.h"
+#include "PtrVec.h"
+#include "LoadMonitor.h"
+#include <math.h>
+#include <string.h>
+#include <direct.h>
+#include <stdio.h>
+#include <ctype.h>
+#include <windows.h>
+#include <d3d9.h>
+#include <dinput.h>
+#include "RwGlobals.h"
+#include "BaseModelInfo.h"
+#include "StaticObjects.h"
+#include "RwCamera.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "TimeInfo.h"
+#include "IkMgr.h"
+#include "MenuMgr.h"
+#include "InterestingEvents.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "OnscreenTimer.h"
+#include "AEAudioGameState.h"
+#include "List.h"
+#include "Pools.h"
+#include "PlayerInfo.h"
+#include "PsGlobal.h"
+#include "KeyboardState.h"
+#include "MouseState.h"
+#include "FileObjectInstance.h"
+#include "ColPool.h"
+#include "ControllerState.h"
+#include "ControllerConfig.h"
+#include "IKBone.h"
+#include <vector>
+#include "PtrListDouble.h"
+#include "ControllerCameraDrafts.h"
+#include "rw_api.h"
+#include "TextFunctions.h"
+#include "RwHelpers.h"
+#include "Crime.h"
+#include "Font.h"
+#include "Hash.h"
+#include "ModelInfoClasses.h"
+#include "SaveFiles.h"
+#include "AnimatedBuilding.h"
+#include "ColStore.h"
+#include "LevelLoad.h"
+#include "PlantRecords.h"
+class CEntity;
+class CPed;
+
+
+struct RwRect;
+
+
+
+
+// a streamed .col (after the first time): each entry reloads the col model of its model (found by
+// id, else by name within the slot's id range)
+// 0x5483f0
+bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
+    CBaseModelInfo* mi = 0;
+    while (size > 8) {
+        const int* h = (const int*)buf;
+        int len = h[1];
+        size -= 8;
+        int ver;
+        switch (h[0]) {
+            case 0x4c4c4f43: ver = 0; break;
+            case 0x324c4f43: ver = 1; break;
+            case 0x334c4f43: ver = 2; break;
+            case 0x344c4f43: ver = 3; break;
+            default: return true;
+        }
+        char name[0x18];
+        memcpy(name, buf + 8, 0x16);
+        unsigned id = ((const CColFileHeader*)buf)->id;
+        const char* body = buf + sizeof(CColFileHeader);
+        mi = id < 20000 ? gModelInfos[id] : 0;
+        if (!mi || mi->m_nKey != HashKeyUpper(name)) {
+            int minId = gColPool->flags[slot].free ? 0 : gColPool->objects[slot].minId;
+            int maxId = gColPool->flags[slot].free ? 0 : gColPool->objects[slot].maxId;
+            mi = GetModelInfoInRange(name, minId, maxId);
+        }
+        if (mi && ((mi->m_nFlags >> 7) & 1)) {
+            CColModel* col = mi->m_pColModel;
+            if (!col) {
+                col = new CColModel;
+                mi->SetColModel(col, true);
+            }
+            switch (ver) {
+                case 0: LoadCollisionModel(body, col, name); break;
+                case 1: LoadCollisionModelVer2(body, len - 0x18, col, name); break;
+                case 2: LoadCollisionModelVer3(body, len - 0x18, col, name); break;
+                case 3: LoadCollisionModelVer4(body, len - 0x18, col, name); break;
+            }
+            col->m_colSlot = (char)slot;
+            if (mi->GetModelType() == 1)
+                SetProcObjFlag(mi);
+        }
+        buf += len + 8;
+        size -= len;
+    }
+    return true;
+}
+
+// inst line: "id model area x y z qx qy qz qw lod"
+// 0x548620
+CEntity* LoadObjectInstance(const char* l) {
+    CFileObjectInstance inst;
+    char name[24];
+    sscanf(l, "%d %s %d %f %f %f %f %f %f %f %d", &inst.model, name, &inst.flags, &inst.pos[0], &inst.pos[1],
+           &inst.pos[2], &inst.rot[0], &inst.rot[1], &inst.rot[2], &inst.rot[3], &inst.lod);
+    return CreateEntityForInstance(&inst, name);
+}
+
+// Current directory with a trailing backslash.

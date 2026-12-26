@@ -1,0 +1,4 @@
+# clangd: use the database from tools/clangdb.py (32-bit MSVC flags, Windows header shim).
+# Regenerate with `python3 -I tools/clangdb.py` after adding source files.
+CompileFlags:
+  CompilationDatabase: build/clang

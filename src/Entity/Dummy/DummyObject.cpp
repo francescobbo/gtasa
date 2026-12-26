@@ -1,0 +1,53 @@
+// 0x5b58f0-0x5b5a57: CDummyObject (exe bring-up). Layout: include/Placeable.h.
+#include "Dummy.h"
+#include "Brains.h"
+#include "Object.h"
+#include "IplPool.h"
+#include "IplStore.h"
+
+class CObject;
+
+// 0x5b58f0
+CDummyObject::CDummyObject() {}
+
+// CDummyObject scalar deleting destructor (CDummy::operator delete out of line)
+// 0x5b5a30 target: ??_GCDummyObject@@UAEPAXI@Z
+
+// 0x5b59b0
+CObject* CDummyObject::GetRealObject() {
+    m_flags |= 0x2000;
+    CObject* o = Func_5b9260(this);
+    m_flags &= ~0x2000;
+    if (!o)
+        return 0;
+    gBrains.CheckIfNewEntityNeedsScript(o, 1, 0);
+    m_flags &= ~0x81;
+    ((CEntity*)o)->m_lod = m_lod;
+    m_lod = 0;
+    return o;
+}
+
+// 0x5b5a00
+// The slot's field 0x2f, or the field of a null pointer when the slot is free (sic: the original reads it that way).
+unsigned char Func_5b5a00(int index) {
+    CIplPool* p = gIplPool;
+    CIplDef* d = p->flags[index].free ? 0 : &p->objects[index];
+    return d->disableDynamicStreaming;
+}
+
+// 0x5b5910
+CDummyObject* CDummyObject::InitFromEntity(CEntity* param_2) {
+    unsigned char bVar1;
+
+    this->CDummyObject::CDummyObject(); // CDummy ctor, then the CDummyObject vtable (0x8b1cf4)
+    ((CEntity*)this)->CEntity::SetModelIndexNoCreate(((int)param_2->m_modelIndex));
+    if ((intptr_t)param_2->m_rwObject != 0) {
+        ((CEntity*)this)->AttachToRwObject(param_2->m_rwObject, true);
+    }
+    param_2->DetachFromRwObject();
+    bVar1 = (unsigned char)param_2->m_IplIndex;
+    m_IplIndex = bVar1;
+    m_areaCode = param_2->m_areaCode;
+    AddEntityToIplRange((int)bVar1, (CEntity*)this);
+    return this;
+}

@@ -1,0 +1,443 @@
+#include "Common.h"
+#include "WaterLevel.h"
+#include "ColourSet_577.h"
+#include "ColPoint.h"
+#include "Maths.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "ColModel.h"
+#include "rw_min.h"
+#include "RwRaster.h"
+#include "RwD3D9Raster.h"
+#include "SurfaceInfos.h"
+#include "Matrix.h"
+#include "ColData.h"
+#include "ColFaceGroup.h"
+#include "Vehicle.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "Im2DVertex.h"
+#include "RGBA.h"
+#include "Vector.h"
+#include "RealTimeShadowManager.h"
+#include "ColTrianglePlane.h"
+#include "ColTriangle.h"
+#include "CompressedVector.h"
+#include "Im3DVertex.h"
+#include "SaveFiles.h"
+#include "app_light.h"
+#include "MarkerQueue.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include "PointLight.h"
+#include "Shadows.h"
+#include "RtShadowInfo.h"
+#include "SpeedFx.h"
+#include "PtrNode.h"
+#include "Rect.h"
+#include "PlayerInfo.h"
+#include "ColSphere.h"
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <stdio.h>
+#include <math.h>
+#include "RwCamera.h"
+#include "RpAtomic.h"
+#include "BaseModelInfo.h"
+#include "AEAudioGameState.h"
+#include "FxQuality.h"
+#include "FireMgr.h"
+#include "List.h"
+#include "Placeable.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "Sector.h"
+#include "Zone.h"
+#include "TimeInfo.h"
+#include "FxManager.h"
+#include "RwGlobals.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "rw_api.h"
+#include "World.h"
+#include "MenuMgr.h"
+#include "BlendHelpers.h"
+#include "CollisionTests.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "HudDraw.h"
+#include "PedPopulation.h"
+#include "PostEffects.h"
+#include "RwHelpers.h"
+#include "RwSkinLights.h"
+#include "ShadowLights.h"
+#include "SpriteDraw.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "Timer.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
+#include "Weather.h"
+#include "Camera.h"
+#include "JPegFrontEnd.h"
+#include "MarkerRecords.h"
+#include "RealTimeShadow.h"
+#include "StaticShadows.h"
+// Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
+
+__declspec(noinline) void Func_7421d0(unsigned char a);
+DWORD TimerRead();
+
+
+
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gD_cda798[180]; // 0xcda798
+int gD_cdaa68[180]; // 0xcdaa68
+int gD_cdad38[180]; // 0xcdad38
+int gSavedRS_cdb1b0[10]; // 0xcdb1b0 render states 10 11 14 20 6 8 7 12 2 9
+char gGrain_cdb1da; // 0xcdb1da
+CStaticShadow aStaticShadows[48]; // 0xce4f30
+CIm2DVertex gCameraRasterQuad[4]; // 0xcdb008 (the camera raster's screen quad, 0x7437b0)
+struct RwRaster* gCameraRaster; // 0xcdb1e0
+char gHeatHazeFX; // 0xcdb1e8
+float g_cda790; // 0xcda790
+char g_cdb1e5; // 0xcdb1e5
+bool gNightVision; // 0xcdb1e6
+bool gInfraredVision; // 0xcdb1e7
+float g_94d1d4 = 1.0f; // 0x94d1d4
+RwRaster* gRasterFrontBuffer; // 0xcdb208 pRasterFrontBuffer
+float gF_cdb080; // 0xcdb080
+float gF_cdb084; // 0xcdb084
+RwRaster* gD_cdb088; // 0xcdb088
+int gD_cdb08c; // 0xcdb08c
+int gD_cdb090; // 0xcdb090
+float gF_cdb094; // 0xcdb094
+float gF_cdb098; // 0xcdb098
+float gF_cdb09c; // 0xcdb09c
+float gF_cdb0a0; // 0xcdb0a0
+CIm2DVertex gScreenTriangle[3]; // 0xcdb0a4 (three screen vertices, set by 0x742fd0)
+float gF_cdb0f8; // 0xcdb0f8
+float gF_cdb0fc; // 0xcdb0fc
+float gF_cdb100; // 0xcdb100
+float gF_cdb104; // 0xcdb104
+CIm2DVertex gDrawQuad[4]; // 0xcdb108 (the screen quad DrawQuad 0x740070 renders)
+int g_cda00c_73e; // 0xcda00c
+int gTable_cd9f88[32]; // 0xcd9f88 (to 0xcda004)
+float gTriples_cda610[32][3]; // 0xcda610 (to 0xcda790)
+CPointLight gPointLights[32]; // 0xcda010
+int gNumPointLights; // 0xcda008
+
+// ---- post-effect helpers (placeholder names)
+// RenderWare: RwRenderStateSet(state, (void*)value), through the device
+
+// 0x73eab0
+void ClearSomething_73eab0() {
+    g_cda00c_73e = 0;
+    for (int i = 0; i < 32; i++)
+        gTable_cd9f88[i] = 0;
+    for (int i = 0; i < 32; i++)
+        gTriples_cda610[i][0] = gTriples_cda610[i][1] = gTriples_cda610[i][2] = 0.0f;
+}
+
+// lights at pos from this frame's point lights (as directional extra lights; types 3 and 4 skipped);
+// adds their colour (scaled by 1/3 and closeness) to *total when given; returns the product of the
+// darkness factors of the type-2 (dark) lights in range (name: re3 CPointLights::GenerateLightsAffectingObject)
+// 0x73eb90
+float GenerateLightsAffectingObject_73eb90(CVector* pos, float* total, CEntity* entity) {
+    float dark = 1.0f;
+    for (short i = 0; i < gNumPointLights; i++) {
+        CPointLight& l = gPointLights[i];
+        if (l.type == 3 || l.type == 4)
+            continue;
+        float range = l.range;
+        float dx = l.pos.x - pos->x;
+        if (!(-range < dx) || !(dx < range))
+            continue;
+        float dy = l.pos.y - pos->y;
+        if (!(-range < dy) || !(dy < range))
+            continue;
+        float dz = l.pos.z - pos->z;
+        if (!(-range < dz) || !(dz < range))
+            continue;
+        float d = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (!(d < range))
+            continue;
+        if (l.type == 2) {
+            dark *= d / range;
+            continue;
+        }
+        float f = d / range;
+        if (total) {
+            float k = 1.0f - f;
+            *total += k * l.r * 0.3333333432674408;
+            *total += l.g * k * 0.3333333432674408;
+            *total += l.b * k * 0.3333333432674408;
+        }
+        float a = f >= 0.5f ? 1.0f - ((f - 0.5) + (f - 0.5)) : 1.0f;
+        if (d != 0.0f) {
+            float inv = 1.0f / d;
+            if (l.type == 1 && l.entity != entity) {
+                float s = (float)(-(l.dir.y * inv * dy + l.dir.x * inv * dx + l.dir.z * inv * dz) - 0.5);
+                s = s + s;
+                if (s < 0.0)
+                    s = 0.0f;
+                a = s * a;
+            }
+            if (a > 0.0f)
+                AddDirectionalLight(gWorld, inv * dx, inv * dy, inv * dz, l.r * a, l.g * a, l.b * a);
+        }
+    }
+    return dark;
+}
+
+// the brightness the point lights add at p (dark lights, type 2, scale it down); types 3 and 4 skipped
+// 0x73eec0
+float Func_73eec0(CVector* p) {
+    float mult = 1.0f;
+    float add = 0.0f;
+    for (short i = 0; i < gNumPointLights; i++) {
+        CPointLight* l = &gPointLights[i];
+        char type = l->type;
+        if (type == 3 || type == 4)
+            continue;
+        float range = l->range;
+        float dx = l->pos.x - p->x, dy = l->pos.y - p->y, dz = l->pos.z - p->z;
+        if (-range < dx && dx < range && -range < dy && dy < range && -range < dz && dz < range) {
+            float d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < range) {
+                float f = d / range;
+                if (type == 2) {
+                    mult = f * mult;
+                } else {
+                    f = 1.0f - f;
+                    add = f * l->r * 0.333333 + add + l->g * f * 0.333333 + l->b * f * 0.333333;
+                }
+            }
+        }
+    }
+    return add + mult;
+}
+
+// 0x73f080
+void Func_73f080() { Func_762880(gWorld); }
+
+// the ground height below (x y z), through a 32-entry cache of exact positions; false when nothing is hit
+// within 20 below
+// 0x73f090
+bool GetGroundZCached_73f090(float x, float y, float z, float* out) {
+    float* heights = (float*)gTable_cd9f88;
+    for (int i = 0; i < 32; i++)
+        if (x == gTriples_cda610[i][0] && y == gTriples_cda610[i][1] && z == gTriples_cda610[i][2]) {
+            *out = heights[i];
+            return true;
+        }
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    CColPoint colPoint;
+    CEntity* hit;
+    if (!ProcessVerticalLine(&pos, (float)(z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
+        return false;
+    float g = colPoint.point.z;
+    heights[g_cda00c_73e] = g;
+    gTriples_cda610[g_cda00c_73e][0] = x;
+    gTriples_cda610[g_cda00c_73e][1] = y;
+    gTriples_cda610[g_cda00c_73e][2] = z;
+    g_cda00c_73e = (g_cda00c_73e + 1) % 32;
+    *out = g;
+    return true;
+}
+
+// point lights for this frame (32 of 0x30 at 0xcda010, count 0xcda008)
+// adds a light near enough to the camera (range + 15), dimmed over the outer quarter
+// 0x73f180
+// the position and direction by value (the callers copy CVectors into the argument block)
+void AddLight(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
+              CVehicle* entity) {
+    CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    float ox = pos.x - c->x;
+    double lim = range + 15.0;
+    if (!(ox < lim) || !(-lim < ox))
+        return;
+    c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    float oy = pos.y - c->y;
+    if (!(oy < lim) || !(-lim < oy))
+        return;
+    int n = gNumPointLights;
+    if (n >= 0x20)
+        return;
+    c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    float d = sqrtf(ox * ox + oy * oy + (pos.z - c->z) * (pos.z - (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->z));
+    if (!(lim > d))
+        return;
+    gPointLights[n].type = type;
+    gPointLights[n].fog = fog;
+    gPointLights[n].pos = pos;
+    gPointLights[n].dir = dir;
+    gPointLights[n].range = range;
+    gPointLights[n].generateShadows = shadows;
+    gPointLights[n].entity = (void*)entity;
+    if (lim * 0.75 > d) {
+        gNumPointLights = n + 1;
+        gPointLights[n].r = r;
+        gPointLights[n].g = g;
+        gPointLights[n].b = b;
+        return;
+    }
+    gNumPointLights = n + 1;
+    float f = (float)(1.0 - (d / lim - 0.75) * 4.0);
+    gPointLights[n].r = f * r;
+    gPointLights[n].g = f * g;
+    gPointLights[n].b = f * b;
+}
+
+// fog sprites around this frame's fog lights: along directional lights (12 long, 5 wide), in a disc
+// under point lights (radius 9, or 3 for always-fog lights); a pseudo random half of a 4 / 2 unit grid
+// (re3 CPointLights::RenderFogEffect)
+// 0x73f370
+void RenderFogEffect() {
+    if (gCutsceneRunning)
+        return;
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCloudTex)->raster);
+    InitSpriteBuffer();
+    for (int i = 0; i < gNumPointLights; i++) {
+        CPointLight& l = gPointLights[i];
+        float fog, radius;
+        if (l.fog == 1) {
+            fog = gWeatherA;
+            radius = 9.0f;
+            if (fog == 0.0f)
+                continue;
+        } else if (l.fog == 2) {
+            fog = 0.4f;
+            radius = 3.0f;
+        } else
+            continue;
+        CVector sc;
+        float sw, sh;
+        if (l.type == 1) {
+            float x2 = l.dir.x * 12.0 + l.pos.x;
+            float y2 = l.dir.y * 12.0 + l.pos.y;
+            float xmin, xmax, ymin, ymax;
+            if (!(l.pos.x > x2)) {
+                xmin = l.pos.x;
+                xmax = x2;
+            } else {
+                xmin = x2;
+                xmax = l.pos.x;
+            }
+            if (!(l.pos.y > y2)) {
+                ymin = l.pos.y;
+                ymax = y2;
+            } else {
+                ymin = y2;
+                ymax = l.pos.y;
+            }
+            xmin -= 5.0;
+            xmax += 5.0;
+            ymin -= 5.0;
+            ymax += 5.0;
+            int x0 = (short)(int)xmin - (short)(int)xmin % 4;
+            int x1 = (short)(int)xmax + 4;
+            int y0 = (short)(int)ymin - (short)(int)ymin % 4;
+            int y1 = (short)(int)ymax + 4;
+            for (int x = x0; x <= x1; x += 4)
+                for (int y = y0; y <= y1; y += 4) {
+                    int r = (y >> 2 ^ x >> 2) & 0xf;
+                    if (!(r & 1))
+                        continue;
+                    float fx = (float)x, fy = (float)y;
+                    float dx = fx - l.pos.x, dy = fy - l.pos.y;
+                    float dot = dx * l.dir.x + dy * l.dir.y;
+                    if (!(dot > 0.0f) || !(dot < 12.0f) || !(dx * dx + dy * dy - dot * dot < 25.0))
+                        continue;
+                    CVector fc;
+                    fc.x = fx;
+                    fc.y = fy;
+                    fc.z = (float)(l.pos.z + 10.0);
+                    CColPoint colPoint;
+                    CEntity* hit;
+                    if (!ProcessVerticalLine(&fc, (float)(fc.z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
+                        continue;
+                    fc.z = (float)(colPoint.point.z + 1.3f);
+                    dx = fx - l.pos.x;
+                    dy = fy - l.pos.y;
+                    float dz = fc.z - l.pos.z;
+                    dot = dx * l.dir.x + dy * l.dir.y + dz * l.dir.z;
+                    if (!(dot > 0.0f) || !(dot < 12.0f))
+                        continue;
+                    float lin = dx * dx + dy * dy + dz * dz - dot * dot;
+                    if (!(lin < 25.0))
+                        continue;
+                    float sl = sqrtf(lin);
+                    double k = dot / 12.0;
+                    float in = (float)(fog * 50.0 * dot / sqrtf(dx * dx + dy * dy + dz * dz));
+                    in = (float)((1.0 - k * k) * in);
+                    in = (float)((1.0 - (sl / 5.0) * (sl / 5.0)) * in);
+                    if (!CalcScreenCoors(&fc, &sc, &sw, &sh, true, true))
+                        continue;
+                    float size = gFogSizes[(short)r >> 1];
+                    float rot = (float)((gTimeMs & 0x1fff) * 0.0007666015625);
+                    RenderOneXLUSprite_Rotate_Aspect(sc.x, sc.y, sc.z, sw * size, sh * size,
+                                                         (unsigned char)(int)(l.r * in), (unsigned char)(int)(l.g * in),
+                                                         (unsigned char)(int)(l.b * in), (short)(int)in,
+                                                         1.0f / sc.z, rot, 0xff);
+                }
+        } else if (l.type == 0 || l.type == 4 || l.type == 3) {
+            float ground;
+            if (!GetGroundZCached_73f090(l.pos.x, l.pos.y, l.pos.z, &ground))
+                continue;
+            int x0 = (short)(int)(l.pos.x - radius) - (short)(int)(l.pos.x - radius) % 2;
+            int x1 = (short)(int)(radius + l.pos.x) + 2;
+            int y0 = (short)(int)(l.pos.y - radius) - (short)(int)(l.pos.y - radius) % 2;
+            int y1 = (short)(int)(radius + l.pos.y) + 2;
+            for (int x = x0; x <= x1; x += 2)
+                for (int y = y0; y <= y1; y += 2) {
+                    int r = (y / 2 ^ x / 2) & 0xf;
+                    if (!(r & 1))
+                        continue;
+                    float fx = (float)x, fy = (float)y;
+                    float ld = sqrtf((fx - l.pos.x) * (fx - l.pos.x) + (fy - l.pos.y) * (fy - l.pos.y));
+                    if (!(ld < radius))
+                        continue;
+                    CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+                    float cd = sqrtf((fx - c->x) * (fx - c->x) + (fy - c->y) * (fy - c->y));
+                    if (!(cd < 15.0))
+                        continue;
+                    float fade = 7.5f;
+                    if (!(cd < fade))
+                        fade = 1.0f - (cd - fade) / fade;
+                    else
+                        fade = 1.0f;
+                    float in = (float)(fog * 37.0 * (1.0f - (ld / radius) * (ld / radius)) * fade);
+                    CVector fc;
+                    fc.x = fx;
+                    fc.y = fy;
+                    fc.z = (float)(ground + 1.6f);
+                    if (!CalcScreenCoors(&fc, &sc, &sw, &sh, true, true))
+                        continue;
+                    int si = (short)r >> 1;
+                    float rot = (float)(((unsigned)(si * 0x8fc) + gTimeMs & 0x7fff) * 0.000191650390625);
+                    float size = gFogSizes[si];
+                    RenderOneXLUSprite_Rotate_Aspect(sc.x, sc.y, sc.z, sw * size, (float)(size * sh * 0.7f),
+                                                         (unsigned char)(int)(l.r * in), (unsigned char)(int)(l.g * in),
+                                                         (unsigned char)(int)(l.b * in), (short)(int)in,
+                                                         1.0f / sc.z, rot, 0xff);
+                }
+        }
+    }
+    FlushSpriteBatch();
+}

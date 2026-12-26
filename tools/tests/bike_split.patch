@@ -1,0 +1,49 @@
+--- BikeControl.cpp
++++ BikeControl.cpp
+@@ -822,5 +822,4 @@
+
+-        // These groupings and the turn offset below preserve MSVC x87 operand order.
+-        damping.x = damping.x * (1.0f / ((angular.x * dampingScale) * angular.x + 1.0f));
+-        damping.y = (1.0f / ((1000.0f * angular.y) * angular.y + 1.0f)) * damping.y;
++        damping.x = damping.x * (1.0f / (angular.x * dampingScale * angular.x + 1.0f));
++        damping.y = (1.0f / (1000.0f * angular.y * angular.y + 1.0f)) * damping.y;
+         damping.x = pow(damping.x, CTimer::GetTimeStep());
+@@ -846,3 +845,3 @@
+             const CVector& forwardAxis = matrix->up;
+-            turnOffset.Set(matrix->up.x + rotatedCentre.x, (forwardAxis.y + rotatedCentre.y), forwardAxis.z + rotatedCentre.z);
++            turnOffset.Set(matrix->up.x + rotatedCentre.x, forwardAxis.y + rotatedCentre.y, forwardAxis.z + rotatedCentre.z);
+             ApplyTurnForce(turnForce, turnOffset);
+@@ -1051,3 +1050,3 @@
+                     CVector rotated;
+-                    points[i] = *Multiply3x3_MV(&rotated, suspMatrix, &line->end);
++                    points[i] = *RotateVectorTo(&rotated, *suspMatrix, line->end);
+                 }
+@@ -1124,3 +1123,3 @@
+             drive /= m_fVelocityFrequency;
+-            float brake = handling->m_fBrakeDeceleration * m_brakePedal * gTimeStep;
++            float brake = (handling->m_fBrakeDeceleration * m_brakePedal) * gTimeStep;
+             bool plain = (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && (handling->m_nHandlingFlags & 8);
+@@ -1129,3 +1128,3 @@
+             float wheelAdhesion = 0.0f;
+-            float frontBrakeBias = plain ? 1.0f : 2.0f * handling->m_fBrakeBias;
++            float frontBrakeBias = plain ? 1.0f : (2.0f * handling->m_fBrakeBias);
+             rearBrakeBias = plain ? 1.0f : 2.0f * (1.0f - handling->m_fBrakeBias);
+@@ -1157,3 +1156,3 @@
+                 float inverseCount = 1.0f / count;
+-                m_groundNormal = inverseCount * m_groundNormal;
++                m_groundNormal = m_groundNormal * inverseCount;
+                 if (DotProduct(m_groundNormal, m_matrix->at) < -0.5f) {
+@@ -1165,3 +1164,2 @@
+             const unsigned char frontLine = m_suspensionCompression[0] < m_suspensionCompression[1] ? 0 : 1;
+-            // Reuse the damping slot to match. Each wheel overwrites it before reading.
+             CVector& wheelSpeed = damping;
+@@ -1242,3 +1240,3 @@
+                             CVector rotated;
+-                            forward = *RotateVectorTo(&rotated, *matrix, axis);
++                            forward = *Multiply3x3_MV(&rotated, matrix, &axis);
+                         }
+@@ -1355,3 +1353,3 @@
+                             if (m_wheelSpeed[1] < 1.0f)
+-                                m_wheelSpeed[1] -= (double)0.1f;
++                                m_wheelSpeed[1] = (float)(m_wheelSpeed[1] - (double)0.1f);
+                         } else if (m_wheelSpeed[1] > -1.0f) {

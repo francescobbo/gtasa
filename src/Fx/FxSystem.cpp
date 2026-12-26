@@ -1,0 +1,503 @@
+#include <string.h>
+#include "FxQuality.h"
+#include <stdlib.h>
+#include <new>
+#include "Fx.h"
+#include "Entity.h"
+#include "AEAudioEntity.h"
+#include "AESound.h"
+#include "FxManager.h"
+#include "AEAudioPlatform.h"
+#include "rw_api.h"
+#include "Hash.h"
+#include "RwHelpers.h"
+// Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
+class CFxManager;
+
+
+// 0x4b1560
+void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
+
+// 0x4b1580
+CFxSphere::CFxSphere() { m_plane = 0; }
+
+// 0x4b1590
+void* Func_4b1590(int a0, int a1) {
+    if (!a1) {
+        return gFxManager.m_pool.GetMem(a0, sizeof(void*));
+    }
+    return RwMalloc(a0, 0);
+}
+
+// 0x4b15c0
+void Func_4b15c0(int a0) { RwFree((void *)(intptr_t)a0); }
+
+// 0x4b15d0
+bool CFxSphere::IsCollision(CFxSphere* s) {
+    float dx = s->m_centre.x - m_centre.x;
+    float dy = s->m_centre.y - m_centre.y;
+    float dz = s->m_centre.z - m_centre.z;
+    float r = s->m_radius + m_radius;
+    float d2 = dy * dy + dx * dx + dz * dz;
+    if (r * r > d2)
+        return true;
+    return false;
+}
+
+// 0x4b1640
+float CFxSphere::Func_4b1640(CFxPlane* p0) {
+    return p0->m_normal.y * m_centre.y + p0->m_normal.x * m_centre.x + p0->m_normal.z * m_centre.z - p0->m_dist;
+}
+
+// the bounding sphere first, then the planes starting at the one that rejected this sphere last
+// 0x4b1670
+int CFxFrustum::IsCollision(CFxSphere* s) {
+    if (!m_sphere.IsCollision(s))
+        return 0;
+    int p = s->m_plane;
+    for (int i = 0; i < 4; i++, p++) {
+        int idx = p & 3;
+        CFxPlane* pl = &m_planes[idx];
+        float d = pl->m_normal.y * s->m_centre.y + pl->m_normal.x * s->m_centre.x + pl->m_normal.z * s->m_centre.z - pl->m_dist;
+        if (d > s->m_radius) {
+            s->m_plane = idx;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// 0x4b16f0
+CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
+
+// 0x4b1720 target: ??2CFxSystemBP@@SAPAXI@Z
+void* CFxSystemBP::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
+
+// 0x4b1750
+int CFxSystemBP::Update(float dt) {
+    for (int i = 0; i < m_numPrims; i++)
+        m_prims[i]->Update(dt);
+    return 0;
+}
+
+// 0x4b1790
+void CFxSystemBP::Render(RwCamera_fx* cam, float brightness, bool b) {
+    for (int i = 0; i < m_numPrims; i++)
+        m_prims[i]->Render(cam, 0, brightness, b);
+}
+
+// 0x4b17d0
+bool CFxSystemBP::FreePrtFromPrims(CFxSystem* sys) {
+    for (int i = 0; i < m_numPrims; i++)
+        if (m_prims[i]->FreeAParticle(sys))
+            return true;
+    return false;
+}
+
+// 0x4b1810
+CFxSphere* CFxSystemBP::GetBoundingSphere() { return m_sphere; }
+
+// 0x4b1820
+void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
+    if (!m_sphere && radius > 0.0f) {
+        CFxSphere* s = (CFxSphere*)gFxManager.m_pool.GetMem(0x14, sizeof(void*));
+        if (s)
+            s->m_plane = 0;
+        else
+            s = 0;
+        m_sphere = s;
+        s->m_centre = *centre;
+        m_sphere->m_radius = radius;
+    }
+}
+
+// 0x4b1880
+CFxSystem::~CFxSystem() {
+    m_bp = 0;
+    if (m_sphere)
+        RwFree(m_sphere);
+    if (m_ownsParent)
+        RwMatrixDestroy(m_parent);
+    // the sound entity's inline dtor (base CAEAudioEntity) destroys its sound member
+}
+
+// starts (again) with a random loop interval between the blueprint's min and max
+// 0x4b1910
+void CFxSystem::Play() {
+    if (m_playStatus != 2) {
+        m_time = 0.0f;
+        for (int i = 0; i < m_bp->m_numPrims; i++)
+            m_prims[i]->Reset();
+    }
+    CFxSystemBP* bp = m_bp;
+    m_playStatus = 0;
+    m_killStatus = 0;
+    m_loopInterval = ((rand() % 10000) * 0.0001f + 0.0f) * (bp->m_fLoopLength - bp->m_fLoopIntervalMin) + bp->m_fLoopIntervalMin;
+    field_62_b3 = 0;
+    field_62_b4 = 0;
+}
+
+// 0x4b19b0
+void CFxSystem::Stop() {
+    m_time = 0.0f;
+    m_playStatus = 1;
+    for (int i = 0; i < m_bp->m_numPrims; i++)
+        m_prims[i]->Reset();
+}
+
+// 0x4b19f0
+void CFxSystem::PlayAndKill() {
+    Play();
+    if (!m_bp->field_1a)
+        m_killStatus = 1;
+}
+
+// 0x4b1a10
+void CFxSystem::Kill() {
+    m_time = 0.0f;
+    m_playStatus = 1;
+    for (int i = 0; i < m_bp->m_numPrims; i++)
+        m_prims[i]->Reset();
+    m_killStatus = 2;
+}
+
+// 0x4b1a50
+void CFxSystem::AttachToBone(CPed* ped, int a1) {
+    void* r0 = GetAnimHierarchyFromSkinClump(((CEntity*)ped)->m_rwObject);
+    int r1 = RpHAnimIDGetIndex((RpHAnimHierarchy *)r0, a1);
+    m_parent = (RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)r0) + r1);
+}
+
+// one particle in every enabled prim; at low quality only every other (or every fourth) one
+// 0x4b1a90
+void CFxSystem::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local) {
+    float r = (rand() & 0xffff) * (1.0 / 32768.0);
+    int pct = (int)(r * 100.0);
+    if (gFx.GetFxQuality() == 0 && pct < 50)
+        return;
+    if (gFx.GetFxQuality() == 1 && pct < 25)
+        return;
+    float b = 1.0f;
+    if (brightness < maxBrightness)
+        b = brightness + (1.0f - maxBrightness);
+    for (int i = 0; i < m_bp->m_numPrims; i++)
+        if (m_prims[i]->m_enabled)
+            m_prims[i]->AddParticle(pos, vel, time, mult, rotation, b, local);
+}
+
+// the same culling as AddParticle, then every prim (no enabled check) gets the matrix version
+// 0x4b1b70
+void CFxSystem::AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local) {
+    float r = (rand() & 0xffff) * (1.0 / 32768.0);
+    int pct = (int)(r * 100.0);
+    if (gFx.GetFxQuality() == 0 && pct < 50)
+        return;
+    if (gFx.GetFxQuality() == 1 && pct < 25)
+        return;
+    float b = 1.0f;
+    if (brightness < maxBrightness)
+        b = brightness + (1.0f - maxBrightness);
+    for (int i = 0; i < m_bp->m_numPrims; i++)
+        m_prims[i]->AddParticleMat(m, vel, time, mult, rotation, b, local);
+}
+
+// 0x4b1ca0
+RwMatrix* CFxSystem::SetOffsetPos(CVector* p0) {
+    m_local.pos.x = p0->x;
+    m_local.pos.y = p0->y;
+    m_local.pos.z = p0->z;
+    return RwMatrixUpdate(&m_local);
+}
+
+// 0x4b1cd0
+RwMatrix* CFxSystem::Func_4b1cd0(CVector* p0) {
+    m_local.pos.x = p0->x + m_local.pos.x;
+    m_local.pos.y = p0->y + m_local.pos.y;
+    m_local.pos.z = p0->z + m_local.pos.z;
+    return RwMatrixUpdate(&m_local);
+}
+
+// 0x4b1d00
+void CFxSystem::SetConstTime(unsigned char on, float time) {
+    field_52 = on;
+    field_5c = (unsigned short)(time * 256.0);
+}
+
+// 0x4b1d40
+void CFxSystem::SetRateMult(float m) { m_rateMult = (unsigned short)(m * 1000.0f); }
+
+// 0x4b1dc0
+void CFxSystem::SetVelAdd(CVector* p0) {
+    m_velocity = *p0;
+}
+
+// 0x4b1de0
+bool CFxSystem::Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent) {
+    m_bp = bp;
+    memcpy(&m_local, local, sizeof(RwMatrix_fx));
+    m_time = 0.0f;
+    m_velocity.x = 0.0f;
+    m_velocity.y = 0.0f;
+    m_velocity.z = 0.0f;
+    m_parent = parent;
+    m_ownsParent = 0;
+    field_62_b1 = 0;
+    field_62_b2 = 1;
+    m_playStatus = 1;
+    m_killStatus = 0;
+    field_52 = 0;
+    field_5c = 0;
+    m_rateMult = 1000;
+    m_timeMult = 1000;
+    m_sphere = 0;
+    if (bp->m_sphere) {
+        CFxSphere* s = (CFxSphere*)RwMalloc(sizeof(CFxSphere), 0);
+        if (s)
+            s->m_plane = 0;
+        else
+            s = 0;
+        m_sphere = s;
+        *s = *bp->m_sphere;
+    }
+    m_prims = new FxPrim_c*[bp->m_numPrims];
+    for (int i = 0; i < bp->m_numPrims; i++) {
+        m_prims[i] = bp->m_prims[i]->CreateInstance();
+        m_prims[i]->Init(bp->m_prims[i], this);
+    }
+    m_audio.Initialise(this);
+    return true;
+}
+
+// 0x4b1ef0
+void CFxSystem::Exit() {
+    for (int i = 0; i < m_bp->m_numPrims; i++)
+        delete m_prims[i];
+    delete[] m_prims;
+    m_audio.Terminate();
+}
+
+// 0x4b1f70
+void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
+    if (!m_parent)
+        *out = m_local;
+    else
+        RwMatrixMultiply(out, &m_local, m_parent);
+}
+
+// 0x4b1fb0
+int CFxSystem::GetPlayStatus() { return (signed char)m_playStatus; } // the original reads the byte signed (movsx)
+
+// 0x4b1fc0
+void CFxSystem::SetLocalParticles(bool v) { field_62_b1 = v; }
+
+// 0x4b21b0
+bool CFxSystem::GetBoundingSphereWld(CFxSphere* out) {
+    if (!m_sphere)
+        return false;
+    RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
+    if (m_parent)
+        RwMatrixMultiply(m, &m_local, m_parent);
+    else
+        memcpy(m, &m_local, sizeof(RwMatrix_fx));
+    RwV3dTransformPoints(&out->m_centre, &m_sphere->m_centre, 1, m);
+    out->m_radius = m_sphere->m_radius;
+    gFxManager.FxRwMatrixDestroy(m);
+    return true;
+}
+
+// 0x4b2360
+void CFxSystem::Func_4b2360(char a0) { field_62_b2 = a0; }
+
+// 0x4b2380
+void CFxSystem::Func_4b2380(bool v) { field_62_b5 = v; }
+
+// the audio event for the effects that make a sound, by blueprint name
+// 0x4b23a0
+void CFxSystem::DoFxAudio(CVector pos) {
+    unsigned fire = HashKeyUpper("fire");
+    unsigned fireMed = HashKeyUpper("fire_med");
+    unsigned fireLarge = HashKeyUpper("fire_large");
+    unsigned fireCar = HashKeyUpper("fire_car");
+    unsigned fireBike = HashKeyUpper("fire_bike");
+    unsigned flame = HashKeyUpper("Flame");
+    unsigned molotov = HashKeyUpper("molotov_flame");
+    unsigned hydrant = HashKeyUpper("water_hydrant");
+    unsigned fountain = HashKeyUpper("water_fountain");
+    unsigned fntTme = HashKeyUpper("water_fnt_tme");
+    unsigned flare = HashKeyUpper("smoke_flare");
+    unsigned teargas = HashKeyUpper("teargas");
+    unsigned heliDust = HashKeyUpper("heli_dust");
+    if (m_bp->m_nameKey == fire)
+        m_audio.AddAudioEvent(0x82, &pos);
+    if (m_bp->m_nameKey == fireMed)
+        m_audio.AddAudioEvent(0x83, &pos);
+    if (m_bp->m_nameKey == fireLarge)
+        m_audio.AddAudioEvent(0x84, &pos);
+    if (m_bp->m_nameKey == fireCar)
+        m_audio.AddAudioEvent(0x85, &pos);
+    if (m_bp->m_nameKey == fireBike)
+        m_audio.AddAudioEvent(0x86, &pos);
+    if (m_bp->m_nameKey == flame)
+        m_audio.AddAudioEvent(0x87, &pos);
+    if (m_bp->m_nameKey == molotov)
+        m_audio.AddAudioEvent(0x88, &pos);
+    if (m_bp->m_nameKey == hydrant)
+        m_audio.AddAudioEvent(0x89, &pos);
+    if (m_bp->m_nameKey == fountain)
+        m_audio.AddAudioEvent(0x89, &pos);
+    if (m_bp->m_nameKey == fntTme)
+        m_audio.AddAudioEvent(0x89, &pos);
+    if (m_bp->m_nameKey == flare)
+        m_audio.AddAudioEvent(0x8a, &pos);
+    if (m_bp->m_nameKey == teargas)
+        m_audio.AddAudioEvent(0x8b, &pos);
+    if (m_bp->m_nameKey == heliDust)
+        m_audio.AddAudioEvent(0x8c, &pos);
+}
+
+// 0x4b1c70
+void CFxSystem::SetMatrix(RwMatrix* m) {
+    if (m_ownsParent != 0) {
+        *m_parent = *m; // the 16 dwords are copied
+        return;
+    }
+    m_parent = m;
+}
+
+// 0x4b2060
+void Func_4b2060(CFxParticle* param_1, int param_2, float** param_3) {
+    float* pfVar1;
+
+    if (param_2 == 0) {
+        pfVar1 = *param_3;
+        if (param_1->m_pos.x < *pfVar1) {
+            *pfVar1 = param_1->m_pos.x;
+        }
+        if (pfVar1[1] < param_1->m_pos.x) {
+            pfVar1[1] = param_1->m_pos.x;
+        }
+        if (param_1->m_pos.y < pfVar1[2]) {
+            pfVar1[2] = param_1->m_pos.y;
+        }
+        if (pfVar1[3] < param_1->m_pos.y) {
+            pfVar1[3] = param_1->m_pos.y;
+        }
+        if (param_1->m_pos.z < pfVar1[4]) {
+            pfVar1[4] = param_1->m_pos.z;
+        }
+        if (pfVar1[5] < param_1->m_pos.z) {
+            pfVar1[5] = param_1->m_pos.z;
+        }
+    }
+    return;
+}
+
+// 0x4b1c50
+void CFxSystem::EnablePrim(int param_2, unsigned char param_3) {
+    m_prims[param_2]->Func_4b1560((char)param_3);
+}
+
+// 0x4b2270
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CFxSystem::Func_4b2270(CFxSphere* param_2) {
+    CFxSphere* iVar2;
+
+    if (param_2 != (CFxSphere*)0x0) {
+        if (((intptr_t)m_sphere) == 0) {
+            iVar2 = (CFxSphere*)RwMalloc(0x14, 0);
+            m_sphere = iVar2 ? ((iVar2->m_plane = 0), iVar2) : 0; // an inlined CFxSphere ctor
+        }
+        *m_sphere = *param_2; // the 5 dwords of the sphere (CVector, radius, plane)
+        return;
+    }
+    if (m_sphere != (CFxSphere*)0x0) {
+        RwFree(m_sphere);
+        m_sphere = 0;
+    }
+    return;
+}
+
+// 0x4b22f0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CFxSystem::Func_4b22f0() {
+    CFxSphere* iVar3;
+
+    if (m_bp->m_sphere != 0) {
+        if (((intptr_t)m_sphere) == 0) {
+            iVar3 = (CFxSphere*)RwMalloc(0x14, 0);
+            m_sphere = iVar3 ? ((iVar3->m_plane = 0), iVar3) : 0; // an inlined CFxSphere ctor
+        }
+        *m_sphere = *m_bp->m_sphere; // the 5 dwords of the bp's sphere
+        return;
+    }
+    if (m_sphere != (CFxSphere*)0x0) {
+        RwFree(m_sphere);
+        m_sphere = 0;
+    }
+    return;
+}
+
+// 0x4b1570
+void CAEAudioEntity::Func_4b1570() { this->~CAEAudioEntity(); }
+
+
+// 0x4b1d80
+void CFxSystem::SetTimeMult(float m) { m_timeMult = (unsigned short)(m * 1000.0f); }
+
+// 0x4b1f40
+void CFxSystem::CopyParentMatrix() {
+    RwMatrix* old = m_parent;
+    m_parent = RwMatrixCreate();
+    memcpy(m_parent, ((void*)old), 0x40);
+    m_ownsParent = 1;
+}
+
+// walks the sectors of the object at +0x8 and calls cb for each entry owned by this (partial draft)
+// calls cb for every live particle of this system in the prims of type 0 (partial draft)
+// 0x4b1fe0
+int CFxSystem::Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra) {
+    int count = 0;
+    int i = 0;
+    if (m_bp->m_numPrims <= 0)
+        return 0;
+    do {
+        for (CFxParticle* n = (CFxParticle*)m_bp->m_prims[i]->m_particles.head; n != 0; n = (CFxParticle*)n->next) {
+            FxPrimBP_c* sector = m_bp->m_prims[i];
+            signed char flag = sector->m_type;
+            if (flag == 0 && this == n->m_system) {
+                cb(n, flag, &extra);
+                count++;
+            }
+        }
+        i++;
+    } while (i < m_bp->m_numPrims);
+    return count;
+}
+
+// the box starts at the system's origin (when no entry matched) and grows over the entries
+// 0x4b2100
+void CFxSystem::GetBoundingBoxWld(float* out) {
+    out[0] = out[2] = out[4] = 999999.0f;
+    out[1] = out[3] = out[5] = -999999.0f;
+    if (Func_4b1fe0(Func_4b2060, out) == 0) {
+        RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
+        if (m_parent)
+            RwMatrixMultiply(m, &m_local, m_parent);
+        else
+            memcpy(m, &m_local, sizeof(RwMatrix_fx));
+        out[0] = out[1] = m->pos.x;
+        out[2] = out[3] = m->pos.y;
+        out[4] = out[5] = m->pos.z;
+        gFxManager.FxRwMatrixDestroy(m);
+    }
+}
+
+// copies the five dwords of the entry at +0x74 into the caller's buffer; false when there is none
+// 0x4b2230
+bool CFxSystem::Func_4b2230(CFxSphere* param_2) {
+    CFxSphere* puVar1 = m_sphere;
+    if (puVar1 == 0)
+        return false;
+    *param_2 = *puVar1;
+    return true;
+}

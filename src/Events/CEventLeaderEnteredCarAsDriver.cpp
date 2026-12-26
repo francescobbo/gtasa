@@ -1,0 +1,74 @@
+// Boundary: unproven (objmap low confidence for 0x4b3370-0x4c0b10): split by class, CEventLeaderEnteredCarAsDriver.
+
+#include "Common.h"
+#include "Pad.h"
+#include <math.h>
+#include "DataGlobals.h"
+#include "ColSphere.h"
+#include "DecisionMakers.h"
+#include "EventHandler.h"
+#include "EventGroup.h"
+#include "Ped.h"
+#include "IkMgr.h"
+#include "Vehicle.h"
+#include "C2dEffect.h"
+#include "Object.h"
+#include <stdlib.h>
+#include "Event.h"
+#include "EventIntSlot.h"
+#include "EventEditableResponse.h"
+#include "Pool.h"
+#include "events/EventClasses.h"
+#include "tasks/TaskComplexClasses.h"
+#include "Task.h"
+#include "Matrix.h"
+#include "Weapon.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "PedIntelligence.h"
+#include "Vector2D.h"
+#include "DelayedEvent.h"
+#include "MeleeCombo.h"
+#include "DamageCalc.h"
+#include "PedGroup.h"
+#include "Placeable.h"
+#include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "Bike.h"
+#include "Automobile.h"
+#include "Wanted.h"
+#include "Timer.h"
+#include "BaseModelInfo.h"
+#include "ColModel.h"
+#include "World.h"
+#include "AnimBlendAggregate.h"
+#include "PedObstacleRouting.h"
+#include "PedPopulation.h"
+#include "Weather.h"
+#include "Maths.h"
+#include "Streaming.h"
+#include "CEvent.h"
+// placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
+#define INTEL(p) (((CPed*)(p))->GetIntelligence())
+#define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
+#define ALIVE(p) (((CPed*)(p))->IsAlive())
+
+
+// 0x4b87e0
+bool CEventLeaderEnteredCarAsDriver::TakesPriorityOver(CEvent* other) { return true; }
+
+// 0x4b87f0
+bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(CPedGroup* g) {
+    CPedGroup* group = g;
+    if (!m_vehicle || !group->m_bMembersEnterLeadersVehicle)
+        return false;
+    for (int i = 0; i < 7; i++) {
+        CPed* p = group->membership.GetMember(i);
+        if (p) {
+            if (!(p->m_nPedFlags & 0x100) || ((intptr_t)p->m_pVehicle) != (intptr_t)m_vehicle)
+                return true;
+            if (p->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x2c0))
+                return true;
+        }
+    }
+    return false;
+}
