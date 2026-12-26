@@ -45,39 +45,6 @@ float gLogLookup[50][2]; // 0xbd87a8 (ratio, dB)
 // Inline channel-slot constructor copy used by the array constructor iterator.
 // 0x5d4090 target: ??0CAESoundChannelSlot@@QAE@XZ
 
-#ifdef GTA_PORT
-// One object on the port: these names are views of gRadioStatistics (0xbf2250), which the exe build maps by address.
-#include "AERadioTrackManager.h"
-#define gRadioSpecialDJBanterPending gRadioStatistics.SpecialDJBanterPending
-#define gRadioSpecialDJBanterIndex gRadioStatistics.SpecialDJBanterIndex
-#define gRadioCitiesPassed gRadioStatistics.CitiesPassed
-#define gRadioStatsPassedCasino3 gRadioStatistics.MissionStats[21]
-#define gRadioStatsPassedCasino6 gRadioStatistics.MissionStats[20]
-#define gRadioStatsPassedCasino10 gRadioStatistics.MissionStats[19]
-#define gRadioStatsPassedCat1 gRadioStatistics.MissionStats[18]
-#define gRadioStatsPassedDesert1 gRadioStatistics.MissionStats[17]
-#define gRadioStatsPassedDesert3 gRadioStatistics.MissionStats[16]
-#define gRadioStatsPassedDesert5 gRadioStatistics.MissionStats[15]
-#define gRadioStatsPassedDesert8 gRadioStatistics.MissionStats[14]
-#define gRadioStatsPassedDesert10 gRadioStatistics.MissionStats[13]
-#define gRadioStatsPassedFarlie3 gRadioStatistics.MissionStats[12]
-#define gRadioStatsPassedLAFin2 gRadioStatistics.MissionStats[11]
-#define gRadioStatsPassedMansion2 gRadioStatistics.MissionStats[10]
-#define gRadioStatsPassedRyder2 gRadioStatistics.MissionStats[9]
-#define gRadioStatsPassedRiot1 gRadioStatistics.MissionStats[8]
-#define gRadioStatsPassedSCrash1 gRadioStatistics.MissionStats[7]
-#define gRadioStatsPassedStrap4 gRadioStatistics.MissionStats[6]
-#define gRadioStatsPassedSweet2 gRadioStatistics.MissionStats[5]
-#define gRadioStatsPassedTruth2 gRadioStatistics.MissionStats[4]
-#define gRadioStatsPassedVCrash2 gRadioStatistics.MissionStats[3]
-#define gRadioStatsStartedBadlands gRadioStatistics.MissionStats[2]
-#define gRadioStatsStartedCat2 gRadioStatistics.MissionStats[1]
-#define gRadioStatsStartedCrash1 gRadioStatistics.MissionStats[0]
-#define gRadioLastGameClockDays gRadioStatistics.LastGameClockDays
-#define gRadioLastGameClockHours gRadioStatistics.LastGameClockHours
-#define gRadioTimeoutHours gRadioStatistics.TimeoutHours
-#else
-#endif
 // 0x5d40a0
 int CAEAudioHardware::AllocateChannels(unsigned short n) {
     if (n > (unsigned short)m_nNumAvailableChannels || n < 1)

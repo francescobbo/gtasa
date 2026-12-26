@@ -1266,16 +1266,16 @@ void CEntity::PreRender() {
         ProcessLightsForEntity();
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;
-#ifdef GTA_PORT
-        // Port: the model fade-in stepped +16 per frame, 5.5x faster at 165 fps (docs/fps P18). It steps on 30 fps
-        // ticks only. The if below and its else are the body of this if.
-        if (Port30Tick())
-#endif
         if (ami) {
             RpAtomic* atomic = (RpAtomic*)ami->m_pRwObject;
             if (atomic && RpMatFXAtomicQueryEffects(atomic) && atomic->geometry)
                 RpGeometryForAllMaterials(atomic->geometry, Func_5426f0_545, 0);
         }
+#ifdef GTA_PORT
+        // Port: the model fade-in stepped +16 per frame, 5.5x faster at 165 fps (docs/fps P18). It steps on 30 fps
+        // ticks only. The if below and its else are the body of this if.
+        if (Port30Tick())
+#endif
         if (mi->m_nAlpha < 0xef)
             mi->m_nAlpha += 16;
         else

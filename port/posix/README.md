@@ -242,7 +242,7 @@ Status of layer 3 (`rw/rw_pipeline.cpp`, both builds; step 4.3):
 
 ### Phase 3 notes
 
-The Windows exe resolves every name through the original's addresses (`tools/exe/build.py`). The port
+The Windows exe links by name (`tools/exe/build.py`; second names of a function: `tools/exe/second_names.txt`). The port
 needs: (a) aliases of one address collapsed to one definition (`tools/dealias.py` helps); (b) globals
 defined with their initial values from the original's `.data`/`.rdata` (a generator, like `data.obj`,
 but emitting C++ definitions, with pointers in data turned into symbol references); (c) functions not yet

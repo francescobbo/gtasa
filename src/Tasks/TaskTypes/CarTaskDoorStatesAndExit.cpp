@@ -1548,7 +1548,10 @@ void CTaskSimpleCarSlowBeDraggedOut::GetAnimIds_66d400(int* group, int* anim) {
 }
 
 // 0x66d490
-__forceinline CTaskSimpleCarSetPedSlowDraggedOut::CTaskSimpleCarSetPedSlowDraggedOut(CVehicle* veh, int door) {
+#ifndef GTA_PORT // the port: CarSlowBeDraggedOutSubTasks.cpp calls it, so it needs an out-of-line copy
+__forceinline
+#endif
+CTaskSimpleCarSetPedSlowDraggedOut::CTaskSimpleCarSetPedSlowDraggedOut(CVehicle* veh, int door) {
     field_8 = veh;
     field_c = door;
     if (veh)

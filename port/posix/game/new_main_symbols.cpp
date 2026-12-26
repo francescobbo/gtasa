@@ -17,14 +17,12 @@ extern "C" void gta_port_todo(const char* file, int line, const char* what);
 float __CIatan2() { gta_port_todo(__FILE__, __LINE__, "__CIatan2 x87 operands (QuadBike.cpp)"); return 0; }
 
 // Second names main's units give a function so MSVC keeps two calls (`<Name>_b`, `...Alias`, `<Name>_<addr>` for a
-// member): on x86 `tools/exe/build.py` maps each by address; here they forward to the one real definition.
+// member): on x86 the linker joins them (`tools/exe/second_names.txt`); here they forward to the one real definition.
 #include "Entity.h"
 #include "AnimManager.h"
-#include "EventHandler.h"
 
 #include "Vector.h"
 float RwV3dLength(const CVector* v) { return sqrtf(v->x * v->x + v->y * v->y + v->z * v->z); }  // 0x8222d0 (CVector overload)
-float CVector::MagnitudeSqrCall() const { return MagnitudeSqr(); }  // 0x406f30
 #include "Matrix.h"
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v);  // 0x5b3260
 // 0x5b3260 by value (Automobile.cpp's name for ProcessSuspension): the same function
@@ -38,11 +36,21 @@ void PruneReferences_568(CEntity* e) { e->PruneReferences(); }  // 0x568d80
 struct RwObject;
 CAnimBlendAssociation* BlendAnimation_b_627(RwObject* clump, int group, int id, float delta) { return CAnimManager::BlendAnimation(clump, group, id, delta); }  // 0x4de870
 
-int FindVoiceType(const char* name);
-int FindVoiceType_4eeb20(const char* name) { return FindVoiceType(name); }  // 0x4eeb20
+void RequestModel(int id, int flags);
+void RequestModelUnmerged(int id, int flags) { RequestModel(id, flags); }  // 0x408b00 (second name in PathFind.cpp)
 
-void RequestModel_408b00(int id, int flags);
-void RequestModel_408b00_b(int id, int flags) { RequestModel_408b00(id, flags); }  // 0x408b00
+float DotProductCall(const CVector& a, const CVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }  // 0x410150
 
-class CEventHandlerAlias { public: void HandleEvent(CEvent* e, CTask* task); };
-void CEventHandlerAlias::HandleEvent(CEvent* e, CTask* task) { ((CEventHandler*)this)->HandleEvent(e, task); }  // 0x4cd450
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);  // 0x5b3320
+CVector MultiplyMatrixVec(const CMatrix& m, const CVector& v) {
+    CVector r;
+    return *MultiplyMatrixWithVector(&r, const_cast<CMatrix*>(&m), const_cast<CVector*>(&v));
+}
+
+// 0x454110 by its script name (TheScripts.cpp): the same function as CPathFind::NodeCoors_454110
+#include "PathFind.h"
+CVector CPathFind::FindNodeCoorsForScript(int node, bool* ok) {
+    CVector r;
+    NodeCoors_454110(&r, node, ok);
+    return r;
+}

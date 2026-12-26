@@ -21,7 +21,6 @@
 #include "IKBone.h"
 
 // what the game's units define and this test stands in for
-RwGlobals* gRwEngineInstance;                                // src/Fx/ScriptEffects.cpp
 void* RwMalloc(size_t size, RwUInt32) { return malloc(size); }   // src/MemoryMgr.cpp
 void* RwMallocAlign(RwUInt32 size, RwUInt32, RwUInt32) { return malloc(size); }
 // src/Fx/ScriptEffects.cpp (0x72f340): the static initialisers of the linked pipeline unit call it
@@ -180,7 +179,7 @@ static void ApiChecks(RpClump* clump, bool roundTrip) {
 #include <windows.h>
 #include <d3d9.h>
 // the game's globals the RW layer uses (rw_internals.cpp); without the game's units the test defines them
-IDirect3DDevice9* gDevice;  // src/render/RasterTracking.cpp (0xd23768); set by RwEngineStart (stays null on RW_NULL)
+extern IDirect3DDevice9* gDevice;  // port/posix/rw/rw_globals.cpp; set by RwEngineStart (stays null on RW_NULL)
 struct RwResEntry;
 // src/render/RasterTracking.cpp: RW's D3D9 pipeline (rw_pipeline.cpp) takes index buffers from the game's pool
 // (0x4d3d10) and frees an entry's buffers through the game's destroy notify (0x4d3d30)
@@ -414,9 +413,9 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
         CVector at = {-1, -0.7f, -0.5f}, up0 = {0, 0, 1};
         at.Normalise();
         CVector right, up;
-        CrossProduct(&right, &up0, &at);  // right = up x at
+        right = CrossProduct(up0, at);  // right = up x at
         right.Normalise();
-        CrossProduct(&up, &at, &right);
+        up = CrossProduct(at, right);
         float d = sph->radius / vw.x * 1.1f;
         cm.at = at;
         cm.up = up;

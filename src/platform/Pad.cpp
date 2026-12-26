@@ -1221,21 +1221,6 @@ void CPad::ClearMouseHistory() {
 void CPad::Update(int index) {
     OldState = NewState;
     CControllerState tmp;
-#ifdef GTA_PORT
-    // Port: the horn history had one slot per frame, so a siren tap had to be under 3 frames (docs/fps V2).
-    // Advance it on 30 fps ticks only; between ticks the slot ORs the horn state (a short tap is kept).
-    bool portNewSlot = Port30Tick();
-    if (portNewSlot && ++data->HornHistoryIndex >= 5)
-        data->HornHistoryIndex = 0;
-#else
-#endif
-#ifdef GTA_PORT
-    if (portNewSlot)
-        data->HornHistory[data->HornHistoryIndex] = b;
-    else
-        data->HornHistory[data->HornHistoryIndex] |= b;
-#else
-#endif
     NewState = *ReconcileTwoControllersInput(&tmp, &PCTempKeyState, &PCTempJoyState);
     NewState = *ReconcileTwoControllersInput(&tmp, &PCTempMouseState, &NewState);
     ClearControllerState(&PCTempJoyState);
@@ -1243,9 +1228,22 @@ void CPad::Update(int index) {
     ClearControllerState(&PCTempMouseState);
     if (NewState.HasInput())
         LastTimeTouched = gTimeMs;
+#ifdef GTA_PORT
+    // Port: the horn history had one slot per frame, so a siren tap had to be under 3 frames (docs/fps V2).
+    // Advance it on 30 fps ticks only; between ticks the slot ORs the horn state (a short tap is kept).
+    bool portNewSlot = Port30Tick();
+    if (portNewSlot) {
+        if (++HornHistoryIndex >= 5)
+            HornHistoryIndex = 0;
+        HornHistory[HornHistoryIndex] = GetHorn();
+    } else {
+        HornHistory[HornHistoryIndex] |= GetHorn();
+    }
+#else
     if (++HornHistoryIndex >= 5)
         HornHistoryIndex = 0;
     HornHistory[HornHistoryIndex] = GetHorn();
+#endif
     for (int i = 9; i > 0; i--)
         SteeringLeftRightBuffer[i] = SteeringLeftRightBuffer[(i - 1)];
     if (JustOutOfFrontEnd)

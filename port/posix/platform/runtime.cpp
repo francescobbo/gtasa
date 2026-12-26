@@ -293,10 +293,8 @@ void operator delete(void* p, size_t) noexcept { free(p); }
 void operator delete[](void* p, size_t) noexcept { free(p); }
 
 // The game's names for CRT entry points (src/ declares them by address)
-void* operator_new_8535ae(unsigned size) { return ::operator new(size); }        // 0x8535ae, by its plain name
 void CrtFree(void* p) { free(p); }                                               // 0x8534bd: free
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n) { return memcpy(dst, src, n); }  // 0x854880: memcpy
-void* operator_new_852ef2(unsigned size) { return ::operator new[](size); }      // 0x852ef2: ??_U (calls 0x8535ae)
 void* Memmove_855f40(void* dst, const void* src, unsigned size) { return memmove(dst, src, size); }  // 0x855f40: memmove
 int Func_854fa2(const char* s) { return atoi(s); }                                   // 0x854fa2: atoi
 void Func_853aab(const char* fmt, ...) {                                             // 0x853aab: printf

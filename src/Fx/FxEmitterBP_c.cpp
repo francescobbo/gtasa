@@ -175,27 +175,26 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
 
         if (rv.m_trailMode > 0) {
             if (rv.m_trailMode == 2) {
+                CVector rel = CVector(p->m_pos) - (const CVector&)camMat->pos;
+                CVector current = p->m_pos;
+                float step = (float)(gTimeStep / 50.0);
 #ifdef GTA_PORT
                 // Port: the streak is one frame of motion (the particle's and the camera's), 5.5x shorter at 165 fps
                 // (docs/fps C19). Above 30 fps both are scaled to a 30 fps frame (camera part at most 10x).
                 CVector oldCam = gCamera.m_cameraMatrixOld.pos;
                 if (PortK() < 1.0f) {
-                    k = (50.0f / 30.0f) / 50.0f;
+                    step = (50.0f / 30.0f) / 50.0f;
                     const float camMul = 1.0f / (PortK() > 0.1f ? PortK() : 0.1f);
                     oldCam.x = camMat->pos.x + (oldCam.x - camMat->pos.x) * camMul;
                     oldCam.y = camMat->pos.y + (oldCam.y - camMat->pos.y) * camMul;
                     oldCam.z = camMat->pos.z + (oldCam.z - camMat->pos.z) * camMul;
                 }
-                CVector rel = V3_4a9(p->m_pos.x - camMat->pos.x, p->m_pos.y - camMat->pos.y, p->m_pos.z - camMat->pos.z);
-                CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - oldCam.x, p->m_pos.y - p->m_vel.y * k - oldCam.y,
-                                      p->m_pos.z - k * p->m_vel.z - oldCam.z);
+                CVector prev = current - CVector(p->m_vel) * step;
+                prev -= oldCam;
 #else
-#endif
-                CVector rel = CVector(p->m_pos) - (const CVector&)camMat->pos;
-                CVector current = p->m_pos;
-                float step = (float)(gTimeStep / 50.0);
                 CVector prev = current - CVector(p->m_vel) * step;
                 prev -= gCamera.m_cameraMatrixOld.pos;
+#endif
                 trail = (rel - prev) * rv.m_trail;
             } else {
                 CVector prev = p->m_pos;
