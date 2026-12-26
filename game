@@ -1,0 +1,3 @@
+#!/bin/sh
+# Build our exe; `./game run` also runs it. See docs/exe-build.md.
+exec python3 -I "$(dirname "$(readlink -f "$0")")/tools/exe/game.py" "$@"

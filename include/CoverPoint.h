@@ -1,0 +1,21 @@
+#pragma once
+#include "Vector.h"
+class CEntity;
+class CPed;
+// CCoverPoint: a record of the
+// table at 0xca3e08 (100 of 0x1c): a type (non-zero = in use; 3 = a point on the map, the
+// others tie it to an entity: the code here takes 1 for a vehicle and 2 for an object, see 0x638aa0), a usage byte, a direction byte, a position and an entity, then the two
+// peds it covers (+0x14, +0x18). The ped's +0x788 points at one; 0x638830 clears the
+// record's two ped references that hold the ped.
+struct CCoverPoint {
+    void ReleaseCoverPointForPed(CPed* ped); // 0x638830
+    void AddCoveredPed(CPed* ped); // 0x6387f0 (partial: the ped into +0x14 / +0x18, or the unwritten path)
+    char used;                   // +0x0 the type, 0 = free
+    char field_1;                // +0x1
+    unsigned char field_2;       // +0x2
+    char pad_3;
+    CVector pos;     // +0x4
+    CEntity* entity; // +0x10 registered reference
+    CPed* m_CoveredPeds[2]; // +0x14, +0x18
+};
+typedef char CCoverPoint_size_check[sizeof(CCoverPoint) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

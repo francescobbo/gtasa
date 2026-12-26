@@ -1,0 +1,22 @@
+# Matching code intentionally retains old source shapes. Keep this focused on bugs;
+# style, modernization and automatic fixes can change the generated machine code.
+Checks: >-
+  -*,
+  clang-analyzer-core.*,
+  clang-analyzer-unix.Malloc,
+  clang-analyzer-unix.MismatchedDeallocator,
+  bugprone-argument-comment,
+  bugprone-assert-side-effect,
+  bugprone-integer-division,
+  bugprone-misplaced-widening-cast,
+  bugprone-pointer-arithmetic-on-polymorphic-object,
+  bugprone-sizeof-expression,
+  bugprone-suspicious-memset-usage,
+  bugprone-suspicious-missing-comma,
+  bugprone-suspicious-semicolon,
+  bugprone-too-small-loop-variable,
+  bugprone-unused-raii,
+  readability-redundant-casting
+WarningsAsErrors: ''
+HeaderFilterRegex: '(^|/)(src|include)/'
+FormatStyle: none

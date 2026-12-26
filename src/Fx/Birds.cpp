@@ -1,0 +1,503 @@
+#include "RGBAEmptyDtor.h"
+#include "Common.h"
+#include "ShadowLights.h"
+#include "ColourSet_577.h"
+#include "ColPoint.h"
+#include "Entity.h"
+#include "Object.h"
+#include "Cam.h"
+#include "Camera.h"
+#include "Vehicle.h"
+#include "Bike.h"
+#include "PlayerPed.h"
+#include "RwRaster.h"
+#include "RwD3D9Raster.h"
+#include "RpAtomic.h"
+#include "RpTriangle.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "RGBA.h"
+#include "PedAttractorManager.h"
+#include "ColLine.h"
+#include "Sphere.h"
+#include <new>
+#include "RwGlobals.h"
+#include "RwCamera.h"
+#include "StaticObjects.h"
+#include "FxManager.h"
+#include "BaseModelInfo.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "TimeInfo.h"
+#include "Im3DVertex.h"
+#include "Bird.h"
+#include "C2dEffect.h"
+#include <stddef.h>
+#include "Corona.h"
+#include "Scripted2dEffects.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "ScriptedEffectPairs.h"
+#include "rw_api.h"
+#include "World.h"
+#include "SpriteDraw.h"
+#include "Credits.h"
+#include "AEAudioPlatform.h"
+#include "CollisionTests.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "LicensePlates.h"
+#include "PostEffects.h"
+#include "RwSkinLights.h"
+#include "ScriptEffects.h"
+#include "Streaming.h"
+#include "TxdStore.h"
+#include "WaterLevel.h"
+#include "WeaponProjectiles.h"
+#include "Weather.h"
+#include "AutoPilot.h"
+#include "Birds.h"
+#include "C3dMarker.h"
+#include "Clouds.h"
+#include "RoadSigns.h"
+#include "RwHelpers.h"
+#include "tasks/TaskComplexClasses.h"
+#include "ColourSet.h"
+#include "EventHandler.h"
+// Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
+
+__declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
+extern int gNumCoronas;
+extern CRegisteredCorona gCoronas_ccdfd8[64];
+__declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
+
+__forceinline void FogBallsStep_72eda0();
+void GetPlateCharCell_732560(char c, int* x, int* y);
+void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
+
+extern char gCloudFlagsA_cca0d0[0xb4];
+extern char gCloudFlagsB_cca184[0xb4];
+extern int gNumCoronas;
+extern CRegisteredCorona gCoronas_ccdfd8[64];
+extern int gCamChangedFrames_ccdfcc;
+extern unsigned gCamState_cceed8;
+extern float gSunScreenX_ccdfc0;
+extern float gSunScreenY_ccdfc4;
+extern unsigned short gLightKeys_94cbf4[8];
+
+CVector gBirdKilledPos_cca078; // 0xcca078 where the last shot bird was
+void* gCloudMaskedTex; // 0xcca0ac
+float gBirdWingY_94bf50[8] = {0.25f, -0.25f, 0.25f, -0.25f, 0.0f, -0.25f, -0.35f, -0.35f}; // 0x94bf50
+float gBirdU_94bf30[8] = {0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.5f}; // 0x94bf30
+float gBirdV_94bf10[8] = {0.5f, 0.5f, 0.75f, 0.75f, 1.0f, 1.0f, 1.0f, 0.5f}; // 0x94bf10
+int gBirdIndices_94bf70[30] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6}; // 0x94bf70 (low shorts used)
+
+__declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2); // 0x72b4a0
+
+// 0x72a1f0
+void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine) {
+    float radius = type == 0 ? 45.0f : (type == 1 ? 80.0f : 40.0f);
+    for (int i = 0; i < n; ++i) {
+        int slot = 0;
+        while (slot < 6 && gBirds[slot].active)
+            ++slot;
+        if (slot == 6)
+            break;
+        CBird& bird = gBirds[slot];
+        bird.pos = p;
+        CVector direction = CVector(target.x - p.x, target.y - p.y, target.z - p.z); // vector operators written out (the original inlines them)
+        direction.Normalise();
+        float k = (radius * 2.4f);
+        CVector ahead = CVector(p.x + k * direction.x, p.y + k * direction.y, p.z + k * direction.z);
+        target = ahead;
+        if (checkLine && !IsLineOfSightClear(&bird.pos, &target, true, false, false, false, false, false, false))
+            continue;
+        int variation = rand() % 31;
+        bird.flag = 1;
+        bird.angle = atan2f(direction.x, direction.y);
+        bird.wingPeriod = 1000 - variation * 12;
+        bird.time = 0;
+        bird.active = 1;
+        bird.circling = 0;
+        bird.pos.x += gBirdOffsetX_94bec4[i];
+        bird.pos.y += gBirdOffsetY_94bedc[i];
+        bird.pos.z += gBirdOffsetZ_94bef4[i];
+        bird.radius = radius;
+        const float velocity[] = {4.0f, 3.0f, 5.0f};
+        if (static_cast<unsigned>(type) < 3) {
+            float s = velocity[type] + variation * 0.02f;
+            CVector v = CVector(s * direction.x, s * direction.y, s * direction.z);
+            bird.vel = bird.target = v;
+            if (type == 1) {
+                const unsigned char colours[] = {30, 15, 10, 80, 15, 10};
+                memcpy(bird.colours, colours, sizeof colours);
+                bird.wingPeriod = (125 - variation) * 12;
+                bird.size = 2.0f + (static_cast<float>(rand()) / 32767.0f) * 0.5f;
+                if (rand() & 4)
+                    bird.wingPeriod = 1000000;
+                if (rand() & 8)
+                    bird.circling = 1;
+            } else {
+                unsigned mask = type == 0 ? 63 : 127;
+                unsigned char top = static_cast<unsigned char>((rand() & mask) + (type == 0 ? 80 : 128));
+                unsigned char bottom = static_cast<unsigned char>((rand() & mask) + (type == 0 ? 180 : 128));
+                bird.colours[0] = bird.colours[1] = bird.colours[2] = top;
+                bird.colours[3] = bird.colours[4] = bird.colours[5] = bottom;
+                float sizeVariation = static_cast<float>(rand()) / 32767.0f;
+                if (type == 0) {
+                    bird.size = 0.8f + sizeVariation * 0.40000004f;
+                } else {
+                    bird.wingPeriod = 500 - variation * 6;
+                    bird.size = 0.5f + sizeVariation * 0.1f;
+                }
+            }
+        }
+        ++gNumBirds;
+    }
+}
+// birds: every one removed
+// 0x72a5d0
+void ShutdownBirds() {
+    for (int i = 0; i < 6; i++)
+        if (gBirds[i].active)
+            gBirds[i].active = 0;
+    gNumBirds = 0;
+}
+
+// now and then (daytime, outdoors, fewer than 6) a flock ahead of or around the camera, not above
+// water; drops one far bird per frame; moves the started ones towards their wanted velocity
+// 0x72a630
+void UpdateBirds() {
+    CVector cam = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    if (gCurrArea == 0 && gNumBirds < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
+        (CTimer::m_FrameCounter & 0x1ff) == 6) {
+        int n = RandomRange(1, 7 - gNumBirds);
+        int type;
+        if (gCamera.m_fDistToWavyWater < 30.0)
+            type = 0;
+        else if (gWeatherRegion == 4) {
+            type = 1;
+            if (!(n < 3 - gNumBirds))
+                n = 3 - gNumBirds;
+        } else
+            type = 2;
+        if (n > 0) {
+            rand();
+            rand();
+            float h, dist;
+            if (type == 0) {
+                h = RandomFloat(4.0f, 13.0f);
+                dist = 45.0f;
+            } else if (type == 1) {
+                h = RandomFloat(15.0f, 25.0f);
+                dist = 80.0f;
+            } else {
+                h = RandomFloat(2.0f, 10.0f);
+                dist = 40.0f;
+            }
+            float z = cam.z + h;
+            if (5.0f < z) {
+                float a;
+                if (rand() & 1) {
+                    a = (float)((rand() & 0xff) * 0.024531250819563866);
+                } else {
+                    CVector d = gCamera.m_cameraMatrix.up;
+                    d.z = 0.0f;
+                    if (d.x == 0.0f)
+                        d.x = 0.01f;
+                    d.Normalise();
+                    double off = ((rand() & 0xff) - 128) * 0.00390625;
+                    float at = atan2(d.x, d.y);
+                    a = (float)(at + off);
+                }
+                CVector p;
+                p.x = sinf(a) * dist + cam.x;
+                p.y = cosf(a) * dist + cam.y;
+                p.z = z;
+                float lvl;
+                if (!GetWaterLevelNoWaves(p.x, p.y, p.z, &lvl, 0, 0) || z > lvl + 4.0) {
+                    CVector d = gCamera.m_cameraMatrix.up;
+                    d.z = 0.0f;
+                    d.Normalise();
+                    CVector t;
+                    t.x = (float)(d.x * 8.0) + cam.x;
+                    t.y = cam.y + (float)(d.y * 8.0);
+                    t.z = z;
+                    CreateBirds_72a1f0(p, t, n, type, true);
+                }
+            }
+        }
+    }
+    CBird* b = &gBirds[CTimer::m_FrameCounter % 6];
+    if (b->active == 1) {
+        float dy = b->pos.y - cam.y;
+        float dx = b->pos.x - cam.x;
+        if (b->radius * b->radius < dx * dx + dy * dy) {
+            gNumBirds--;
+            b->active = 0;
+        }
+    }
+    unsigned now = gTimeMs;
+    for (int i = 0; i < 6; i++) {
+        CBird* r = &gBirds[i];
+        if (r->active != 1 || r->flag != 1 || now <= r->time)
+            continue;
+        if (r->circling) {
+            float ang = (float)(gTimeStep * 0.0020000000949949026);
+            float v1 = r->target.x, v2 = r->target.y;
+            float c = cosf(ang);
+            float s = sinf(ang);
+            r->target.x = c * v1 + s * v2;
+            r->target.y = c * v2 - s * v1;
+        }
+        CVector T = r->target;
+        float t = (float)(gTimeStep / 50.0);
+        float f = (float)(0.5 * t);
+        if (1.0f < f)
+            f = 1.0f;
+        float g = 1.0f - f;
+        r->vel.x = r->vel.x * g + T.x * f;
+        r->vel.y = r->vel.y * g + T.y * f;
+        r->vel.z = r->vel.z * g + T.z * f;
+        r->pos.x = r->vel.x * t + r->pos.x;
+        r->pos.y = r->vel.y * t + r->pos.y;
+        r->pos.z = r->vel.z * t + r->pos.z;
+        r->angle = atan2(T.x, T.y);
+    }
+}
+
+// the flapping birds (types 1 and 2) on screen: 8 vertices a side, wings beating with their period,
+// faded between 70% and 100% of their radius; batched with the cloud texture
+// 0x72ab60
+void RenderBirds() {
+    if (!gNumBirds)
+        return;
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
+    unsigned toff = 0;
+    for (int i = 0; i < 6; i++, toff += 100) {
+        CBird* b = &gBirds[i];
+        unsigned char* col = b->colours;
+        if (!b->active)
+            continue;
+        CMatrix m;
+        m.SetTranslate(b->pos.x, b->pos.y, b->pos.z);
+        unsigned period = (unsigned)b->wingPeriod;
+        float size = b->size;
+        if (b->flag == 1 || b->flag == 2) {
+            float ph = (float)(6.28f / (float)period) * (float)((gTimeMs + toff) % period);
+            m.pos.z = sinf(ph) * 0.1f + m.pos.z;
+        }
+        CVector sc;
+        float sw, sh;
+        if (!CalcScreenCoors(&m.pos, &sc, &sw, &sh, false, true))
+            continue;
+        float c = cosf(b->angle), s = sinf(b->angle);
+        m.at.x = 0.0f;
+        m.at.y = 0.0f;
+        m.at.z = size;
+        m.right.x = size * c;
+        m.right.y = -size * s;
+        m.right.z = 0.0f;
+        m.up.x = size * s;
+        m.up.y = size * c;
+        m.up.z = 0.0f;
+        if (b->flag != 1 && b->flag != 2)
+            continue;
+        for (int k = 0; k < 30; k++) {
+            short v = (short)gBirdIndices_94bf70[k] + (short)gNumTempVerts;
+            gTempIndices[gNumTempIndices + k] = v;
+            gTempIndices[gNumTempIndices + 30 + k] = v + 8;
+        }
+        float step = (float)(6.28f / (float)period);
+        float w1 = -sinf((float)((period / 6 + toff + gTimeMs) % period) * step);
+        float w2 = sinf((float)((gTimeMs + toff) % period) * step);
+        w1 = w1 / (size >= 1.0f ? size : 1.0f);
+        float w2n = -w2 / (size >= 1.0f ? size : 1.0f);
+        float ax = (float)(cosf(w1) * 0.5), az = (float)(sinf(w1) * 0.5);
+        float bx = (float)(cosf(w2n) * 0.5), bz = (float)(sinf(w2n) * 0.5);
+        CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+        float dx = b->pos.x - cp->x, dz = b->pos.z - cp->z, dy = b->pos.y - cp->y;
+        float d = sqrtf(dz * dz + dx * dx + dy * dy);
+        unsigned alpha;
+        if (d <= b->radius * 0.7f)
+            alpha = 0xff00;
+        else {
+            float f = (float)(1.0 - (d - b->radius * 0.7f) / (b->radius * 0.3f));
+            if (f < 0.0)
+                f = 0.0f;
+            alpha = (unsigned)(int)(f * 255.0) << 8;
+        }
+        for (int k = 0; k < 8; k++) {
+            CVector o;
+            unsigned char r, g, bb;
+            switch (k) {
+                case 0:
+                case 1:
+                case 7:
+                    r = col[0];
+                    g = col[1];
+                    bb = col[2];
+                    o.x = 0.0f;
+                    o.z = 0.0f;
+                    break;
+                case 2:
+                case 3:
+                    r = col[0];
+                    g = col[1];
+                    bb = col[2];
+                    o.x = ax;
+                    o.z = az;
+                    break;
+                case 4:
+                case 5:
+                    r = col[3];
+                    g = col[4];
+                    bb = col[5];
+                    o.x = ax + bx;
+                    o.z = az + bz;
+                    break;
+                default:
+                    r = col[0];
+                    g = col[1];
+                    bb = col[2];
+                    o.x = 0.1f;
+                    o.z = 0.0f;
+                    break;
+            }
+            o.y = gBirdWingY_94bf50[k];
+            CVector w;
+            MultiplyMatrixWithVector(&w, &m, &o);
+            CIm3DVertex* v = &gTempVerts[gNumTempVerts + k];
+            v->color = (((unsigned)r | alpha) << 8 | g) << 8 | bb;
+            v->pos = w;
+            v->u = gBirdU_94bf30[k];
+            v->v = gBirdV_94bf10[k];
+            o.x = -o.x;
+            MultiplyMatrixWithVector(&w, &m, &o);
+            unsigned char r2 = (unsigned char)(int)(r * 0.8f), g2 = (unsigned char)(int)(g * 0.8f),
+                          b2 = (unsigned char)(int)(0.8f * bb);
+            v = &gTempVerts[gNumTempVerts + 8 + k];
+            v->color = (((unsigned)r2 | alpha) << 8 | g2) << 8 | b2;
+            v->pos = w;
+            v->u = gBirdU_94bf30[k];
+            v->v = gBirdV_94bf10[k];
+        }
+        gNumTempIndices += 60;
+        gNumTempVerts += 16;
+    }
+    if (gNumTempIndices) {
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)(intptr_t)3);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)0);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)1);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
+        Func_74e580();
+    }
+}
+
+// a shot along start-end kills the first bird its line passes within 0.5 of
+// 0x72b260
+void Func_72b260(const CVector& start, const CVector& end) {
+    for (CBird* bird = gBirds; bird != gBirds + 6; bird++) {
+        if (bird->active) {
+            CColLine line(start, end);
+            CSphere sphere;
+            sphere.m_center = bird->pos;
+            sphere.m_radius =0.5f;
+            if (TestLineSphere(&line.start.x, &sphere.m_center.x)) {
+                gBirdKilledPos_cca078 = bird->pos;
+                gNumBirds--;
+                g_cc9ed8_72a = 1;
+                bird->active = 0;
+            }
+        }
+    }
+}
+
+// cloud textures released
+// same three textures
+// 0x72b3b0
+void ShutdownClouds() {
+    RwTextureDestroy((RwTexture *)gCloudTex);
+    gCloudTex = 0;
+    RwTextureDestroy((RwTexture *)gCloudMaskedTex);
+    gCloudMaskedTex = 0;
+    RwTextureDestroy((RwTexture *)gCloudHighTex);
+    gCloudHighTex = 0;
+}
+
+// cloud drift with the wind
+// 0x72b400
+void Func_72b400() {
+    float c = sinf((gCamera.Orientation - 0.85f)); // sin: the original calls 0x854480
+    gCloudShift = c * 0.001f * gWind + gCloudShift;
+    gCloudRot_cca09c = (unsigned)((gWind * gTimeStep * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
+}
+
+// buffers a quad (two triangles) with colour 1 on the first two corners and colour 2 on the others
+// 0x72b4a0
+void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3,
+                    float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2,
+                    unsigned char g2, unsigned char b2) {
+    unsigned c1 = (((unsigned)r1 | 0xffffff00) << 8 | g1) << 8 | b1;
+    CIm3DVertex* v = &gTempVerts[gNumTempVerts];
+    v[0].color = c1;
+    v[0].pos.x = x0;
+    v[0].pos.y = y0;
+    v[0].pos.z = z0;
+    v[0].u = 0.0f;
+    v[0].v = 0.0f;
+    v[1].color = c1;
+    v[1].pos.x = x1;
+    v[1].pos.y = y1;
+    v[1].pos.z = z1;
+    v[1].u = 0.0f;
+    v[1].v = 0.0f;
+    unsigned c2 = (((unsigned)r2 | 0xffffff00) << 8 | g2) << 8 | b2;
+    v[2].color = c2;
+    short n = (short)gNumTempVerts;
+    v[2].pos.x = x2;
+    v[2].pos.y = y2;
+    v[2].pos.z = z2;
+    v[2].u = 0.0f;
+    v[2].v = 0.0f;
+    v[3].color = c2;
+    v[3].pos.x = x3;
+    v[3].pos.y = y3;
+    v[3].pos.z = z3;
+    v[3].u = 0.0f;
+    v[3].v = 0.0f;
+    unsigned short* i = &gTempIndices[gNumTempIndices];
+    i[0] = n;
+    i[1] = n + 2;
+    i[2] = n + 1;
+    i[3] = n + 1;
+    i[4] = n + 2;
+    i[5] = n + 3;
+    gNumTempIndices += 6;
+    gNumTempVerts += 4;
+}
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+// 0x72b350
+float Func_72b350() { return gCurColours.m_fCloudAlpha; }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x72b390
+void* __fastcall Func_72b390(void* self) { return self; }
+
+// 0x72b3a0
+void* __fastcall Func_72b3a0(void* self) { return self; }

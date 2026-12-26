@@ -1,0 +1,549 @@
+// Boundary: CHudColours (HudColours.h): colour getters 0x59c690-0x59c7d0 and the static initialiser at 0x89b1a0
+
+#include "Common.h"
+#include "Maths.h"
+#include "Vector.h"
+#include "Darkel.h"
+#include "DataGlobals.h"
+#include "PedIntelligence.h"
+#include "GroupMembers.h"
+#include "Membership.h"
+#include "PedGroup.h"
+#include "FxQuality.h"
+#include "AudioEngine.h"
+#include "Text.h"
+#include "AEAudioPlatform.h"
+#include "Camera.h"
+#include "AEUserTracks.h"
+#include "Weapon.h"
+#include "Pad.h"
+#include "MenuPageEntry.h"
+#include <windows.h>
+#include "Ped.h"
+#include "Pool.h"
+#include <stdio.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include "PS2Keyboard.h"
+#include "PlaceName.h"
+#include "StaticObjects.h"
+#include "RGBAEmptyDtor.h"
+#include "RwGlobals.h"
+#include "RwCamera.h"
+#include "PcSave.h"
+#include "BaseModelInfo.h"
+#include "Vector2D.h"
+#include <time.h>
+#include "HudColours.h"
+#include "FxManager.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "TxdPool.h"
+#include "MenuMgr.h"
+#include "ZoneInfo.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "Sprite2d.h"
+#include "MouseState.h"
+#include "TheScriptsData.h"
+#include "RGBA.h"
+#include "PsGlobal.h"
+#include "PlayerInfo.h"
+#include "ControllerConfig.h"
+#include "Rect.h"
+#include "GammaControl.h"
+#include "KeyboardState.h"
+#include "OnscreenTimer.h"
+#include "PlayerPed.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Vehicle.h"
+#include "Wanted.h"
+#include "MenuPanel.h"
+#include "SpriteDraw.h"
+#include "rw_api.h"
+#include "Stats.h"
+#include "Font.h"
+#include "GameLogic.h"
+#include "AEAudioUtility.h"
+#include "Cheats.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "Hash.h"
+#include "HudDraw.h"
+#include "HudMessages.h"
+#include "MenuRows.h"
+#include "PostEffects.h"
+#include "Radar.h"
+#include "RwHelpers.h"
+#include "SaveFiles.h"
+#include "SaveGame.h"
+#include "Sprite2d.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "TheScripts.h"
+#include "TheZones.h"
+#include "Timer.h"
+#include "TxdStore.h"
+#include "WeaponEffects.h"
+#include "Win32Platform.h"
+
+// (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
+// The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
+// ---- merged from the exe bring-up (build/exe/pending) ----
+extern MenuPage gMenuPages[44];
+extern unsigned char gMissionPackGame;
+extern char gField_c33931;
+#define gTime2 gTime2
+extern unsigned char gClockShownLastFrame;
+extern unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
+extern int gWeaponState;
+extern int gWeaponFadeTimer;
+extern int gWeaponTimer;
+extern int gLastWeapon;
+extern int gWantedState;
+extern int gWantedFadeTimer;
+extern int gWantedTimer;
+extern int gLastWanted;
+extern int gDisplayScoreState;
+extern int gDisplayScoreFadeTimer;
+extern int gDisplayScoreTimer;
+extern int gLastDisplayScore;
+extern int gEnergyLostState;
+extern int gEnergyLostFadeTimer;
+extern int gEnergyLostTimer;
+extern int gLastTimeEnergyLost;
+extern int gVehNameState;
+extern int gVehNameFade;
+extern int gVehNameTime;
+extern const char* gLastVehicleName;
+extern int gHelpFade;
+extern int gHelpTime;
+extern int gZoneState;
+extern int gZoneNameTimer;
+extern const char* gLastZoneName;
+extern float gHelpBoxWidth;
+extern float gHelpYOff;
+extern float gOddJob2OffTimer;
+extern float gOddJob2XOffset;
+extern short gClockFlashFrames;
+extern short gOddJob2Timer;
+extern short gOddJob2On;
+extern int gZoneNameTimer;              // 0xc35a60
+extern int gZoneState;              // 0xc35a58
+extern int gHelpTime;             // 0xc355a4
+extern int gHelpFade;             // 0xc355a0
+extern int gVehNameTime;          // 0xc35580
+extern int gVehNameFade;          // 0xc3557c
+extern int gVehNameState;         // 0xc35578
+extern CSprite2d gLoadingSprites[7];                   // 0xc36454
+extern int gLoadingScreenIndex;
+extern bool gLoadingFading;
+extern bool gLoadingScreenFading;
+extern bool gField_c3642f;
+extern bool gField_c36432;
+extern unsigned char gLoadingAlpha;
+extern bool gLoadingInited;
+extern float gLoadingLastTime;
+__declspec(noinline) void DrawLoadingScreen(); // 0x59c870: draws the loading screen
+void DrawLoadingBar();                      // 0x59cc50: loading bar
+extern int gLoadingScreenIndex;          // 0x940a04
+extern bool gLoadingFading;              // 0xc3642c
+extern bool gLoadingScreenFading;               // 0xc3642e
+extern unsigned char gLoadingAlpha;      // 0xc36430
+extern char gSnapShotActive;             // 0xce94eb
+// sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
+__declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
+extern char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
+extern tSpriteNameMask gFrontendSprites3[2];
+extern float gMouseSensitivityMin_9409a8;
+void Func_764920(int a);       // 0x764920
+void Func_7646e0(int a);       // 0x7646e0
+extern int gLastCountedPage;
+extern unsigned char gLastPageEntryCount;
+extern char gInvertControls;                     // 0xc007a2
+void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
+void ReleaseMouseDevice();                                                           // 0x77ade0: release the mouse device
+HRESULT CreateMouseDevice(bool exclusive);                                    // 0x77ab60
+void SwitchOffMenu(unsigned char i);                                            // 0x59d750
+bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54da10: begin a cleared frame
+void Func_54dbc0();                                                           // 0x54dbc0: end the frame
+extern unsigned g_c35470;
+extern short g_c3546c;
+extern char g_c35468;
+void StopPadsShaking();                    // 0x552b40
+extern CPlaceName gPauseMapZone;                     // 0xc0fed8
+extern char gMapTilesVisible;
+extern unsigned gMapTilesStart;
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
+extern char g_c35478;
+extern char g_c35479;
+extern char g_c3547a;
+char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
+void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (MemoryMgr.cpp: RwUInt32 hint)
+extern char gGxtBuf2[552];               // 0xca7a20
+extern unsigned char gPageBackgroundSprite;
+extern unsigned g_c35488;
+extern unsigned g_c35484;
+extern unsigned g_c3547c_m;
+extern char g_c35480;
+extern int g_9409cc;
+extern int g_9409c8;
+extern char g_9409c6;
+void SetRecipNearClip();                    // 0x7569a0
+extern const int gSettingsVersion_8b0308;
+extern char g_9409d0;
+extern char g_9409d1;
+extern unsigned g_c354b0;
+extern int g_c354ac;
+extern unsigned g_c354a8;
+extern unsigned g_c354a4;
+extern unsigned gMapLastInput;
+char CheckForAccept(int id);                                                          // 0x59d7c0
+char CheckForSelected(int id);                                                          // 0x59d7f0
+int* GetJustPressedKey(int* key); // 0x551ef0: keyboard key pressed now
+int RsEventHandler(int event, void* param); // 0x637a10
+extern unsigned gBindingPromptTime_c35490;
+extern bool gBindingPromptVisible_c3548d;
+extern unsigned gHelpTextFadeTime_c35494;
+extern const int gFootBindingLabels_8b0318[28];
+extern const int gVehicleBindingLabels_8b0388[25];
+extern unsigned gControlsBlinkTime_c3549c;
+extern bool gControlsBlink_c35498;
+extern unsigned gBindingRepeatTime_c354a0;
+extern int gZoneState;     // 0xc35a58
+void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
+extern float gOddJob2OffTimer;            // 0xc354c8
+extern short gOddJob2On;            // 0xc36304
+extern const char* gDisplayedName;
+extern int gZoneState;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
+extern int gNameFade; // 0xc35a5c fade (0..1000)
+extern int gZoneNameTimer;                    // 0xc35a60: time shown (ms)
+extern char gDisplayHud;
+extern int gVehNameState;               // 0xc35578
+extern int gVehNameFade;                // 0xc3557c (0..1000)
+extern int gVehNameTime;                // 0xc35580: time shown (ms)
+extern int gHelpTime;                      // 0xc355a4 (ms shown)
+extern int gHelpFade;                      // 0xc355a0 (0..600)
+extern float gHelpBoxWidth;                     // 0x9409e8 (box width, 200 by default)
+extern float gHelpYOff;                    // 0x9409ec
+extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
+extern char gDrawingVitalStats; // 0xc36302 (a wider HUD element shown)
+extern float gBigMessageX0; // 0xc354f0 (slide position)
+extern float gBigMessageAlpha0; // 0xc354d4 (alpha)
+extern float gBigMessageAlpha2; // 0xc354dc (text alpha)
+extern float gBigMessageX1; // 0xc354f4 (slide position)
+extern float gBigMessageAlpha1; // 0xc354d8 (alpha)
+extern char gStarsShown;
+struct CTask;
+extern int gWeaponState;                                           // 0xc35534 weapon
+extern int gWeaponFadeTimer;                                           // 0xc35538
+extern int gWeaponTimer;                                           // 0xc3553c
+extern int gLastWeapon;                                           // 0xc35540 (the weapon type shown)
+extern int gDisplayScoreState;                                           // 0xc35554 money
+extern int gDisplayScoreFadeTimer;                                           // 0xc35558
+extern int gDisplayScoreTimer;                                           // 0xc3555c
+extern int gLastDisplayScore;                                           // 0xc35560 (the money shown)
+extern int gEnergyLostState;                                           // 0xc35564 health/armour/breath
+extern int gEnergyLostFadeTimer;                                           // 0xc35568
+extern int gEnergyLostTimer;                                           // 0xc3556c
+extern int gLastTimeEnergyLost;                                           // 0xc35570 (the value shown)
+extern char gDrawingVitalStats;         // 0xc36302
+extern char gDisplayedHelperTextForTripSkip;
+extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
+extern char gLoadingTitle_c363d8 [0x50];
+extern char gLoadingText_c36388 [0x50];
+extern bool gLoadingInited; // 0xc36428
+extern char gLoadingScreenWantToPause;
+extern char gLoadingScreenPaused;
+extern float gLoadingScreenClockTimeOnPause;
+extern float gLoadingScreenPauseTime;
+extern char g_c3642d_59c;
+extern float gLoadingProgress;
+extern float gLoadingBarTime_c36448;
+extern float gLoadingScreenPauseTime;                     // 0xc3643c
+extern char g_c36378 [16];
+extern int gLoadingCount_940a08; // 0x940a08 loading steps so far (0x8c in all)
+extern int gLoadingFirst_940a0c;
+extern float gLoadingProgress;   // 0xc36440: percent
+extern float gLoadingLastTime;   // 0xc3644c: seconds
+extern CMenuPanel* gScriptMenuPanels [2];
+void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
+                     char j, char k, char l); // 0x59ea50 (rows enabled)
+extern char gActiveScriptMenu;
+extern float gGameAccelerationConst_MenuMgr1;
+extern float gGameAccelerationConst_MenuMgr2;
+extern float gGameAccelerationConst_MenuMgr3;
+extern float gGameAccelerationConst_MenuMgr4;
+void UpdatePads();     // 0x552d70
+extern int gQuitFlag; // 0xca3dbc (0: no CD)
+unsigned short GxtStrlen(const char* s); // 0x6cb670
+extern float gFadeStartTime;
+extern float gLoadingStartTime;
+extern bool gField_c36431_59c;
+void Func_59d820(unsigned char menu);              // 0x59d820
+void DisplayStandardMenu(unsigned char menu, char active); // 0x59de10
+void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
+void InsertString(char* s, const char* sub); // 0x6cbb40 the string inserted into s
+extern char gBriefArrowOn_9409c5;
+extern unsigned gBriefArrowTime_c35464;
+extern unsigned char gStatsPage_9409c4;
+extern float gStatsScroll_9409c0;
+extern unsigned gStatsScrollTime_c35458;
+// 0x89b1a0 target: ??__EgHudColours@@YAXXZ
+// 0x89d850 target: ??__FgHudColours@@YAXXZ
+CHudColours gHudColours; // 0xc3633c
+
+// 0x9408e0: texture name, mask name ("" = no mask) (FRONTEN1.TXD)
+extern tSpriteNameMask gFrontendSprites1_9408e0[13];
+// 0x940998 (FRONTEN_pc.TXD)
+extern tSpriteNameMask gFrontendSpritesPc_940998[2];
+// 0x940948 (FRONTEN2.TXD)
+extern tSpriteNameMask gFrontendSprites2[8];
+struct CWeaponInfo;
+extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
+extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
+
+static void RenderLoadingFrame() {
+    if (!RwCameraBeginUpdate(gRwCamera))
+        return;
+    SetDefaultRenderStates();
+    RwRenderStateSet(0xc, 1);
+    DrawLoadingScreen();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        DrawLoadingBar();
+    RwCameraEndUpdate(gRwCamera);
+    ShowFrame(gRwCamera);
+}
+__forceinline static void LoadFrontendSprites(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
+    PushCurrentTxd();
+    int slot = FindTxdSlot(slotName);
+    if (slot == -1)
+        slot = AddTxdSlot(slotName);
+    LoadTxd(slot, file);
+    AddTxdRef(slot);
+    SetCurrentTxd(slot);
+    for (int i = 0; i < n; i++) {
+        sprites[i].SetTextureWithMask(names[i].name, names[i].mask);
+        sprites[i].SetAddressing(3);
+    }
+    PopCurrentTxd();
+}
+static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
+#define SW gScreenW
+#define SH gScreenH
+#define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
+#define SCY(v, k) (SH != 448 ? (float)(SH * (k)) : (v))
+static const char* OnOffLabel(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
+static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
+    float world[2] = {x, y};
+    float radar[2];
+    WorldToRadar(radar, world);
+    LimitRadarPoint(radar);
+    RadarToScreen(screen, radar);
+}
+static bool IsSliderAction(unsigned char a) {
+    return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
+}
+#define CURRENT_WEAPON_SLOT(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
+static CVector* PlaceablePosPtr(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
+}
+#define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
+static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
+    FontSetBackground(0, 0);
+    FontSetJustify(0);
+    FontSetScaleForLanguage((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
+    FontSetOrientation(0);
+    FontSetProportional(1);
+    FontSetCentreSize((float)(SW / 640.0 * wrap));
+    FontSetFontStyle(style);
+    FontSetEdge(2);
+    CRGBA c(0, 0, 0, 0xff);
+    FontSetDropColor(c);
+    FontSetColor(*gHudColours.GetRGBA(&c, colour));
+}
+#define SetRectEdges(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
+#define ACTIVE_CAM_MODE (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
+static inline int PlayerWeaponType(CPlayerPed* p) {
+    CPed* ped = (CPed*)p;
+    return ped->m_weapons[ped->m_currentWeaponSlot].type;
+}
+#define PLAYER_WEAPON_TYPE(p) PlayerWeaponType(p)
+#define HUD_FADE_RESET(state, fade, time) \
+    switch (state) {                     \
+        case 0: fade = 0;                \
+        case 1:                          \
+        case 3: time = 5; state = 2;     \
+    }
+#define HUD_FADE_STEP(state, fade, time, ALPHA1, ALPHA)     \
+    if (state != 0 && state != 5) {                        \
+        switch (state) {                                   \
+            case 1:                                        \
+                ALPHA1;                                    \
+                fade = 1000;                               \
+                if (time > 10000.0f) {                     \
+                    state = 3;                             \
+                    fade = 3000;                           \
+                }                                          \
+                break;                                     \
+            case 2:                                        \
+                fade += GetTimeElapsedInMilliseconds();            \
+                if (1000.0 < fade) {                       \
+                    fade = 1000;                           \
+                    state = 1;                             \
+                }                                          \
+                ALPHA;                                     \
+                break;                                     \
+            case 3:                                        \
+                fade -= GetTimeElapsedInMilliseconds();            \
+                if (fade < 0.0f) {                         \
+                    fade = 0;                              \
+                    state = 0;                             \
+                }                                          \
+                ALPHA;                                     \
+                break;                                     \
+        }                                                  \
+        time += (int)(__int64)(gTimeStep / 50.0 * 1000.0); \
+    }
+#define HUD_FADE_CLAMP(alpha) \
+    if (0.0f > alpha)        \
+        alpha = 0.0f;        \
+    if (alpha > 255.0)       \
+        alpha = 255.0f;
+static inline void FixMenuSelection(unsigned char menu) {
+    CMenuPanel* m;
+    for (;;) {
+        m = gScriptMenuPanels[menu];
+        int r = m->m_nSelectedRow;
+        if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
+            break;
+        m->m_nSelectedRow++;
+    }
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
+        for (;;) {
+            m = gScriptMenuPanels[menu];
+            int r = m->m_nSelectedRow;
+            if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
+                break;
+            m->m_nSelectedRow++;
+        }
+    }
+    m = gScriptMenuPanels[menu];
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+        m->m_nSelectedRow = 0;
+}
+static __forceinline void FixMenuSelectionInline(unsigned char menu) {
+    CMenuPanel* m;
+    for (;;) {
+        m = gScriptMenuPanels[menu];
+        if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+            break;
+        gScriptMenuPanels[menu]->m_nSelectedRow++;
+    }
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
+        for (;;) {
+            m = gScriptMenuPanels[menu];
+            if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+                break;
+            gScriptMenuPanels[menu]->m_nSelectedRow++;
+        }
+    }
+    m = gScriptMenuPanels[menu];
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+        m->m_nSelectedRow = 0;
+}
+static inline void CountMenuRows(CMenuPanel* m) {
+    char n = 0;
+    m->m_nNumRows = 0;
+    for (int r = 0; r < 12; r++) {
+        n++;
+        if (m->m_aaacRowTitles[0][r][0]) {
+            m->m_nNumRows += n;
+            n = 0;
+        }
+    }
+}
+static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
+static inline CRGBA FadedHudColour(int i, unsigned char fade) {
+    const CRGBA& c = gHudColours.m_colours[i];
+    return CRGBA(c.r - fade, c.g - fade, c.b - fade, 0xff);
+}
+static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
+    if (align == 0)
+        return m->m_afColumnWidth[col] * 0.5 + xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
+    if (align == 2)
+        return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX + m->m_afColumnWidth[col];
+    return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
+}
+static inline CPedIntelligence* PlayerIntelligence() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
+static inline void DrawStatBar(float x, short y, short barX, short barOff, float value) {
+    DrawBarChart((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
+                     (unsigned char)(int)(gScreenH / 448.0 * 10.0), value, 0, 0, 1, CRGBA(200, 200, 200, 0xff),
+                     CRGBA(0, 0, 0, 0));
+}
+
+// 0x59c690
+CRGBA* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
+    CRGBA* e = &m_colours[a0];
+    e->r = a1;
+    e->g = a2;
+    e->b = a3;
+    e->a = a4;
+    return e;
+}
+
+// 0x59c6c0
+unsigned CHudColours::GetIntColour(unsigned char i) {
+    const CRGBA& e = m_colours[i];
+    return (e.g << 16 | 0xff) + (e.b << 8 | 0xff) + (e.r << 24 | 0xff);
+}
+
+// HUD colour table at 0xc3633c: 4-byte RGBA entries
+
+// 0x59c7a0
+CRGBA* CHudColours::GetRGBA(CRGBA* out, unsigned char i) {
+    const CRGBA& e = m_colours[i];
+    out->CRGBA::CRGBA(e.r, e.g, e.b, e.a);
+    return out;
+}
+
+// colour i with the given alpha
+
+// 0x59c7d0
+CRGBA* CHudColours::GetRGB(CRGBA* out, unsigned char i, unsigned char a) {
+    const CRGBA& e = m_colours[i];
+    out->CRGBA::CRGBA(e.r, e.g, e.b, a);
+    return out;
+}
+
+// The constructor, with the 15 Steam palette entries.
+// Force the constructor into the dynamic initializer to match the immediate stores.
+__forceinline CHudColours::CHudColours() {
+    Func_59c690(0, 0xb4, 0x19, 0x1d, 0xff);
+    Func_59c690(1, 0x36, 0x68, 0x2c, 0xff);
+    Func_59c690(2, 0x32, 0x3c, 0x7f, 0xff);
+    Func_59c690(3, 0xac, 0xcb, 0xf1, 0xff);
+    Func_59c690(4, 0xe1, 0xe1, 0xe1, 0xff);
+    Func_59c690(5, 0x00, 0x00, 0x00, 0xff);
+    Func_59c690(6, 0x90, 0x62, 0x10, 0xff);
+    Func_59c690(7, 0xa8, 0x6e, 0xfc, 0xff);
+    Func_59c690(8, 0x96, 0x96, 0x96, 0xff);
+    Func_59c690(9, 0x68, 0x0f, 0x11, 0xff);
+    Func_59c690(10, 0x26, 0x47, 0x1f, 0xff);
+    Func_59c690(11, 0xe2, 0xc0, 0x63, 0xff);
+    Func_59c690(12, 0x4a, 0x5a, 0x6b, 0xff);
+    Func_59c690(13, 0x14, 0x19, 0xc8, 0xff);
+    Func_59c690(14, 0xff, 0xff, 0x00, 0xff);
+}
+
+// The current loading screen over the whole window (5 pixels of overscan). While fading: either a
+// cross-fade from the previous screen or a black rect whose alpha follows the fade.

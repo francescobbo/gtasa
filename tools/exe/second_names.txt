@@ -1,0 +1,15 @@
+# Functions that some callers must call under another name or signature to match the original's bytes (the name in the
+# source has a comment that says why): the second name, then the name of the definition. The linker joins them.
+?BlendAnimation_b_627@@YAPAVCAnimBlendAssociation@@PAURwObject@@HHM@Z ?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAXHHM@Z
+?CrossProductPtr@@YAPAUCVector@@PAU1@PBU1@1@Z ?CrossProduct@@YA?AUCVector@@ABU1@0@Z
+?DotProductCall@@YAMABUCVector@@0@Z ?DotProduct@@YAMABUCVector@@0@Z
+?FindNodeCoorsForScript@CPathFind@@QAE?AUCVector@@HPA_N@Z ?NodeCoors_454110@CPathFind@@QAEPAUCVector@@PAU2@HPA_N@Z
+?Multiply3x3@@YA?AUCVector@@ABVCMatrix@@ABU1@@Z ?Multiply3x3_MV@@YAPAUCVector@@PAU1@PAVCMatrix@@0@Z
+?MultiplyMatrixVec@@YA?AUCVector@@ABVCMatrix@@ABU1@@Z ?MultiplyMatrixWithVector@@YAPAUCVector@@PAU1@PAVCMatrix@@0@Z
+?PruneReferences_568@@YIXPAVCEntity@@@Z ?PruneReferences@CEntity@@QAEXXZ
+?RequestModelUnmerged@@YAXHH@Z ?RequestModel@@YAXHH@Z
+?erase@PedTaskPairVectorCalls@@QAE?AV?$_Vector_iterator@V?$_Vector_val@UCPedTaskPair@@V?$allocator@UCPedTaskPair@@@std@@@std@@@std@@V?$_Vector_const_iterator@V?$_Vector_val@UCPedTaskPair@@V?$allocator@UCPedTaskPair@@@std@@@std@@@3@@Z ?erase@?$vector@UCPedTaskPair@@V?$allocator@UCPedTaskPair@@@std@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@UCPedTaskPair@@V?$allocator@UCPedTaskPair@@@std@@@std@@@2@V?$_Vector_const_iterator@V?$_Vector_val@UCPedTaskPair@@V?$allocator@UCPedTaskPair@@@std@@@std@@@2@@Z
+?push_back@PedAttractorPtrVectorCalls@@QAEXPAPAVCPedAttractor@@@Z ?push_back@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@QAEX$$QAPAVCPedAttractor@@@Z
+?push_back@PedPtrVectorCalls@@QAEXPAPAVCPed@@@Z ?push_back@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAEX$$QAPAVCPed@@@Z
+?push_back@PedTaskPairVectorCalls@@QAEXPAUCPedTaskPair@@@Z ?push_back@?$vector@UCPedTaskPair@@V?$allocator@UCPedTaskPair@@@std@@@std@@QAEX$$QAUCPedTaskPair@@@Z
+?push_back@Vec3Vector@@QAEXPAUCVector@@@Z ?push_back@?$vector@UCVector@@V?$allocator@UCVector@@@std@@@std@@QAEX$$QAUCVector@@@Z

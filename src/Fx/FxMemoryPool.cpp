@@ -1,0 +1,51 @@
+#include <string.h>
+#include "Fx.h"
+#include "FxManager.h"
+#include "rw_api.h"
+// CFxMemoryPool (0x4b1260-0x4b1330): an object file of its own. The effects manager
+// calls Init, Reset and Exit and never inlines them.
+
+
+// 0x4b1260
+CFxMemoryPool::CFxMemoryPool() {}
+
+// 0x4b1270
+CFxMemoryPool::~CFxMemoryPool() {}
+
+// 0x4b1280 target: ?Init@CFxMemoryPool@@QAE_NXZ
+bool CFxMemoryPool::Init() {
+    m_size = 0x100000;
+    m_used = 0;
+    m_data = (char*)RwMalloc(0x100000, 0);
+    if (!m_data)
+        return false;
+    memset(m_data, 0, m_size);
+    return true;
+}
+
+// 0x4b12d0 target: ?Reset@CFxMemoryPool@@QAEXXZ
+void CFxMemoryPool::Reset() { m_used = 0; }
+
+// 0x4b12c0
+void CFxMemoryPool::Exit() {
+    if ((void*)m_data != (void*)0x0) {
+        RwFree((void*)m_data);
+    }
+}
+
+// 0x4b12e0
+void* CFxMemoryPool::GetMem(int size, int align) {
+    int rem = (unsigned)m_used % (unsigned)align;
+    if (rem > 0)
+        m_used = m_used - rem + align;
+    char* p = &m_data[m_used];
+    m_used += size;
+    return p;
+}
+
+// 0x4b1310
+void CFxMemoryPool::Optimise() {
+    m_data = (char*)RwRealloc(m_data, m_used, 0);
+    m_size = m_used;
+}
+

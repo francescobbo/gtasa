@@ -1,0 +1,274 @@
+// Boundary: unproven: objmap low confidence; path-find nodes (CAutoPilotNodeAddress, CPathNode, CPathFind) with camera/timer/vector helpers.
+
+#include "Draw.h"
+#include "Common.h"
+#include <stdlib.h>
+#include "Maths.h"
+#include "ColDef.h"
+#include "ColPool.h"
+#include "ColTrianglePlane.h"
+#include "CompressedVector.h"
+#include "DataGlobals.h"
+#include "Matrix.h"
+#include "Placeable.h"
+#include "TrainNode.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "Wanted.h"
+#include <new>
+#include "PedIntelligence.h"
+#include "AutoPilot.h"
+#include "MenuMgr.h"
+#include "CarPathLink.h"
+#include "QuadTreeNode.h"
+#include "Vehicle.h"
+#include "EventGroup.h"
+#include "Camera.h"
+#include "Entity.h"
+#include "Timer.h"
+#include "tasks/TaskTimer.h"
+#include "Vector.h"
+#include "Vector2D.h"
+#include "PathNode.h"
+#include <math.h>
+#include <windows.h>
+#include <string.h>
+#include <stdio.h>
+#include "Pool.h"
+#include "StreamingInfo_407.h"
+#include "ColModel.h"
+#include "Task.h"
+#include "events/EventClasses.h"
+#include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
+#include "Zone.h"
+#include "MissionCleanup.h"
+#include "DataGlobalsC.h"
+#include "Pools.h"
+#include "PathFind.h"
+#include "UnidentifiedObjects.h"
+#include "ControllerCameraDrafts.h"
+#include "ColAccel.h"
+#include "IKBone.h"
+#include "PathFindHelpers.h"
+
+
+// Empty: a debug printf compiled out (callers pass format strings and arguments).
+// resolved from the original unit (declarations of names used by this file)
+
+void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
+
+// name: behaviour: an empty printf-style debug output; 31 callers pass "Running on a %s", "with MMX", "refresh %d"
+// 0x421900
+void DebugPrintf(const char* fmt, ...) {}
+
+// 0x421910
+float Func_421910(float a) { return atanf(a); } // calls __CIatan (0x854700), same body as 0x4218c0
+
+// 0x421930
+float Func_421930(float arg0, float arg1) {
+    // atan2 inline: the original calls the CRT atan2 directly here (0x634b00 is the same code as a separate function)
+    return atan2(arg0, arg1);
+}
+
+// 0x421950
+float Max(float a, float b) {
+    if (a > b)
+        return a;
+    return b;
+}
+
+// 0x421990
+CVector NegateVector(const CVector& v) { return -v; }
+
+// 0x4219c0
+CVector2D* CVector2D::InitXY(float a, float b) {
+    x = a;
+    y = b;
+    return this;
+}
+
+// 0x4219e0
+float CVector2D::Magnitude() { return sqrtf(x * x + y * y); }
+
+// 0x421a50
+void CNodeAddress::Func_421a50(unsigned short area, unsigned short node) {
+    m_wAreaId = area;
+    m_wNodeId = node;
+}
+
+// the (area, node) pair methods of CAutoPilotNodeAddress (declared in AutoPilot.h)
+// 0x421a90
+int CAutoPilotNodeAddress::IsEqual(const void* p) {
+    const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
+    if ((short)m_wAreaId == (short)o->m_wAreaId && (short)m_wNodeId == (short)o->m_wNodeId)
+        return 1;
+    return 0;
+}
+
+// 0x421ac0
+int CAutoPilotNodeAddress::IsNotEqual(const void* p) {
+    const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
+    if ((short)m_wAreaId == (short)o->m_wAreaId && (short)m_wNodeId == (short)o->m_wNodeId)
+        return 0;
+    return 1;
+}
+
+// lexicographic less-than on the two unsigned shorts
+// 0x421af0
+int CAutoPilotNodeAddress::IsLess(CAutoPilotNodeAddress* p) {
+    const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
+    if (m_wAreaId >= (unsigned short)o->m_wAreaId && (m_wAreaId != (unsigned short)o->m_wAreaId || m_wNodeId >= (unsigned short)o->m_wNodeId))
+        return 0;
+    return 1;
+}
+
+// 0x421b40
+bool CAutoPilotNodeAddress::HasSameArea(const CAutoPilotNodeAddress& other) const {
+    return m_wAreaId == other.m_wAreaId;
+}
+
+// 0x421b60
+bool CAutoPilotNodeAddress::HasDifferentArea(const CAutoPilotNodeAddress& other) const {
+    return m_wAreaId != other.m_wAreaId;
+}
+
+// 0x421b80
+CVector CPathNode::GetPos() {
+    CVector v;
+    v.x = field_8 * 0.125;
+    v.y = field_a * 0.125;
+    v.z = field_c * 0.125;
+    return v;
+}
+
+// the pair as a position (1/8 units), z 0
+// 0x421bd0
+CVector CAutoPilotNodeAddress::ToVector() {
+    return CVector((short)m_wAreaId * 0.125, (short)m_wNodeId * 0.125, 0.0f);
+}
+
+// 0x421c10
+bool CPathFind::IsAreaNodesAvailable(CNodeAddress node) {
+    return m_pPathNodes[node.m_wAreaId] != 0;
+}
+
+// 0x421c30
+CPathNode* CPathFind::GetPathNode(CNodeAddress address) {
+    return m_pPathNodes[address.m_wAreaId] + address.m_wNodeId;
+}
+
+// 0x421c60
+void Func_421c60(int a0) { srand(a0); }
+
+// 0x421c80 target: ?Set@CVector@@QAEXMMM@Z
+
+// atan2(right.z, |(right.x, right.y)|), negated when at.z < 0
+// name from behaviour the roll angle of the matrix
+// 0x421ca0
+float CPlaceable::GetRoll() {
+    CMatrixLink* p = m_matrix;
+    if (p) {
+        float t = sqrt(p->right.x * p->right.x + p->right.y * p->right.y);
+        if (p->at.z < 0.0f) t *= -1.0; // sic: double constant (0x8a1df8), kept as a multiply
+        return atan2(p->right.z, t);
+    }
+    return 0.0f;
+}
+
+// 0x421d10
+void CPlaceable::SetPosn(float x, float y, float z) {
+    if (m_matrix) {
+        m_matrix->pos.x = x;
+        m_matrix->pos.y = y;
+        m_matrix->pos.z = z;
+    } else {
+        m_placement.x = x;
+        m_placement.y = y;
+        m_placement.z = z;
+    }
+}
+
+// 0x421d50
+float Func_421d50() {
+    return gTimeStep / 50.0;
+}
+
+// the sphere (centre in world, transformed by the rw matrix into view space) is inside the view
+// frustum: y range, then the four side planes (normals at +0xb24.. of the camera)
+// 0x421df0
+bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
+    CVector p(c->x, c->y, c->z);
+    RwV3dTransformPoints(&p, &p, 1, m);
+    if (p.y + r < CDraw::GetNearClipZ())
+        return false;
+    if (p.y - r > CDraw::GetFarClipZ())
+        return false;
+    if (p.x * m_avecFrustumNormals[0].x + m_avecFrustumNormals[0].y * p.y > r)
+        return false;
+    if (p.x * m_avecFrustumNormals[1].x + m_avecFrustumNormals[1].y * p.y > r)
+        return false;
+    if (p.z * m_avecFrustumNormals[2].z + m_avecFrustumNormals[2].y * p.y > r)
+        return false;
+    if (p.z * m_avecFrustumNormals[3].z + m_avecFrustumNormals[3].y * p.y > r)
+        return false;
+    return true;
+}
+
+// the sphere is visible through the camera's main view matrix (+0xa4c) or, when +0x970 is set, the
+// second one (+0xa94)
+// 0x421f00
+bool CCamera::IsSphereVisible(CVector* c, float r) {
+    if (IsSphereVisibleM(c, r, &m_matInverse))
+        return true;
+    if (m_bMirrorActive)
+        return IsSphereVisibleM(c, r, &m_matMirrorInverse);
+    return false;
+}
+
+// 0x421f70
+void CPhysical::Func_421f70(const CVector* v) { m_vecMoveSpeed = *v; }
+
+// 0x421f90
+void CVehicle::SetVehicleFlag5(char v) { m_bit5_428 = v; }
+
+// 0x421fc0
+void CVehicle::Func_421fc0(float v) { m_gasPedal = v; }
+
+// 0x421fd0
+void CVehicle::Func_421fd0(float v) { m_brakePedal = v; }
+
+// 0x421fe0
+void CTaskTimerData::Set(int startTime, int duration) {
+    start = startTime;
+    length = duration;
+    set = true;
+}
+
+// a timer (start +0, duration +4, running +8, restart pending +9): started now when pending; true once over
+// 0x422000
+bool CTaskTimerData::IsOutOfTime() {
+    if (set) {
+        if (reset) {
+            start = gTimeMs;
+            reset = false;
+        }
+        return start + length <= gTimeMs;
+    }
+    return false;
+}
+
+// 0x422030
+void CEventEditableResponse::SetResponseTaskType(int taskType) { field_e = taskType; }
+
+// 0x421d70 target: ?GetNearClipZ@CDraw@@SAMXZ
+
+// 0x421d80 target: ?GetFarClipZ@CDraw@@SAMXZ
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x421970
+void* __fastcall Func_421970(void* self) { return self; }

@@ -1,0 +1,473 @@
+#include "Common.h"
+#include "ColourSet_577.h"
+#include "ColPoint.h"
+#include "Maths.h"
+#include "Entity.h"
+#include "Sprite2d.h"
+#include "Camera.h"
+#include "RGBA.h"
+#include "Matrix.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include "FxQuality.h"
+#include "AudioEngine.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "RwGlobals.h"
+#include "RwCamera.h"
+#include "RwRaster.h"
+#include "BaseModelInfo.h"
+#include "StaticObjects.h"
+#include "Timer.h"
+#include "FxManager.h"
+#include "Im3DVertex.h"
+#include "HudColours.h"
+#include "AEAudioGameState.h"
+#include "DataGlobalsC.h"
+#include "List.h"
+#include "RGBA.h"
+#include "MirrorZone.h"
+#include "ModelInfoClasses.h"
+#include "Font.h"
+#include "MarkerQueue.h"
+#include "C3dMarker.h"
+#include "Skidmark.h"
+#include "RpAtomic.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
+#include <stdint.h>
+#include "Im2DVertex.h"
+#include "Checkpoint.h"
+#include "BulletTrace.h"
+#include "MotionBlurStreak.h"
+#include "QueuedMarker.h"
+#include "C3dMarker.h"
+#include "rw_api.h"
+#include "World.h"
+#include "SpriteDraw.h"
+#include "RwTexture.h"
+#include "Checkpoints.h"
+#include "ColStore.h"
+#include "CustomPipelines.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "LoadingScreen.h"
+#include "RwHelpers.h"
+#include "ShadowLights.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TxdStore.h"
+#include "VisibilityPlugins.h"
+#include "WaterLevel.h"
+#include "app_light.h"
+#include "MarkerRecords.h"
+#include "Skidmarks.h"
+// Boundary: unproven: objmap low confidence (run 0x74c880-0x753ae0: skidmarks, 3d markers, checkpoints, mirrors).
+// Split by address run. The data and prototypes of the other files are declared here.
+__declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
+struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p);
+void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA);
+
+extern CIm2DVertex gMirrorScreenQuad_ce9390[4];
+
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gNumActiveMarkers; // 0xce94bc
+int gNumShinyTexts; // 0xce94dc
+int gNumBrightLights; // 0xce94e0
+float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
+char gVideoCam; // 0xce94e9
+char gSnapShotActive; // 0xce94eb
+CCheckpoint gCheckPtArray[32]; // 0xcebf20
+void* gMarkerClumps[7]; // 0xce94c0
+unsigned int gSnapShotFrames; // 0xce94f0
+bool gMirrorsInit; // 0xce9505
+char g_ce94e8; // 0xce94e8
+int g_ce94b8_74e; // 0xce94b8
+char gLiftCam; // 0xce94ea
+void* gFinishFlagTex; // 0xce94f4
+float gMarkerAmbient_ced20c[4]; // 0xced20c
+float gMarkerDirectional_ced1fc[4]; // 0xced1fc
+extern "C" int __cdecl printf(const char*, ...);
+
+// advances the marker phase; the visible markers' frames from their matrices
+// 0x74ebb0
+void Func_74ebb0() {
+    gMarkerPhase = gTimeStep * 5.0 + gMarkerPhase;
+    for (int i = 0; i < 32; i++) {
+        C3dMarker* m = &gMarkerArray[i];
+        if (!m->placed)
+            continue;
+        m->mat.UpdateRW();
+        RwFrameUpdateObjects(m->atomic->parent);
+        m->m_IsActive = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
+    }
+}
+
+// a marker clump: the model's atomic (cloned instance) in a new clump sharing its frame
+// 0x74ec00
+RpClump* MakeMarkerClump_751(const char* model) {
+    int id;
+    CBaseModelInfo* mi = GetModelInfoByName(model, &id);
+    RequestModel(id, 2);
+    LoadAllRequestedModels(false);
+    RpAtomic* atomic = (RpAtomic*)mi->CreateInstance();
+    mi->AddRef();
+    RpClump* clump = RpClumpCreate();
+    RwFrame* frame = atomic->parent;
+    RwFrameSetIdentity(frame);
+    RpClumpAddAtomic(clump, atomic);
+    clump->object.parent = frame;
+    return clump;
+}
+// 0x74ec70
+void Func_74ec70(char a0) { g_ce94e8 = a0; }
+
+// 32 marker records (0x38) reset
+// 0x74ec80
+void InitMarkerRecs_74ec80() {
+    for (int i = 0; i < 32; i++) {
+        CCheckpoint* r = &gCheckPtArray[i];
+        r->m_Pos.x = 0;
+        r->m_Type = 0x101;
+        r->m_Pos.y = 0;
+        r->m_Pos.z = 0;
+        r->m_PulsePeriod = 0x400;
+        r->m_Fwd.x = 0;
+        r->m_Fwd.y = 0;
+        r->m_ID = 0;
+        r->m_Fwd.z = 0;
+        r->m_Colour.r = 0xff;
+        r->m_DistToCam2D = 0;
+        r->m_Colour.g = 0xff;
+        r->m_MultiSize = 0;
+        r->m_Colour.b = 0xff;
+        r->m_Colour.a = 0xff;
+        r->m_PulseFraction = 0.25f;
+        r->m_RotateRate = 5;
+        r->m_IsUsed = false;
+        r->m_RotFlag = true;
+        r->m_Size = 1.0f;
+    }
+    g_ce94b8_74e = 0;
+}
+// the 32 checkpoints (CCheckpoint, include/Checkpoint.h). Types 5/6 bob, 7 bobs near the player and turns into
+// 8 when the player gets inside, 8 sinks / returns to 7 when the player leaves
+// the moving marker id's position (type 7 keeps its height offset +0x34, type 8 its z)
+// 0x74ed20
+void SetCheckpointPosition(int id, CVector* p) {
+    for (int i = 0; i < 32; i++) {
+        if (gCheckPtArray[i].m_ID == id) {
+            int type = (unsigned short)gCheckPtArray[i].m_Type;
+            gCheckPtArray[i].m_Pos.x = p->x;
+            gCheckPtArray[i].m_Pos.y = p->y;
+            if (type == 7) {
+                gCheckPtArray[i].m_Pos.z = gCheckPtArray[i].m_MultiSize + p->z;
+                return;
+            }
+            if (type != 8)
+                gCheckPtArray[i].m_Pos.z = p->z;
+            return;
+        }
+    }
+}
+
+// the moving marker id's direction from a heading in degrees
+// 0x74eda0
+void Func_74eda0(int id, float heading) {
+    for (int i = 0; i < 32; i++) {
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_ID == id) {
+            float a = (float)(heading * PI / 180.0);
+            m->m_Fwd.x = cos(a);
+            m->m_Fwd.y = sin(a);
+            m->m_Fwd.Normalise();
+            return;
+        }
+    }
+}
+
+// 0x74ee20
+void UpdateMovingMarkers_74ee20() {
+    CVector pp;
+    FindPlayerCoors(&pp, -1);
+    for (int i = 0; i < 32; i++) {
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_Type == 5) {
+            if (0.5f < m->m_MultiSize && m->m_RotFlag)
+                m->m_RotFlag = 0;
+            if (-0.5f > m->m_MultiSize && !m->m_RotFlag)
+                m->m_RotFlag = 1;
+            m->m_MultiSize = m->m_RotFlag ? 0.1f : -0.1f;
+            m->m_Fwd.x = m->m_Fwd.x + m->m_MultiSize;
+            m->m_Fwd.y = m->m_Fwd.y + m->m_MultiSize;
+            m->m_Fwd.z = m->m_Fwd.z + m->m_MultiSize;
+            m->m_Fwd.Normalise();
+        }
+        if (m->m_Type == 6) {
+            if (0.75f < m->m_MultiSize && m->m_RotFlag)
+                m->m_RotFlag = 0;
+            if (0.0f > m->m_MultiSize && !m->m_RotFlag)
+                m->m_RotFlag = 1;
+            m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.01f : m->m_MultiSize - 0.01f;
+            if (0.0f > m->m_MultiSize)
+                m->m_Type = 0x101;
+        }
+        if (m->m_Type == 7) {
+            float dx = pp.x - m->m_Pos.x;
+            float dy = pp.y - m->m_Pos.y;
+            if (dx < 0.0f)
+                dx = dx * -1.0;
+            if (dy < 0.0f)
+                dy = dy * -1.0;
+            if (m->m_Size * m->m_Size < dx * dx + dy * dy) {
+                if (m->m_MultiSize > 0.2f && m->m_RotFlag)
+                    m->m_RotFlag = 0;
+                if (m->m_MultiSize < -0.2f && !m->m_RotFlag)
+                    m->m_RotFlag = 1;
+                m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.02f : m->m_MultiSize - 0.02f;
+                m->m_Pos.z = m->m_MultiSize + m->m_Pos.z;
+            } else {
+                m->m_MultiSize = -0.1f;
+                m->m_Type = 8;
+            }
+        }
+        if (m->m_Type == 8) {
+            float dx = pp.x - m->m_Pos.x;
+            float dy = pp.y - m->m_Pos.y;
+            if (dx < 0.0f)
+                dx = dx * -1.0;
+            if (dy < 0.0f)
+                dy = dy * -1.0;
+            if (m->m_Size * m->m_Size < dx * dx + dy * dy) {
+                m->m_MultiSize = 0.02f;
+                m->m_Type = 7;
+                m->m_RotFlag = 1;
+            }
+            if (pp.z - 0.75 < m->m_Pos.z)
+                m->m_Pos.z = m->m_MultiSize + m->m_Pos.z;
+            else
+                printf("Done");
+        }
+    }
+}
+// registers / refreshes the moving marker id (types 3 / 5 / 7 become 6 / 8 within 2 of the player): its own
+// slot, else a free one, else the farthest one farther than this; 0 when none
+// 0x74f0c0
+CCheckpoint* CCheckpoints::PlaceMarker(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r,
+                               unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot) {
+    CVector pp = *FindPlayerCentreOfWorld(0);
+    float dx = pos->x - pp.x, dy = pos->y - pp.y, dz = pos->z - pp.z;
+    float dist = sqrt(dz * dz + dx * dx + dy * dy);
+    CCheckpoint* m = 0;
+    for (int i = 0; i < 32; i++) {
+        if (gCheckPtArray[i].m_IsUsed && gCheckPtArray[i].m_ID == id) {
+            m = &gCheckPtArray[i];
+            if (type == 3 || type == 5 || type == 7) {
+                CVector t;
+                float ry = pos->y - FindPlayerCoors(&t, -1)->y;
+                float yy = (pos->y - FindPlayerCoors(&t, -1)->y) * ry;
+                float rx = pos->x - FindPlayerCoors(&t, -1)->x;
+                float d2 = sqrt((pos->x - FindPlayerCoors(&t, -1)->x) * rx + yy);
+                if (d2 < 2.0f)
+                    type = (type == 7) * 2 + 6;
+            }
+            break;
+        }
+    }
+    if (!m) {
+        for (int i = 0; i < 32; i++) {
+            if (gCheckPtArray[i].m_Type == 0x101) {
+                m = &gCheckPtArray[i];
+                break;
+            }
+        }
+        if (!m) {
+            for (int i = 0; i < 32; i++)
+                if (dist < gCheckPtArray[i].m_DistToCam2D && (!m || m->m_DistToCam2D < gCheckPtArray[i].m_DistToCam2D))
+                    m = &gCheckPtArray[i];
+            if (!m)
+                return 0;
+            m->m_Type = 0x101;
+        }
+    }
+    m->m_DistToCam2D = dist;
+    m->m_Size = radius;
+    m->m_Colour.r = r;
+    m->m_Colour.g = g;
+    m->m_Colour.b = b;
+    m->m_Colour.a = a;
+    m->m_RotateRate = rot;
+    m->m_Pos = *pos;
+    m->m_Fwd.x = to->x;
+    m->m_Fwd.y = to->y;
+    m->m_PulseFraction = size;
+    m->m_Fwd.z = to->z;
+    m->m_IsUsed = 1;
+    m->m_ID = id;
+    m->m_Type = type;
+    m->m_PulsePeriod = pulse;
+    m->m_Fwd.x = m->m_Fwd.x - m->m_Pos.x;
+    m->m_Fwd.y = m->m_Fwd.y - m->m_Pos.y;
+    m->m_Fwd.z = m->m_Fwd.z - m->m_Pos.z;
+    m->m_Fwd.Normalise();
+    return m;
+}
+
+// the moving marker id of that type removed
+// 0x74f3a0
+void Func_74f3a0(int id, short type) {
+    for (int i = 0; i < 32; i++) {
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_IsUsed && m->m_ID == id && m->m_Type == type) {
+            m->m_IsUsed = 0;
+            m->m_Type = 0x101;
+            m->m_ID = 0;
+        }
+    }
+}
+
+// the mirror rasters (once): 1024 x 512 with good effects, else (or when that fails) 512 x 256
+// 0x74f480
+void CreateMirrorRasters_74f480() {
+    if (gMirrorRaster)
+        return;
+    int depth = gRwCamera->frameBuffer->depth;
+    if (gFx.GetFxQuality() >= 1) {
+        gMirrorRaster = RwRasterCreate(0x400, 0x200, depth, 5);
+        if (gMirrorRaster) {
+            gMirrorZRaster = RwRasterCreate(0x400, 0x200, depth, 1);
+            if (gMirrorZRaster)
+                return;
+            RwRasterDestroy(gMirrorRaster);
+            gMirrorRaster = 0;
+        }
+    }
+    gMirrorRaster = RwRasterCreate(0x200, 0x100, depth, 5);
+    gMirrorZRaster = RwRasterCreate(0x200, 0x100, depth, 1);
+}
+
+// m at p looking towards q (at row (0, 0, 1) crossed for right, then up from them)
+// 0x74f530
+void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz) {
+    m->SetTranslateOnly(px, py, pz);
+    CVector t;
+    m->up.x = qx - px;
+    m->up.y = qy - py;
+    m->up.z = qz - pz;
+    m->up.Normalise();
+    m->at.x = 0.0f;
+    m->at.y = 0.0f;
+    m->at.z = 1.0f;
+    m->right = (t = CrossProduct(m->at, m->up));
+    m->right.Normalise();
+    m->at = (t = CrossProduct(m->up, m->right));
+}
+
+// renders the active diamonds (the diamond_3 clump at 0xce94d4), bobbing by sin(phase) / 4
+// 0x74f600
+void RenderDiamonds_74f600() {
+            bool states = false;
+    for (int i = 0; i < 5; i++) {
+        tUser3dMarker* d = &gUser3dMarkers[i];
+        if (!d->m_bIsUsed)
+            continue;
+        if (!states) {
+            RwRenderStateGet(0x14, &gSavedRS_cdb1b0[3]);
+            RwRenderStateGet(6, &gSavedRS_cdb1b0[4]);
+            RwRenderStateGet(8, &gSavedRS_cdb1b0[5]);
+            RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+            states = true;
+        }
+        RpClump* clump = (RpClump*)gMarkerClumps[5];
+        CVector p = d->m_vecPosition;
+        RwFrame* frame = clump->object.parent;
+        p.z = (float)(sinf((float)(gMarkerPhase * (double)PI / 180.0)) * 0.25 + p.z);
+        RwFrameSetIdentity(frame);
+        RwFrameTranslate(frame, &p, (RwOpCombineType)0);
+        gMarkerColour_ce9408[0] = (unsigned char)d->m_nRed;
+        gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
+        gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
+        gMarkerColour_ce9408[3] = 0xff;
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
+        RpClumpRender(clump);
+    }
+    if (states) {
+        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRS_cdb1b0[3]);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRS_cdb1b0[4]);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRS_cdb1b0[5]);
+    }
+}
+
+// markers, the finish flag texture and the mirror rasters released
+// (C3dMarkers::Shutdown, finish flag, CMirrors::ShutDown)
+// 0x74f780
+void ShutdownSpecialFX() {
+    ShutdownMarkers3d();
+    if (gFinishFlagTex) {
+        RwTextureDestroy((RwTexture *)gFinishFlagTex);
+        gFinishFlagTex = 0;
+    }
+    if (gMirrorRaster) {
+        RwRasterDestroy(gMirrorRaster);
+        gMirrorRaster = 0;
+    }
+    if (gMirrorZRaster) {
+        RwRasterDestroy(gMirrorZRaster);
+        gMirrorZRaster = 0;
+    }
+    gMirrorsOn = 0; // order swapped: MSVC emits these stores in reverse of source order here
+    gMirrorFlags = 0;
+}
+
+// the player's melee weapon trail (weapon types 5, 2 and 8): two points of the weapon object's frame
+// 0x74f7e0
+void Func_74f7e0(int weaponType) {
+    static CMatrix m; // 0xced1b0 (guard bit 0 at 0xced1f8; its guarded init clears +0x40 / +0x44 = 0xced1f0 / 0xced1f4, zero in .bss anyway)
+    if (!FindPlayerPed(-1) || !FindPlayerPed(-1)->m_pWeaponObject)
+        return;
+    RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;
+    CVector a, b, l;
+    if (weaponType == 5) {
+        m = CMatrix(RwFrameGetLTM(obj->parent), false);
+        l.x = 0.02f;
+        l.y = 0.05f;
+        l.z = 0.07f;
+        MultiplyMatrixWithVector(&a, &m, &l);
+        l.x = 0.246f;
+        l.y = 0.0325f;
+        l.z = 0.796f;
+        MultiplyMatrixWithVector(&b, &m, &l);
+    } else if (weaponType == 2) {
+        m = CMatrix(RwFrameGetLTM(obj->parent), false);
+        l.x = 0.02f;
+        l.y = 0.05f;
+        l.z = 0.07f;
+        MultiplyMatrixWithVector(&a, &m, &l);
+        l.x = -0.054f;
+        l.y = 0.0325f;
+        l.z = 0.796f;
+        MultiplyMatrixWithVector(&b, &m, &l);
+    } else if (weaponType == 8) {
+        m = CMatrix(RwFrameGetLTM(obj->parent), false);
+        l.x = 0.02f;
+        l.y = 0.05f;
+        l.z = 0.07f;
+        MultiplyMatrixWithVector(&a, &m, &l);
+        l.x = 0.096f;
+        l.y = -0.0175f;
+        l.z = 1.096f;
+        MultiplyMatrixWithVector(&b, &m, &l);
+    } else {
+        return;
+    }
+    RegisterStreak((intptr_t)obj, 100, 100, 100, 0xff, a, b);
+}

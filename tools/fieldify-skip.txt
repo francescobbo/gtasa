@@ -1,0 +1,1 @@
+# functions the named-field rewrite lowers (./match percent dropped; restored by hand). Empty: all seven were applied in the Task D2 prelude commit, accepting their draft score drops.

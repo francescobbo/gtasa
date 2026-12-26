@@ -1,0 +1,678 @@
+#include "RGBAEmptyDtor.h"
+#include "Common.h"
+#include "ShadowLights.h"
+#include "ColourSet_577.h"
+#include "ColPoint.h"
+#include "Entity.h"
+#include "Object.h"
+#include "Cam.h"
+#include "Camera.h"
+#include "Vehicle.h"
+#include "Bike.h"
+#include "PlayerPed.h"
+#include "RwRaster.h"
+#include "RwD3D9Raster.h"
+#include "RpAtomic.h"
+#include "RpTriangle.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "RGBA.h"
+#include "PedAttractorManager.h"
+#include "ColLine.h"
+#include "Sphere.h"
+#include <new>
+#include "RwGlobals.h"
+#include "RwCamera.h"
+#include "StaticObjects.h"
+#include "FxManager.h"
+#include "BaseModelInfo.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "TimeInfo.h"
+#include "Im3DVertex.h"
+#include "Bird.h"
+#include "C2dEffect.h"
+#include <stddef.h>
+#include "Corona.h"
+#include "Scripted2dEffects.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "ScriptedEffectPairs.h"
+#include "rw_api.h"
+#include "World.h"
+#include "SpriteDraw.h"
+#include "Credits.h"
+#include "AEAudioPlatform.h"
+#include "CollisionTests.h"
+#include "FileIO.h"
+#include "FindPlayer.h"
+#include "GameFlags.h"
+#include "LicensePlates.h"
+#include "PostEffects.h"
+#include "RwSkinLights.h"
+#include "ScriptEffects.h"
+#include "Streaming.h"
+#include "TxdStore.h"
+#include "WaterLevel.h"
+#include "WeaponProjectiles.h"
+#include "Weather.h"
+#include "AutoPilot.h"
+#include "Birds.h"
+#include "C3dMarker.h"
+#include "Clouds.h"
+#include "RoadSigns.h"
+#include "RwHelpers.h"
+#include "tasks/TaskComplexClasses.h"
+#include "ColourSet.h"
+#include "EventHandler.h"
+// Boundary: unproven: objmap low confidence (run 0x7296c0-0x734230: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
+
+__declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
+extern int gNumCoronas;
+extern CRegisteredCorona gCoronas_ccdfd8[64];
+static void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
+
+__forceinline void FogBallsStep_72eda0();
+void GetPlateCharCell_732560(char c, int* x, int* y);
+
+extern char gCloudFlagsA_cca0d0[0xb4];
+extern char gCloudFlagsB_cca184[0xb4];
+extern int gNumCoronas;
+extern CRegisteredCorona gCoronas_ccdfd8[64];
+extern int gCamChangedFrames_ccdfcc;
+extern unsigned gCamState_cceed8;
+extern float gSunScreenX_ccdfc0;
+extern float gSunScreenY_ccdfc4;
+extern unsigned short gLightKeys_94cbf4[8];
+
+float gGameAccelerationConst_ScriptEffects = 0.0004f; // 0x94bebc
+
+
+// road sign font released (palette and raster unlocked first)
+// (same body)
+// 0x732f00
+void ShutdownRoadsignMgr() {
+    if (gRoadSignFont) {
+        void* raster = gRoadSignFont->raster;
+        if (gRoadSignFontPalette) {
+            gRoadSignFontPalette = 0;
+            RwRasterUnlockPalette((RwRaster *)raster);
+        }
+        if (gRoadSignFontPixels) {
+            gRoadSignFontPixels = 0;
+            RwRasterUnlock((RwRaster *)raster);
+        }
+        RwTextureDestroy(gRoadSignFont);
+        gRoadSignFont = 0;
+    }
+}
+
+// material callback: sets the texture
+// 0x732f80
+RpMaterial* Func_732f80(RpMaterial* material, void* texture) {
+    RpMaterialSetTexture(material, (RwTexture *)texture);
+    return material;
+}
+
+// 0x732fa0
+RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha) {
+    // Retail copies the whole colour, changes its alpha byte, then stores it back.
+    RwRGBA color = material->color;
+    color.alpha = (unsigned char)(uintptr_t)alpha; // callback data carries the alpha byte as a value
+    material->color = color;
+    return material;
+}
+
+// atomic: every material's alpha
+// 0x732fc0
+RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
+    RpGeometryForAllMaterials(atomic->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
+    return atomic;
+}
+
+// Character cells in the road-sign glyph atlas. The original passes the character in AL.
+// 0x732ff0
+static void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
+    int cx, cy;
+    switch (glyph) {
+    case '!':
+        cx = 0;
+        cy = 0;
+        break;
+    case '&':
+        cx = 2;
+        cy = 0;
+        break;
+    case '(':
+        cx = 0;
+        cy = 1;
+        break;
+    case ')':
+        cx = 1;
+        cy = 1;
+        break;
+    case '+':
+        cx = 2;
+        cy = 1;
+        break;
+    case '-':
+        cx = 0;
+        cy = 2;
+        break;
+    case '.':
+        cx = 1;
+        cy = 2;
+        break;
+    case '0':
+        cx = 3;
+        cy = 2;
+        break;
+    case '1':
+        cx = 0;
+        cy = 3;
+        break;
+    case '2':
+        cx = 1;
+        cy = 3;
+        break;
+    case '3':
+        cx = 2;
+        cy = 3;
+        break;
+    case '4':
+        cx = 3;
+        cy = 3;
+        break;
+    case '5':
+        cx = 0;
+        cy = 4;
+        break;
+    case '6':
+        cx = 1;
+        cy = 4;
+        break;
+    case '7':
+        cx = 2;
+        cy = 4;
+        break;
+    case '8':
+        cx = 3;
+        cy = 4;
+        break;
+    case '9':
+        cx = 0;
+        cy = 5;
+        break;
+    case ';':
+        cx = 1;
+        cy = 5;
+        break;
+    case ':':
+        cx = 2;
+        cy = 5;
+        break;
+    case '?':
+        cx = 3;
+        cy = 5;
+        break;
+    case 'A':
+        cx = 0;
+        cy = 6;
+        break;
+    case 'B':
+        cx = 1;
+        cy = 6;
+        break;
+    case 'C':
+        cx = 2;
+        cy = 6;
+        break;
+    case 'D':
+        cx = 3;
+        cy = 6;
+        break;
+    case 'E':
+        cx = 0;
+        cy = 7;
+        break;
+    case 'F':
+        cx = 1;
+        cy = 7;
+        break;
+    case 'G':
+        cx = 2;
+        cy = 7;
+        break;
+    case 'H':
+        cx = 3;
+        cy = 7;
+        break;
+    case 'I':
+        cx = 0;
+        cy = 8;
+        break;
+    case 'J':
+        cx = 1;
+        cy = 8;
+        break;
+    case 'K':
+        cx = 2;
+        cy = 8;
+        break;
+    case 'L':
+        cx = 3;
+        cy = 8;
+        break;
+    case 'M':
+        cx = 0;
+        cy = 9;
+        break;
+    case 'N':
+        cx = 1;
+        cy = 9;
+        break;
+    case 'O':
+        cx = 2;
+        cy = 9;
+        break;
+    case 'P':
+        cx = 3;
+        cy = 9;
+        break;
+    case 'Q':
+        cx = 0;
+        cy = 10;
+        break;
+    case 'R':
+        cx = 1;
+        cy = 10;
+        break;
+    case 'S':
+        cx = 2;
+        cy = 10;
+        break;
+    case 'T':
+        cx = 3;
+        cy = 10;
+        break;
+    case 'U':
+        cx = 0;
+        cy = 11;
+        break;
+    case 'V':
+        cx = 1;
+        cy = 11;
+        break;
+    case 'W':
+        cx = 2;
+        cy = 11;
+        break;
+    case 'X':
+        cx = 3;
+        cy = 11;
+        break;
+    case 'Y':
+        cx = 0;
+        cy = 12;
+        break;
+    case 'Z':
+        cx = 1;
+        cy = 12;
+        break;
+    case '[':
+        cx = 2;
+        cy = 12;
+        break;
+    case ']':
+        cx = 0;
+        cy = 13;
+        break;
+    case 'a':
+        cx = 1;
+        cy = 13;
+        break;
+    case 'b':
+        cx = 2;
+        cy = 13;
+        break;
+    case 'c':
+        cx = 3;
+        cy = 13;
+        break;
+    case 'd':
+        cx = 0;
+        cy = 14;
+        break;
+    case 'e':
+        cx = 1;
+        cy = 14;
+        break;
+    case 'f':
+        cx = 2;
+        cy = 14;
+        break;
+    case 'g':
+        cx = 3;
+        cy = 14;
+        break;
+    case 'h':
+        cx = 0;
+        cy = 15;
+        break;
+    case 'i':
+        cx = 1;
+        cy = 15;
+        break;
+    case 'j':
+        cx = 2;
+        cy = 15;
+        break;
+    case 'k':
+        cx = 3;
+        cy = 15;
+        break;
+    case 'l':
+        cx = 0;
+        cy = 16;
+        break;
+    case 'm':
+        cx = 1;
+        cy = 16;
+        break;
+    case 'n':
+        cx = 2;
+        cy = 16;
+        break;
+    case 'o':
+        cx = 3;
+        cy = 16;
+        break;
+    case 'p':
+        cx = 0;
+        cy = 17;
+        break;
+    case 'q':
+        cx = 1;
+        cy = 17;
+        break;
+    case 'r':
+        cx = 2;
+        cy = 17;
+        break;
+    case 's':
+        cx = 3;
+        cy = 17;
+        break;
+    case 't':
+        cx = 0;
+        cy = 18;
+        break;
+    case 'u':
+        cx = 1;
+        cy = 18;
+        break;
+    case 'v':
+        cx = 2;
+        cy = 18;
+        break;
+    case 'w':
+        cx = 3;
+        cy = 18;
+        break;
+    case 'x':
+        cx = 0;
+        cy = 19;
+        break;
+    case 'y':
+        cx = 1;
+        cy = 19;
+        break;
+    case 'z':
+        cx = 2;
+        cy = 19;
+        break;
+    case '<':
+        cx = 2;
+        cy = 20;
+        break;
+    case '>':
+        cx = 3;
+        cy = 20;
+        break;
+    case '^':
+        cx = 0;
+        cy = 21;
+        break;
+    case '~':
+        cx = 1;
+        cy = 21;
+        break;
+    case '%':
+        cx = 2;
+        cy = 21;
+        break;
+    case '#':
+        cx = 3;
+        cy = 21;
+        break;
+    case '$':
+        cx = 0;
+        cy = 22;
+        break;
+    case '*':
+        cx = 1;
+        cy = 22;
+        break;
+    case '@':
+        cx = 2;
+        cy = 22;
+        break;
+    case '|':
+        cx = 3;
+        cy = 22;
+        break;
+    case '{':
+        cx = 0;
+        cy = 23;
+        break;
+    case '}':
+        cx = 2;
+        cy = 23;
+        break;
+    default:
+        cx = 0;
+        cy = 26;
+        break;
+    }
+    *x = cx;
+    *y = cy;
+}
+
+
+// 0x7338b0
+bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const RwRaster* font, RwRaster* raster) {
+    char* pixels = (char*)RwRasterLock(raster, 0, 5);
+    if (!pixels || !gRoadSignFontPixels)
+        return false;
+    int srcStride = font->stride;
+    int dstStride = (const int)raster->stride;
+    if (!srcStride || !dstStride)
+        return false;
+    for (int i = 0; i < count; ++i) {
+        int x, y;
+        RoadSignGlyph_732ff0(static_cast<unsigned char>(text[i]), &x, &y);
+        const char* src = static_cast<const char*>(gRoadSignFontPixels) + (y * 64 + x) * 32;
+        char* dst = pixels + i * 32;
+        for (int row = 0; row < 16; ++row) {
+            memcpy(dst, src, 32);
+            src += srcStride;
+            dst += dstStride;
+        }
+    }
+    RwRasterUnlock(raster);
+    return true;
+}
+
+// 0x7339c0
+RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count) {
+    RwRaster* raster = RwRasterCreate(count * 8, 16, 32, 0x504);
+    if (!raster)
+        return 0;
+    const RwRaster* font = gRoadSignFont->raster;
+    if (!font) { // sic: a separate destroy on this path (the original has one per failure path)
+        RwRasterDestroy(raster);
+        return 0;
+    }
+    if (CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
+        RwTexture* texture = RwTextureCreate(raster);
+        if (texture) {
+            char name[11] = {};
+            strncpy(name, text, 10);
+            RwTextureSetName(texture, name);
+            texture->filterAddressing = (texture->filterAddressing & 0xffffff00) | 2;
+            return texture;
+        }
+    }
+    RwRasterDestroy(raster);
+    return 0;
+}
+
+// atomic: a road sign texture for the text on every material
+// 0x733a80
+RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
+    RpGeometry* geometry = atomic->geometry;
+    RwTexture* texture = MakeRoadSignTexture_7339c0(text, count);
+    if (!texture)
+        return 0;
+    RpGeometryForAllMaterials(geometry, Func_732f80, texture);
+    return atomic;
+}
+
+// 0x733ac0
+RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char* a, const char* b,
+                                const char* c, const char* d, int characters, unsigned char colour) {
+    const char* lines[4] = {a, b, c, d};
+    RpMaterial* materials[4] = {};
+    RpGeometry* geometry = 0;
+    RpAtomic* atomic = 0;
+    for (int i = 0; i < count; ++i) {
+        RpMaterial* material = RpMaterialCreate();
+        if (!material)
+            goto fail;
+        const RwRGBA colours[] = {{0xff, 0xff, 0xff, 0xff}, {0x00, 0x00, 0x00, 0xff}, {0x80, 0x80, 0x80, 0xff}, {0xff, 0x00, 0x00, 0xff}};
+        material->color = colours[colour <= 3 ? colour : 0];
+        RwTexture* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
+        if (!texture)
+            goto fail;
+        RpMaterialSetTexture(material, texture);
+        RwTextureDestroy(texture);
+        materials[i] = material;
+        RwSurfaceProperties* surface = &material->surfaceProps;
+        surface->ambient = surface->specular = 0.3f;
+        surface->diffuse = 0.7f;
+    }
+    geometry = RpGeometryCreate(count * 4, count * 2, 0x4e);
+    if (!geometry)
+        goto fail;
+    {
+        RpGeometry* geo = geometry;
+        RpMorphTarget* target = geo->morphTarget;
+        RwV3d* vertices = target->verts;
+        float* uv = (float*)geo->texCoords[0];
+        RpTriangle* tris = (RpTriangle*)geo->triangles;
+        unsigned* prelit = (unsigned*)geo->preLitLum;
+        const float lineBases[4][4] = {{-0.5f}, {0.0f, -1.0f}, {0.5f, -0.5f, -1.5f}, {1.0f, 0.0f, -1.0f, -2.0f}};
+        float rowHeight = height / static_cast<float>(count);
+        for (int i = 0; i < count; ++i) {
+            float y = rowHeight * lineBases[count - 1][i];
+            float top = y + rowHeight * 0.95f;
+            float half = width * 0.5f;
+            int v = i * 4;
+            CVector quad[] = {CVector(-half, y, 0.0f), CVector(half, y, 0.0f), CVector(half, top, 0.0f), CVector(-half, top, 0.0f)};
+            const float quadUv[] = {0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+            memcpy(vertices + v, quad, sizeof quad);
+            memcpy(uv + 2 * v, quadUv, sizeof quadUv);
+            for (int j = 0; j < 4; ++j)
+                prelit[v + j] = 0xffffffff;
+            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, tris, v, v + 1, v + 2);
+            RpGeometryTriangleSetMaterial(geometry, tris, materials[i]);
+            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, tris + 1, v, v + 2, v + 3);
+            RpGeometryTriangleSetMaterial(geometry, tris + 1, materials[i]);
+            RpMaterialDestroy(materials[i]);
+            materials[i] = 0;
+            tris += 2;
+        }
+        float sphere[4];
+        RpMorphTargetCalcBoundingSphere(target, (RwSphere *)sphere);
+        memcpy(target->boundingSphere, sphere, sizeof sphere);
+    }
+    RpGeometryUnlock(geometry);
+    atomic = RpAtomicCreate();
+    if (!atomic || !RpAtomicSetGeometry(atomic, geometry, 0))
+        goto fail;
+    RpGeometryDestroy(geometry);
+    atomic->object.flags = 4;
+    {
+        void* frame = RwFrameCreate();
+        RwFrameSetIdentity((RwFrame *)frame);
+        RpAtomicSetFrame(atomic, (RwFrame *)frame);
+    }
+    return atomic;
+
+fail:
+    for (int i = 0; i < 4; ++i)
+        if (materials[i])
+            RpMaterialDestroy(materials[i]);
+    if (geometry)
+        RpGeometryDestroy(geometry);
+    if (atomic)
+        RpAtomicDestroy(atomic);
+    return 0;
+}
+
+// 0x7340b0
+RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, void* c, void* d,
+                  unsigned short characters, unsigned char colour) {
+    const char blank[16] = " ";
+    return MakeRoadSignAtomic_733ac0(w, h, count,
+                                     a ? static_cast<char*>(a) : blank, b ? static_cast<char*>(b) : blank,
+                                     c ? static_cast<char*>(c) : blank, d ? static_cast<char*>(d) : blank, characters, colour);
+}
+
+
+// 0x734130
+void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
+    RpAtomic* rw = atomic;
+    const CVector& pos = rw->parent->modelling.pos;
+    CVector delta; // the difference inline (the original does not call operator- here)
+    delta.x = camera->x - pos.x;
+    delta.y = camera->y - pos.y;
+    delta.z = camera->z - pos.z;
+    float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
+    if (distance > 250000.0)
+        return (void*)atomic;
+    if (distance >= 1600.0) {
+        unsigned char alpha = static_cast<unsigned char>(static_cast<int>(
+            (250000.0 - distance) / 248400.0 * 254.0));
+        RpGeometryForAllMaterials(rw->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
+    } else {
+        typedef void (*RenderStateSet)(int, int);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)100);
+        RpGeometryForAllMaterials(rw->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)255);
+    }
+    rw->renderCallBack(atomic);
+    return (void*)atomic;
+}
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x732f60
+char Func_732f60() { return 1; }

@@ -1,0 +1,806 @@
+// Boundary: unproven: objmap low confidence (0x427520-0x439140 object); random car generation (GenerateOneRandomCar), CreateCar, RemoveCarsIfThePoolGetsFull, steering scan (theme name).
+
+#include "Common.h"
+#include "WeaponProjectiles.h"
+#include "ZoneInfo.h"
+#include "NodeAddress.h"
+#include "Maths.h"
+#include "Automobile.h"
+#include "tasks/TaskComplexClasses.h"
+#include "SteeringFootprint.h"
+#include "DataGlobals.h"
+#include "StreamingInfo_407.h"
+#include "Heli.h"
+#include "PathNode.h"
+#include "PathFind.h"
+#include "AutoPilot.h"
+#include "CarPathLink.h"
+#include "CarCounts.h"
+#include "MissionCleanup.h"
+#include "IdList.h"
+#include "Bike.h"
+#include "Boat.h"
+#include "Train.h"
+#include "Bmx.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "Matrix.h"
+#include "Pool.h"
+#include "BaseModelInfo.h"
+#include "ColModel.h"
+#include "ColSphere.h"
+#include "ColPoint.h"
+#include "StoredCollPoly.h"
+#include "VehicleModelInfo.h"
+#include "Vector.h"
+#include "Vector2D.h"
+#include "Entity.h"
+#include "Camera.h"
+#include "StuckCarCheck.h"
+#include "PedIntelligence.h"
+#include "Physical.h"
+#include "EventGroup.h"
+#include "events/EventClasses.h"
+#include "AccidentManager.h"
+#include "FireMgr.h"
+#include <math.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include "Timer.h"
+#include "Sector.h"
+#include "PtrNode.h"
+#include "Zone.h"
+#include "DataGlobalsC.h"
+#include "Pools.h"
+#include "ControllerCameraDrafts.h"
+#include "KeptCars.h"
+#include "Wanted.h"
+#include "VehicleRecording.h"
+#include "Cheats.h"
+#include "Conversations.h"
+#include "World.h"
+#include "Task.h"
+#include "CarCtrl.h"
+#include "SimpleBikeAI.h"
+#include "FindPlayer.h"
+#include "TheScripts.h"
+#include "Streaming.h"
+#include "VisibilityPlugins.h"
+#include "CarRoadLinks.h"
+#include "CollisionTests.h"
+#include "ModelInfoClasses.h"
+#include "PedPopulation.h"
+#include "SaveGame.h"
+#include "TheZones.h"
+#include "Weather.h"
+#include "CarGeneration.h"
+#include "CarGenerator.h"
+// Globals used by this unit (defined in CarCtrl.cpp, PedPopulation.cpp and others)
+
+// Functions of other units
+
+// Globals defined by this unit
+struct CZone* gPlayerZone; // 0xc98fd4
+// file-local helpers used by the functions of this file
+static CCarPathLink* GetCarPathLink(unsigned short l) { return gPaths.m_pNaviNodes[l >> 10] + (l & 0x3ff); }
+static void DeleteVehicle(CVehicle* v) { delete v; }
+static CPathNode* PathNodeOf(const CAutoPilotNodeAddress& a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
+static CVector* PlaceablePos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static float VehicleHeightAboveRoad(CVehicle* v) { return v->GetHeightAboveRoad(); }
+// The original inlines fabs as a compare and negate of the expression, not a CRT call and not the `fabs`
+// instruction. This compiler folds `x < 0.0f ? -x : x` (and every +/>=/+x rotation of it) into `fabs`, so the
+// negation is spelled `0.0f - x`: that keeps the original's `fldz / fcom / fnstsw / test ah,0x41 / jcc`
+// compare and negates in the branch (`fld st(0) / fsubrp` here, `fchs` in the original).
+#define ORIGINAL_FABS(x) ((x) < 0.0f ? 0.0f - (x) : (x))
+
+// 0x431fb0
+// (picks and creates one traffic car)
+void GenerateOneRandomCar() {
+    CAutoPilotNodeAddress nodeA, nodeB;
+    nodeA.m_wAreaId = 0xffff;
+    nodeB.m_wAreaId = 0xffff;
+    char lookingDown = 0, startMoving = 0, gangZone = 0;
+    CVector pc = *FindPlayerCentreOfWorld(gPlayerIndex);
+    CVector ps = *FindPlayerSpeed(-1);
+    float density = gCarDensityMultiplier;
+    int total = gCarCounts[6] + gCarCounts[5] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0];
+    if (FewerCars())
+        density = (float)(density * 0.6000000238418579);
+    float ftotal = (float)total;
+    if (FindCarMultiplierMotorway() * (gMaxNumberOfCarsInUse * density) <= ftotal)
+        return;
+    if ((gPopCycleNumGangsCars + gPopCycleNumDealersCars + gPopCycleNumCopsCars + gPopCycleNumOtherCars) * (FindCarMultiplierMotorway() * density) <= ftotal)
+        return;
+    int model, type;
+    CWanted* w = FindPlayerWanted(-1);
+    if (w->m_WantedLevel > 1 && gCarCounts[1] < (unsigned char)(char)FindPlayerWanted(-1)->field_1a && (unsigned char)(char)FindPlayerWanted(-1)->m_NumCopsInPursuit < (unsigned char)(char)FindPlayerWanted(-1)->m_MaxCopsInPursuit && !gCurrArea && !GangWarFightingGoingOn() && (FindPlayerWanted(-1)->m_WantedLevel > 3 || (FindPlayerWanted(-1)->m_WantedLevel > 2 && gTimeMs > gLastTimeLawEnforcerCreated + 5000) || gTimeMs > gLastTimeLawEnforcerCreated + 8000)) {
+        model = ChoosePoliceCarModel(0);
+        type = 0xd;
+    } else {
+        model = ChooseCarModelToLoad(&type);
+        if (model == -1)
+            return;
+        if ((type == 0xd || type == 0x18) && FindPlayerWanted(-1)->m_WantedLevel >= 1)
+            return;
+    }
+    if (IsPlayerInSpecialArea() && !gbLARiots_NoPoliceCars && (char)(rand() & 0x7f) < 0x37) {
+        model = ChoosePoliceCarModel(0);
+        type = 0xd;
+    }
+    // spawn direction (dx, dy), the cone (angle) and whether behind counts (flag)
+    float dx, dy, angle;
+    int flag = 0;
+    if (gCamera.m_cameraMatrix.up.z < -0.9f) {
+        lookingDown = 1;
+        dx = dy = 0.707f;
+        angle = -1.0f;
+        flag = 1;
+    } else {
+        CVehicle* v = FindPlayerVehicle(-1, false);
+        float sx = 0.0f, sy = 0.0f, len = 0.0f;
+        if (v) {
+            sx = v->m_vecMoveSpeed.x;
+            sy = v->m_vecMoveSpeed.y;
+            len = sqrt(sy * sy + sx * sx);
+        }
+        if (v && len > 0.4f) {
+            dx = sx / len;
+            dy = sy / len;
+            switch (CTimer::m_FrameCounter & 3) {
+                case 0:
+                case 1:
+                    angle = 0.85f;
+                    flag = 1;
+                    break;
+                case 2:
+                    angle = 0.707f;
+                    flag = 1;
+                    break;
+                default:
+                    angle = 0.707f;
+                    flag = 0;
+                    break;
+            }
+        } else if (v && len > 0.1f) {
+            dx = sx / len;
+            dy = sy / len;
+            switch (CTimer::m_FrameCounter & 3) {
+                case 0:
+                    angle = 0.85f;
+                    flag = 1;
+                    break;
+                case 1:
+                    angle = 0.707f;
+                    flag = 1;
+                    break;
+                default:
+                    angle = 0.707f;
+                    flag = 0;
+                    break;
+            }
+        } else {
+            dx = gCamera.CamFrontXNorm;
+            dy = gCamera.CamFrontYNorm;
+            angle = 0.707f;
+            flag = (CTimer::m_FrameCounter & 1) ? 0 : 1;
+        }
+    }
+    bool notCopWanted = !(type == 0xd && FindPlayerWanted(-1)->m_WantedLevel >= 1);
+    CVector pos;
+    float t = dy;
+    if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(gCamera.GenerationDistMultiplier * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
+                               notCopWanted, 0))
+        return;
+    CPathNode* na = PathNodeOf(nodeA);
+    CPathNode* nb = PathNodeOf(nodeB);
+    unsigned char dens = na->f1a_lo;
+    if (nb->f1a_lo <= dens)
+        dens = nb->f1a_lo;
+    char boat = 0;
+    if ((unsigned)(rand() & 0xf) > dens)
+        return;
+    float clearRange = 8.0f;
+    if (na->f18_7) {
+        boat = 1;
+        if (type == 0xd) {
+            model = 0x1ae;
+            type = 0x18;
+            if (gStreamingInfo[0x1ae].loadState != 1) {
+                RequestModel(0x1ae, 8);
+                return;
+            }
+        } else {
+            model = gSpecialCars.PickLeastUsedModel(1);
+            if (model == -1 || gStreamingInfo[model].loadState != 1)
+                return;
+        }
+        clearRange = 40.0f;
+    }
+    short cnt;
+    FindObjectsInRange(&pos, clearRange, true, &cnt, 2, 0, false, true, true, false, false);
+    if (cnt)
+        return;
+    // the car path link from A towards B and its lanes in that direction
+    int nlinks = na->m_nNumLinks;
+    short k = 0;
+    for (; k < nlinks; k++) {
+        CAutoPilotNodeAddress* l = gPaths.m_pNodeLinks[nodeA.m_wAreaId] + na->field_10 + k;
+        if (l->m_wAreaId == nodeB.m_wAreaId && l->m_wNodeId == nodeB.m_wNodeId)
+            break;
+    }
+    unsigned short link = gPaths.m_pNaviLinks[nodeA.m_wAreaId][na->field_10 + k];
+    CCarPathLink* cl = gPaths.m_pNaviNodes[link >> 10] + (link & 0x3ff);
+    int lanes = (&cl->node)->IsEqual(&nodeB) ? cl->field_b & 7 : (cl->field_b >> 3) & 7;
+    if ((short)lanes > 1) {
+        if (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType == 10)
+            return;
+    } else if (model == 0x1b5 || model == 0x1af)
+        return;
+    if (!(short)lanes)
+        return;
+    if (gPlayerZone) {
+        int zt = GetZoneInfo(&pos.x, 0)->m_popFlags & 0x1f;
+        if (zt >= 0x11 && zt <= 0x13) {
+            if (zt != gPopCycleCurrentZoneType)
+                return;
+            gangZone = 1;
+        }
+    }
+    CVehicle* v = CreateVehicleForModel(model, 1);
+    v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
+    v->m_autoPilot.m_currentAddress = nodeA;
+    v->m_autoPilot.m_startingRouteNode = nodeB;
+    unsigned char& cruise = v->m_autoPilot.m_nCruiseSpeed;
+    if (type == 0xd) {
+        v->m_autoPilot.m_nTempAction = 0;
+        if (FindPlayerWanted(-1)->m_WantedLevel == 0) {
+            float r = RandomFloat(18.0f, 24.0f);
+            v->m_autoPilot.m_nCarDrivingStyle = 0;
+            v->m_autoPilot.m_nCarMission = 1;
+            cruise = (unsigned char)(int)r;
+        } else {
+            cruise = FindPoliceCarSpeedForWantedLevel(v);
+            v->m_autoPilot.m_nCarMission = v->GetVehicleAppearance() == 2 ? FindPoliceBikeMissionForWantedLevel() : FindPoliceCarMissionForWantedLevel();
+            v->m_autoPilot.m_nCarDrivingStyle = 2;
+        }
+        if (model == 0x1ea)
+            v->m_nPrimaryColor = 0, v->m_nSecondaryColor = 0;
+        v->m_vehicleLowerFlagBytes[0] |= 1;
+    } else if (type == 0x18) {
+        v->m_autoPilot.m_nTempAction = 0;
+        float r = RandomFloat(14.0f, 18.0f);
+        v->m_autoPilot.m_nCarDrivingStyle = 2;
+        cruise = (unsigned char)(int)r;
+        v->m_autoPilot.m_nCarMission = FindPoliceBoatMissionForWantedLevel();
+        v->m_vehicleLowerFlagBytes[0] |= 1;
+    } else {
+        cruise = (unsigned char)(int)RandomFloat(13.0f, 21.0f);
+        if (type == 3)
+            cruise = (unsigned char)(int)RandomFloat(18.0f, 27.0f);
+        else if (type == 1)
+            cruise = (unsigned char)(int)RandomFloat(10.0f, 15.0f);
+        CColModel* cm = gModelInfos[v->m_modelIndex]->m_pColModel;
+        if (cm->m_vecMax.y - cm->m_vecMin.y > 10.0 || type == 5)
+            cruise = (unsigned char)((cruise * 3) / 4);
+        if (boat) {
+            short m = v->m_modelIndex;
+            if (m == 0x1be || m == 0x1c4 || m == 0x1ed)
+                cruise = (unsigned char)(int)RandomFloat(25.0f, 35.0f);
+            else
+                cruise = (unsigned char)(int)RandomFloat(15.0f, 24.0f);
+        }
+        v->m_autoPilot.m_nCarMission = 1;
+        v->m_autoPilot.m_nTempAction = 0;
+        v->m_autoPilot.m_nCarDrivingStyle = 0;
+    }
+    if (v->m_modelIndex == 0x1a7)
+        v->m_vehicleLowerFlagBytes[1] |= 0x80;
+    v->m_autoPilot.m_nNextPathNodeInfo = link;
+    char lane = (char)(rand() % (short)lanes);
+    v->m_autoPilot.m_nCurrentLane = lane;
+    v->m_autoPilot.m_nNextLane = lane;
+    int chance;
+    if (IsPlayerInSpecialArea())
+        chance = 0x50;
+    else {
+        int vt = v->GetVehicleAppearance();
+        chance = vt == 2 ? 0x32 : vt == 4 ? 10
+                                          : 200;
+    }
+    if (!boat && type != 0xd && !gangZone && (RandomRange(0, chance) == 0 || gCheatActive[31])) {
+        startMoving = 1;
+        t = 1.0f;
+    }
+    // keep the car at least half its length from both nodes
+    CColModel* cm = gModelInfos[v->m_modelIndex]->m_pColModel;
+    float half = (cm->m_vecMax.y - cm->m_vecMin.y);
+    half = (float)(half * 0.5 + 1.0);
+    {
+        // the original calls GetPosition once per reference (8 calls), so each difference is spelled twice
+        float d = sqrt((float)(((double)na->GetPos().y - nb->GetPos().y) * ((double)na->GetPos().y - nb->GetPos().y)
+                               + ((double)na->GetPos().x - nb->GetPos().x) * ((double)na->GetPos().x - nb->GetPos().x)));
+        if (half > d * 0.5)
+            t = 0.5f;
+        else {
+            float q = half / d;
+            float m = t <= q ? q : t;
+            t = 1.0f - q;
+            if (m < t)
+                t = m;
+        }
+    }
+    v->m_autoPilot.field_26 = (&nodeA)->IsLess(&nodeB) ? (char)0xff : 1;
+    if (na->m_nNumLinks == 1) {
+        DeleteVehicle(v);
+        return;
+    }
+    unsigned short next;
+    short kk;
+    do {
+        kk = (short)(rand() % na->m_nNumLinks);
+        next = gPaths.m_pNaviLinks[nodeA.m_wAreaId][na->field_10 + kk];
+    } while (next == v->m_autoPilot.m_nNextPathNodeInfo);
+    v->m_autoPilot.m_nCurrentPathNodeInfo = next;
+    if (!gPaths.m_pPathNodes[next >> 10]) {
+        DeleteVehicle(v);
+        return;
+    }
+    v->m_autoPilot.field_25 = (gPaths.m_pNodeLinks[nodeA.m_wAreaId] + na->field_10 + kk)->IsLess(&nodeA) ? (char)0xff : 1;
+    // orientation along A -> B
+    {
+        CVector a = na->GetPos(), b = nb->GetPos();
+        CVector d;
+        d.x = b.x - a.x;
+        d.y = b.y - a.y;
+        d.z = b.z - a.z;
+        float rx = d.x, ry = d.y;
+        float l2 = sqrt(d.y * d.y + d.x * d.x);
+        if (l2 == 0.0f)
+            rx = 1.0f;
+        else {
+            rx = d.x / l2;
+            ry = d.y / l2;
+        }
+        d.Normalise();
+        CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
+        m->up = d;
+        m->right.x = ry;
+        m->right.y = -rx;
+        m->right.z = 0.0f;
+        m->at.x = 0.0f;
+        m->at.y = 0.0f;
+        m->at.z = 1.0f;
+    }
+    // progress p along the curve between the old and the new car path link
+    float p;
+    {
+        CAutoPilotNodeAddress n0 = v->m_autoPilot.m_currentAddress, n1 = v->m_autoPilot.m_startingRouteNode;
+        CVector lo, t1;
+        lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
+        CVector p0 = PathNodeOf(n0)->GetPos();
+        CVector u;
+        u.x = lo.x - p0.x;
+        u.y = lo.y - p0.y;
+        u.z = lo.z - p0.z;
+        float d1 = u.Magnitude2D();
+        CVector p1 = PathNodeOf(n1)->GetPos();
+        CVector u2;
+        u2.x = lo.x - p1.x;
+        u2.y = lo.y - p1.y;
+        u2.z = lo.z - p1.z;
+        float f = (d1 / (u2.Magnitude2D() + d1));
+        CVector ln;
+        if (f > t) {
+            ln = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector();
+            p0 = PathNodeOf(n0)->GetPos();
+            CVector e;
+            e.x = ln.x - p0.x;
+            e.y = ln.y - p0.y;
+            e.z = ln.z - p0.z;
+            float el = e.Magnitude2D();
+            CVector g;
+            p0 = PathNodeOf(n0)->GetPos();
+            g.x = pos.x - p0.x;
+            g.y = pos.y - p0.y;
+            g.z = pos.z - p0.z;
+            p = ((g.Magnitude2D() + el) / (el + d1));
+        } else {
+            PickNextNodeRandomly(v);
+            n0 = v->m_autoPilot.m_currentAddress;
+            p0 = PathNodeOf(n0)->GetPos();
+            lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
+            CVector uu;
+            uu.x = lo.x - p0.x;
+            uu.y = lo.y - p0.y;
+            uu.z = lo.z - p0.z;
+            ln = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector();
+            CVector e;
+            e.x = ln.x - p0.x;
+            e.y = ln.y - p0.y;
+            e.z = ln.z - p0.z;
+            float el = e.Magnitude2D();
+            p0 = PathNodeOf(n0)->GetPos();
+            CVector g;
+            g.x = pos.x - p0.x;
+            g.y = pos.y - p0.y;
+            g.z = pos.z - p0.z;
+            double num = el - (double)g.Magnitude2D();
+            p = (float)(num / (uu.Magnitude2D() + el));
+        }
+        if (p > 1.0)
+            p = 1.0f;
+        else if (0.0f > p)
+            p = 0.0f;
+    }
+    // link directions, lane offsets and the two lane end points
+    CCarPathLink* cOld = gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff);
+    CCarPathLink* cNew = gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff);
+    float nxNew = (float)((char)cNew->dirX * 0.009999999776482582 * v->m_autoPilot.field_25);
+    float nyNew = (float)((char)cNew->dirY * 0.009999999776482582 * v->m_autoPilot.field_25);
+    float nxOld = (float)((char)cOld->dirX * 0.009999999776482582 * v->m_autoPilot.field_26);
+    float nyOld = (float)((char)cOld->dirY * 0.009999999776482582 * v->m_autoPilot.field_26);
+    float laneNew = (float)((cNew->OneWayLaneOffset() + v->m_autoPilot.m_nCurrentLane) * 5.400000095367432);
+    float laneOld = (float)((cOld->OneWayLaneOffset() + v->m_autoPilot.m_nNextLane) * 5.400000095367432);
+    if (v->m_nVehicleSubType == 10) {
+        laneNew = (float)(laneNew + 1.4580000638961792);
+        laneOld = (float)(1.4580000638961792 + laneOld);
+    }
+    v->m_autoPilot.field_41 = PathNodeOf(v->m_autoPilot.m_startingRouteNode)->f19_45;
+    float fac = GetFactor(v->m_autoPilot.field_41);
+    v->m_autoPilot.m_SpeedMult = fac;
+    v->m_autoPilot.m_speed = fac * cruise;
+    CVector A, B;
+    A.x = (float)(cOld->x * 0.125) + laneOld * nyOld;
+    A.y = (float)(cOld->y * 0.125) - laneOld * nxOld;
+    A.z = 0.0f;
+    B.x = (float)(cNew->x * 0.125) + laneNew * nyNew;
+    B.y = (float)(cNew->y * 0.125) - laneNew * nxNew;
+    B.z = 0.0f;
+    float curve = PathLengthEstimate(&B.x, &A.x, (float)((char)cNew->dirX * 0.01f * v->m_autoPilot.field_25), (float)((char)cNew->dirY * 0.01f * v->m_autoPilot.field_25),
+                                  (float)((char)cOld->dirX * 0.01f * v->m_autoPilot.field_26), (float)((char)cOld->dirY * 0.01f * v->m_autoPilot.field_26));
+    int time = (int)(1000.0 / v->m_autoPilot.m_speed * curve);
+    v->m_autoPilot.field_10 = time;
+    int start = (int)((float)gTimeMs - p * (float)time);
+    v->m_autoPilot.field_c = start;
+    CVector dOld, dNew;
+    dOld.x = nxOld;
+    dOld.y = nyOld;
+    dOld.z = 0.0f;
+    dNew.x = nxNew;
+    dNew.y = nyNew;
+    dNew.z = 0.0f;
+    CVector speed;
+    PathPositionAndSpeed(&B, &A, &dNew, &dOld, ((float)(gTimeMs - start) / (float)time), time, &pos, &speed);
+    // a probe 2 m towards A, on the ground (or the water) at the node heights
+    CVector pr;
+    {
+        CVector pb = nb->GetPos(), pa = na->GetPos();
+        CVector d;
+        d.x = pa.x - pb.x;
+        d.y = pa.y - pb.y;
+        d.z = pa.z - pb.z;
+        float s = (float)(2.0 / d.Magnitude());
+        pr.x = pos.x + d.x * s;
+        pr.y = s * d.y + pos.y;
+        pr.z = d.z * s + pos.z;
+        double za = (1.0 - t) * na->GetPos().z;
+        pr.z = (float)(nb->GetPos().z * t + za);
+    }
+    float ground = 1000000000.0f;
+    if (boat) {
+        float wz;
+        if (!GetWaterLevel(pr.x, pr.y, pr.z, &wz, true, 0)) {
+            DeleteVehicle(v);
+            return;
+        }
+        ground = wz;
+    } else {
+        CColPoint cp;
+        CEntity* ent;
+        if (ProcessVerticalLine(&pr, 1000.0f, &cp, &ent, true, false, false, false, true, false, 0))
+            ground = cp.point.z;
+        if (ProcessVerticalLine(&pr, -1000.0f, &cp, &ent, true, false, false, false, true, false, 0)) {
+            float z2 = cp.point.z;
+            if (ORIGINAL_FABS(z2 - pr.z) < ORIGINAL_FABS(ground - pr.z))
+                ground = z2;
+        }
+    }
+    if (ground == 1000000000.0 || ORIGINAL_FABS(ground - pr.z) > 7.0) {
+        DeleteVehicle(v);
+        return;
+    }
+    if (IsBoatModel(v->m_modelIndex)) {
+        pr.z = ground;
+        v->m_nExtendedRemovalRange = 0xff;
+    } else
+        pr.z = VehicleHeightAboveRoad(v) + ground;
+    ((CPlaceable*)v)->SetPosnV(&pr);
+    v->m_vecMoveSpeed.x = 0.0f;
+    v->m_vecMoveSpeed.y = 0.0f;
+    v->m_vecMoveSpeed.z = 0.0f;
+    CVector sp;
+    sp = (speed / 60.0f);
+    float rvx = sp.x - ps.x, rvy = sp.y - ps.y;
+    float rpx = pos.x - pc.x, rpy = pos.y - pc.y;
+    unsigned char& st = v->m_typeStatus;
+    if (type == 0xd)
+        st = (st & 7) | (v->m_autoPilot.m_nCarMission == 1 ? 0x10 : 0x18);
+    else if (type == 0x18 || boat)
+        st = (st & 7) | 0x18;
+    else if ((st & 0xf8) != 0x18)
+        st = (st & 7) | 0x10;
+    SetClumpPluginInt(v->m_rwObject, 0);
+    if (gCheatActive[70] && v->m_nVehicleType == 0)
+        v->AddVehicleUpgrade(gModel);
+    // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
+    CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
+    CVector* vp = m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos();
+    if (((CEntity*)v)->IsOnScreen()) {
+        CVector d;
+        d.x = pc.x - vp->x;
+        d.y = pc.y - vp->y;
+        d.z = pc.z - vp->z;
+        float dist = d.Magnitude2D();
+        float lim = (float)v->m_nExtendedRemovalRange;
+        if (!(lim < 170.0))
+            lim = 170.0f;
+        if (gCamera.GenerationDistMultiplier * lim < dist || gCamera.GenerationDistMultiplier * 150.0 > dist) {
+            DeleteVehicle(v);
+            return;
+        }
+        CVector* cp = PlaceablePos(&gCamera);
+        CVector c;
+        c.x = cp->x - vp->x;
+        c.y = cp->y - vp->y;
+        c.z = cp->z - vp->z;
+        if (gCamera.GenerationDistMultiplier * 120.0 > c.Magnitude2D() || lookingDown || v->m_modelIndex == 0x1e4) {
+            DeleteVehicle(v);
+            return;
+        }
+    } else {
+        CVector d;
+        d.x = pc.x - vp->x;
+        d.y = pc.y - vp->y;
+        d.z = pc.z - vp->z;
+        float lim = (float)v->m_nExtendedRemovalRange;
+        float r = lim > 170.0f ? lim : 170.0f;
+        if (r / 170.0 * 45.0 < d.Magnitude2D() && !lookingDown) {
+            DeleteVehicle(v);
+            return;
+        }
+    }
+    float rad = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
+    FindObjectsInRange(m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos(), rad, true, &cnt, 2, 0, false, true, true, false, false);
+    if (cnt || !(rvy * rpy + rvx * rpx < 0.0)) {
+        DeleteVehicle(v);
+        return;
+    }
+    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->ChooseVehicleColour((char*)&v->m_nPrimaryColor, (char*)&v->m_nSecondaryColor, (char*)&v->m_nTertiaryColor, (char*)&v->m_nQuaternaryColor, 1);
+    WorldAdd((CEntity*)v);
+    if (v->m_modelIndex == 0x213 || v->m_modelIndex == 0x214 || v->m_nVehicleSubType == 10)
+        cruise = cruise / 3;
+    if (IsPlayerInSpecialArea())
+        v->m_fHealth = (float)(rand() % 1000);
+    if (type == 0xd)
+        gLastTimeLawEnforcerCreated = gTimeMs;
+    if (v->m_modelIndex == 0x1c9) {
+        st = (st & 7) | 0x18;
+        v->m_autoPilot.m_nCarDrivingStyle = 2;
+    }
+    if (v->m_nVehicleType == 0 && (unsigned)type <= 0x17) {
+        static const unsigned char kind[24] = {0, 1, 2, 2, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+        if (kind[type] == 0) {
+            if (RandomRange(0, 20) == 0)
+                ((CAutomobile*)v)->SetRandomDamage(0);
+        } else if (kind[type] == 1) {
+            if (RandomRange(0, 8) == 0)
+                ((CAutomobile*)v)->SetRandomDamage(1);
+        }
+    }
+    if (v->m_nVehicleSubType == 9 && v->m_autoPilot.m_nCarDrivingStyle == 0) {
+        st = (st & 7) | 0x18;
+        v->m_autoPilot.m_nCarDrivingStyle = 6;
+    }
+    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (gCheatActive[31] || !(0.0f < gTimeNextMadDriverChaseCreated)) && !gangZone && CreatePoliceChase(v, type, nodeA.Raw())) {
+        if (IsPlayerInSpecialArea())
+            gTimeNextMadDriverChaseCreated = RandomFloat(240.0f, 480.0f);
+        else
+            gTimeNextMadDriverChaseCreated = RandomFloat(600.0f, 1200.0f);
+    } else if (startMoving) {
+        short mm = v->m_modelIndex;
+        if ((mm == 0x1cf || mm == 0x1cd || mm == 0x209 || mm == 0x20a || mm == 0x245 || mm == 0x24a) && !gbLARiots && RandomRange(0, 7) == 0 && CreateConvoy(v, type))
+            SetUpCarOccupants(v, type, 1, 1, 0, 0x63);
+        else {
+            SetUpCarOccupants(v, type, 1, 1, 0, 0x63);
+            unsigned char c2 = (unsigned char)(int)(cruise + 10.0f);
+            st = (st & 7) | 0x18;
+            v->m_autoPilot.m_nCarDrivingStyle = 2;
+            cruise = c2;
+            float cs = (float)c2;
+            CVector f;
+            CVector* fw = v->GetForward(&f);
+            CVector s;
+            s.x = fw->x * cs;
+            s.y = fw->y * cs;
+            s.z = cs * fw->z;
+            v->m_vecMoveSpeed.x = (float)(s.x * 0.019999999552965164);
+            v->m_vecMoveSpeed.y = (float)(s.y * 0.019999999552965164);
+            v->m_vecMoveSpeed.z = (float)(0.019999999552965164 * s.z);
+            if ((IsPlayerInSpecialArea() || gCheatActive[31]) && v->m_driver)
+                v->m_driver->m_nFourthPedFlags |= 0x800;
+            v->m_vehicleLowerFlagBytes[2] |= 8;
+        }
+    } else if (type != 0xd && type != 0x18) {
+        gCarIsBeingCreated = 1;
+        SetUpCarOccupants(v, type, 0, 0, 0, 0x63);
+        gCarIsBeingCreated = 0;
+    } else
+        AddPoliceCarOccupants(v, 0);
+    if (type == 0xd || type == 0x18)
+        v->ChangeLawEnforcerState(1);
+    MaybeSetModelDeletable(v->m_modelIndex);
+    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->IncreaseNumTimesUsed();
+}
+
+// a script vehicle of model at pos (z <= -100: on the ground), added to the world; mission cleanup
+// registers it when missionCleanup
+// CPlaceable::SetPosn (0x421d10) inlined: the matrix's position when there is one (+0x14), else the placement's (+4)
+static void SetBoatPosnInline(CBoat* v, float x, float y, float z) {
+    if (v->m_matrix) {
+        v->m_matrix->pos.x = x;
+        v->m_matrix->pos.y = y;
+        v->m_matrix->pos.z = z;
+    } else {
+        v->m_placement.x = x;
+        v->m_placement.y = y;
+        v->m_placement.z = z;
+    }
+}
+
+// 0x434170
+CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
+    CBoat* v;
+    if (IsBoatModel(model)) {
+        v = new CBoat(model, 2);
+        if (pos.z <= -100.0)
+            pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
+        pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
+        SetBoatPosnInline(v, pos.x, pos.y, pos.z);
+        ClearSpaceForMissionEntity(&pos, (CEntity*)v);
+        v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
+        v->m_vehicleFlagBytes[0] = v->m_vehicleFlagBytes[0] & 0xef | 8;
+        JoinCarWithRoadSystem(v);
+        v->m_autoPilot.m_speed = 20.0f;
+        v->m_autoPilot.m_nCarMission = 0; // the draft's short store at +0x3ba: m_nCarMission and m_nTempAction (+0x3bb)
+        v->m_autoPilot.m_nTempAction = 0;
+        v->m_autoPilot.m_nCruiseSpeed = 0x14;
+        if (missionCleanup)
+            v->m_flags |= 0x40000;
+        v->m_autoPilot.m_nMovementFlags |= 1;
+        WorldAdd((CEntity*)v);
+        if (missionCleanup) {
+            MissionCleanUp.Add(gVehiclePool->GetRef((CVehiclePoolSlot*)v), 1);
+        }
+        return v;
+    }
+    v = (CBoat*)CreateVehicleForModel(model, 2); // CVehicle* -> CBoat*: the type-6 slot of the vehicle types is a boat (model type 5 only in the caller)
+    if (pos.z <= -100.0)
+        pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
+    pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
+    SetBoatPosnInline(v, pos.x, pos.y, pos.z);
+    if (!missionCleanup) {
+        int t = v->m_nVehicleType;
+        if (t != 0) {
+            if (t == 9)
+                ((CBike*)v)->PlaceOnRoadProperly();
+        } else
+            ((CAutomobile*)v)->AutomobileSetup();
+    }
+    if (v->m_nVehicleType == 6)
+        ((CTrain*)v)->field_5b9 |= 1;
+    ClearSpaceForMissionEntity(&pos, (CEntity*)v);
+    v->m_vehicleFlagBytes[0] |= 8;
+    v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
+    JoinCarWithRoadSystem(v);
+    v->m_vehicleFlagBytes[0] &= 0xef;
+    v->m_autoPilot.m_speed = 13.0f;
+    v->m_vehicleFlagBytes[2] |= 2;
+    v->m_autoPilot.m_nCarMission = 0; // the draft's short store at +0x3ba: m_nCarMission and m_nTempAction (+0x3bb)
+    v->m_autoPilot.m_nTempAction = 0;
+    v->m_autoPilot.m_nCarDrivingStyle = 0;
+    v->m_autoPilot.m_nCruiseSpeed = 0xd;
+    v->m_autoPilot.m_nCurrentLane = 0; // the draft's short store at +0x3b7: m_nCurrentLane and m_nNextLane (+0x3b8)
+    v->m_autoPilot.m_nNextLane = 0;
+    if (missionCleanup)
+        v->m_flags |= 0x40000;
+    WorldAdd((CEntity*)v);
+    if (missionCleanup) {
+        MissionCleanUp.Add(gVehiclePool->GetRef((CVehiclePoolSlot*)v), 1);
+    }
+    int st = v->m_nVehicleSubType;
+    if (st != 3 && st != 4 && st != 6)
+        v->m_autoPilot.m_nMovementFlags |= 1;
+    return v;
+}
+
+// every 8 frames, when fewer than 8 vehicle slots are free, the deletable random car nearest the camera
+// (not one of the two kept ones) is removed
+// 0x4344a0
+void RemoveCarsIfThePoolGetsFull() {
+    if ((CTimer::m_FrameCounter & 7) != 3)
+        return;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
+    int used = 0;
+    for (int i = 0; i < p->size; i++)
+        if (!p->flags[i].free)
+            used++;
+    if (p->size - used >= 8)
+        return;
+    float best = 10000000.0f;
+    CVehicle* found = 0;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i].free)
+            continue;
+        CVehicle* v = &p->objects[i];
+        if (!v)
+            continue;
+        short k;
+        for (k = 0; k < 2; k++)
+            if (gCarsToKeep[k] == v)
+                goto next;
+        if ((v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || IsThisCarBeingTargettedByAnyCrane(v))
+            continue;
+        CVector* q = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+        float d = (*c - *q).Magnitude();
+        if (d < best) {
+            best = d;
+            found = v;
+        }
+next:;
+    }
+    if (found) {
+        WorldRemove((CEntity*)found);
+        delete (CEntity*)found;
+    }
+}
+
+// other vehicles (using collision, flag 1 of +0x1c) in the box, within 10 m in height and 3 m of the
+// vehicle's forward slope, slow the vehicle down (0x42ef00)
+// 0x434630
+void SlowCarDownForCarsSectorList(CPtrNode** list, CEntity* v, float x1, float y1, float x2, float y2, float* speed, float cruise) {
+    // the node pointer lives in the list parameter's slot (the original reuses it as the loop variable)
+    for (list = (CPtrNode**)*list; list;) {
+        CPtrNode* n = (CPtrNode*)list;
+        CEntity* o = (CEntity*)n->item;
+        list = (CPtrNode**)n->next;
+        if (o == v || o->m_ScanCode == gScanCode || !o->m_flagBits.bit0)
+            continue;
+        o->m_ScanCode = gScanCode;
+        CVector c;
+        o->GetBoundCentre(&c);
+        if (!(c.x > x1) || !(c.x < x2) || !(c.y > y1) || !(c.y < y2))
+            continue;
+        double cz = c.z;
+        double h = cz - v->GetPosition()->z;
+        if (!(0.0 <= h))
+            h = -(cz - v->GetPosition()->z);
+        if (!(h < 10.0))
+            continue;
+        CMatrix* m14 = v->m_matrix;
+        CVector* vp = v->GetPosition();
+        // the original calls GetPosition here again for x (6 calls in all): matching only, vp is not used after this
+        float d = DistAlongLine2D(v->GetPosition()->x, v->GetPosition()->y, m14->up.x, m14->up.y, c.x, c.y);
+        CVector f;
+        double dz = v->GetForward(&f)->z * d;
+        float z = (float)(v->GetPosition()->z + dz);
+        float e = c.z - z;
+        if (!(0.0f <= e))
+            e = -e;
+        if (!(e < 3.0))
+            continue;
+        SlowCarDownForOtherCar(o, v, speed, cruise);
+    }
+}

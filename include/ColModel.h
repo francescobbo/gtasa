@@ -1,0 +1,59 @@
+#pragma once
+// CColModel: shared class of the units' copies CColModel_41a600, CColModel_4ce, CColModel_4d0, CColModel_4d0ef0, CColModel_4d1, CColModel_548, CColModel_5cf, CColModel_65d, CColModel_6f4 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+#include <stddef.h>
+#include "Vector.h"
+#include "ColSphere.h"
+#include "Box.h"
+#include "Pool.h"
+class CColData;
+class CColModel {
+public:
+    CVector m_vecMin; // +0x0
+    CVector m_vecMax; // +0xc
+    CSphere m_boundSphere;   // +0x18 (centre at +0x18, radius at +0x24)
+    char m_colSlot;          // +0x28
+    unsigned char m_flags;   // +0x29 bit 1: data in one block, bit 2: owns its data
+    CColData* m_pColData; // +0x2c
+    CColModel();          // 0x41a8c0
+    ~CColModel();         // 0x41a480
+    static void* operator new(size_t size);  // 0x41a9b0 one 0x30 slot of the col model pool (0xc018bc)
+    static void operator delete(void* p);    // 0x41a9c0 back to the pool
+    void RemoveCollisionVolumes();                                                         // 0x41a750 (name as in ColModel_41a.h)
+    void AllocateData(int spheres, int boxes, int lines, int verts, int tris, bool disks); // 0x41a600 (boxes: 0x1c bytes at +0xc, lines: 0x20, 0x24 with disks, at +0x10)
+    void AllocateData_41a730(int size);                                                    // 0x41a730 one block of size bytes (flag 2)
+    void MakeMultipleAlloc();                                                              // 0x41a4c0 data in one block (flag 2) becomes separately allocated arrays
+    void AllocateEmptyData();                                                            // 0x41a5a0 an empty data block (from Vehicle.cpp)
+    CColModel& operator=(const CColModel& m);                                              // 0x41a540 (from Vehicle.cpp)
+    // Bounding box (min, max) at +0: the layout of CBox (Box.h), so CBox::Set runs on this (SetBox in other copies).
+    void SetBox(const void* mn, const void* mx) { ((CBox*)this)->Set(*(const CVector*)mn, *(const CVector*)mx); }
+    void SetBox(const CVector& mn, const CVector& mx) { ((CBox*)this)->Set(mn, mx); }
+};
+
+typedef char CColModel_size_check[sizeof(CColModel) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
+
+// The global col models (units 0x41b0e0 and 0x719630 construct them; each has its own static initializer).
+extern CColModel gColModelBBox; // 0x9e057c clump (hier) models' col model (0x5ce6c0)
+extern CColModel gCutColModels[20]; // 0x9e05b0 the special models 300..319 (0x30 each)
+extern CColModel gColModelPed1; // 0x9e0970 ped models' col model (0x5d1e20)
+extern CColModel gColModelPed2; // 0x9e09a0 used while aiming (Ped.cpp)
+extern CColModel gColModelDoor1; // 0x9e09d0 the first of the eight generic models (CModelInfo::Initialise 0x4d0a90)
+extern CColModel gColModelBumper1; // 0x9e0a00
+extern CColModel gColModelPanel1; // 0x9e0a30
+extern CColModel gColModelBonnet1; // 0x9e0a60
+extern CColModel gColModelBoot1; // 0x9e0a90
+extern CColModel gColModelWheel1; // 0x9e0ac0
+extern CColModel gColModelBodyPart1; // 0x9e0af0
+extern CColModel gColModelBodyPart2; // 0x9e0b20
+extern CColModel gColModelWeapon; // 0x9e0b50 weapon models' col model (0x5ce640)
+
+// Collision file loaders of the four COL versions (here free functions).
+// buf: the record after the 0x20-byte chunk header; the last argument is unused by all four.
+void LoadCollisionModel(const char* buf, CColModel* col, const char* name);               // 0x547620 COLL (Models/ModelFileLoad.cpp)
+void LoadCollisionModelVer2(const char* buf, int size, CColModel* col, const char* name); // 0x547e90 COL2 (AnimatedBuilding.cpp)
+void LoadCollisionModelVer3(const char* buf, int size, CColModel* col, const char* name); // 0x547ca0 COL3
+void LoadCollisionModelVer4(const char* buf, int size, CColModel* col, const char* name); // 0x547ab0 COL4
+
+// declared for the units that call them (tools/declhome.py --move)
+extern ObjectPool<CColModel>* gColModelPool; // 0xc018bc

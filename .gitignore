@@ -1,0 +1,14 @@
+# toolchain and generated state (rebuild per docs/setup.md)
+/msvc/
+/prefix/
+/ghidra/
+/build/
+__pycache__/
+/msvc-*/
+/third_party/hasp/core.bin
+*.obj
+*.orig
+*.bak
+*.cpp-E
+*.cod
+.DS_Store
