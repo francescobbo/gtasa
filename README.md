@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/banner.jpg" alt="Grove Street sunset with a BMX and a CRT monitor showing MATCH" width="800" />
+
 # 🌴 gta-sa-decomp
 
 **Ah shit, here we go again. This time in C++.**
@@ -12,19 +14,72 @@ PC, Steam v3.0 (`gta-sa.exe`, built 2014-12-01)
 ![Runs on](https://img.shields.io/badge/toolchain-Wine-8a2be2)
 [![License: CC0](https://img.shields.io/badge/license-CC0_1.0-lightgrey)](LICENSE)
 
-[Progress](#progress) · [Quick start](#quick-start) · [Layout](#layout) · [Docs](#documentation) · [Legal](#important-legal-notice)
+[Progress](#progress) · [How to run it](#how-to-run-it) · [How matching works](#how-matching-works) · [Layout](#layout) · [Docs](#documentation) · [Legal](#important-legal-notice)
 
 </div>
 
 ---
 
-## What is this?
+We are rewriting *GTA: San Andreas* in C++ so that the **exact 2010 Microsoft compiler**
+(`MSVC 16.00.40219.01`, `/O2 /Oy- /Gy /EHsc /GS-`) spits out the **exact same machine code**,
+byte for byte, as the original `gta-sa.exe`. If a single register is swapped, the compiler
+gets a 1-star wanted level and the function does not count.
 
-C++ source that gives back the **same machine code** as the original game when the
-original compiler builds it (MSVC 16.00.40219.01, `/O2 /Oy- /Gy /EHsc /GS-`).
-A function counts as done only when its bytes match.
+## Progress
 
-You write this:
+```text
+Functions matching   ████████████████████████████████░░░░░░░░   12,003 / 14,831   (80.9%)
+```
+
+<sub>From a full `./match` run on 2026-12-26. Counts functions, not bytes, and includes
+third-party code. Many of the largest boss-fight functions do not match yet.</sub>
+
+- 🎯 **Match everything.** One `.cpp` per original object file, so the entire exe can be
+  relinked from scratch.
+- 🚲 **Run our own exe.** `./game run` builds `gta-sa-decomp.exe` from this source and
+  launches it. The original goal was getting CJ onto a BMX — that's long done, the game
+  is playable, and a 100% playthrough is underway.
+
+## How to run it
+
+**Requirements:** Linux with Wine, Python 3.11+, ~3 GB disk space, and a **Steam v3.0**
+copy of *GTA: San Andreas* (the *Definitive Edition* won't work).
+
+> [!IMPORTANT]
+> **On macOS?** You can run `./match`, but the Windows exe won't run in Wine.
+> Use the native port on branch `unix-port`: [`port/posix/README.md`](https://github.com/francescobbo/gtasa/blob/unix-port/port/posix/README.md).
+
+**1. Install dependencies** *(optional: add `clang` for faster incremental rebuilds)*:
+
+| Distro | Command |
+|---|---|
+| Arch | `sudo pacman -S wine 7zip msitools binutils` |
+| Fedora | `sudo dnf install wine 7zip msitools binutils` |
+| Debian / Ubuntu | `sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install wine wine32:i386 7zip msitools binutils` |
+
+**2. Copy your Steam v3.0 game files** *(delisted, but still in your library if owned; enable Steam Play compatibility on Linux to install)*:
+
+```sh
+mkdir -p ~/Projects
+cp -r ~/.local/share/Steam/steamapps/common/"Grand Theft Auto San Andreas" ~/Projects/gta-sa
+# Somewhere else? Set: export GTA_DIR=/path/to/your/gta-sa
+```
+
+**3. Clone, fetch the compilers, and play:**
+
+```sh
+git clone https://github.com/francescobbo/gtasa && cd gtasa
+./setup      # downloads & unpacks ~250 MB of Microsoft compilers locally (safe to re-run)
+./game run   # builds gta-sa-decomp.exe and launches it
+```
+
+First build takes 5–10 minutes on a fast machine (go grab two number 9s, a number 9 large,
+and a number 6 with extra dip). Incremental builds take seconds. Use `./game` to build
+without launching; see [`docs/exe-build.md`](docs/exe-build.md) for crash logs and flags.
+
+## How matching works
+
+You write C++:
 
 ```cpp
 // 0x542200
@@ -37,7 +92,7 @@ void CBaseModelInfo::SetBit5(int a0) {
 }
 ```
 
-The 2010 compiler gives you this, which is exactly what the game contains:
+A 16-year-old compiler under Wine gives you the exact bytes from the shipped binary:
 
 ```asm
 55              push ebp
@@ -53,62 +108,23 @@ b8 df ff 00 00  mov  eax, 0xffdf
 c2 04 00        ret  0x4
 ```
 
-And the tool gives its verdict:
+And `./match` delivers the sweet sound of Mission Passed:
 
 ```console
 $ ./match 0x542200
 0x542200  MATCH   ?SetBit5@CBaseModelInfo@@QAEXH@Z  31b
 ```
 
-Now repeat about 14,800 times.
-
-## Progress
-
-```text
-Functions matching   ████████████████████████████████░░░░░░░░   12,003 / 14,831   (80.9%)
-```
-
-<sub>From a full `./match` run on 2026-12-26. This counts functions, not bytes, and
-includes third-party code. Many of the largest functions do not match yet.</sub>
-
-**The missions:**
-
-- 🎯 **Match everything.** Each `.cpp` maps to one original object file, so that the
-  complete executable can be relinked one day.
-- 🚲 **Run our own exe.** `./game run` builds the game from this source, runs it, and
-  reports a crash or a freeze. The first goal was to get CJ on
-  a BMX. That is long done: the game is playable and fairly stable, and a 100%
-  playthrough is in progress.
-
-## Requirements
-
-- A legally owned Steam v3.0 `gta-sa.exe` (`GTA_EXE` points at it; default
-  `~/Projects/gta-sa/gta-sa.exe`).
-- Python 3.
-- For byte matching and building: Wine, MSVC 16.00.40219.01, Windows SDK 7.1, and
-  the additional toolchains described in [`docs/setup.md`](docs/setup.md).
-- To regenerate the function list (`build/functions.tsv`): Ghidra at `/opt/ghidra`.
-
-## Quick start
-
-Start with [`docs/setup.md`](docs/setup.md) for toolchain setup.
+All we had to do was follow the damn assembly, CJ. About 14,800 times.
 
 ```sh
-export GTA_EXE=/path/to/gta-sa.exe
-
 ./match 0x542200                       # compile + byte-compare one function
 ./match --file src/Entity/Entity.cpp   # one source file
 python3 -I tools/relocs.py 0x542200    # check calls, globals and constants
 ./match                                # whole repository (slow)
 ```
 
-To build and run the reconstructed executable (requires game assets in `GTA_DIR`,
-default `~/Projects/gta-sa`):
-
-```sh
-./game                                 # build
-./game run                             # build and play
-```
+Some analysis tools also need Ghidra: [`docs/setup.md`](docs/setup.md).
 
 ## Layout
 
@@ -119,12 +135,13 @@ default `~/Projects/gta-sa`):
 | `third_party/` | Matching third-party library source and reconstructed library code |
 | `tools/` | Matching, checking, analysis, and executable-build tools |
 | `docs/` | Setup, techniques, binary facts, and tool documentation |
+| `setup` | Get the compilers and libraries |
 | `match` | Compile and byte-compare one function or all functions |
 | `game` | Build our executable, and run it |
 
 ## Documentation
 
-- [`docs/setup.md`](docs/setup.md) — toolchain and setup from scratch
+- [`docs/setup.md`](docs/setup.md) — what `./setup` installs and why, and the analysis tools
 - [`docs/binary-facts.md`](docs/binary-facts.md) — layout and facts about the original binary
 - [`docs/matching-patterns.md`](docs/matching-patterns.md) — patterns known to produce matching code
 - [`docs/large-functions.md`](docs/large-functions.md) — strategy for large functions
