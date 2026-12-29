@@ -64,7 +64,9 @@ float gGameAccelerationConstX10_PlayerPed = gGameAccelerationConst_PlayerPed * 1
 
 // This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
 inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
+#ifndef GTA_PORT // the port keeps one body: PedGroupTaskAllocation.cpp
 inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
+#endif
 
 // 0x626010
 void CPlayerPed::SetMoveAnim() {}

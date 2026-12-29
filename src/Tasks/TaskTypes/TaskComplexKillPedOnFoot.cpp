@@ -63,10 +63,12 @@ float gGameAccelerationConst_TaskComplexKillPedOnFoot = 0.0004f; // 0x946654
 float gGameAccelerationConstX10_TaskComplexKillPedOnFoot = gGameAccelerationConst_TaskComplexKillPedOnFoot * 10.0; // 0xca4904
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp): the local CEventSoundQuiet in FightStrike inlines it.
+#ifndef GTA_PORT // the port keeps one body: PedMethods.cpp
 inline CEventSoundQuiet::~CEventSoundQuiet() {
     if (m_entity)
         m_entity->CleanUpOldReference(&m_entity);
 }
+#endif
 
 // This unit inlines the ctors below (0x63d6f0 and 0x63f830 are their out-of-line copies, in other units): it saw inline definitions.
 inline CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {

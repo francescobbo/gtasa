@@ -1788,24 +1788,28 @@ inline CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, i
     if (veh)
         ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic
 }
+#ifndef GTA_PORT // the port keeps one body: TaskComplexKillPedOnFoot.cpp
 inline CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed() {
     if (m_VehToDestroy) {
         m_VehToDestroy->CleanUpOldReference((CEntity**)&m_VehToDestroy);
         return;
     }
 }
+#endif
 inline CTaskComplexKillPedGroupOnFoot::CTaskComplexKillPedGroupOnFoot(int group, CPed* ped) {
     m_grpId = group;
     m_currPedToKill = ped;
     if (ped)
         ped->RegisterReference((CEntity**)&m_currPedToKill);
 }
+#ifndef GTA_PORT // the port keeps one body: TaskComplexKillPedOnFoot.cpp
 inline CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot() {
     if (m_currPedToKill) {
         m_currPedToKill->CleanUpOldReference((CEntity**)&m_currPedToKill);
         return;
     }
 }
+#endif
 // reference the inline ctors so the vtables and ??_G are emitted
 CTask* Emit_CTaskComplexDestroyCarArmed(CVehicle* a, int b, int c, int d) { return new CTaskComplexDestroyCarArmed(a, b, c, d); }
 CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskComplexKillPedGroupOnFoot(g, p); }

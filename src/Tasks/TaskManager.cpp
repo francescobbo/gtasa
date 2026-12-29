@@ -39,10 +39,12 @@ float gGameAccelerationConst_TaskManager = 0.0004f; // 0x94907c
 float gGameAccelerationConstX10_TaskManager = gGameAccelerationConst_TaskManager * 10.0; // 0xca6d5c
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp).
+#ifndef GTA_PORT // the port keeps one body: PedMethods.cpp
 inline CEventSoundQuiet::~CEventSoundQuiet() {
     if (m_entity)
         m_entity->CleanUpOldReference(&m_entity);
 }
+#endif
 
 // an entity found by 0x6abe20 for targetPos; for a vehicle, ped or object (types 2..4) the point is moved
 // into the entity's frame and grabHeading is turned by its heading. A second search from 0.4 behind that point

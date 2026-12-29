@@ -79,10 +79,18 @@ unsigned gLastTurningHitSoundTime;                                              
 
 // the scanner's 16 entities and its closest one released
 // These event destructors inline here, down to the call to ~CEventEditableResponse.
+#ifndef GTA_PORT // the port keeps one body: EventPedReactionOverrides.cpp
 inline CEventHealthLow::~CEventHealthLow() {}
+#endif
+#ifndef GTA_PORT // the port keeps one body: EventPedReactionOverrides.cpp
 inline CEventHealthReallyLow::~CEventHealthReallyLow() {}
+#endif
+#ifndef GTA_PORT // the port keeps one body: EventPedReactionOverrides.cpp
 inline CEventLowAngerAtPlayer::~CEventLowAngerAtPlayer() {}
+#endif
+#ifndef GTA_PORT // the port keeps one body: EventPedReactionOverrides.cpp
 inline CEventHighAngerAtPlayer::~CEventHighAngerAtPlayer() {}
+#endif
 
 // 0x61cbc0
 void CMentalState::Process(CPed* ped) {

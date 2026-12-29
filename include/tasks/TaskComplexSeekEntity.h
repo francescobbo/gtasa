@@ -135,5 +135,10 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
     return t;
 }
 
+// This calculator's instance has its own ctor (0x499130, TaskComplexSeekEntityRadiusAngleOffset.cpp): it zeroes the radius and angle.
+template <>
+CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexSeekEntity(
+    CEntity* e, int time, int retargetTime, float radius, float radius2, float field_24, bool b0, bool b1);
+
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
 typedef char CTaskComplexSeekEntityStandard_size_check[sizeof(CTaskComplexSeekEntityStandard) == 0x4c || sizeof(void*) != 4 ? 1 : -1];

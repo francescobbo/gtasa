@@ -176,27 +176,37 @@ inline CEventDanger::CEventDanger(CEntity* entity, float f) : m_dangerFrom(entit
     m_dangerRadius = f;
 }
 
+#ifndef GTA_PORT // the port keeps one body: CEventGunShotWhizzedBy.cpp
 inline CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy() {}
+#endif
 
+#ifndef GTA_PORT // the port keeps one body: CEventSeenPanickedPedDtor.cpp
 inline CEventSeenPanickedPed::~CEventSeenPanickedPed() {
     if (m_ped)
         m_ped->CleanUpOldReference((CEntity**)&m_ped);
 }
+#endif
 
+#ifndef GTA_PORT // the port keeps one body: CEventAreaCodes.cpp
 inline CEventAreaCodes::~CEventAreaCodes() {
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
 }
+#endif
 
+#ifndef GTA_PORT // the port keeps one body: CEventPlayerCommandToGroup.cpp
 inline CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup() {
     if (field_18)
         field_18->CleanUpOldReference((CEntity**)&field_18);
 }
+#endif
 
+#ifndef GTA_PORT // the port keeps one body: CEventDanger.cpp
 inline CEventDanger::~CEventDanger() {
     if (m_dangerFrom)
         m_dangerFrom->CleanUpOldReference((CEntity**)&m_dangerFrom);
 }
+#endif
 
 // 0x4b3370
 bool CEvent::TakesPriorityOver(CEvent* p0) {

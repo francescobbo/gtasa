@@ -35,12 +35,14 @@ float CTaskComplexSmartFleePoint::ms_fSafeDistance = 60.0f; // 0x9484cc
 const int CTaskComplexSmartFleePoint::ms_iFleeTime = 1000000;   // 0x8ba79c
 
 // This unit inlines the dtor (0x65f3f0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): the deleting dtor 0x666690 inlines it.
+#ifndef GTA_PORT // the port keeps one body: CarDriveEnterLeaveTasks.cpp
 inline CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
     if (field_c) {
         field_c->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
+#endif
 // This unit inlines these ctors (0x6609d0, 0x664120, 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
 inline CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
 inline CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}

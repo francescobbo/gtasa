@@ -36,10 +36,12 @@
 int gAeDoubleHitDelaysMs[3] = {300, 400, 500}; // 0x946710
 
 // This unit inlines the dtor below (0x5faa00 is its out-of-line copy, in PedMethods.cpp): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: PedMethods.cpp
 inline CEventSoundQuiet::~CEventSoundQuiet() {
     if (m_entity)
         m_entity->CleanUpOldReference(&m_entity);
 }
+#endif
 
 // 0x63bb20
 CEventVehicleDamageWeapon::CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon)

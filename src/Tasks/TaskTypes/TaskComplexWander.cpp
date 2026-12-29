@@ -3472,7 +3472,9 @@ void CTaskComplexAvoidEntity::ComputeAvoidSphere(CPed* ped, CColSphere* sphere) 
 // 0x697260 target: ??_GCTaskSimpleGoTo@@UAEPAXI@Z
 // inline here: this object's deleting dtor has the body inlined, while 0x68c010 (Tasks/TaskTypes/TaskSocialInteractions.cpp) calls
 // the out-of-line one (TaskSimpleGoTo.cpp)
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleGoTo.cpp
 inline CTaskSimpleGoTo::~CTaskSimpleGoTo() {}
+#endif
 // 0x69b670 target: ??_GCTaskSimpleSlideToCoord@@UAEPAXI@Z
 CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord() {}
 

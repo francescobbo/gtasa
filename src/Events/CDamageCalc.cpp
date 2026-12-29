@@ -54,9 +54,11 @@
 
 
 // This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: CEvent.cpp
 inline CEventDamage::~CEventDamage() {
     if (m_pSourceEntity) m_pSourceEntity->CleanUpOldReference(&m_pSourceEntity);
 }
+#endif
 
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)

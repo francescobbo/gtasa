@@ -15,7 +15,9 @@ float gGameAccelerationConst_EventGlobalGroup2 = 0.0004f; // 0x91589c
 float gGameAccelerationConstX10_EventGlobalGroup2 = gGameAccelerationConst_EventGlobalGroup2 * 10.0; // 0xb12718
 
 // This unit inlines the base destructor into 0x4b3230.
+#ifndef GTA_PORT // the port keeps one body: CEventGroup.cpp
 inline CEventGroup::~CEventGroup() { Flush(false); }
+#endif
 
 // the global event group, created on first use
 // 0x4b31c0

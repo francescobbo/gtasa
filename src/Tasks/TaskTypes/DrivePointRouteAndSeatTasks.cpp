@@ -1,6 +1,7 @@
 // Boundary: unproven: one original object (the HEAD unit Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp) kept whole; named by content. Restored after the class split lost matches.
 #include <new>
 #include <float.h>
+#include <stdlib.h>
 #include "Common.h"
 #include "DataGlobals.h"
 #include "AudioEngine.h"

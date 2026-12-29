@@ -32,9 +32,11 @@ bool CEventGunShotWhizzedBy::CanBeInterruptedBySameEvent() { return true; }
 int CEventGunShotWhizzedBy::GetEventPriority() { return 36; }
 
 // Body of CEventGunShot::~CEventGunShot (0x4b3f40), inlined by the original's dtor: defined inline here.
+#ifndef GTA_PORT // the port keeps one body: CEvent.cpp
 inline CEventGunShot::~CEventGunShot() {
     if (m_firedBy) m_firedBy->CleanUpOldReference(&m_firedBy);
 }
+#endif
 
 // 0x4b9a10
 CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy() {}

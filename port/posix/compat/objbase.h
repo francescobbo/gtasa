@@ -2,6 +2,9 @@
 #pragma once
 #include "windows.h"
 
+// MinGW's headers replace __uuidof with templates that need their own declarations; clang has the real one.
+#undef __uuidof
+
 #define interface struct
 #define STDMETHOD(m) virtual HRESULT m
 #define STDMETHOD_(t, m) virtual t m

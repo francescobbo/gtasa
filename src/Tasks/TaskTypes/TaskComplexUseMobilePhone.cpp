@@ -71,7 +71,9 @@ inline CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 // local at 0x657b35 and ??_G 0x659e00). Our split units can't share a TU, so they're inline here.
 inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend)
     : field_8(time), field_18(looped), ends_with_idle_anim(idle), blend_delta(blend) {}
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleDie.cpp
 inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
+#endif
 // This unit inlines the ctor (0x6517c0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char stayInSamePlace) { m_StayInSamePlace = stayInSamePlace; }
 
@@ -260,15 +262,19 @@ inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(dura
 
 // This unit inlines the dtor (0x651d50 is its out-of-line copy, in TaskSimpleDie.cpp): the deleting dtors of the
 // derived classes inline the base dtor chain in the original.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleDie.cpp
 inline CTaskSimpleDie::~CTaskSimpleDie() {
     if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
+#endif
 
 // This unit inlines the dtor (0x651ea0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleDieInCar::~CTaskSimpleDieInCar() {}
 
 // This unit inlines the dtor (0x6521a0 is its out-of-line copy, in another unit): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleDie.cpp
 inline CTaskSimpleDrown::~CTaskSimpleDrown() {}
+#endif
 
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}

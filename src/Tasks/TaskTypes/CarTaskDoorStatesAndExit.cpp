@@ -99,14 +99,17 @@ inline CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVeh
 }
 
 // This unit inlines the dtor (0x66b0d0 is its out-of-line copy, in another unit): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleCarOpenLockedDoorFromOutside.cpp
 inline CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside() {
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
     if (m_anim)
         m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
+#endif
 
 // This unit inlines the dtor (0x66b390 is its out-of-line copy, in another unit): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleCarCloseDoorFromInside.cpp
 inline CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
     if (field_10) {
         field_10->CleanUpOldReference((CEntity**)&field_10);
@@ -116,6 +119,7 @@ inline CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
         return;
     }
 }
+#endif
 
 // Clone (0x66ee00) inlines this constructor. The enter and leave tasks call 0x66b500.
 inline CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside(CVehicle* vehicle, int door, CLineUp* lineUp)
@@ -125,6 +129,7 @@ inline CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside(CV
 }
 
 // This unit inlines the dtor (0x66b580 is its out-of-line copy, in another unit): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleCarCloseDoorFromOutside.cpp
 inline CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
     if (m_veh) {
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
@@ -134,22 +139,27 @@ inline CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside()
         return;
     }
 }
+#endif
 
 // This unit inlines the dtor (0x66b8e0 is its out-of-line copy, in another unit): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleCarShuffle.cpp
 inline CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
     if (m_Car)
         m_Car->CleanUpOldReference((CEntity**)&m_Car);
     if (m_Anim)
         m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
+#endif
 
 // This unit inlines the dtor (0x66ba70 is its out-of-line copy, in another unit): it saw an inline definition.
+#ifndef GTA_PORT // the port keeps one body: TaskSimpleCarWaitToSlowDown.cpp
 inline CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
     if (m_TargetVehicle) {
         m_TargetVehicle->CleanUpOldReference((CEntity**)&m_TargetVehicle);
         return;
     }
 }
+#endif
 
 // 0x66c0b0
 CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, CLineUp* a2)
