@@ -484,14 +484,20 @@ int CVehicleModelInfo::ChooseSecondComponent() {
 
 // The colour and surface properties are reached through their fields. The restore cursor (at *data) is a raw
 // dword pointer: each saved value is two dwords, the address and the old word (tRestoreEntry).
+#ifdef GTA_PORT
+// A texture pointer is wider than the colour and surface words: bit 0 of its address marks it for 0x4d2780.
+#define RESTORE_POINTER_AT(field) ((uintptr_t)(field) | 1)
+#else
+#define RESTORE_POINTER_AT(field) ((uintptr_t)(field))
+#endif
 // 0x4d2550
 RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
     RpMaterial* mat = material;
     unsigned rgb = *(unsigned*)&mat->color & 0xffffff;
-    unsigned** cursor = (unsigned**)data;
+    uintptr_t** cursor = (uintptr_t**)data;
     if (gCurrentVehicleTexture && mat->texture && mat->texture->name[0] == '#') {
-        *(*cursor)++ = (unsigned)&mat->texture;
-        *(*cursor)++ = (unsigned)mat->texture;
+        *(*cursor)++ = RESTORE_POINTER_AT(&mat->texture);
+        *(*cursor)++ = (uintptr_t)mat->texture;
         mat->texture = gCurrentVehicleTexture;
     }
     if (mat->texture == gVehicleLightsTexture) {
@@ -500,13 +506,13 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
         else if (rgb == 0xc8ff00) light = 1;
         else if (rgb == 0x00ffb9) light = 2;
         else if (rgb == 0x003cff) light = 3;
-        *(*cursor)++ = (unsigned)&mat->color;
+        *(*cursor)++ = (uintptr_t)&mat->color;
         *(*cursor)++ = *(unsigned*)&mat->color;
         *(unsigned*)&mat->color |= 0xffffff;
         if (light != -1 && gEditableMaterialLights_bc5b28[light]) {
-            *(*cursor)++ = (unsigned)&mat->texture;
-            *(*cursor)++ = (unsigned)mat->texture;
-            *(*cursor)++ = (unsigned)&mat->surfaceProps;
+            *(*cursor)++ = RESTORE_POINTER_AT(&mat->texture);
+            *(*cursor)++ = (uintptr_t)mat->texture;
+            *(*cursor)++ = (uintptr_t)&mat->surfaceProps;
             *(*cursor)++ = *(unsigned*)&mat->surfaceProps;
             mat->texture = gVehicleLightsOnTexture;
             mat->surfaceProps = gLitMaterialProperties_91644c;
@@ -518,7 +524,7 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
         else if (rgb == 0xffff00) colour = gVehicleColour3_bc5b32;
         else if (rgb == 0xff00ff) colour = gVehicleColour4_bc5b33;
         else return material;
-        *(*cursor)++ = (unsigned)&mat->color;
+        *(*cursor)++ = (uintptr_t)&mat->color;
         *(*cursor)++ = *(unsigned*)&mat->color;
         unsigned char* palette = (unsigned char*)&gCarColours[colour];
         mat->color.red = palette[0];
@@ -562,8 +568,16 @@ void SetupVehicleClumpMaterials(RwObject* clump) {
 
 // 0x4d2780
 void RestoreVehicleMaterials(RwObject*) {
+#ifdef GTA_PORT
+    for (tRestoreEntry* restore = gMaterialRestores_bc5328; restore->m_pAddress; ++restore) {
+        uintptr_t address = (uintptr_t)restore->m_pAddress;
+        if (address & 1) *(void**)(address - 1) = restore->m_pValue;
+        else *(unsigned*)address = restore->m_nValue;
+    }
+#else
     for (tRestoreEntry* restore = gMaterialRestores_bc5328; restore->m_pAddress; ++restore)
         *(unsigned*)restore->m_pAddress = restore->m_nValue;
+#endif
 }
 
 // 0x4d27b0
